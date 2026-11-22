@@ -1,6 +1,5 @@
 import * as THREE from "three";
 import type { Lesson, LessonContext } from "../core/Lesson";
-import type { Viewport } from "../core/Viewport";
 import {
   initialInteractionLoopState,
   reduceInteractionLoop,
@@ -20,7 +19,7 @@ import {
   type RightTriangle,
   type Triangle,
 } from "../math/pythagoras";
-import { createDragControls, marker, textSprite } from "./helpers";
+import { marker, textSprite } from "./helpers";
 
 const BOX = { x: 6.6, y: 4.0 };
 
@@ -79,14 +78,10 @@ export class PythagorasLesson implements Lesson {
   readonly prerequisites = ["triangle-theorems"] as const;
 
   private setInfo!: (html: string) => void;
-  private viewport?: Viewport;
   private group = new THREE.Group();
   private dynamic = new THREE.Group();
   private labels = new THREE.Group();
   private handles: THREE.Mesh[] = [];
-  private stopDrag?: () => void;
-  private stopTick?: () => void;
-  private previousRotate = true;
 
   private triangle: RightTriangle = axisAlignedRightTriangle(3.2, 2.4, { x: -0.6, y: -1.1 });
   private showSquares = true;
@@ -176,12 +171,14 @@ export class PythagorasLesson implements Lesson {
 
   enter(ctx: LessonContext): void {
     this.setInfo = ctx.setInfo;
-    this.viewport = ctx.viewport;
+    this.group = new THREE.Group();
+    this.dynamic = new THREE.Group();
+    this.labels = new THREE.Group();
+    this.handles = [];
     ctx.viewport.world.add(this.group);
     this.group.add(this.dynamic, this.labels);
     ctx.viewport.setHelpers(false);
     ctx.viewport.frameCamera(new THREE.Vector3(0, 0, 17), new THREE.Vector3(0, 0, 0));
-    this.previousRotate = ctx.viewport.controls.enableRotate;
     ctx.viewport.controls.enableRotate = false;
 
     this.buildGrid();
@@ -191,7 +188,7 @@ export class PythagorasLesson implements Lesson {
       this.handles.push(h);
       this.group.add(h);
     }
-    this.stopDrag = createDragControls(ctx.viewport, this.handles, (index, point) => {
+    ctx.drag(this.handles, (index, point) => {
       const p = {
         x: THREE.MathUtils.clamp(point.x, -BOX.x, BOX.x),
         y: THREE.MathUtils.clamp(point.y, -BOX.y, BOX.y),
@@ -208,25 +205,10 @@ export class PythagorasLesson implements Lesson {
       this.renderScene();
       this.updatePanel();
     });
-    this.stopTick = ctx.viewport.onTick((dt) => this.tick(dt));
-    document.getElementById("info")?.addEventListener("click", this.infoClickHandler);
+    ctx.onTick((dt) => this.tick(dt));
+    ctx.onInfo("click", this.infoClickHandler);
     this.renderPanel();
     this.renderScene();
-  }
-
-  exit(): void {
-    this.stopDrag?.();
-    this.stopTick?.();
-    this.stopDrag = undefined;
-    this.stopTick = undefined;
-    document.getElementById("info")?.removeEventListener("click", this.infoClickHandler);
-    if (this.viewport) this.viewport.controls.enableRotate = this.previousRotate;
-    this.disposeGroup(this.group);
-    this.group = new THREE.Group();
-    this.dynamic = new THREE.Group();
-    this.labels = new THREE.Group();
-    this.handles = [];
-    this.viewport = undefined;
   }
 
   private tick(dt: number): void {
@@ -675,11 +657,6 @@ export class PythagorasLesson implements Lesson {
   private disposeChildren(group: THREE.Group): void {
     [...group.children].forEach((child) => this.disposeObject(child));
     group.clear();
-  }
-
-  private disposeGroup(group: THREE.Group): void {
-    this.disposeChildren(group);
-    group.parent?.remove(group);
   }
 
   private disposeObject(object: THREE.Object3D): void {

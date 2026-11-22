@@ -406,6 +406,7 @@ tests can drive lessons and read runtime state.
 | `src/core/Viewport.ts` | renderer, camera, OrbitControls, axes/grid, render loop |
 | `src/core/Lesson.ts` | `Lesson` interface + `LessonContext` |
 | `src/core/LessonManager.ts` | sidebar nav, enter/exit/suspend lifecycle, per-lesson GUI |
+| `src/core/LessonScope.ts` | per-lesson registrations (info listeners, ticks, drags) released on switch |
 | `src/core/LessonFrame.ts` | renders the static teaching frame (brief + practice) around each lesson |
 | `src/core/Progress.ts` | learner progress, persisted to `localStorage` |
 | `src/investigations/` | RH mastery roadmap (100), separate progress, Experiments workbench |
@@ -442,8 +443,10 @@ worked examples that show their working, answers that explain their reasoning).
 
 ### Adding a lesson
 
-1. Implement the `Lesson` interface (`enter`/`exit`), add 3D objects to
-   `ctx.viewport.world`, and register controls on `ctx.gui`.
+1. Implement `enter(ctx)`. Put 3D objects in `ctx.viewport.world`, controls on
+   `ctx.gui`, `#info` events through `ctx.onInfo`, animation through `ctx.onTick`, and
+   drags through `ctx.drag`. The manager releases all of these and resets the camera,
+   helpers and rotation on every switch. `exit()` is optional, for anything else.
 2. List it in `src/main.ts`.
 3. Place its id on a stage in `src/curriculum/stages.ts`.
 4. Author its `LessonGuide` in the matching `src/curriculum/guides/*.ts` file.

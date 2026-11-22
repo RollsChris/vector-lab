@@ -2,6 +2,8 @@ import GUI from "lil-gui";
 import * as THREE from "three";
 import type { Lesson } from "./Lesson";
 import type { Viewport } from "./Viewport";
+import { LessonScope } from "./LessonScope";
+import { createDragControls } from "./DragControls";
 import { withFoundationContext } from "../lessons/foundationContext";
 import { Progress } from "./Progress";
 import { LessonFrame } from "./LessonFrame";
@@ -16,6 +18,7 @@ import { mathHtml, typesetMath } from "./MathText";
 /** Drives the sidebar, info panel and per-lesson lil-gui; owns enter/exit. */
 export class LessonManager {
   private active: Lesson | null = null;
+  private scope: LessonScope | null = null;
   private gui: GUI | null = null;
   private navigationEnabled = true;
   private readonly buttons = new Map<string, HTMLButtonElement>();
@@ -110,11 +113,7 @@ export class LessonManager {
    * Used when switching app sections (e.g. to Investigations).
    */
   suspend(): void {
-    if (this.derivationDialog.open) this.derivationDialog.close();
-    if (this.active) this.active.exit();
-    this.disposeWorld();
-    this.gui?.destroy();
-    this.gui = null;
+    this.leaveActive();
     this.active = null;
     this.frame.clear();
     this.dom.meta.replaceChildren();
@@ -361,12 +360,7 @@ export class LessonManager {
   private select(id: string, syncHash = true, replaceHash = false): void {
     const next = this.lessons.find((l) => l.id === id);
     if (!next || next === this.active) return;
-    if (this.derivationDialog.open) this.derivationDialog.close();
-
-    // Tear down previous lesson.
-    if (this.active) this.active.exit();
-    this.disposeWorld();
-    this.gui?.destroy();
+    this.leaveActive();
 
     // Reset stage to sensible defaults; lessons may override.
     this.viewport.setHelpers(true);
@@ -374,10 +368,14 @@ export class LessonManager {
       new THREE.Vector3(6, 5, 9),
       new THREE.Vector3(0, 0, 0),
     );
+    this.viewport.controls.enableRotate = true;
+    this.viewport.controls.enabled = true;
 
     // Fresh GUI panel for the incoming lesson.
     this.gui = new GUI({ container: this.dom.guiHost, title: "Controls" });
 
+    const scope = new LessonScope();
+    this.scope = scope;
     this.active = next;
     this.updateMeta(next);
     this.frame.render(next);
@@ -390,6 +388,9 @@ export class LessonManager {
         this.addFormulaDerivationControls(next.id);
         this.dom.info.querySelector("h2")?.setAttribute("tabindex", "-1");
       },
+      onInfo: (type, handler) => scope.listen(this.dom.info, type, handler),
+      onTick: (fn) => scope.add(this.viewport.onTick(fn)),
+      drag: (handles, onDrag) => scope.add(createDragControls(this.viewport, handles, onDrag)),
     });
 
     for (const [key, btn] of this.buttons) {
@@ -543,6 +544,17 @@ export class LessonManager {
     );
   }
 
+  /** Tear down the mounted lesson: its own exit, its scope, its scene and its GUI. */
+  private leaveActive(): void {
+    if (this.derivationDialog.open) this.derivationDialog.close();
+    this.active?.exit?.();
+    this.scope?.release();
+    this.scope = null;
+    this.disposeWorld();
+    this.gui?.destroy();
+    this.gui = null;
+  }
+
   /** Remove and dispose everything lessons mounted under viewport.world. */
   private disposeWorld(): void {
     const world = this.viewport.world;
@@ -550,8 +562,12 @@ export class LessonManager {
       const mesh = obj as THREE.Mesh;
       if (mesh.geometry) mesh.geometry.dispose();
       const mat = (mesh as THREE.Mesh).material;
-      if (Array.isArray(mat)) mat.forEach((m) => m.dispose());
-      else if (mat) (mat as THREE.Material).dispose();
+      const materials = Array.isArray(mat) ? mat : mat ? [mat] : [];
+      for (const material of materials) {
+        // Text sprites own a canvas texture that material.dispose() leaves behind.
+        (material as THREE.Material & { map?: THREE.Texture | null }).map?.dispose();
+        material.dispose();
+      }
     });
     world.clear();
   }

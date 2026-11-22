@@ -64,6 +64,11 @@ export class Viewport {
     return () => this.ticks.delete(fn);
   }
 
+  /** How many per-frame callbacks are registered; lets tests prove lessons leave none behind. */
+  get tickCount(): number {
+    return this.ticks.size;
+  }
+
   /** Show/hide the helper grid + axes (some lessons prefer a clean stage). */
   setHelpers(visible: boolean): void {
     this.grid.visible = visible;

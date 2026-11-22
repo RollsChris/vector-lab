@@ -140,6 +140,12 @@ test("every lesson mounts, shows its info, and renders without errors", async ({
   test.setTimeout(120_000);
   const errors = trackErrors(page);
   await page.goto("/");
+  const mountState = () =>
+    page.evaluate(() => {
+      const lab = (window as any).__lab;
+      return { ticks: lab.viewport.tickCount as number, rotate: lab.viewport.controls.enableRotate as boolean };
+    });
+  let firstVisit: { ticks: number; rotate: boolean } | undefined;
 
   for (const lesson of LESSONS) {
     await page.evaluate((id) => (window as any).__lab.manager.selectById(id), lesson.id);
@@ -147,9 +153,15 @@ test("every lesson mounts, shows its info, and renders without errors", async ({
     // Active lesson id must match what we asked for.
     const activeId = await page.evaluate(() => (window as any).__lab.manager.activeLesson.id);
     expect(activeId).toBe(lesson.id);
+    firstVisit ??= await mountState();
     await page.waitForTimeout(400);
     await page.screenshot({ path: `${SHOTS}/${lesson.id}.png` });
   }
+
+  // Back to the first lesson after visiting all the others: nothing they registered may
+  // still be running, and none of them may have left the camera locked.
+  await page.evaluate((id) => (window as any).__lab.manager.selectById(id), LESSONS[0].id);
+  expect(await mountState()).toEqual(firstVisit);
   expect(errors, errors.join("\n")).toEqual([]);
 });
 
