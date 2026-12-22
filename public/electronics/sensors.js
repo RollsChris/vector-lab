@@ -91,7 +91,7 @@ void loop() {
   Serial.print(d[0]); Serial.println(" %");
 }
 `},
-{id:'capacitor',name:'Electrolytic capacitor',project:'radar',projectName:'Sweeping radar',picture:'capacitor-legs.svg',alt:'A can-shaped capacitor. A stripe with minus signs marks the minus side. The shorter leg is minus and goes to 0 V. The longer leg is plus and goes to 5 V.',
+{id:'capacitor',lesson:['choosing-capacitors.html','Not sure which one you need? How to choose a capacitor'],name:'Electrolytic capacitor',project:'radar',projectName:'Sweeping radar',picture:'capacitor-legs.svg',alt:'A can-shaped capacitor. A stripe with minus signs marks the minus side. The shorter leg is minus and goes to 0 V. The longer leg is plus and goes to 5 V.',
 lead:'A small store of charge. Put one beside something that grabs current in gulps, such as a servo, and it stops the supply voltage dipping.',
 inside:[['Fill','Two rolled-up metal foils sit very close together without touching. Connect 5 V and charge piles up on them.'],['Hold','Take the supply away and the charge stays for a while.'],['Give','If the voltage starts to drop, the charge flows back out at once and holds it up.'],['One way round','The layer between the foils is only safe with plus on the plus leg. Backwards, it breaks down, heats up and can burst.']],
 pinHead:['Leg','Goes to','How to spot it'],pinTag:'Before you connect it',pinTitle:'Which leg goes where',

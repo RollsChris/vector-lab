@@ -170,6 +170,29 @@ test("the radar has a needle test before its main code", async ({ page }) => {
   await expect(page.locator("#mainCode pre")).toContainText("point(90, 100)");
 });
 
+test("the capacitor lesson picks a part for a job", async ({ page }) => {
+  const errors = trackErrors(page);
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/electronics/sensors.html#capacitor");
+  await page.getByRole("link", { name: /How to choose a capacitor/i }).click();
+  await expect(page.locator("h1")).toHaveText("Choosing a capacitor");
+  await expect(page.locator("#answer")).toContainText("100 nF");
+  await page.locator("#job").selectOption({ label: "Steady a servo or motor" });
+  await expect(page.locator("#answer")).toContainText("stripe to 0 V");
+  // 0.5 A for 1 ms with a 0.5 V dip needs 1000 uF; with a 0.1 V dip it needs 5000 uF.
+  await expect(page.locator("#says")).toHaveText("You need at least 1000 µF. The next size you can buy is 1000 µF.");
+  await page.locator("#dip").fill("0.1");
+  await expect(page.locator("#says")).toHaveText("You need at least 5000 µF. The next size you can buy is 10000 µF.");
+  await expect(page.locator("#codeSays")).toContainText("= 100 nF");
+  await page.locator("#code").fill("220");
+  await expect(page.locator("#codeSays")).toContainText("= 22 pF");
+  await page.locator("#checks input").first().check();
+  await page.reload();
+  await expect(page.locator("#done")).toHaveText("1 / 5 steps done");
+  expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
+  expect(errors).toEqual([]);
+});
+
 test("the radar shows its wiring picture and keeps the two supplies apart", async ({ page }) => {
   await page.goto("/electronics/bench-builds.html#radar");
   await expect.poll(() => page.locator('#guide img[src="wiring-radar.svg"]').evaluate((img: HTMLImageElement) => img.naturalWidth)).toBeGreaterThan(0);

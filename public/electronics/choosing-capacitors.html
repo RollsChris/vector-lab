@@ -1,0 +1,146 @@
+<!doctype html>
+<html lang="en-GB"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Choosing a capacitor · Electronics lab</title>
+<style>
+:root{color-scheme:dark;--bg:#010107;--fg:#becfda;--dim:#8fa6b7;--blue:#49ace9;--line:#25303d;--mono:"JetBrains Mono",Consolas,monospace}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.62 Inter,"Segoe UI",sans-serif}a{color:var(--blue)}
+header{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px;padding:16px 5%;border-bottom:1px solid var(--line)}
+main{max-width:1180px;margin:auto;padding:36px 5% 80px}h1,h2,h3,p{margin:0}h1{font-size:clamp(32px,5vw,56px);line-height:1.1;margin:12px 0 16px;color:#edf7ff}h2{color:#edf7ff;line-height:1.25;margin:6px 0 10px}p{max-width:72ch;margin-bottom:14px}b,small{color:#8dd4ff}
+.tag,small{font:12px/1.5 var(--mono)}.tag{color:#72c7ff}nav{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px}
+.card{display:block;min-width:0;border:1px solid #26384c;background:#090e18;border-radius:13px;padding:clamp(16px,2vw,24px);margin:18px 0;color:var(--fg);text-decoration:none}a.card:hover{border-color:var(--blue);background:#0c1927}
+.pair{display:grid;gap:18px;grid-template-columns:repeat(2,minmax(0,1fr))}.pair>.card{margin:0}
+.stages{display:grid;gap:18px;grid-template-columns:repeat(4,minmax(0,1fr));margin-top:14px}.stages>div{border-top:2px solid var(--blue);padding-top:10px}.stages p{margin:4px 0 0}
+table{width:100%;border-collapse:collapse}th,td{text-align:left;vertical-align:top;padding:9px 8px;border-bottom:1px solid #213040}
+.notice{margin:14px 0 0;padding:12px 16px;border-left:2px solid var(--blue);background:#091b2a}
+.check{display:grid;grid-template-columns:20px 1fr;gap:11px;padding:13px 0;border-bottom:1px solid #213040;cursor:pointer}.check b{display:block}.check input{width:17px;height:17px;margin:4px 0;accent-color:var(--blue)}.check:has(:checked){color:#95adc0}
+label.dial{display:block;margin-top:10px}input[type=range]{width:100%;accent-color:var(--blue)}output{display:block;color:#86d3ff;font:16px/1.7 var(--mono);margin:12px 0}
+.chart{overflow-x:auto;background:#05070d;border:1px solid #26384c;border-radius:12px;margin:14px 0 8px}.chart svg{display:block;width:100%}svg text{font:14px var(--mono);fill:var(--fg)}
+.key{display:flex;flex-wrap:wrap;gap:6px 20px;font-size:13px}.key i{display:inline-block;width:20px;height:0;border-top:3px solid;margin-right:7px;vertical-align:middle}
+pre{margin:14px 0 0;padding:16px;background:#040912;border:1px solid #213040;border-radius:8px;overflow:auto;font:13px/1.6 var(--mono);color:#d6eefe}button{font:inherit;font-size:13px;color:inherit;background:#101722;border:1px solid #304154;border-radius:6px;padding:7px 12px;cursor:pointer}
+img{display:block;width:100%;border:1px solid #26384c;border-radius:12px;margin:12px 0}ol{padding-left:22px}li{margin-bottom:8px}:focus-visible{outline:2px solid var(--blue)}
+@media(max-width:760px){.pair,.stages{grid-template-columns:minmax(0,1fr)}main{padding-top:22px}.stages{gap:12px}}
+select,#code{font:16px var(--mono);color:var(--fg);background:#101722;border:1px solid #304154;border-radius:6px;padding:10px 12px;width:100%;margin-top:6px}#code{width:120px;display:block}.scroll{overflow-x:auto}.scroll table{min-width:680px}
+.picks small,.picks b{display:block}.picks b{color:#edf7ff;margin-top:4px}h3{margin-top:20px;color:#edf7ff}details{border-bottom:1px solid #213040;padding:12px 0}summary{cursor:pointer;color:#edf7ff}details p{margin:10px 0 0}
+</style></head><body><script src="/site-bar.js"></script>
+<header><a href="index.html">← Electronics</a><span>Lesson</span><a href="parts.html">Parts list</a></header>
+<main>
+<nav><a href="index.html#lessons">← All lessons</a><a href="sensors.html#capacitor">How a capacitor works →</a></nav>
+<h1>Choosing a capacitor</h1>
+<p>Start with the job, not the part. The job tells you the size and the type. Your supply tells you the voltage.</p>
+
+<section class="card"><div class="tag">The whole method</div><h2>Four questions, in this order</h2><div class="stages">
+<div><b>1 · What is the job?</b><p>Steady a supply, pass a signal, or set a time. This decides nearly everything else.</p></div>
+<div><b>2 · How big?</b><p>The value, in pF, nF or µF. Some jobs have a usual value. Others need one line of maths.</p></div>
+<div><b>3 · What voltage?</b><p>Rated above the most it will ever see, with room to spare.</p></div>
+<div><b>4 · Which type?</b><p>Big values are usually electrolytic. Small, fast jobs are ceramic. Accurate ones are film or C0G ceramic.</p></div></div></section>
+
+<section class="card" id="picker"><div class="tag">Pick a job</div><h2>What should I use?</h2>
+<label for="job">The job</label><select id="job"></select>
+<div role="status" id="answer"></div>
+<h3>Which types come in that size</h3><div class="chart" id="map"></div>
+<div class="key"><span><i style="border-color:#49ace9"></i>Fits either way round</span><span><i style="border-color:#e6a15c"></i>One way round only</span><span><i style="border-color:#ffd84d"></i>The size for this job</span></div>
+<p style="margin-top:12px">Each bar shows the usual sizes for one type. Every mark along the bottom is 1,000 times bigger than the one before. Where the yellow line crosses a bar, you can buy that type in that size.</p></section>
+
+<section class="card" id="types"><div class="tag">Properties</div><h2>The types, side by side</h2><div class="scroll"><table><thead><tr><th scope="col">Type</th><th scope="col">Looks like</th><th scope="col">Use it for</th><th scope="col">Watch out for</th></tr></thead><tbody>
+<tr><th scope="row">Ceramic, X7R</th><td>Small bead or tiny block</td><td>Steadying the power pins of chips. It reacts very fast.</td><td>Loses some of its value as the voltage across it rises. Don’t use it for accurate timing.</td></tr>
+<tr><th scope="row">Ceramic, C0G (or NP0)</th><td>The same, usually small values</td><td>Crystals, radio, accurate timing. It hardly drifts.</td><td>Rare and dear above about 10 nF.</td></tr>
+<tr><th scope="row">Electrolytic</th><td>A can with a stripe</td><td>Lots of charge for little money: motors, servos, supplies, speakers.</td><td>One way round. Slow with very fast changes. The value can be 20 % out. Dries out over the years, faster when hot.</td></tr>
+<tr><th scope="row">Film</th><td>A hard plastic box or a fat sweet</td><td>Audio, filters and timing. Accurate and steady.</td><td>Large for its value.</td></tr>
+<tr><th scope="row">Tantalum</th><td>A coloured bead or block with a + mark</td><td>A lot of charge in a small space.</td><td>One way round. Can catch fire if it is backwards or over its voltage. A beginner can skip these.</td></tr>
+<tr><th scope="row">Supercapacitor</th><td>A coin or a large can</td><td>Keeping a clock or memory alive when the power goes.</td><td>Low voltage, often 2.7 V or 5.5 V. Many can’t give out much current at once.</td></tr>
+</tbody></table></div></section>
+
+<section class="card" id="worked"><div class="tag">Move the sliders</div><h2>Worked example 1: how big for a servo?</h2><p>A motor or servo grabs a gulp of current. Decide how far you will let the 5 V dip, and that gives you the size.</p>
+<div class="pair"><div><label class="dial" for="gulp">Gulp of current · <b id="gulpNow"></b></label><input type="range" id="gulp" min="100" max="800" step="50" value="500"><label class="dial" for="dip">Dip you will allow · <b id="dipNow"></b></label><input type="range" id="dip" min="0.1" max="1" step="0.1" value="0.5"><output id="says" role="status"></output></div><ol id="sums"></ol></div>
+<h3>How far each size would dip</h3><div class="chart" id="sizes"></div>
+<div class="key"><span><i style="border-color:#6fd6a4"></i>Good enough</span><span><i style="border-color:#5a6b7a"></i>Dips too far</span><span><i style="border-color:#ffd84d;border-top-style:dashed"></i>The dip you will allow</span></div>
+<p style="margin-top:12px">Each bar is a size you can buy. A shorter bar is a smaller dip. Any bar that stays at or under the yellow line will do. This pretends the supply doesn’t help for the first 1 ms, so it plays safe.</p></section>
+
+<section class="card"><div class="tag">With real numbers</div><h2>Worked example 2: passing sound to a speaker</h2><p>Here the capacitor lets the sound through and blocks the steady voltage behind it. Too small, and it blocks the bass as well.</p>
+<ol><li>The speaker is 8 Ω, and you want sound down to 100 Hz.</li><li>Size = 1 ÷ (2 × π × resistance × frequency).</li><li>2 × π × 8 × 100 = about 5,027.</li><li>1 ÷ 5,027 = 0.000199 F, which is 199 µF.</li><li>The next size you can buy is <b>220 µF</b>. That size means electrolytic.</li></ol>
+<p>The same sum with a 10 kΩ input instead of the speaker gives only 0.16 µF. A higher resistance needs a much smaller capacitor.</p></section>
+
+<div class="pair"><section class="card"><div class="tag">Question 3</div><h2>What voltage rating?</h2><p>The number on it is a limit, not what it gives out. Higher is always fine. It is just larger and dearer.</p><table><thead><tr><th scope="col">Your supply</th><th scope="col">Buy this rating</th></tr></thead><tbody><tr><th scope="row">3.3 V</th><td>6.3 V or more</td></tr><tr><th scope="row">5 V</th><td>10 V or 16 V</td></tr><tr><th scope="row">9 V</th><td>16 V or 25 V</td></tr><tr><th scope="row">12 V</th><td>25 V</td></tr><tr><th scope="row">24 V</th><td>50 V</td></tr></tbody></table>
+<p style="margin-top:12px">For X7R ceramics, go for at least twice your supply. They lose value as they get near their limit.</p><p class="notice">Mains is different. Never put an ordinary capacitor across it. Those jobs need special safety types, marked X or Y.</p></section>
+<section class="card" id="codes"><div class="tag">Read the print</div><h2>What does 104 mean?</h2><p>Small ones have no room for units. The first two digits are the number. The third says how many zeros to add. The answer is in pF.</p>
+<label for="code">Type the three digits</label><input id="code" inputmode="numeric" maxlength="3" value="104"><output id="codeSays" role="status"></output>
+<p>1,000 pF is 1 nF. 1,000 nF is 1 µF.</p><p><b>The trap:</b> 220 is 22 pF, not 220 pF. The last 0 means “add no zeros”. 220 pF is printed 221.</p><p>A letter after it is how far out it may be: J is 5 %, K is 10 %, M is 20 %.</p></section></div>
+
+<section class="card" id="swap"><div class="tag">When you don’t have the right one</div><h2>What can I swap?</h2><div class="stages">
+<div><b>Higher voltage</b><p>Always fine.</p></div><div><b>Bigger value</b><p>Usually fine for steadying a supply. Not for timing or filters, because it changes the answer. Some supplies won’t start into a very big one.</p></div>
+<div><b>Two side by side</b><p>The values add up. Three 100 nF make 300 nF. The lowest voltage rating is the limit.</p></div><div><b>Two in a line</b><p>The value goes down. Two equal ones make half.</p></div></div>
+<p style="margin-top:16px"><b>Why you often see a big one and a small one together:</b> the big one holds plenty of charge but is slow. The small ceramic holds little but reacts at once. Together they cover both.</p></section>
+
+<section class="card" id="have"><div class="tag">From the parts list</div><h2>What the parts here can do</h2><table><thead><tr><th scope="col">Part</th><th scope="col">Good for</th></tr></thead><tbody><tr><th scope="row">Ceramic set, 10 pF to 220 nF</th><td>Chip power pins (100 nF), a button, crystals (22 pF), small filters</td></tr><tr><th scope="row">4700 µF 10 V electrolytic</th><td>Servos and motors on 5 V</td></tr><tr><th scope="row">The gap: 1 µF to 1000 µF</th><td>Radio modules, speakers and most supplies need one from here. A mixed box of 25 V electrolytics, 1 µF to 470 µF, would fill most of it.</td></tr></tbody></table></section>
+
+<section class="card" id="quiz"><div class="tag">Choose first, then open</div><h2>Which would you pick?</h2>
+<details><summary>An Arduino chip on a breadboard, 5 V. It resets at random.</summary><p>100 nF ceramic, as close to its power pins as you can get it. One for each pair of power pins.</p></details>
+<details><summary>Two servos on a 5 V supply with long wires.</summary><p>1000 µF or more, electrolytic, 10 V or higher, beside the servos. Stripe to 0 V.</p></details>
+<details><summary>A timer that has to be accurate.</summary><p>Film, or C0G ceramic if the value is small. Not electrolytic or X7R: their values wander too much.</p></details>
+<details><summary>You need 16 V, but only have a 10 V one.</summary><p>Don’t use it. Over its limit the insulation can break through. The other way round, a 16 V one in a 10 V job, is fine.</p></details></section>
+
+<section class="card" id="tests"><div class="tag" id="done"></div><h2>Check one on its own</h2><p>This finds the value of a 100 nF ceramic with an Uno and a scope. For the 4700 µF, use the <a href="sensors.html#capacitor">tests on its own page</a>.</p><div id="checks"></div>
+<pre tabindex="0" aria-label="Test code">void setup() { pinMode(8, OUTPUT); }
+void loop() {
+  digitalWrite(8, HIGH); delay(10);
+  digitalWrite(8, LOW);  delay(10);
+}</pre></section>
+
+<section class="card"><div class="tag">Use it for real</div><h2>Builds that need one</h2><p><a href="bench-builds.html#radar">Sweeping radar →</a> A big one, to steady a servo.</p><p><a href="tone-control.html">Tone control →</a> Small ones, to choose which notes get through.</p><p><a href="5-v-supply.html">5 V supply →</a> Both kinds, around a regulator.</p></section>
+</main>
+<script>
+(()=>{
+const get=id=>document.getElementById(id);
+// job: name, size to mark in farads, size in words, type, voltage, why, from the parts list
+const jobs=[
+['Steady a chip’s power pins',1e-7,'100 nF','Ceramic, X7R','At least twice the supply','A chip takes tiny, very fast sips of current. A ceramic right beside the pins can keep up. Use one for each chip.','Yes: 100 nF, in the ceramic set.'],
+['Steady a servo or motor',1e-3,'470 µF to 4700 µF','Electrolytic, stripe to 0 V','10 V or more on 5 V','Motors take big gulps when they start. You need a lot of charge, close to the motor.','Yes: the 4700 µF 10 V.'],
+['Steady a small radio module',1e-5,'10 µF, plus 100 nF beside it','Electrolytic and ceramic','10 V or more on 3.3 V','Radios take a short burst each time they send. The large one covers the burst, and the small one covers the fast edges.','Only the 100 nF. The 10 µF is missing.'],
+['Smooth a supply after a rectifier',2.2e-3,'About 1000 µF to 4700 µF','Electrolytic, stripe to 0 V','Well above the peak voltage','It has to hold the voltage up between the peaks. The more current you draw, the bigger it must be.','Maybe: the 4700 µF, but only if the peak stays under 10 V.'],
+['Pass sound to a speaker',2.2e-4,'220 µF for 8 Ω','Electrolytic, plus side towards the amplifier','Above the amplifier’s supply','It blocks the steady voltage and lets the sound through. A speaker’s resistance is low, so the size is large.','No: this is in the gap.'],
+['Pass sound to an amplifier input',2.2e-7,'About 220 nF for a 10 kΩ input','Film, or ceramic to try it out','Above the supply','The same job as the speaker, but the resistance is much higher, so a small one will do.','Yes: 220 nF ceramic, to try it out.'],
+['Set a time or a filter',1e-8,'Work it out: time = resistance × capacitance','Film or C0G ceramic','Above the supply','Here the value is the answer. If it drifts, so does your timing.','To try it out: the ceramic set. Expect the time to be out by 10 % or more.'],
+['Calm a bouncing button',1e-7,'100 nF with a 10 kΩ resistor','Ceramic, X7R','At least twice the supply','The contacts bounce for a few thousandths of a second. This slows the edge down. You can also fix it in code, for nothing.','Yes: 100 nF, in the ceramic set.'],
+['Run a crystal beside a chip',2.2e-11,'Often 22 pF, two of them','Ceramic, C0G','Any common rating','It sets the exact speed of the crystal. The crystal’s datasheet gives the value.','Yes: 22 pF, in the ceramic set.'],
+['Go beside a voltage regulator',1e-5,'What its datasheet says','What its datasheet says','Above the voltage on that side','Some regulators go unstable with the wrong size or type. This is one to look up every time.','Depends on the regulator.']];
+const types=[['Ceramic, C0G',1e-12,1e-8,0],['Ceramic, X7R',1e-10,1e-5,0],['Film',1e-9,1e-5,0],['Tantalum',1e-7,4.7e-4,1],['Electrolytic',1e-6,1e-2,1],['Supercapacitor',4.7e-2,100,1]];
+const X=f=>170+(Math.log10(f)+12)*39,job=get('job');
+job.innerHTML=jobs.map((j,i)=>`<option value="${i}">${j[0]}</option>`).join('');
+function pick(){
+ const [name,f,size,type,volts,why,have]=jobs[job.value];
+ get('answer').innerHTML=`<div class="stages picks"><div><small>Size</small><b>${size}</b></div><div><small>Type</small><b>${type}</b></div><div><small>Voltage rating</small><b>${volts}</b></div><div><small>In the parts list?</small><b>${have}</b></div></div><p style="margin-top:14px">${why}</p>`;
+ get('map').innerHTML=`<svg viewBox="0 0 760 290" style="min-width:560px" role="img" aria-label="Usual sizes of each type. ${name} is marked.">${[['1 pF',1e-12],['1 nF',1e-9],['1 µF',1e-6],['1000 µF',1e-3],['1 F',1]].map(([t,v])=>`<path d="M${X(v)} 20V240" stroke="#1b2735"/><text x="${X(v)}" y="262" text-anchor="middle">${t}</text>`).join('')}${types.map(([t,a,b,polar],i)=>`<text x="158" y="${45+i*36}" text-anchor="end">${t}</text><rect x="${X(a)}" y="${30+i*36}" width="${X(b)-X(a)}" height="20" rx="5" fill="${polar?'#e6a15c':'#49ace9'}"/>`).join('')}<path d="M${X(f)} 20V240" stroke="#ffd84d" stroke-width="3"/><text x="440" y="284" text-anchor="middle">Size</text></svg>`;
+}
+job.oninput=pick;pick();
+
+const sizes=[100,220,470,1000,2200,4700,10000];
+function size(){
+ const mA=+get('gulp').value,dip=+get('dip').value,need=Math.round(mA/dip),buy=sizes.find(c=>c>=need),y=v=>240-Math.min(v,2)*100;
+ get('gulpNow').textContent=mA+' mA';get('dipNow').textContent=dip.toFixed(1)+' V';
+ get('sums').innerHTML=[`The gulp is ${mA} mA, which is ${mA/1000} A.`,`Say it lasts 1 ms, which is 0.001 s.`,`Charge needed = ${mA/1000} × 0.001 = ${(mA/1e6).toFixed(5)} coulombs.`,`Size = charge ÷ dip = ${(mA/1e6).toFixed(5)} ÷ ${dip.toFixed(1)} = ${(need/1e6).toFixed(6)} F.`,`Times a million gives ${need} µF.`].map(s=>`<li>${s}</li>`).join('');
+ get('says').textContent=`You need at least ${need} µF. The next size you can buy is ${buy} µF.`;
+ get('sizes').innerHTML=`<svg viewBox="0 0 740 310" style="min-width:520px" role="img" aria-label="${buy} microfarads is the smallest size that keeps the dip within ${dip.toFixed(1)} volts.">${[0,.5,1,1.5,2].map(v=>`<path d="M70 ${y(v)}H720" stroke="#1b2735"/><text x="60" y="${y(v)+5}" text-anchor="end">${v}</text>`).join('')}${sizes.map((c,i)=>{const v=mA/c,x=90+i*90,over=v>2;return `<rect x="${x}" y="${y(v)}" width="58" height="${240-y(v)}" rx="4" fill="${c>=need?'#6fd6a4':'#5a6b7a'}"/><text x="${x+29}" y="${y(v)-7}" text-anchor="middle">${over?'over 2':v.toFixed(2)}</text><text x="${x+29}" y="262" text-anchor="middle">${c}</text>`}).join('')}<path d="M70 ${y(dip)}H720" stroke="#ffd84d" stroke-width="2" stroke-dasharray="7 6"/><text x="70" y="16">Dip after 1 ms, volts</text><text x="395" y="292" text-anchor="middle">Capacitor, µF</text></svg>`;
+}
+get('gulp').oninput=get('dip').oninput=size;size();
+
+const code=get('code');
+function decode(){
+ const v=code.value.trim();
+ if(!/^[1-9]\d[0-6]$/.test(v)){get('codeSays').textContent='Type three digits, such as 104. The last one is 0 to 6.';return}
+ const pF=+v.slice(0,2)*10**+v[2],n=v[2];
+ get('codeSays').textContent=`${v.slice(0,2)} then ${n} zero${n==='1'?'':'s'} = ${pF.toLocaleString('en-GB')} pF = `+(pF>=1e6?pF/1e6+' µF':pF>=1000?pF/1000+' nF':pF+' pF');
+}
+code.oninput=decode;decode();
+
+const KEY='ink.lesson.capacitors.v1',tests=[
+['Wire it','USB unplugged. Uno pin 8 to a 10 kΩ resistor. The resistor’s other end to one leg of the capacitor. The other leg to GND. Either way round is fine.'],
+['Add the scope','Probe on 10×, where the resistor meets the capacitor. Ground clip to GND only. Set 1 V/div, 1 ms/div, trigger on a rising edge at about 2.5 V.'],
+['Say what you expect','Time = resistance × capacitance = 10,000 × 0.0000001 = 0.001 s. So 1 ms after it starts to rise, it should be 63 % of the way up: about 3.2 V.'],
+['Measure it','Upload the code. The line should curve up, not jump. Find the time from the start of the rise to 3.2 V.'],
+['Work back to the value','Capacitance = time ÷ resistance. 1 ms ÷ 10 kΩ is 100 nF. Anything from 0.8 to 1.2 ms is normal for a 20 % part.']];
+let saved={};try{saved=JSON.parse(localStorage.getItem(KEY))||{}}catch{}
+get('checks').innerHTML=tests.map(([t,x],i)=>`<label class="check"><input type="checkbox" data-i="${i}" ${saved[i]?'checked':''}><span><b>${i+1} · ${t}</b>${x}</span></label>`).join('');
+const count=()=>get('done').textContent=`${tests.filter((_,i)=>saved[i]).length} / ${tests.length} steps done`;count();
+get('checks').onchange=e=>{saved[e.target.dataset.i]=e.target.checked;try{localStorage.setItem(KEY,JSON.stringify(saved))}catch{}count()};
+})();
+</script></body></html>

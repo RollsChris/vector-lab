@@ -4,6 +4,7 @@
  {"kind":"Lesson","name":"HC-SR04 distance sensor","words":"ultrasonic trig echo test on its own hcsr04","href":"sensors.html#hcsr04"},
  {"kind":"Lesson","name":"DHT11 temperature and humidity sensor","words":"one wire 40 bits test on its own dht","href":"sensors.html#dht11"},
  {"kind":"Lesson","name":"Electrolytic capacitor","words":"4700 uF stripe polarity which way round servo dip smoothing","href":"sensors.html#capacitor"},
+ {"kind":"Lesson","name":"Choosing a capacitor","words":"which capacitor type ceramic electrolytic film tantalum decoupling 100nF 104 code voltage rating","href":"choosing-capacitors.html"},
  {"kind":"Lesson","name":"How the maths grew","words":"history timeline ohm faraday transistor chips","href":"history.html"},
  {"kind":"Project","name":"Build a powered speaker","words":"audio amplifier","href":"projects.html"},
  {"kind":"Project","name":"Volume control","words":"potentiometer pot","href":"volume-control.html"},

@@ -86,7 +86,7 @@ function index(){
 function show(s){
  const key='ink.sensor.'+s.id+'.v1',w=worked[s.id],build='bench-builds.html#'+s.project;
  document.title=s.name+' · Electronics lab';
- main.innerHTML=`<nav><a href="#">← All parts</a><a href="${build}">Used in: ${esc(s.projectName)} →</a></nav><h1>${esc(s.name)}</h1><p>${esc(s.lead)}</p>
+ main.innerHTML=`<nav><a href="#">← All parts</a><a href="${build}">Used in: ${esc(s.projectName)} →</a></nav><h1>${esc(s.name)}</h1><p>${esc(s.lead)}</p>${s.lesson?`<p><a href="${s.lesson[0]}">${esc(s.lesson[1])} →</a></p>`:''}
 <section class="card"><div class="tag">What happens inside</div><h2>How it works</h2><div class="stages">${s.inside.map(([t,x],i)=>`<div><b>${i+1} · ${esc(t)}</b><p>${esc(x)}</p></div>`).join('')}</div>
 <a href="${s.picture}"><img src="${s.picture}" alt="${esc(s.alt)}"></a><small>Select the picture to see it full size</small></section>
 <div class="pair"><section class="card"><div class="tag">${esc(s.pinTag||'Nothing else attached')}</div><h2>${esc(s.pinTitle||'Wire it by itself')}</h2><table id="pins"><thead><tr>${(s.pinHead||['Sensor','Goes to','Job']).map(h=>`<th scope="col">${h}</th>`).join('')}</tr></thead><tbody>${rows(s.pins)}</tbody></table>${s.pinNote?`<div class="notice">${esc(s.pinNote)}</div>`:''}<div class="notice">${esc(s.wireNote||'Unplug USB before you move a wire. Check VCC and GND twice: swapped, they can kill the sensor.')}</div></section>
