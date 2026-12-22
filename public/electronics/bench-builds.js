@@ -99,7 +99,7 @@ goal:'Beep faster as something gets closer, the way a car does, and go solid whe
 why:'The sensor sends a burst of sound too high to hear and times the echo. Sound covers about 1 cm in 29 µs, and it has to go there and back, so every centimetre adds 58 µs. The buzzer wants more current than an Uno pin should give, so the pin only switches a transistor and the 5 V supply does the work.',
 needs:[{part:'uno-elegoo',qty:1},{part:'hcsr04',qty:1},{part:'buz-a',qty:1},{part:'pn2222',qty:1},{part:'res-box',qty:1,name:'1 kΩ resistor',value:true,note:'Anything from 470 Ω to 2.2 kΩ works.'},{part:'bb-elegoo',qty:1},{part:'jumpers',qty:10},{part:'usb',qty:1}],
 wires:[['Uno 5V','HC-SR04 VCC'],['Uno GND','HC-SR04 GND'],['Uno 9','HC-SR04 Trig'],['Uno 10','HC-SR04 Echo'],['Uno 6','Transistor base','1 kΩ'],['Uno GND','Transistor emitter'],['Uno 5V','Buzzer +'],['Transistor collector','Buzzer −']],
-caption:'Use the active buzzer, the one that came with a white sticker. It beeps by itself when it gets power.',
+picture:'wiring-parking.svg',caption:'Take the LCD shield off first: it uses pins 4 to 10, and this build needs 6, 9 and 10. Use the active buzzer, the one that came with a white sticker. It beeps by itself when it gets power.',
 scope:{
 picture:'scope-echo.svg',alt:'Trig gets a 10 microsecond pulse. Echo then goes high for 1160 microseconds. Divided by 58, that is 20 centimetres.',
 intro:'Echo sends one pulse for each measurement, and its width is the distance. Divide the width in µs by 58 to get centimetres.',

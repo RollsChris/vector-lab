@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 780" font-family="Segoe UI,Arial,sans-serif"><rect width="1200" height="780" fill="#05070d"/>
+<path d="M250 140H640" fill="none" stroke="#ff6b6b" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M560 140V50H1040V390" fill="none" stroke="#ff6b6b" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="560" cy="140" r="8" fill="#ff6b6b"/>
+<path d="M250 200H640" fill="none" stroke="#ffd84d" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M250 260H640" fill="none" stroke="#49ace9" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M250 320H640" fill="none" stroke="#b98a5e" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M250 550H560M690 550H990" fill="none" stroke="#6fd6a4" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M1040 470V508L992 535" fill="none" stroke="#c79bff" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M992 565L1040 592V670H250" fill="none" stroke="#b98a5e" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/>
+<rect x="40" y="90" width="210" height="620" rx="12" fill="#0d1826" stroke="#3a536b" stroke-width="3"/>
+<text x="125" y="390" font-size="34" fill="#eaf6ff" text-anchor="middle" font-weight="700">Uno</text>
+<text x="236" y="148" font-size="24" fill="#eaf6ff" text-anchor="end" font-weight="700">5V</text>
+<text x="236" y="208" font-size="24" fill="#eaf6ff" text-anchor="end" font-weight="700">9</text>
+<text x="236" y="268" font-size="24" fill="#eaf6ff" text-anchor="end" font-weight="700">10</text>
+<text x="236" y="328" font-size="24" fill="#eaf6ff" text-anchor="end" font-weight="700">GND</text>
+<text x="236" y="558" font-size="24" fill="#eaf6ff" text-anchor="end" font-weight="700">6</text>
+<text x="236" y="678" font-size="24" fill="#eaf6ff" text-anchor="end" font-weight="700">GND</text>
+<rect x="640" y="100" width="270" height="260" rx="12" fill="#0d1826" stroke="#3a536b" stroke-width="3"/>
+<text x="656" y="148" font-size="24" fill="#eaf6ff" text-anchor="start" font-weight="700">VCC</text>
+<text x="656" y="208" font-size="24" fill="#eaf6ff" text-anchor="start" font-weight="700">Trig</text>
+<text x="656" y="268" font-size="24" fill="#eaf6ff" text-anchor="start" font-weight="700">Echo</text>
+<text x="656" y="328" font-size="24" fill="#eaf6ff" text-anchor="start" font-weight="700">GND</text>
+<circle cx="820" cy="165" r="38" fill="#16283b" stroke="#9cb4c6" stroke-width="4"/>
+<circle cx="820" cy="255" r="38" fill="#16283b" stroke="#9cb4c6" stroke-width="4"/>
+<text x="820" y="335" font-size="22" fill="#9cb4c6" text-anchor="middle" font-weight="400">HC-SR04</text>
+<rect x="975" y="390" width="130" height="80" rx="12" fill="#0d1826" stroke="#3a536b" stroke-width="3"/>
+<text x="1040" y="424" font-size="24" fill="#eaf6ff" text-anchor="middle" font-weight="700">Buzzer</text>
+<text x="1040" y="453" font-size="17" fill="#9cb4c6" text-anchor="middle" font-weight="400">white sticker</text>
+<text x="1060" y="380" font-size="30" fill="#ff6b6b" text-anchor="start" font-weight="700">+</text>
+<text x="1060" y="500" font-size="30" fill="#eaf6ff" text-anchor="start" font-weight="700">−</text>
+<rect x="560" y="532" width="130" height="36" rx="6" fill="#d9b98a"/>
+<text x="625" y="558" font-size="23" fill="#05070d" text-anchor="middle" font-weight="700">1 kΩ</text>
+<text x="625" y="520" font-size="20" fill="#9cb4c6" text-anchor="middle" font-weight="400">Resistor</text>
+<circle cx="1012" cy="550" r="58" fill="none" stroke="#9cb4c6" stroke-width="3"/><path d="M990 518V582" stroke="#eaf6ff" stroke-width="8"/><path d="M1034 589L1012 587L1023 569Z" fill="#eaf6ff"/>
+<text x="930" y="538" font-size="22" fill="#eaf6ff" text-anchor="middle" font-weight="700">Base</text>
+<text x="1084" y="524" font-size="22" fill="#eaf6ff" text-anchor="start" font-weight="700">Collector</text>
+<text x="1084" y="592" font-size="22" fill="#eaf6ff" text-anchor="start" font-weight="700">Emitter</text>
+<text x="1084" y="558" font-size="19" fill="#9cb4c6" text-anchor="start" font-weight="400">PN2222</text>
+<text x="600" y="755" font-size="21" fill="#9cb4c6" text-anchor="middle" font-weight="400">Find the transistor’s legs with a meter first. This shows their names, not their order.</text>
+</svg>
