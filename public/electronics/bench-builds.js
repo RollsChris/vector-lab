@@ -107,6 +107,18 @@ intro:'The legs aren’t marked, and makers don’t all use the same order. The 
 check:'Do this with the transistor on its own, not in the breadboard.',
 steps:['Set the meter to diode test, the arrow hitting a line. Hold the transistor with its print facing you and its legs down.','Hold the red probe on the middle leg, leg 2. Touch the black probe to leg 1 and write the number down.','Keep red on leg 2. Touch black to leg 3 and write that down.','Both should be about 0.6 to 0.7. That makes leg 2 the base.','The outer leg with the higher number is the emitter. The other is the collector. The gap is small, often only a few thousandths, so read every digit.'],
 note:'Quicker, or if your meter has no diode test: use the transistor socket marked E B C E. Take the probes out of the meter and choose hFE NPN, on the dial or by using the NPN side of the socket. Push the legs into the first three holes, E B C, and read the number. Turn the transistor round and try again. The much higher number, often 100 to 300, is the right way round, and the holes then name the legs. With the probes: if either reading shows OL or nothing, leg 2 isn’t the base, or the probes are swapped. Stop and check before wiring. If the two numbers are the same, measure again with firmer contact.'},caption:'Take the LCD shield off first: it uses pins 4 to 10, and this build needs 6, 9 and 10. Use the active buzzer: its white sticker says “Remove seal after washing”, and the + on it marks the + leg. The transistor is small and black with one flat side and three legs, printed 2N2222A or PN2222. It beeps by itself when it gets power.',
+circuit:{
+intro:'Three separate jobs share one 5 V supply. The sensor takes its own current. Pin 6 pushes a small current into the transistor. That small current lets a much bigger one through the buzzer.',
+buzzer:30,
+loops:[
+['The sensor','5V → HC-SR04 → GND. About 15 mA while it works. Trig and Echo only carry a signal, 0 V or 5 V, and almost no current.'],
+['The small loop','Pin 6 → 1 kΩ → base → emitter → GND. This is the control. The base sits about 0.7 V above GND when it is on, so the resistor gets what is left.'],
+['The big loop','5V → buzzer → collector → emitter → GND. About 30 mA. The Uno’s pin never carries it: it comes straight from 5V.']],
+sums:['The pin gives 5 V. The base keeps about 0.7 V.','5 − 0.7 = 4.3 V left across the resistor.','Current = volts ÷ ohms = 4.3 ÷ 1000 = 0.0043 A, which is 4.3 mA.','Both loops leave through the emitter: 4.3 + 30 = 34.3 mA.'],
+why:'An Uno pin is happy up to about 20 mA and can be damaged above 40 mA. The buzzer can want about 30 mA, so the pin shouldn’t feed it directly. With the transistor, the pin only gives 4.3 mA.',
+measure:[['Pin 6','0 V','about 5 V'],['Base','0 V','about 0.7 V'],['Collector','about 5 V','about 0.2 V or less']],
+ask:'With the buzzer on, the collector reads about 0.2 V. How many volts does the buzzer get?',
+answer:'About 4.8 V. The top of the buzzer is at 5 V and the bottom is at 0.2 V, and 5 − 0.2 = 4.8. With the pin off, both ends are at about 5 V, so there is no difference to push any current, and it is silent.'},
 scope:{
 picture:'scope-echo.svg',alt:'Trig gets a 10 microsecond pulse. Echo then goes high for 1160 microseconds. Divided by 58, that is 20 centimetres.',
 intro:'Echo sends one pulse for each measurement, and its width is the distance. Divide the width in µs by 58 to get centimetres.',
