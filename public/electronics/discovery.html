@@ -101,6 +101,10 @@ article input[type=number]{background:#010107;border:1px solid #45637c;padding:8
 #explain{padding:10px 14px;background:#102238;border-left:2px solid var(--blue);margin:12px 0}
 #model th{overflow-wrap:anywhere}#model table{table-layout:fixed}
 #model td{overflow-wrap:anywhere}#model .tile{fill:#134365;stroke:#74ceff}
+#dash{display:grid;grid-template-columns:64px repeat(3,minmax(0,1fr));gap:14px;align-items:center;margin:14px 0}
+#dash #dial{margin:0;background:none}#dash b{display:block;font:22px/1.3 var(--mono);color:#e0f4ff;font-variant-numeric:tabular-nums;white-space:nowrap}
+#model #road{max-height:none;margin:12px 0}#runButtons{margin-bottom:14px}#model input[type=range]{width:100%}#model label[for=clock],#model label[for=rate]{color:#e8f4fc;font-weight:600}
+@media(max-width:540px){#dash{grid-template-columns:44px repeat(3,minmax(0,1fr));gap:8px}#dash b{font-size:16px}#dash small{font-size:11px}#model #road text{font-size:13px}}
 #model .guide{color:#a7bccc;font-size:14px}
 #model .row{gap:5px}#model .tools{margin-top:10px}
 #model .accent{fill:#89d4ff}#model .hint{border-top:1px solid var(--line);padding-top:14px;margin-top:16px}
@@ -285,8 +289,8 @@ const nodes=[
   'Check the wheel every 50 frames. Here it advances 2 m each time. Unequal gaps would tell us it was not rolling steadily. Use the frame count, not the speed of the animation.'
  ],
  axes:['Time / s','Distance / m'],x:[1,2,3,5],y:[2,4,6,10],
- guide:['Time since the start (s)','Look at how much farther it gets in that extra second. Compare that with the first second.','rate','From 2 to 3 seconds it moves from 4 to 6 metres. Repeat that one-second distance five times from zero.'],
- predict:'At the same steady speed, how many metres will it have travelled after 5 seconds?',
+ guide:['Time since the start (s)','Press Start and watch the clock and the front wheel. A marker drops at every second. Are the gaps between the markers equal?','rate','From 2 to 3 seconds it moves from 4 to 6 metres. Repeat that one-second distance five times from zero.'],
+ predict:'At a steady 2 metres each second, how many metres will it have travelled after 5 seconds?',
  steps:[
   'Share 4 metres equally between two seconds: 4 ÷ 2 = 2. For the longer journey, 6 ÷ 3 = 2 as well. Neither was faster on average.',
   'The name for distance per unit of time is speed. Here it stays at 2 metres per second, written 2 m/s. Five seconds give five lots of 2 metres, so the trolley reaches 10 m.',
@@ -305,8 +309,8 @@ const nodes=[
   'Use the same slope and the same trolley each time, released without a shove. Check the gain from one second to the next. If the gains are unequal, the slope or the rubbing is changing along the track.'
  ],
  axes:['Time / s','Speed / m/s'],x:[1,2,3,5],y:[3,6,9,15],
- guide:['Time since release (s)','Step from 1 to 2 to 3 seconds. The arrow shows the speed right now. How much speed is added in each second?','rate','Each second adds 3 m/s. It has 9 m/s at 3 seconds. Add two more seconds’ worth.'],
- predict:'If it keeps gaining speed at the same rate, how fast is it going after 5 seconds? Answer in m/s.',
+ guide:['Time since release (s)','Press Let go and watch the clock. A marker drops at every second. What happens to the gaps between them? Then change how much speed it gains and run it again.','rate','Each second adds 3 m/s. It has 9 m/s at 3 seconds. Add two more seconds’ worth.'],
+ predict:'Set the gain back to 3 m/s each second. If it keeps gaining at that rate, how fast is it going after 5 seconds? Answer in m/s.',
  steps:[
   'At 1 second it is doing 3 m/s. At 2 seconds, 6 m/s. At 3 seconds, 9 m/s. The speed itself is changing, so one speed cannot describe the run.',
   'Each second adds the same 3 m/s. After 5 seconds that is 5 × 3 = 15 m/s.',
@@ -1780,6 +1784,96 @@ function scene(id,x,y,start,step){
  case 'gain':return result(path('M118 14V86L196 50ZM22 35H118M196 50H270V101H244M198 101H80V67H118M80 101V111M80 135V144M68 144H92M73 149H87')+dot(80,101)+box(198,93,46,16)+box(72,111,16,24)+text(129,39,'+')+text(129,71,'−')+text(58,23,`In: ${x} mVpp`)+text(271,35,`Out: ${y} mVpp`)+text(218,84,'20 kΩ')+text(37,128,'10 kΩ')+text(215,137,`Sample: ${x} mVpp`),`Follow the dot to the − input. It receives ${y} ÷ 3 = ${x} mVpp, matching the + input. The short lines below 10 kΩ mark the reference. This shows signal changes only; power connections are omitted.`);
  }
 }
+const runs={
+ motion:{go:'Start',rate:'Steady speed (metres each second)',unit:'m/s',start:2,arrow:12,scale:[[12,1],[20,2]],speed:r=>r,distance:(r,t)=>r*t,
+  say:(r,t)=>`${fmt(r)} m in every second, so after ${t} s: ${t} × ${fmt(r)} = ${fmt(r*t)} m. Equal gaps between the markers mean a steady speed.`},
+ speedup:{go:'Let go',rate:'Speed gained each second (acceleration)',unit:'m/s²',start:3,arrow:3,scale:[[20,2],[50,5]],speed:(r,t)=>r*t,distance:(r,t)=>r*t*t/2,
+  say:(r,t)=>`Speed after ${t} s: ${t} × ${fmt(r)} = ${fmt(r*t)} m/s. Distance: it started at 0 and sped up evenly, so its average was half of ${fmt(r*t)}, which is ${fmt(r*t/2)} m/s. For ${t} s that covers ${fmt(r*t/2)} × ${t} = ${fmt(r*t*t/2)} m.`}
+};
+function runLab(n){
+ const run=runs[n.id];
+ return `<div class="tag">Try it · live model</div>
+ <p>${n.guide[1]}</p>
+ <div id="dash">
+  <svg id="dial" viewBox="0 0 64 64" aria-hidden="true"></svg>
+  <div><small>Clock</small><b id="runClock"></b></div>
+  <div><small>Speed now</small><b id="runSpeed"></b></div>
+  <div><small>Distance</small><b id="runDistance"></b></div>
+ </div>
+ <svg id="road" viewBox="0 0 360 126" role="img"></svg>
+ <div class="tools" id="runButtons"><button class="primary" id="runGo"></button><button id="runReset">↺ Back to 0</button></div>
+ <div class="row"><label for="clock">Move the clock yourself</label><output id="clockOut" for="clock"></output></div>
+ <input type="range" id="clock" min="0" step="0.1">
+ <div id="stops" role="group" aria-label="Jump to a time"></div>
+ <div class="row"><label for="rate">${run.rate}</label><output id="rateOut" for="rate"></output></div>
+ <input type="range" id="rate" min="0.5" max="4" step="0.5">
+ <p id="explain" role="status"></p>
+ <table id="runTable"><thead><tr><th>Clock / s</th><th>Speed / m/s</th><th>Distance / m</th><th>Covered in that second / m</th></tr></thead><tbody></tbody></table>`;
+}
+function setupRun(n,s){
+ const run=runs[n.id],clock=$('clock'),rate=$('rate');
+ let frame=0;
+ const end=()=>s.done?5:3;
+ function put(id,html){if($(id).innerHTML!==html)$(id).innerHTML=html}
+ function draw(t=clock.valueAsNumber){
+  const r=rate.valueAsNumber,whole=Math.floor(t+1e-9),speed=run.speed(r,t),distance=run.distance(r,t);
+  const [length,step]=run.scale[s.done?1:0],at=m=>40+250*m/length,x=at(distance);
+  $('runClock').textContent=$('clockOut').textContent=t.toFixed(1)+' s';
+  clock.setAttribute('aria-valuetext',t.toFixed(1)+' seconds');
+  $('runSpeed').textContent=(frame?speed.toFixed(1):fmt(speed))+' m/s';
+  $('runDistance').textContent=(frame?distance.toFixed(1):fmt(distance))+' m';
+  $('rateOut').textContent=`${fmt(r)} ${run.unit}`;
+  rate.setAttribute('aria-valuetext',`${fmt(r)} ${run.unit}`);
+  $('dial').innerHTML=`<circle cx="32" cy="32" r="29" class="device"/>`+[0,1,2,3,4].map(k=>`<path class="wire" d="M32 5v6" transform="rotate(${72*k} 32 32)"/>`).join('')+
+   `<path d="M32 34V10" stroke="#49ace9" stroke-width="3" stroke-linecap="round" transform="rotate(${72*t} 32 32)"/><circle class="dot" cx="32" cy="32" r="3"/>`;
+  let road=`<path class="wire" d="M8 78H352"/>`,shown=-99;
+  for(let m=0;m<=length;m+=step)road+=`<path d="M${at(m)} 78v6" stroke="#86adc8"/><text class="fine" text-anchor="middle" x="${at(m)}" y="97">${m}</text>`;
+  road+=`<text class="fine" text-anchor="middle" x="165" y="116">metres from the start</text>`;
+  for(let k=0;k<=whole;k++){
+   const mark=at(run.distance(r,k)),room=mark-shown>=17;
+   if(room)shown=mark;
+   road+=`<path d="M${mark} 78V${room?24:32}" stroke="#e9c349" stroke-dasharray="3 3"/>${room?`<text class="fine" text-anchor="middle" x="${mark}" y="18" style="fill:#e9c349;font-size:11px;letter-spacing:-.5px">${k}s</text>`:''}`;
+  }
+  road+=`<g transform="translate(${x} 0)"><rect class="tile" x="-27" y="46" width="33" height="19" rx="3"/><circle class="dot" cx="-20" cy="71" r="6"/><circle class="dot" cx="0" cy="71" r="6"/>`+
+   (speed?`<path d="M10 55h${run.arrow*speed}m-5 -4l5 4l-5 4" stroke="#49ace9" stroke-width="2" fill="none"/>`:'')+`</g>`;
+  $('road').innerHTML=road;
+  $('road').setAttribute('aria-label',`Trolley on a marked track, with a marker for each second passed`);
+  put('explain',whole?run.say(r,whole):`Clock at zero. The front wheel is on the 0 m mark. Press ${run.go}.`);
+  put('stops',Array.from({length:end()+1},(_,k)=>`<button type="button" data-t="${k}">${k} s</button>`).join(''));
+  for(const b of $('stops').children)b.setAttribute('aria-pressed',Math.abs(b.dataset.t-t)<.01);
+  const rows=Array.from({length:end()},(_,i)=>{
+   const k=i+1,far=run.distance(r,k);
+   return k>whole?'<tr><td>'+k+'</td><td>·</td><td>·</td><td>·</td></tr>':`<tr ${k===whole?'data-active':''}><td>${k}</td><td>${fmt(run.speed(r,k))}</td><td>${fmt(far)}</td><td>${fmt(far-run.distance(r,k-1))}</td></tr>`;
+  }).join('');
+  const body=$('runTable').tBodies[0];
+  if(body.dataset.rows!==rows){body.dataset.rows=rows;body.innerHTML=rows}
+  $('runGo').textContent=frame?'❚❚ Pause':t>0&&t<end()?'▶ Carry on':'▶ '+run.go;
+ }
+ function stop(){cancelAnimationFrame(frame);frame=0}
+ function go(t){stop();clock.value=t;s.clock=clock.valueAsNumber;save();draw()}
+ function play(){
+  const from=clock.valueAsNumber>=end()?0:clock.valueAsNumber,began=performance.now();
+  const tick=now=>{
+   if(!clock.isConnected)return;
+   const t=Math.min(end(),from+Math.max(0,now-began)/1000);
+   if(t>=end())return go(t);
+   clock.value=t;
+   frame=requestAnimationFrame(tick);
+   draw(t);
+  };
+  frame=requestAnimationFrame(tick);
+ }
+ $('runGo').onclick=()=>frame?go(clock.value):play();
+ $('runReset').onclick=()=>go(0);
+ $('stops').onclick=e=>{if(e.target.dataset.t)go(e.target.dataset.t)};
+ clock.oninput=()=>go(clock.value);
+ rate.oninput=()=>{s.rate=rate.valueAsNumber;save();draw()};
+ clock.max=end();
+ clock.value=s.clock??0;
+ rate.value=s.rate??run.start;
+ draw();
+ return()=>{clock.max=end();rate.value=s.rate=run.start;go(end())};
+}
 function trolleyLane(pair){
  const block=front=>`<rect class="block" x="-22" y="7" width="30" height="21" rx="3"/>
   <path class="wire" d="M-23 29H9"/><circle class="dot" cx="-15" cy="34" r="4"/><circle class="dot${front?' frontWheel':''}" r="4" cy="34"/>`;
@@ -1972,6 +2066,8 @@ function render(move){
  const last=n.x?n.x.length-1:0;
  const tiles=n.id==='scale';
  const force=n.id==='force';
+ const live=runs[n.id];
+ let finishRun;
  const sharing=n.id==='share';
  if(sharing&&!s.phase){s.phase='ready';s.row=0}
  if(force&&!s.threeBlocks){
@@ -2007,7 +2103,7 @@ function render(move){
  ${n.id==='twist'?'<details id="real"><summary>How you would set this up for real</summary>':''}<section id="method" aria-label="How to get a reading">
  <p><strong>One run · </strong>${n.method[0]}</p>
  <p><strong>${n.id==='sign'?'Count it':'Check the comparison'} · </strong>${n.method[1]}</p></section>${n.id==='twist'?'</details>':''}
- ${n.id==='static'?rulerLab:`<div class="lab" id="model"><div class="tag">Try it · illustrative model</div>
+ ${n.id==='static'?rulerLab:live?`<div class="lab" id="model">${runLab(n)}${prediction}</div>`:`<div class="lab" id="model"><div class="tag">Try it · illustrative model</div>
  <p>${watch}</p>
  <svg id="picture" viewBox="0 0 360 160" role="img"></svg>
  ${sharing?`<div id="pairActions">
@@ -2078,6 +2174,11 @@ function render(move){
  setupPrediction();
  if(force){
   setupForce(s);
+  if(move){article.focus({preventScroll:true});article.scrollIntoView()}
+  return;
+ }
+ if(live){
+  finishRun=setupRun(n,s);
   if(move){article.focus({preventScroll:true});article.scrollIntoView()}
   return;
  }
@@ -2164,6 +2265,7 @@ function render(move){
  function reveal(){
   s.done=true;
   if(force)save();
+  else if(live)finishRun();
   else{s.row=last;stops();draw()}
   map();
   $('answer').hidden=false;$('guessLabel').hidden=true;playGrow();
