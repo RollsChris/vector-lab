@@ -60,8 +60,8 @@ main output{display:block;color:#86d3ff;font:16px/1.7 var(--mono);margin:10px 0}
 main nav{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px;margin-top:24px}
 @media(max-width:760px){#builds,.pair{grid-template-columns:1fr}.pair{gap:0}#builds .drawing svg{height:auto}main{padding-top:22px}}
 #scope th{text-align:left;white-space:nowrap}#scope table{align-self:start}#fitting ol,#scope ol{margin:16px 0;padding-left:24px;line-height:1.6}#circuit svg{display:block;width:100%;max-width:560px;background:#05070d;border:1px solid #26384c;border-radius:12px;margin:10px 0}#circuit svg text{font-size:18px;fill:#eaf6ff}#circuit svg .soft{fill:#9cb4c6;font-size:16px}#circuit svg .dark{fill:#05070d;font-weight:700}#circuit svg .volt{fill:#ffd84d}#circuit svg .amp{fill:#49ace9}#circuit .volt{color:#ffd84d}#circuit .amp{color:#49ace9}
-#circuit .big,#circuit .small{fill:none;stroke:#3a4d60;stroke-width:4}#circuit.on .big{stroke:#49ace9;stroke-width:7;stroke-dasharray:14 8;animation:flow .8s linear infinite}#circuit.on .small{stroke:#49ace9;stroke-dasharray:6 8;animation:flow 1.1s linear infinite}@keyframes flow{to{stroke-dashoffset:-44}}@media(prefers-reduced-motion:reduce){#circuit path{animation:none!important}}
-#circuit h3{margin:22px 0 8px}#circuit ol{margin:8px 0;padding-left:24px;line-height:1.7}#circuit th{text-align:left}#circuit details{margin:20px 0 14px;padding:14px 16px;border:1px solid #26384c;border-radius:8px}#circuit summary{cursor:pointer}
+#circuit .big,#circuit .small{fill:none;stroke:#3a4d60;stroke-width:4}#circuit.on .big{stroke:#49ace9;stroke-width:7;stroke-dasharray:14 8;animation:flow .8s linear infinite}#circuit .sens{fill:none;stroke:#49ace9;stroke-width:5;stroke-dasharray:10 8;animation:flow .9s linear infinite}#circuit.on .small{stroke:#49ace9;stroke-dasharray:6 8;animation:flow 1.1s linear infinite}@keyframes flow{to{stroke-dashoffset:-44}}@media(prefers-reduced-motion:reduce){#circuit path{animation:none!important}}
+#circuit h3{margin:22px 0 8px}#circuit ol{margin:8px 0;padding-left:24px;line-height:1.7}#circuit th{text-align:left}@media(max-width:540px){#circuit .needs{font-size:13px}#circuit .needs :is(th,td){padding:8px 5px}}#circuit details{margin:20px 0 14px;padding:14px 16px;border:1px solid #26384c;border-radius:8px}#circuit summary{cursor:pointer}
 .loops{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;margin:18px 0}.loops>div{border-top:2px solid #49ace9;padding-top:10px}@media(max-width:760px){.loops{grid-template-columns:1fr}}
 #fitting li,#scope li{margin:0 0 12px;padding-left:4px}
 .wiring{display:block;width:100%;border:1px solid #26384c;border-radius:12px;margin:10px 0 14px}
@@ -88,33 +88,38 @@ function drawing(b){
 const ohms=[100,220,470,1000,2200,4700,10000];
 function circuit(c){
  return `<div class="module" id="circuit"><div class="tag">Understand it</div><h2>The voltages and currents</h2><p>${esc(c.intro)}</p>
-<div class="pair"><div><svg viewBox="0 0 520 430" role="img" aria-label="Pin 6 feeds the transistor’s base through a resistor. The buzzer sits between 5 V and the collector. The emitter goes to GND.">
-<path class="big" d="M360 40V92M360 152V212L322 236M322 264L360 288V390"/><path class="small" d="M70 250H130M220 250H318"/>
-<path d="M300 40H420M300 390H420" stroke="#9cb4c6" stroke-width="4"/><path d="M320 224V276" stroke="#eaf6ff" stroke-width="7"/><path d="M356 286L338 284L347 270Z" fill="#eaf6ff"/>
-<rect x="310" y="92" width="100" height="60" rx="8" fill="#0d1826" stroke="#6b8296" stroke-width="2"/><rect x="130" y="234" width="90" height="32" rx="5" fill="#d9b98a"/><circle cx="58" cy="250" r="10" fill="#0d1826" stroke="#9cb4c6" stroke-width="3"/>
-<text x="360" y="28" text-anchor="middle">5V</text><text x="360" y="418" text-anchor="middle">GND</text><text x="360" y="118" text-anchor="middle">Buzzer</text><text x="360" y="141" text-anchor="middle" class="soft" id="buzz"></text><text x="175" y="257" text-anchor="middle" class="dark" id="rName"></text>
-<text x="20" y="222">Pin 6</text><text x="20" y="290" class="volt" id="vPin"></text><text x="232" y="290" class="soft">Base</text><text x="232" y="314" class="volt" id="vBase"></text><text x="374" y="206" class="soft">Collector</text><text x="374" y="230" class="volt" id="vCollector"></text><text x="374" y="312" class="soft">Emitter</text>
-<text x="374" y="76" class="amp" id="iBuzzer"></text><text x="130" y="222" class="amp" id="iBase"></text><text x="374" y="362" class="amp" id="iEmitter"></text></svg>
+<div class="pair"><div><svg viewBox="0 0 600 450" role="img" aria-label="Two branches run from 5 V to GND. One goes through the buzzer and the transistor, which pin 6 switches through a resistor. The other goes through the HC-SR04 sensor.">
+<path class="sens" d="M510 60V130M510 270V400"/><path class="big" d="M300 60V110M300 170V222L262 246M262 274L300 298V400"/><path class="small" d="M46 260H78M168 260H258"/>
+<path d="M230 60H580M230 400H580" stroke="#9cb4c6" stroke-width="4"/><path d="M260 234V286" stroke="#eaf6ff" stroke-width="7"/><path d="M296 296L278 294L287 280Z" fill="#eaf6ff"/>
+<rect x="245" y="110" width="110" height="60" rx="8" fill="#0d1826" stroke="#6b8296" stroke-width="2"/><rect x="435" y="130" width="150" height="140" rx="8" fill="#0d1826" stroke="#6b8296" stroke-width="2"/><rect x="78" y="243" width="90" height="34" rx="5" fill="#d9b98a"/><circle cx="34" cy="260" r="10" fill="#0d1826" stroke="#9cb4c6" stroke-width="3"/>
+<text x="230" y="44">5V pin gives</text><text x="372" y="44" class="amp" id="iSupply"></text><text x="230" y="432">GND takes back</text><text x="394" y="432" class="amp" id="iGround"></text>
+<text x="300" y="137" text-anchor="middle">Buzzer</text><text x="300" y="160" text-anchor="middle" class="soft" id="buzz"></text><text x="123" y="267" text-anchor="middle" class="dark" id="rName"></text>
+<text x="510" y="160" text-anchor="middle">HC-SR04</text><text x="510" y="190" text-anchor="middle" class="volt">5 V</text><text x="510" y="222" text-anchor="middle" class="soft">Trig: pin 9</text><text x="510" y="248" text-anchor="middle" class="soft">Echo: pin 10</text>
+<text x="14" y="232">Pin 6</text><text x="14" y="302" class="volt" id="vPin"></text><text x="176" y="302" class="soft">Base</text><text x="176" y="326" class="volt" id="vBase"></text><text x="312" y="212" class="soft">Collector</text><text x="312" y="236" class="volt" id="vCollector"></text><text x="312" y="312" class="soft">Emitter</text>
+<text x="312" y="92" class="amp" id="iBuzzer"></text><text x="84" y="232" class="amp" id="iBase"></text><text x="312" y="364" class="amp" id="iEmitter"></text><text x="522" y="102" class="amp" id="iSensor"></text><text x="522" y="340" class="amp">${c.sensor} mA</text></svg>
 <small><span class="volt">Yellow is volts</span>, measured from GND. <span class="amp">Blue is current</span>.</small></div>
-<div><label class="check"><input id="pinHigh" type="checkbox"><span><b>Switch pin 6 on</b><br>The code does this for every beep.</span></label>
+<div><label class="check"><input id="sounding" type="checkbox" checked><span><b>Pin 6 on, buzzer sounding</b><br>Untick it to see the gap between beeps.</span></label><output id="state" role="status"></output>
 <label for="baseR" style="display:block;margin-top:16px">Base resistor · <b id="rValue"></b></label><input type="range" id="baseR" min="0" max="6" step="1" value="3"><output id="verdict" role="status"></output>
 <h3>The sum, with 1 kΩ</h3><ol>${c.sums.map(s=>`<li>${esc(s)}</li>`).join('')}</ol></div></div>
 <div class="loops">${c.loops.map(([t,x])=>`<div><b>${esc(t)}</b><p>${esc(x)}</p></div>`).join('')}</div>
+<h3>What each part needs</h3><table class="needs"><thead><tr><th scope="col">Part</th><th scope="col">Voltage</th><th scope="col">Current</th><th scope="col">When</th></tr></thead><tbody>${c.needs.map(([p,...x])=>`<tr><th scope="row">${esc(p)}</th>${x.map(v=>`<td>${esc(v)}</td>`).join('')}</tr>`).join('')}</tbody></table><p>${esc(c.total)}</p>
 <h3>Why the transistor?</h3><p>${esc(c.why)}</p>
 <h3>Check it with a meter</h3><p>Once the buzzer is wired, set the meter to 20 V DC and hold the black probe on GND. Hold a book within 10 cm for a steady tone.</p>
 <table><thead><tr><th scope="col">Red probe on</th><th scope="col">Silent</th><th scope="col">Sounding</th></tr></thead><tbody>${c.measure.map(([p,a,z])=>`<tr><th scope="row">${esc(p)}</th><td>${esc(a)}</td><td>${esc(z)}</td></tr>`).join('')}</tbody></table>
 <details><summary><b>Work this out first:</b> ${esc(c.ask)}</summary><p>${esc(c.answer)}</p></details>
-<small>Worked-out values. The sensor’s 15 mA and the buzzer’s 30 mA are typical figures, not measured on these parts.</small></div>`;
+<small>Worked-out values. The sensor’s 15 mA, the buzzer’s 30 mA and the Uno’s 50 mA are typical figures, not measured on these parts.</small></div>`;
 }
 function flow(c){
- const get=id=>document.getElementById(id),on=get('pinHigh').checked,r=ohms[get('baseR').value],base=on?4300/r:0,ma=x=>+x.toFixed(1)+' mA',name=r<1000?r+' Ω':r/1000+' kΩ';
+ const get=id=>document.getElementById(id),on=get('sounding').checked,r=ohms[get('baseR').value],base=on?4300/r:0,ma=x=>+x.toFixed(1)+' mA',name=r<1000?r+' Ω':r/1000+' kΩ';
  // Rule of thumb for a solid switch: base current at least a tenth of the load.
  const need=c.buzzer/10,would=4300/r,firm=would>=need,weak=would<need/2;
  const set=(id,t)=>get(id).textContent=t;
  get('circuit').classList.toggle('on',on);
- set('rName',name);set('rValue',name);set('vPin',on?'5 V':'0 V');set('vBase',on?'about 0.7 V':'0 V');set('buzz',on?weak?'may be faint':'sounding':'silent');
- set('vCollector',!on?'about 5 V':weak?'not sure':'about 0.2 V');set('iBase',ma(base));
- set('iBuzzer',!on?'0 mA':weak?'maybe under '+c.buzzer+' mA':'about '+c.buzzer+' mA');set('iEmitter',!on?'0 mA':weak?'not sure':ma(c.buzzer+base));
+ set('rName',name);set('rValue',name);set('vPin',on?'5 V':'0 V');set('vBase',on?'0.7 V':'0 V');set('buzz',on?weak?'may be faint':'sounding':'silent');
+ set('vCollector',!on?'5 V':weak?'not sure':'0.2 V');set('iBase',ma(base));
+ set('iBuzzer',!on?'0 mA':weak?'under '+c.buzzer+' mA':c.buzzer+' mA');set('iEmitter',!on?'0 mA':weak?'not sure':ma(c.buzzer+base));
+ set('iSensor',ma(c.sensor));set('iSupply',!on?ma(c.sensor):weak?'not sure':ma(c.sensor+c.buzzer));set('iGround',!on?ma(c.sensor):weak?'not sure':ma(c.sensor+c.buzzer+base));
+ set('state',on?'Everything is running.':`Between beeps, the buzzer’s side rests at 0 mA. The sensor still takes ${c.sensor} mA.`);
  set('verdict',`4.3 V ÷ ${name} = ${ma(would)}. `+(would>20?'Too much for the pin. Use a bigger resistor.':would>15?'It works, but it is close to the pin’s 20 mA limit. Go bigger.':firm?'Good: plenty to switch the buzzer fully on, and easy for the pin.':weak?'Too little to rely on. The transistor may only be partly on.':'Usually works, with less to spare.'));
 }
 function index(){

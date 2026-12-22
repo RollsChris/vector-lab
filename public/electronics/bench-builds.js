@@ -109,12 +109,14 @@ steps:['Set the meter to diode test, the arrow hitting a line. Hold the transist
 note:'Quicker, or if your meter has no diode test: use the transistor socket marked E B C E. Take the probes out of the meter and choose hFE NPN, on the dial or by using the NPN side of the socket. Push the legs into the first three holes, E B C, and read the number. Turn the transistor round and try again. The much higher number, often 100 to 300, is the right way round, and the holes then name the legs. With the probes: if either reading shows OL or nothing, leg 2 isn’t the base, or the probes are swapped. Stop and check before wiring. If the two numbers are the same, measure again with firmer contact.'},caption:'Take the LCD shield off first: it uses pins 4 to 10, and this build needs 6, 9 and 10. Use the active buzzer: its white sticker says “Remove seal after washing”, and the + on it marks the + leg. The transistor is small and black with one flat side and three legs, printed 2N2222A or PN2222. It beeps by itself when it gets power.',
 circuit:{
 intro:'Three separate jobs share one 5 V supply. The sensor takes its own current. Pin 6 pushes a small current into the transistor. That small current lets a much bigger one through the buzzer.',
-buzzer:30,
+buzzer:30,sensor:15,
+needs:[['HC-SR04 sensor','5 V','about 15 mA','All the time it is powered'],['Buzzer','5 V','about 30 mA','Only while it sounds'],['Transistor base','0.7 V','4.3 mA','Only while pin 6 is on'],['Trig, from pin 9','5 V pulse','almost none','10 µs, to ask for a reading'],['Echo, to pin 10','5 V pulse','almost none','Its width is the distance'],['The Uno itself','5 V','about 50 mA','All the time']],
+total:'Together that is about 100 mA. A USB port can normally give 500 mA, so there is plenty to spare.',
 loops:[
-['The sensor','5V → HC-SR04 → GND. About 15 mA while it works. Trig and Echo only carry a signal, 0 V or 5 V, and almost no current.'],
+['The sensor','5V → HC-SR04 → GND. About 15 mA, whether the buzzer is on or not. Trig and Echo only carry a signal, 0 V or 5 V, and almost no current.'],
 ['The small loop','Pin 6 → 1 kΩ → base → emitter → GND. This is the control. The base sits about 0.7 V above GND when it is on, so the resistor gets what is left.'],
 ['The big loop','5V → buzzer → collector → emitter → GND. About 30 mA. The Uno’s pin never carries it: it comes straight from 5V.']],
-sums:['The pin gives 5 V. The base keeps about 0.7 V.','5 − 0.7 = 4.3 V left across the resistor.','Current = volts ÷ ohms = 4.3 ÷ 1000 = 0.0043 A, which is 4.3 mA.','Both loops leave through the emitter: 4.3 + 30 = 34.3 mA.'],
+sums:['The pin gives 5 V. The base keeps about 0.7 V.','5 − 0.7 = 4.3 V left across the resistor.','Current = volts ÷ ohms = 4.3 ÷ 1000 = 0.0043 A, which is 4.3 mA.','Both loops leave through the emitter: 4.3 + 30 = 34.3 mA.','Add the sensor: 34.3 + 15 = 49.3 mA goes back to GND.'],
 why:'An Uno pin is happy up to about 20 mA and can be damaged above 40 mA. The buzzer can want about 30 mA, so the pin shouldn’t feed it directly. With the transistor, the pin only gives 4.3 mA.',
 measure:[['Pin 6','0 V','about 5 V'],['Base','0 V','about 0.7 V'],['Collector','about 5 V','about 0.2 V or less']],
 ask:'With the buzzer on, the collector reads about 0.2 V. How many volts does the buzzer get?',

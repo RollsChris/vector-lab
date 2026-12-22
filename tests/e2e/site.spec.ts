@@ -122,21 +122,26 @@ for (const [build, steps] of [["weather", 8], ["parking", 6]] as const) test(`th
   await expect.poll(() => page.locator("#scope img").evaluate((img: HTMLImageElement) => img.naturalWidth)).toBeGreaterThan(0);
 });
 
-test("the parking sensor shows the voltages and currents with the pin on and off", async ({ page }) => {
+test("the parking sensor shows the voltages and currents, sensor included", async ({ page }) => {
   await page.goto("/electronics/bench-builds.html#parking");
   const circuit = page.locator("#circuit");
-  await expect(circuit.locator("#iBase")).toHaveText("0 mA");
-  await expect(circuit.locator("#vCollector")).toHaveText("about 5 V");
-  await circuit.locator("#pinHigh").check();
+  // Opens with the buzzer sounding, so the numbers are not all zero.
   await expect(circuit.locator("#iBase")).toHaveText("4.3 mA");
-  await expect(circuit.locator("#iEmitter")).toHaveText("34.3 mA");
-  await expect(circuit.locator("#vCollector")).toHaveText("about 0.2 V");
+  await expect(circuit.locator("#iSensor")).toHaveText("15 mA");
+  await expect(circuit.locator("#iSupply")).toHaveText("45 mA");
+  await expect(circuit.locator("#iGround")).toHaveText("49.3 mA");
+  await expect(circuit.locator("#vCollector")).toHaveText("0.2 V");
   await circuit.locator("#baseR").fill("0");
   await expect(circuit.locator("#verdict")).toContainText("Too much for the pin");
   await circuit.locator("#baseR").fill("1");
   await expect(circuit.locator("#verdict")).toContainText("close to the pin");
+  await circuit.locator("#sounding").uncheck();
+  await expect(circuit.locator("#iBase")).toHaveText("0 mA");
+  await expect(circuit.locator("#iSensor")).toHaveText("15 mA");
+  await expect(circuit.locator("#iSupply")).toHaveText("15 mA");
+  await expect(circuit.locator("#state")).toContainText("sensor still takes 15 mA");
   await page.reload();
-  await expect(circuit.locator("#pinHigh")).toBeChecked();
+  await expect(circuit.locator("#sounding")).not.toBeChecked();
 });
 
 test("the parts list searches, filters and links to the builds that use a part", async ({ page }) => {
