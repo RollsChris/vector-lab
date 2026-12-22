@@ -154,7 +154,7 @@ ${b.fitting?`<div class="module" id="fitting"><div class="tag">Before you wire a
 <div class="module"><div class="row" style="margin:0"><h2>The code</h2><button id="copy">Copy</button></div><pre tabindex="0" aria-label="Code"></pre></div>
 <div class="pair"><div class="module"><h2>What you should see</h2><p>${esc(b.test)}</p></div><div class="module"><h2>If it looks wrong</h2><p>${esc(b.fault)}</p></div></div>
 ${b.circuit?circuit(b.circuit):''}
-${b.scope?`<div class="module" id="scope"><div class="tag">Go further</div><h2>See it on an oscilloscope</h2><p>${esc(b.scope.intro)}</p>
+${b.scope?`<div class="module" id="scope"><div class="tag">Go further</div><h2>${esc(b.scope.title||'See it on an oscilloscope')}</h2><p>${esc(b.scope.intro)}</p>
 <a href="${b.scope.picture}" title="Open full size"><img class="wiring" src="${b.scope.picture}" alt="${esc(b.scope.alt)}"></a>
 <div class="notice">${esc(b.scope.warning)} <a href="safe-oscilloscope-use.html#lab-1">Scope setup →</a></div>
 <div class="pair"><ol>${b.scope.steps.map(s=>`<li>${esc(s)}</li>`).join('')}</ol><table><tbody>${b.scope.settings.map(([k,v])=>`<tr><th scope="row">${esc(k)}</th><td>${esc(v)}</td></tr>`).join('')}</tbody></table></div></div>`:''}

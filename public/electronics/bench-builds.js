@@ -114,7 +114,7 @@ needs:[['HC-SR04 sensor','5 V','about 15 mA','All the time it is powered'],['Buz
 total:'Together that is about 100 mA. A USB port can normally give 500 mA, so there is plenty to spare.',
 loops:[
 ['The sensor','5V → HC-SR04 → GND. About 15 mA, whether the buzzer is on or not.'],
-['The signal wires','Pin 9 → Trig, and Echo → pin 10. They do carry current, but a tiny one. An input only looks at the voltage: pin 10 takes under 1 µA, thousands of times less than the buzzer.'],
+['The signal wires','Pin 9 → Trig, and Echo → pin 10. They do carry current, but a tiny one. An input only looks at the voltage: pin 10 takes under 1 µA, thousands of times less than the buzzer. You can watch both on the scope, further down.'],
 ['The small loop','Pin 6 → 1 kΩ → base → emitter → GND. This is the control. The base sits about 0.7 V above GND when it is on, so the resistor gets what is left.'],
 ['The big loop','5V → buzzer → collector → emitter → GND. About 30 mA. The Uno’s pin never carries it: it comes straight from 5V.']],
 sums:['The pin gives 5 V. The base keeps about 0.7 V.','5 − 0.7 = 4.3 V left across the resistor.','Current = volts ÷ ohms = 4.3 ÷ 1000 = 0.0043 A, which is 4.3 mA.','Both loops leave through the emitter: 4.3 + 30 = 34.3 mA.','Add the sensor: 34.3 + 15 = 49.3 mA goes back to GND.'],
@@ -123,11 +123,12 @@ measure:[['Pin 6','0 V','about 5 V'],['Base','0 V','about 0.7 V'],['Collector','
 ask:'With the buzzer on, the collector reads about 0.2 V. How many volts does the buzzer get?',
 answer:'About 4.8 V. The top of the buzzer is at 5 V and the bottom is at 0.2 V, and 5 − 0.2 = 4.8. With the pin off, both ends are at about 5 V, so there is no difference to push any current, and it is silent.'},
 scope:{
-picture:'scope-echo.svg',alt:'Trig gets a 10 microsecond pulse. Echo then goes high for 1160 microseconds. Divided by 58, that is 20 centimetres.',
-intro:'Echo sends one pulse for each measurement, and its width is the distance. Divide the width in µs by 58 to get centimetres.',
-warning:'The scope’s ground clip is joined to mains earth. Clip it to GND only. On 5V it would short the supply.',
-settings:[['Probe','10×, on the probe and in the scope'],['Vertical','2 V/div, DC coupling, zero line in the middle'],['Timebase','500 µs/div'],['Trigger','Rising edge, about 2.5 V, Normal'],['Trigger position','Near the left of the screen']],
-steps:['Unplug the USB. Put a spare jumper in the same breadboard row as Echo and hook the probe to its free end.','Put another spare jumper in a GND row and clip the probe’s ground to it. Keep the two loose ends apart.','Plug the USB back in and hold a book flat, 20 cm from the sensor.','Set the scope as in the table. You should see one wide pulse.','Press Cursors, choose the time cursors, and put one on each edge of the pulse. At 20 cm expect about 1160 µs.','Move the book to 10 cm. The pulse should halve, to about 580 µs.']},
+title:'Watch Trig and Echo on the scope',
+picture:'scope-echo.svg',alt:'Trig gets a 10 microsecond pulse. About half a millisecond later, Echo goes high for 1160 microseconds. Divided by 58, that is 20 centimetres.',
+intro:'The sensor works by itself, so you can do this before the buzzer is wired. Trig is the Uno asking for a reading. Echo is the sensor’s answer, and its width is the distance: divide the width in µs by 58 to get centimetres.',
+warning:'The scope’s ground clips are joined to mains earth, and to each other. Clip them to GND only. On 5V they would short the supply.',
+settings:[['Probes','10×, on both probes and both channels'],['Channel 1, Trig','2 V/div, DC, zero line one square above the middle'],['Channel 2, Echo','2 V/div, DC, zero line three squares below the middle'],['Trigger','Channel 1, rising edge, about 2.5 V, Normal'],['Trigger position','One square from the left'],['Timebase for Trig','5 µs/div'],['Timebase for both','500 µs/div']],
+steps:['Unplug the USB. Leave the four sensor wires as they are.','Put a spare jumper in the same breadboard row as Trig. Hook the channel 1 probe to its free end.','Do the same for Echo with the channel 2 probe. Only got one probe? Do Trig first, then move it to Echo and trigger on that.','Put a spare jumper in a GND row for each ground clip. Keep all the loose ends apart.','Plug the USB back in and hold a book flat, 20 cm from the sensor.','Look at Trig first, at 5 µs/div. Expect one pulse of about 5 V, 10 to 15 µs wide.','Go to 500 µs/div. Trig shrinks to a thin spike. About half a millisecond later, Echo goes high. In that gap the sensor is sending out its sound.','Press Cursors, choose the time cursors, and put one on each edge of the Echo pulse. At 20 cm expect about 1160 µs.','Move the book to 10 cm. Echo should halve, to about 580 µs. Trig stays the same: the question never changes, only the answer.']},
 steps:[
 ['Find the transistor’s legs','Meter on diode test. The base is the leg that reads about 0.6 to 0.7 V to both of the others with the red probe on it. The emitter side reads very slightly higher than the collector side. Check that against the maker’s datasheet.'],
 ['Wire the sensor','USB unplugged. VCC to 5V, GND to GND, Trig to 9, Echo to 10. Face the two round eyes away from the breadboard.'],
@@ -166,7 +167,7 @@ void loop() {
     delay(100);
   }
 }`,
-test:'At 20 cm the echo pulse is about 1.16 ms. You can measure it yourself in “See it on an oscilloscope” below.',
+test:'At 20 cm the echo pulse is about 1.16 ms. You can measure it yourself in “Watch Trig and Echo on the scope” below.',
 fault:'Always 999: Trig and Echo are swapped, or there is no 5 V. Jumpy numbers: soft or angled things such as curtains scatter the sound, so test with something flat. Silent buzzer: swap its two legs, then recheck the transistor.',
 vary:['Distance · cm',5,200,5,50,x=>`Echo lasts ${(x*58/1000).toFixed(2)} ms · ${x<10?'solid tone':x<100?`${(x*6)} ms between beeps`:'silent'}`]
 },

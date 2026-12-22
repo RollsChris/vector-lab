@@ -8,4 +8,5 @@
 <text x="540" y="235" font-size="26" fill="#eaf6ff" text-anchor="middle" font-weight="700">1160 µs</text>
 <text x="540" y="264" font-size="20" fill="#d6eefe" text-anchor="middle" font-weight="400">÷ 58 = 20 cm</text>
 <text x="480" y="322" font-size="18" fill="#9cb4c6" text-anchor="middle" font-weight="400">The echo pulse gets wider as the book moves away. Not to scale.</text>
+<path d="M210 158H330M210 150V166M330 150V166" fill="none" stroke="#6fd6a4" stroke-width="2"/><text x="345" y="164" font-size="17" fill="#6fd6a4" text-anchor="start">about 0.5 ms: the sound goes out</text>
 </svg>
