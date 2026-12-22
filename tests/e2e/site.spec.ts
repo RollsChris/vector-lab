@@ -150,6 +150,7 @@ test("the radar explains its capacitor and links to a page about it", async ({ p
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto("/electronics/bench-builds.html#radar");
   await expect(page.locator("#fitting")).toContainText("Striped side to the supply’s 0 V");
+  await expect(page.locator("#fitting")).toContainText("looked no different by eye");
   await page.locator("#fitting").getByRole("link", { name: /only works one way round/ }).click();
   await expect(page.locator("h1")).toHaveText("Electrolytic capacitor");
   await expect(page.locator("#tests .check")).toHaveCount(5);
