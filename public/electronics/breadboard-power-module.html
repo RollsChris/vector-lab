@@ -1,0 +1,623 @@
+<!doctype html>
+<html lang="en-GB"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Breadboard power module · Electronics lab</title>
+<style>
+:root{color-scheme:dark;--bg:#010107;--panel:#12141d;--fg:#becfda;--dim:#8fa6b7;--blue:#49ace9;--line:#25303d;--mono:"JetBrains Mono",Consolas,monospace}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.62 Inter,"Segoe UI",sans-serif}
+button,input,textarea,select{font:inherit;color:inherit;accent-color:var(--blue)}button,select{background:#101722;border:1px solid #304154;border-radius:6px;cursor:pointer;padding:7px 12px;font-size:13px}
+button:hover,button[aria-pressed=true],button.active{color:#bde8ff;background:#10293d;border-color:var(--blue)}button:disabled{opacity:.35;cursor:default}button:focus-visible,summary:focus-visible{outline:2px solid var(--blue)}a,summary{color:var(--blue)}summary{cursor:pointer}
+h1,h2,h3,p{margin:0}h1,h2,h3,.brand{font-family:"Space Grotesk","Segoe UI",sans-serif;color:#e8f4fc;line-height:1.18;font-weight:600;letter-spacing:-.035em}
+h1{font-size:clamp(29px,3.1vw,46px);margin:8px 0 10px}h2{font-size:24px;margin-bottom:15px}h3{font-size:18px}
+.tag,small,.num,output,.read,.tiny{font:12px/1.5 var(--mono);font-variant-numeric:tabular-nums}
+.tag{letter-spacing:.13em;text-transform:uppercase;font-size:11px;color:var(--blue)}small,.tiny{color:var(--dim)}.row,header,.tools,.foot{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.row,header,.foot{justify-content:space-between}
+header{min-height:66px;padding:12px 3%;border-bottom:1px solid var(--line);background:#080b12}.brand{font-size:20px;display:flex;align-items:center;gap:13px}.brand svg{width:41px}.brand span{color:var(--blue)}
+.wrap{display:grid;grid-template-columns:225px minmax(0,1fr);max-width:1600px;margin:auto}aside{border-right:1px solid var(--line);padding:26px 14px;position:sticky;top:0;align-self:start;max-height:100vh;overflow:auto}
+progress{display:block;width:100%;height:5px;border:0;margin:10px 0 22px}progress::-webkit-progress-bar{background:var(--line)}progress::-webkit-progress-value{background:var(--blue)}
+nav button{display:flex;text-align:left;gap:10px;align-items:baseline;width:100%;padding:8px;background:none;border-color:transparent;line-height:1.4}nav .tag{margin:17px 7px 6px;color:var(--dim)}.num{color:var(--blue)}
+main{padding:30px clamp(16px,3vw,50px) 60px;min-width:0}.lead{max-width:76ch;font-size:16px;margin-bottom:22px}
+.deck{display:grid;grid-template-columns:minmax(0,1fr) 265px;border:1px solid var(--line);border-radius:12px;overflow:hidden;background:#080d16}
+.stage{min-width:0}.toolbar,.transport,.pane,.scopehead{padding:14px 18px}.toolbar,.scopehead{border-bottom:1px solid var(--line)}.transport{border-top:1px solid var(--line);flex-wrap:nowrap}.transport input{flex:1;min-width:50px}
+#board{background:radial-gradient(#233144 0.8px,transparent 1px) center/18px 18px,#080d16}svg{display:block;width:100%}#board svg{max-height:370px}
+.wire{fill:none;stroke:#85b5d2;stroke-width:2;stroke-linejoin:round;stroke-linecap:round}.device{fill:#101b28;stroke:#c2dceb;stroke-width:2}.dot{fill:#6dc7ff}.charge{stroke:#8ed8ff;stroke-width:5;stroke-linecap:round;fill:none}
+svg text{font:14px var(--mono);fill:var(--fg)}svg .accent{fill:#78caff;font-weight:bold}svg .light{fill:#edf7ff}svg .fine{font-size:12px;fill:#94acbe}
+.pane{background:var(--panel);border-left:1px solid var(--line)}.pane label{display:block;margin:14px 0;font-size:13px}.pane output{color:#a3daff}.pane input{width:100%;margin:7px 0 0}.pane button{width:100%;margin-top:6px}
+#meters{border-top:1px solid #2c3847;margin-top:16px;padding-top:8px}.read{display:flex;justify-content:space-between;align-items:center;gap:5px;padding:6px 0;color:var(--dim)}.read b{color:#e0f4ff;font-size:16px;font-weight:500}
+#insight{margin:14px 0 4px;font-size:14px;line-height:1.55}.scopehead{border-top:1px solid var(--line);padding:10px 18px}.scopehead small{font-size:11px}#trace{background:#060b12}#trace svg{max-height:208px}
+.stripe{border-left:2px solid var(--blue);margin:20px 0 28px;padding:3px 16px;color:var(--dim);font-size:14px}.stripe b,strong{color:#deeffa}
+.grid{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:26px;align-items:start}.card,dialog{background:#0c1019;border:1px solid var(--line);border-radius:10px;padding:22px}.card+.card{margin-top:16px}
+article p,dialog p,.card p{margin:10px 0}article ol,dialog ol{padding-left:24px}li{padding-left:5px;margin:9px 0}li::marker{color:var(--blue)}article{max-width:78ch}
+.reveal{border:1px solid #254158;padding:13px 16px;border-radius:7px;margin:20px 0}.reveal summary:before{content:"Show reasoning · "}.reveal[open] summary:before{content:"Hide · "}
+textarea{background:var(--bg);border:1px solid #324456;border-radius:6px;width:100%;padding:12px;resize:vertical;margin:10px 0;font-size:14px;min-height:112px}
+.foot{margin-top:28px;padding-top:20px;border-top:1px solid var(--line)}.primary{background:var(--blue);color:#010107;border-color:var(--blue);font-weight:600}
+dialog{max-width:min(750px,95vw);color:var(--fg);max-height:90vh}dialog::backdrop{background:#010107db}table{border-collapse:collapse;width:100%}th,td{border-bottom:1px solid var(--line);padding:8px;text-align:left;vertical-align:top}
+#jump{display:none}#warning{color:#e9c349}.check button{margin:6px 4px 0 0}.check p{font-size:14px}.lens{margin-bottom:24px;border-bottom:1px solid var(--line);padding-bottom:14px}.lens summary{font-size:15px}.lens p{max-width:82ch;margin:10px 0}
+@media(max-width:1180px){.wrap{grid-template-columns:1fr}aside{display:none}#jump{display:block;max-width:100%}}
+@media(max-width:880px){.deck,.grid{grid-template-columns:1fr}.pane{border:0;border-top:1px solid var(--line)}#controls,#meters{display:grid;grid-template-columns:1fr 1fr;column-gap:20px}.pane label{margin:6px 0}.pane button{align-self:center}.read{flex-wrap:wrap}.read b{font-size:14px}main{padding-top:20px}}
+@media(max-width:540px){header{padding:13px 16px}header .tools{width:100%}header button{padding:6px 9px}#jump{width:100%}.toolbar,.transport,.pane,.scopehead{padding:10px}.toolbar button,.transport button{font-size:12px;padding:6px 8px}.transport{gap:6px}.transport .tiny{font-size:10px}.card{padding:16px}#board{overflow-x:auto}#board svg{min-width:500px}#trace svg{min-height:124px}.tag{font-size:10px}#meters{column-gap:10px}.read{display:grid}.lead{font-size:15px}}
+@media print{body,article,.card{color:#111;background:white}header,aside,.deck,.foot,.tools,.check,button{display:none}.grid,.wrap{display:block}h1,h2,h3,strong{color:black}}
+@media(max-width:540px){#board svg{min-width:0}#board svg text{font-size:16px}#board svg .fine{font-size:13px}#trace svg{min-height:0}#trace svg .fine{font-size:15px}.toolbar{gap:6px}.toolbar .tools{gap:6px}}
+.edge:empty{display:none}.edge{padding:10px 14px;display:flex;flex-wrap:wrap;gap:6px;border-top:1px solid var(--line)}.edge button{font:12px var(--mono);padding:5px 9px}
+#micro{margin-top:18px;border-top:1px solid var(--line);padding-top:14px}#micro p{font-size:13px;line-height:1.5;margin-top:7px}#micro svg{margin:8px auto 0;max-width:305px}.lens[open]{padding:18px;background:#0c1019;border:1px solid var(--line);border-radius:9px}
+
+main{max-width:1340px;margin:auto;padding-top:22px}.dual{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.surface{min-width:0;overflow:hidden;border:1px solid var(--line);border-radius:11px;background:#080d16}
+.cap{padding:13px 17px;border-bottom:1px solid var(--line)}
+#board svg{max-height:237px;min-width:0}#scope svg{max-height:265px}
+#meters{display:grid;grid-template-columns:1fr 1fr;gap:7px 16px;padding:12px 17px;margin:0;background:#0e1521}
+.meter{display:flex;align-items:baseline;justify-content:space-between;gap:8px}.meter b{font:16px var(--mono);color:#ddf4ff}
+.tune{padding:14px 18px}.tune label{display:block;font-size:14px}.tune input{width:100%}.tune label+label{margin-top:10px}
+#microscope{margin:18px 0;padding:20px}.lensGrid{display:grid;grid-template-columns:1fr 1.05fr;gap:25px;align-items:center}
+.lensGrid p{margin-top:10px}.faint{font-size:13px;color:#92abba}.wireFlow{stroke:#83d3ff;stroke-width:5;stroke-linecap:round;stroke-dasharray:.1 18;fill:none}
+#phase{flex:1;min-width:95px}#pred button{margin:5px 5px 0 0}
+.grid>*{min-width:0}#plotter{margin-bottom:20px}#plotter input{min-width:0;width:105px;background:#0b1220;border:1px solid #35465b;padding:6px}
+.values{max-height:220px;overflow:auto}#points td{font:12px var(--mono);padding:6px}#points th{font-size:12px}
+[hidden]{display:none!important}#feedback{color:#a4d9ff}
+@media(max-width:900px){.dual,.lensGrid{grid-template-columns:1fr}.meter{flex-wrap:wrap}}
+@media(max-width:520px){#meters{gap:12px}.meter b{font-size:14px}.meter{flex-direction:column}#board text,#scope text,#junctionView text{font-size:17px}.cap{padding:10px}#microscope{padding:12px}.brand{font-size:18px}}
+#glowStatus{font:13px var(--mono)}#tester input{width:100%;background:#0b1220;border:1px solid #35465b;padding:6px;border-radius:5px}
+#tester .fields{display:grid;grid-template-columns:1fr 1fr;gap:10px}#tester select{width:100%}
+#verdict{margin:12px 0;padding:12px 14px;border-left:2px solid var(--blue);background:#091b2a;font-size:14px}#verdict b{color:#e0f4ff}
+#drawer{list-style:none;padding:0;margin:8px 0}#drawer li{padding:10px 0;border-bottom:1px solid var(--line);margin:0;font-size:14px}#drawer li::marker{content:''}
+#drawer .row{gap:6px}#drawer button{padding:3px 8px;font-size:12px}#rules td,#rules th{font-size:13px}
+.key{padding:12px 18px;border-top:1px solid var(--line);font-size:13px}.key ul{list-style:none;padding:0;margin:4px 0 8px;display:grid;grid-template-columns:1fr 1fr;gap:4px 16px}.key li{margin:0;padding:0;display:flex;gap:8px;align-items:center}.key li::marker{content:''}.key svg{width:30px;flex:none}
+#readNow{margin:6px 0;padding:9px 12px;background:#091b2a;border-left:2px solid var(--blue);font-size:14px}.key details{margin-top:6px}.key details li{display:list-item;margin:6px 0 6px 18px}.key details ul{display:block;list-style:disc}
+#part table td,#part table th{font-size:13.5px}#part td:first-child{white-space:nowrap;color:#e0f4ff}#part,#worked{margin:20px 0}
+#worked .fields{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:12px 0}#worked input,#worked select{width:100%;background:#0b1220;border:1px solid #35465b;padding:6px;border-radius:5px}
+#weSteps li{margin:10px 0}#weSteps code{font:13px var(--mono);color:#86d3ff}
+@media(max-width:700px){.key ul,#worked .fields{grid-template-columns:1fr}#part td:first-child{white-space:normal}}
+.swatch{display:inline-block;width:11px;height:11px;border-radius:50%;margin-right:7px;vertical-align:-1px}
+.wrapPage{max-width:1240px;margin:auto;padding:26px clamp(16px,3vw,44px) 70px}.wrapPage>section{margin:20px 0}
+/* the board photo, its rails and the breadboard figure. --k turns screen pixels into photo pixels, so labels stay readable at any width */
+:root{--v5:#e88ac0;--v3:#a98ae9;--gnd:#c9d6df}
+#boardMap,#strip{margin:0;background:#080d16}#boardMap text,#strip text{font:500 calc(var(--k,1)*13px) Inter,"Segoe UI",sans-serif;fill:#dcebf5;paint-order:stroke;stroke:#060a12;stroke-width:calc(var(--k,1)*3.5px);stroke-linejoin:round}
+#boardMap figcaption,#strip figcaption{padding:10px 17px;border-top:1px solid var(--line);font-size:13px;color:#92abba}
+#boardMap .sub{fill:#9cb4c6;font-weight:400}#boardMap .num{text-anchor:middle;font:500 calc(var(--k,1)*11px) var(--mono);stroke:none;fill:#bfe6ff}
+.hot{cursor:pointer;outline:none}.hot .shape{fill:transparent;stroke:#cfe3f0;stroke-opacity:.42;stroke-width:calc(var(--k,1)*1.2px)}.hot .lead{fill:none;stroke:#7f9db3;stroke-width:calc(var(--k,1)*1px)}
+.hot .badge{fill:#0c1826;stroke:#5d8fb3;stroke-width:calc(var(--k,1)*1.2px)}.hot:hover .shape,.hot:focus-visible .shape{stroke:#bde8ff;stroke-opacity:1}.hot:hover text,.hot:focus-visible text{fill:#fff}
+.hot.on .shape{stroke:var(--blue);stroke-opacity:1;stroke-width:calc(var(--k,1)*2.4px);filter:drop-shadow(0 0 calc(var(--k,1)*5px) rgba(73,172,233,.8))}.hot.on .lead{stroke:var(--blue)}.hot.on .badge{fill:var(--blue);stroke:var(--blue)}#boardMap .hot.on .num{fill:#010107}
+.hot:focus-visible .badge,.hot.on:focus-visible .shape{stroke:#f2fbff}
+.compact .lbl,.compact .lead,.compact .long,#strip:not(.compact) .short{display:none}.compact .hot:not(.on):not(:hover):not(:focus-visible) .shape{stroke-opacity:0}.railOn .hot{opacity:.3}.railOn .hot.on .shape{filter:none}
+.v5{--c:var(--v5)}.v3{--c:var(--v3)}.gnd{--c:var(--gnd)}
+.run path{fill:none;stroke:var(--c);stroke-width:calc(var(--k,1)*2.6px)}.run .under{stroke-dasharray:calc(var(--k,1)*3px) calc(var(--k,1)*4px);stroke-opacity:.85}#boardMap .run text,#strip .name{fill:var(--c);font-weight:600}.run.off{display:none}
+.net{display:none;pointer-events:none}.net.show{display:inline}.net .lit{fill:var(--c);fill-opacity:.2;stroke:var(--c);stroke-width:calc(var(--k,1)*2px)}.net .link{fill:none;stroke:var(--c);stroke-width:calc(var(--k,1)*2.4px);stroke-linecap:round;stroke-dasharray:1;filter:drop-shadow(0 0 calc(var(--k,1)*4px) var(--c))}
+@media(prefers-reduced-motion:no-preference){.net.show .link{animation:spread 1.3s ease-out both}}@keyframes spread{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
+#lights button i{display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--c);margin-right:7px}#lights{scroll-margin-top:14px}#partList{margin-top:14px;display:grid;grid-template-columns:1fr 1fr;gap:6px}#partList button{text-align:left;min-height:44px}#partList b{font:12px var(--mono);color:#8dd4ff;margin-right:8px;font-weight:400}
+#partInfo{display:grid;grid-template-columns:1fr 1.25fr;gap:6px 30px;margin-top:14px;min-height:150px;align-items:start}#partInfo h3{margin:4px 0 6px}#partInfo p{margin:0 0 10px}#partInfo .tools{margin-top:4px}
+code{font:.92em var(--mono);color:#a9ddff}
+#strip .hole{fill:#24354a}#strip .part.out{opacity:.24}#strip .mono{font-family:var(--mono);font-weight:400}#strip .dead{--c:#3d5268}#strip .cut{--c:#8fa6b7}
+.moving{stroke:#a6e4ff;stroke-width:calc(var(--k,1)*3.6px);stroke-linecap:round;fill:none;stroke-dasharray:.1 21.9;animation:drift var(--speed) linear infinite}@keyframes drift{to{stroke-dashoffset:-22}}.still .moving{animation-play-state:paused}
+#railNow{margin:14px 0 0;padding:9px 12px;background:#091b2a;border-left:2px solid var(--blue);font-size:14px}#plugs{margin:12px 0 0}#what-is-a-rail ol,#what-is-a-rail ul{padding-left:22px}#guess button{margin:5px 5px 0 0}#guessed{margin-top:12px}
+@media(max-width:760px){#partInfo{grid-template-columns:1fr}}
+.chk{display:grid;grid-template-columns:20px 1fr;gap:11px;padding:12px 0;border-bottom:1px solid #213040;cursor:pointer}.chk input{width:17px;height:17px;margin:4px 0}.chk:has(:checked){color:#95adc0}.chk b{display:block;color:#e0f4ff}
+#heat svg{max-height:290px}
+#uses td:first-child,#uses td:last-child{color:#e0f4ff}#lab-4 h3{margin:24px 0 4px}#lab-4 ul{padding-left:22px}
+/* attach a load: controls, picture, circuit and the adding-up table */
+.ex{margin-top:18px;align-items:start}.ex h3{margin:0 0 8px}.ex ol+h3{margin-top:24px}#lab-5>h3{margin:22px 0 4px}#lab-5 ol,#lab-5 ul{padding-left:22px;margin:10px 0}
+.pickRow{display:flex;align-items:center;gap:12px;margin:8px 0}.pickRow>span{min-width:62px;color:var(--dim);font-size:13px}
+.exIn{display:flex;flex-wrap:wrap;gap:12px;margin:12px 0}.exIn label{flex:1 1 190px;font-size:13px;color:#a7bccc}.exIn input,.exIn select{display:block;width:100%;margin-top:5px;background:#0b1220;border:1px solid #35465b;padding:8px;border-radius:5px;font-size:15px;color:#e0f4ff}
+#exSums li{margin:12px 0}#exSums b{color:#e0f4ff}#exSums code{display:block;margin:3px 0;font-size:14.5px}
+#bench,#loop{margin:0}#loop{margin-bottom:12px}#bench figcaption,#loop figcaption{padding:10px 17px;border-top:1px solid var(--line);font-size:13px;color:#92abba}
+#bench text,#loop text{font:500 calc(var(--k,1)*13px) Inter,"Segoe UI",sans-serif;fill:#dcebf5;paint-order:stroke;stroke:#060a12;stroke-width:calc(var(--k,1)*3.5px);stroke-linejoin:round}#bench .mono,#loop .mono{font-family:var(--mono)}#loop .dim{fill:#9cb4c6}#loop .big{font-size:calc(var(--k,1)*18px)}
+#bench .hole{fill:#24354a}#bench .dead{--c:#3d5268}#bench .via{fill:none;stroke:var(--blue);stroke-width:calc(var(--k,1)*1.6px);stroke-opacity:.75}
+#exTable td{font:13px var(--mono);vertical-align:middle}#exTable th{font-size:13px}#exTable td:first-child{font-family:inherit;color:#e0f4ff}#exTable tfoot td{border-top:1px solid #4a6b86;color:#e0f4ff}#exTable .bar{display:block;position:relative;height:7px;margin-top:5px;border-radius:4px;background:#142131;overflow:hidden}#exTable .bar i{position:absolute;top:0;bottom:0;border-radius:4px;background:#6d8ea6}#exTable .bar .ld{background:var(--v5)}#exTable .bar .all{background:var(--blue)}#exTable.v3 .bar .ld{background:var(--v3)}
+#exNow{margin:16px 0 0;padding:10px 14px;background:#091b2a;border-left:2px solid var(--blue);font-size:14px}#exNow.warn{border-color:#e9c349;background:#1d1a0c}
+@media(prefers-reduced-motion:no-preference){#exTable .bar i{transition:left .35s,width .35s}}
+@media(max-width:520px){#exTable td,#exTable th{padding:8px 5px;font-size:12px}#bench .cap .tools{gap:6px}}
+.chain{list-style:none;padding:0;margin:12px 0 8px;display:grid;grid-template-columns:repeat(5,1fr);gap:28px}.chain li{position:relative;margin:0;padding:11px 13px;border:1px solid var(--line);border-radius:8px;background:#080d16}.chain li::marker{content:''}.chain li:first-child{border-color:var(--v5)}.chain b{display:block;font-weight:600;color:#e0f4ff}
+.chain li+li::before{content:'→';position:absolute;left:-22px;top:50%;transform:translateY(-50%);color:var(--v5)}
+@media(max-width:760px){.chain{grid-template-columns:1fr;gap:24px}.chain li+li::before{content:'↓';left:16px;top:-24px;transform:none}#uses tr{display:block;padding:10px 0;border-bottom:1px solid var(--line)}#uses tr:first-child{display:none}#uses td{display:block;border:0;padding:2px 0}}
+</style></head><body><script src="/site-bar.js"></script>
+<header><div class="brand"><svg viewBox="0 0 44 32"><rect x="3" y="7" width="38" height="18" rx="3" fill="none" stroke="#49ace9" stroke-width="2.2"/><path d="M10 25v5M18 25v5M26 25v5M34 25v5M11 13h8M15 9v8M27 13h8" fill="none" stroke="#49ace9" stroke-width="2.2"/></svg>Breadboard <span>power module</span></div>
+<div class="tools"><a href="index.html">← Electronics</a><button id="export">Export notes ↓</button></div><button id="equations" aria-haspopup="dialog">ƒx · Equations</button></header>
+<main class="wrapPage"><div id="warning" role="status"></div>
+<div class="row"><span class="tag">Lesson · Elegoo Power MB V2</span><small id="progress"></small></div>
+<h1>The breadboard power module</h1>
+<p class="lead">A small board that plugs into the end of a breadboard and turns a wall adapter into the 5 V and 3.3 V <a href="#what-is-a-rail">rails</a> your circuits want. Learn what every part on it does, how much current it can really give, and how to check it before trusting it with a project. Then <a href="#lab-5">attach a load and work out the whole circuit</a>.</p>
+<div class="notice" style="margin:0 0 18px;padding:13px 16px;border-left:2px solid #e9c349;background:#1d1a0c">The photo and the markings below are from your own board. No official Elegoo circuit turned up, so how the parts are joined comes from the <a href="https://alessandra-flammini.unibs.it/EG_FED/EG_AA2324/FE/Laboratorio/Datasheet%20componenti/alimentatore%20per%20breadboard%20mb102-ps.pdf">published circuit of a near-identical one</a>. Boards sold as MB102, MB-V2 and Elegoo Power MB V2 are close cousins and their sheets disagree on details, so trust the printing on your board over anything here.</div>
+
+<section id="lab-1" class="card"><span class="tag">Know the part · 1</span><h2>Board map</h2><p class="faint">This is your own board. Click a part to see what it does, or light up a rail to see everywhere it reaches. <a href="#what-is-a-rail">What is a rail?</a></p>
+<div class="tools" id="lights" role="group" aria-label="Light up a rail" style="margin:12px 0"></div>
+<figure class="surface" id="boardMap"><div id="boardSvg"></div><figcaption>Your photo, cropped and brightened, with the background darkened. Coloured lines show what’s joined together, not the real copper route.</figcaption></figure>
+<div class="card" id="partInfo" aria-live="polite"></div><div id="partList" hidden></div></section>
+
+<section id="what-is-a-rail" class="card"><span class="tag">Know the part · 2</span><h2>What is a rail?</h2>
+<p style="font-size:17px;max-width:74ch"><strong>A rail is one shared wire held at a steady voltage</strong>, so any part that needs that voltage can tap into it anywhere along its length.</p>
+<p style="max-width:78ch">Think of the water main under a street. A pumping station keeps it at pressure, and every house takes what it needs. Nobody runs a private pipe back to the pump. Here the regulator is the pump, the rail is the main and your parts are the houses. Ground is the drain that takes it all back.</p>
+<div class="dual" style="margin-top:16px;align-items:start"><figure class="surface" id="strip"><div class="cap row"><span class="tag">Your module on a breadboard</span><button id="flowBtn"></button></div><div id="stripSvg"></div><figcaption>The board is your photo, the breadboard is drawn. Dots are conventional current, plus to minus. They move faster where more current flows.</figcaption></figure>
+<div><p style="margin-top:0">Plug parts in and out, and watch two things:</p>
+<ol><li><strong>The voltage is the same everywhere.</strong> The strip is one piece of metal, so a meter reads 5 V at the near end and at the far end.</li><li><strong>The current adds up.</strong> Each part takes its own share, and the regulator supplies the total.</li></ol>
+<div class="tools" id="plugs" role="group" aria-label="Plug parts into the 5 V rail"></div><p id="railNow" aria-live="polite"></p>
+<details style="margin:12px 0"><summary>Where do those currents come from?</summary><p>Ohm’s law, one part at a time: current is voltage divided by resistance. The answer is in amps, so times 1000 gives milliamps.</p>
+<ul><li>220 Ω resistor: 5 ÷ 220 = 0.0227 A, which is 22.7 mA.</li><li>1 kΩ resistor: 5 ÷ 1000 = 0.005 A, which is 5 mA.</li><li>LED: a red one keeps about 2 V for itself. That leaves 3 V across its 330 Ω resistor, and 3 ÷ 330 = 0.0091 A, which is 9.1 mA.</li></ul></details>
+<p class="faint">Then cut the strip. Long breadboards often come like that: a gap halfway down the red and blue lines means the metal stops there. If half your board is dead, look there first, and bridge the gap with two short wires. A real strip also loses a thousandth of a volt or so along the way, which is left out here.</p></div></div>
+<div class="dual" style="margin-top:18px;align-items:start"><div><p style="margin-top:0"><strong>On your board there are three:</strong> <a href="#lab-1" data-rail="v5">5 V</a>, <a href="#lab-1" data-rail="v3">3.3 V</a> and <a href="#lab-1" data-rail="gnd">ground</a>. Each link lights that one up on your photo.</p>
+<p><strong>Other names for the same thing.</strong> A positive rail is also called a power rail, supply rail, <code>VCC</code>, <code>VDD</code> or <code>V+</code>. The ground rail is <code>GND</code>, <code>VSS</code>, <code>0 V</code> or <code>−</code>. On your board <code>VCC</code> means “this side’s rail, whatever the jumper is set to”. On a circuit diagram the rail is usually the long line across the top, with ground along the bottom.</p></div>
+<div class="stripe" style="margin:0"><span class="tag">Predict → test</span><p style="margin:6px 0 4px;color:var(--fg)">Your jumpers are set as in the photo. Red probe on the left <code>+</code>, black probe on the right <code>+</code>. What does the meter read?</p><div id="guess" role="group" aria-label="Your prediction"></div><p id="guessed" role="status"></p></div></div></section>
+
+<section class="card" id="part"><span class="tag">Know the part · 3</span><h2>Properties at a glance</h2><p class="faint">Click a part’s name to see it on your photo.</p>
+<table><tr><th>Property</th><th>What it means</th><th>Typical for this board</th><th>What you use it for</th></tr>
+<tr><td>Input voltage · V<sub>in</sub></td><td>What you feed the barrel jack.</td><td>6.5 V minimum. Maximum printed as 12 V on yours; some sheets say 9 V</td><td>Choosing an adapter. 7.5–9 V is the sweet spot: enough headroom, less heat.</td></tr>
+<tr><td><a href="#lab-1" data-show="jack">Barrel jack</a></td><td>Round socket for a wall adapter plug.</td><td>5.5 × 2.1 mm, usually centre positive</td><td>Check your adapter’s polarity symbol matches before plugging in.</td></tr>
+<tr><td><a href="#lab-1" data-show="diode">Input diode</a></td><td>A one-way valve, in case an adapter has plus and minus swapped.</td><td>Fitted on yours, marked M7. Uses up about 0.7 V</td><td>Saving the regulators from a wrong adapter. It’s also part of why 6.5 V in is tight.</td></tr>
+<tr><td><a href="#lab-1" data-show="usb">USB socket</a></td><td>Its 5 V contact joins the 5 V rail.</td><td>Works both ways in the published circuit, with no protection. Not checked on yours</td><td>5 V out to a USB gadget, or 5 V in from a charger. Never a computer and the barrel jack together.</td></tr>
+<tr><td>Output voltages</td><td>The <a href="#what-is-a-rail">rails</a> it makes for your circuit.</td><td>5 V and 3.3 V</td><td>5 V for most logic and Arduino-type parts; 3.3 V for ESP32, sensors and modern chips.</td></tr>
+<tr><td><a href="#lab-1" data-show="jumpL">Rail jumpers</a></td><td>A small jumper cap on each side picks that rail’s voltage.</td><td>3.3 V, 5 V, or off with the cap removed. In your photo the left is on 5 V and the right on 3.3 V</td><td>Running one breadboard rail at 5 V and the other at 3.3 V. Never bridge across both positions.</td></tr>
+<tr><td>Maximum current</td><td>Most current the regulators are rated to pass.</td><td>About 700 mA total</td><td>An upper limit only. Heat sets the real limit: see the worked example.</td></tr>
+<tr><td><a href="#lab-1" data-show="reg5">Regulators</a></td><td>Linear regulators that turn excess voltage into heat.</td><td>One for 5 V, one for 3.3 V. Yours are marked AMS1117 5.0 and AMS1117 3.3</td><td>Why a higher input voltage means more heat, not more power.</td></tr>
+<tr><td>Dropout voltage</td><td>Minimum gap between input and output for the regulator to hold its voltage.</td><td>About 1.1–1.3 V</td><td>Why the input must be at least 6.5 V to get a clean 5 V.</td></tr>
+<tr><td><a href="#lab-1" data-show="sw">Power switch</a></td><td>Cuts the input to the whole board.</td><td>A push switch on yours: press for on, press again for off</td><td>Switch off before changing jumpers or rewiring.</td></tr>
+<tr><td><a href="#lab-1" data-show="led">Power LED</a></td><td>Shows the board is powered.</td><td>Lit when on</td><td>A first check. It does not prove both rails are right: measure them.</td></tr>
+<tr><td><a href="#lab-1" data-show="hdr">Extra header pins</a></td><td>Pins carrying GND, 5 V and 3.3 V for jumper wires.</td><td>Eight on yours: two at 5 V, two at 3.3 V and four grounds</td><td>Feeding a module that isn’t on the breadboard.</td></tr></table></section>
+
+<section id="lab-5" class="card"><span class="tag">Worked example · 1</span><h2>Attach a load and work out the circuit</h2>
+<p style="font-size:17px;max-width:74ch">One example, start to finish: set the board up, attach something, then work out every voltage, current and watt. It works for any load. Change a value and everything recalculates.</p>
+<div class="dual ex"><div><h3>1 · Set it up</h3>
+<div class="pickRow"><span>Rail</span><div class="tools" role="group" aria-label="Rail"><button data-ex="rail:5">5 V</button><button data-ex="rail:3.3">3.3 V</button></div></div>
+<div class="pickRow"><span>Adapter</span><div class="tools" role="group" aria-label="Adapter voltage"><button data-ex="vin:7.5">7.5 V</button><button data-ex="vin:9">9 V</button><button data-ex="vin:12">12 V</button></div></div>
+<ol id="exSetup"></ol>
+<h3>2 · Attach a load</h3><p>A <strong>load</strong> is anything that takes current from the rail: a resistor, an LED, a motor, a chip.</p>
+<div class="tools" role="group" aria-label="Type of load"><button data-ex="type:r">A resistor</button><button data-ex="type:led">An LED</button><button data-ex="type:mA">Something else</button></div>
+<div class="exIn"><label data-for="r">Resistance in ohms (Ω)<input type="number" data-num="r" min="1" step="any"></label><label data-for="led">LED colour<select data-num="vf"><option value="2">Red, keeps about 2 V</option><option value="3">White or blue, keeps about 3 V</option></select></label><label data-for="led">Its resistor in ohms (Ω)<input type="number" data-num="lr" min="1" step="any"></label><label data-for="mA">Current on its label, in milliamps (mA)<input type="number" data-num="mA" min="1" step="any"></label></div>
+<ol id="exAttach"></ol></div>
+<figure class="surface" id="bench"><div class="cap row"><span class="tag">On your board</span><div class="tools"><button data-ex="on:!">Switch</button><button data-ex="load:!">Load</button><button data-ex="still:!"></button></div></div><div id="benchSvg"></div><figcaption>The board is your photo, the rest is drawn. The dots show the order the current goes in, not the real copper route.</figcaption></figure></div>
+<div class="dual ex"><div><h3>3 · Work it out</h3><ol id="exSums"></ol></div>
+<div><figure class="surface" id="loop"><div class="cap"><span class="tag">The same thing as a circuit</span></div><div id="loopSvg"></div><figcaption>The switch, capacitors and power light are left out. They don’t change these sums.</figcaption></figure>
+<table id="exTable"><thead><tr><th>Part</th><th>Volts it uses</th><th>Current</th><th>Power</th></tr></thead><tbody></tbody><tfoot></tfoot></table>
+<p class="faint">Volts add up to the adapter’s. Current is the same all the way round. Power adds up too.</p></div></div>
+<p id="exNow" aria-live="polite"></p>
+<h3>4 · Switch on and check it</h3><ul id="exCheck"></ul>
+<details><summary>Predict: halve the 220 Ω resistor to 110 Ω. What happens to the volts, the current and the heat?</summary><p>The volts stay at 5 V. The current doubles to 45.5 mA: the push is the same and there’s half as much holding it back. The heat doubles too. The resistor makes 0.23 W, so it now needs to be a ½ W one, and the board makes 0.18 W. Type 110 above to see it.</p></details></section>
+
+<section id="lab-2" class="card"><span class="tag">Worked example · 2</span><h2>How much current can I really take?</h2>
+<p>The regulators are linear: they drop the extra voltage and turn it into heat. The heat, not the 700 mA rating, decides what you can draw. As a rule of thumb, boards this size get too hot to touch somewhere above about 1 W of regulator heat. Change any value and every step recalculates.</p>
+<div class="fields" style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:12px 0"><label>Input voltage (V)<br><input type="number" id="vin" step="0.5" min="5" max="12" value="12"></label><label>Rail you draw from<br><select id="rail"><option value="5">5 V</option><option value="3.3">3.3 V</option></select></label><label>Load current (mA)<br><input type="number" id="load" step="10" min="0" max="700" value="300"></label></div>
+<ol id="weSteps"></ol>
+<div class="surface" id="heat" style="margin-top:16px"><div class="cap row"><span class="tag">Chart · regulator heat against input voltage</span><small>see key below</small></div><div id="heatSvg"></div>
+<div class="key"><ul id="keyList"></ul><p id="readNow" aria-live="polite"></p><details><summary>How to read this chart</summary><ul id="howTo"></ul></details></div></div></section>
+
+<section id="uses" class="card"><span class="tag">Put it to use</span><h2>What can it run?</h2>
+<p style="max-width:78ch">Add up everything you plug in and keep it under about <strong>250 mA with a true 9 V adapter</strong>, or 400 mA at 7.5 V. That’s the <a href="#lab-2">heat sum above</a>, turned round.</p>
+<table><tr><th>Thing</th><th>How to connect it</th><th>It takes</th><th>OK?</th></tr>
+<tr><td>Your powered speaker</td><td>5 V rail. <a href="#lab-4">Full project below</a></td><td>About 30 mA, with peaks near 70 mA</td><td>Yes</td></tr>
+<tr><td>A night light: three white LEDs</td><td>5 V rail, with a 150 Ω resistor for each LED</td><td>About 35 mA</td><td>Yes</td></tr>
+<tr><td>Your ESP-12N Wi-Fi chip, on an adapter board</td><td>3.3 V rail, never 5 V. Put a 470 µF capacitor right beside it</td><td>About 80 mA on average, with much bigger bursts</td><td>Yes</td></tr>
+<tr><td>One MG90S servo from your desk robot</td><td>Red to 5 V, brown to ground, orange to an Uno pin. Join the Uno’s ground to this board’s ground, but never their 5 V pins</td><td>120–250 mA moving, 700 mA if it jams</td><td>One at a time, for testing</td></tr>
+<tr><td>Both robot servos, a Raspberry Pi 3, a phone or an LED strip</td><td>Give each its own supply</td><td>Far more than this board can give</td><td>No</td></tr></table></section>
+
+<section id="lab-3" class="card"><span class="tag">At the bench</span><h2>First power-up check</h2><p class="faint">Do this once with every new module, and again whenever you change the adapter. Ticks are saved in this browser.</p><div id="checks"></div>
+<div class="tag" style="margin-top:18px">Your readings</div><textarea id="notes" aria-label="Readings" placeholder="Adapter: …&#10;5 V rail, no load: …   with 220 Ω: …&#10;3.3 V rail, no load: …"></textarea><small id="saved"></small></section>
+
+<section id="lab-4" class="card"><div class="row"><span class="tag">Real project</span><small id="buildCount" role="status"></small></div><h2>Run your powered speaker from it</h2>
+<p style="font-size:17px;max-width:74ch">Your speaker builds run from the bench supply and a home-made 5 V regulator. <strong>This board replaces both</strong>, so the whole speaker runs from one wall plug.</p>
+<p style="max-width:78ch">It works because every stage wants the same thing: a steady 5 V and a shared ground. Together they take about 30 mA, so the heat is only (9 − 5) × 0.03 = 0.12 W.</p>
+<details style="margin:12px 0"><summary>Where does 30 mA come from?</summary><ul><li>Buffer, preamp and tone control: about 1 mA between them.</li><li>Amplifier chip with nothing playing: 4 to 8 mA. Take the worst case, 8.</li><li>Speaker: a wave of 1 V peak-to-peak goes 0.5 V each way. 0.5 ÷ 8 Ω = 0.0625 A, so 62.5 mA at the very top.</li><li>The supply only pushes on one half of each wave. Averaged over the whole wave that’s a bit under a third of the top, about 20 mA.</li><li>Total: 1 + 8 + 20 = 29 mA.</li></ul></details>
+<h3>Order along the breadboard</h3>
+<ol class="chain"><li><b>Power board</b><small>5 V and ground</small></li><li><a href="speaker-amplifier.html">Speaker amplifier</a><br><small>about 28 mA</small></li><li><a href="tone-control.html">Tone control</a> and <a href="op-amp-preamp.html">preamp</a><br><small>one chip, 0.3 mA</small></li><li><a href="transistor-buffer.html">Transistor buffer</a><br><small>0.8 mA</small></li><li><a href="volume-control.html">Volume control</a><br><small>where sound comes in</small></li></ol>
+<p class="faint">Power runs away from the board. The sound runs the other way, towards it.</p>
+<h3>You’ll need</h3><ul><li>Those five builds, finished. You don’t need the <a href="5-v-supply.html">5 V supply</a> build: this board does its job.</li><li>An adapter that really reads about 9 V and can give at least 500 mA.</li><li>Your signal generator, for the sound.</li><li>The 8.2 Ω dummy resistor and 8 Ω speaker from the amplifier build.</li><li>A jumper wire with a socket on one end, to fit a header pin.</li></ul>
+<h3>Build it</h3><div id="build"></div>
+<h3>If it looks wrong</h3><ul><li><strong>It squeals or hums.</strong> Check the ground wiring first (steps 05 and 06), then the 10 Ω and 47 nF pair in the amplifier build.</li><li><strong>The power light dims.</strong> Switch off. There’s a short, or the adapter can’t keep up.</li><li><strong>One stage is dead.</strong> Measure the rail right beside it. Long breadboards often <a href="#what-is-a-rail">stop halfway</a>.</li></ul>
+<p class="faint">These numbers are worked out from the datasheets and your build guides. Nobody has built it on this board yet, so write down what yours reads.</p></section>
+</main>
+<script>
+'use strict';
+const $=s=>document.querySelector(s),fmt=(x,d=2)=>Number(x).toFixed(d);
+const key='ink.powermb.v1',state={checks:{},build:{},notes:'',we:null,part:'jack',rail:'',on:{r:true,k:true,l:true},cut:false,guess:null,ex:{rail:5,vin:9,type:'r',r:220,vf:2,lr:330,mA:200,on:true,load:true}};
+let writable=true;
+try{Object.assign(state,JSON.parse(localStorage.getItem(key)))}catch{writable=false}
+function save(){if(writable)try{localStorage.setItem(key,JSON.stringify(state))}catch{writable=false}
+ $('#saved').textContent=writable?'Saved locally in this browser':'Storage unavailable: use Export notes';if(!writable)$('#warning').textContent='Storage unavailable. Export your notes before closing.'}
+// ---- board photo. All positions are pixels of the original photo; the saved crop starts at 212,296
+const PHOTO='<image href="elegoo-power-mb-v2.jpg" x="212" y="296" width="1166" height="596" preserveAspectRatio="none"/>',
+ PCB='449,411 476,410 478,396 459,394 459,350 581,349 612,379 612,392 709,392 717,400 718,409 865,407 865,380 869,378 878,387 889,385 889,371 1042,370 1042,384 1052,387 1062,376 1065,379 1059,390 1059,402 1127,402 1137,688 1150,689 1150,732 1140,732 1143,781 1113,815 1056,815 1010,766 567,768 527,815 470,815 444,786 445,734 417,729 417,691 446,691',
+ box=(x,y,w,h)=>`M${x} ${y}h${w}v${h}h${-w}z`,all=s=>document.querySelectorAll(s),calm=matchMedia('(prefers-reduced-motion: reduce)').matches;
+// n follows the power from the jack to the rail pins · d outline · at badge on a small screen · L label spot and side · to leader line
+const parts={
+ jack:{n:1,name:'Barrel jack',d:'M458 349H582L613 379V395L592 397V563H477V396L458 395z',at:[534,470],L:[404,372,-1],to:'H458',
+  does:'Power from the wall adapter comes in here.',yours:'Printed <code>Vin&lt;12V</code>, so stay under 12 V. Below 6.5 V the 5 V rail sags. 7.5 to 9 V is the sweet spot.',
+  bench:'Measure the adapter before you trust its label. Yours says 9 V but read 14 V with nothing connected. That’s over the limit printed here, and the regulators are rated to 15 V at the very most. Use one that still reads about 9 V on its own.'},
+ sw:{n:2,name:'Switch',d:box(592,391,126,128),at:[655,455],L:[606,342,1],to:'L640 391',
+  does:'Cuts the input to the whole board. Push to latch it one way, push again to let it go.',yours:'The power light tells you which way it’s latched.',bench:'Switch off before you move a jumper or change the wiring.'},
+ diode:{n:3,name:'M7 diode',d:box(620,537,99,45),at:[669,559],L:[404,574,-1],to:'H604L620 562',
+  does:'A one-way valve. If an adapter has its plus and minus swapped, this blocks it and saves the regulators.',yours:'Marked <code>M7</code>, the flat version of a 1N4007. The grey band marks the way out, and yours points towards the regulators. It uses up about 0.7 V on the way.',
+  bench:'Unplugged, meter on diode test. Red on the left end and black on the banded end should read about 0.6 V. Swap the probes and it should say OL, meaning no way through.'},
+ reg5:{n:4,name:'5 V regulator',sub:'5 V rail starts here',d:box(760,601,93,119),at:[806,664],L:[790,838,1],to:'L806 800V720',
+  does:'Holds the 5 V rail steady. It drops the rest of the input voltage and sheds it as heat, so this is the part that gets hot.',yours:'Marked <code>AMS1117 5.0</code>. The metal tab on top is its output, so <b>your 5 V rail starts at this tab</b>. The legs from left to right are ground, out and in.',
+  bench:'<a href="#lab-2">How much current before it gets too hot</a>'},
+ reg3:{n:5,name:'3.3 V regulator',sub:'3.3 V rail starts here',d:box(863,601,94,119),at:[910,664],L:[1166,654,1],to:'H957',
+  does:'Makes the 3.3 V rail. In the published circuit it is fed from the 5 V rail, so anything you draw at 3.3 V warms the 5 V regulator too.',yours:'Marked <code>AMS1117 3.3</code>. Same layout as its neighbour: the tab is where the 3.3 V rail starts.',bench:''},
+ jumpL:{n:6,name:'Left jumper',sub:'set to 5 V',d:box(415,688,175,47),at:[503,712],L:[404,712,-1],to:'H415',
+  does:'A small metal clip in a plastic shell. It joins two neighbouring pins, and where it sits picks this side’s voltage.',yours:'It’s on the <code>5V</code> end, so your left rail is 5 V. Move it to the <code>3.3</code> end for 3.3 V. On the middle two pins, or taken off, that rail is off.',
+  bench:'One jumper per side, never two. One on each end would join 5 V straight to 3.3 V.'},
+ jumpR:{n:6,name:'Right jumper',sub:'set to 3.3 V',d:box(984,684,167,49),at:[1067,708],L:[1166,716,1],to:'L1151 710',
+  does:'The same as the left one, and set on its own.',yours:'It’s on the <code>3.3</code> end, so your right rail is 3.3 V. The bare <code>5V</code> pin beside it is still live.',bench:'Before you plug a 3.3 V part into this side, measure it. A 5 V rail can kill a 3.3 V chip.'},
+ pinsL:{n:7,name:'Left rail pins',d:box(462,610,75,45)+box(460,743,75,44),at:[499,632],L:[404,632,-1],to:'H462',
+  does:'These push down into the two long strips at the edge of the breadboard. That’s how the rail gets into your circuit.',yours:'<code>VCC</code> and <code>+</code> are the same rail, at 5 V as you have it set. <code>GND</code> and <code>−</code> are ground. There are two of each, joined together.',
+  bench:'Line <code>+</code> up with the breadboard’s red line and <code>−</code> with the blue. Some breadboards swap them, so check with a meter.'},
+ pinsR:{n:7,name:'Right rail pins',d:box(1041,602,78,46)+box(1046,736,78,45),at:[1080,625],L:[1166,596,1],to:'H1150L1119 612',
+  does:'The same as the left side, for the breadboard’s other pair of long strips.',yours:'<code>VCC</code> and <code>+</code> are at 3.3 V as you have it set. Ground is shared with the left side.',bench:''},
+ hdr:{n:8,name:'Header block',d:box(647,608,78,149),at:[686,683],L:[600,802,1],to:'L668 757',
+  does:'Spare taps for jumper wires, for a module that isn’t on the breadboard.',yours:'Left column: two pins at 5 V, then two at 3.3 V. Right column: four grounds. The side jumpers don’t change these.',bench:'The easiest place to put a meter probe. Never fit a jumper from left to right here: that shorts a rail to ground.'},
+ usb:{n:9,name:'USB socket',d:box(863,369,203,204),at:[965,475],L:[952,342,1],to:'V369',
+  does:'Its 5 V contact joins the 5 V rail after the regulator, so it works both ways. With the jack powered it gives 5 V out. Plug a USB supply in and that feeds the rail instead.',yours:'This comes from the published circuit. It hasn’t been checked on your board.',bench:'Nothing protects this 5 V line in the published circuit. Never connect a computer here while the jack is powered.'},
+ led:{n:10,name:'Power light',d:box(774,426,74,53),at:[811,452],L:[800,342,1],to:'V426',
+  does:'Lit means the 5 V rail has power.',yours:'The part beside it is its resistor, marked <code>471</code>: 47 with one zero after it, so 470 Ω.',bench:'It doesn’t prove the voltage is right. Measure it.'},
+ caps:{n:11,name:'Capacitors',d:box(770,482,82,99)+box(749,727,182,25),at:[811,529],L:[884,802,1],to:'L905 752',
+  does:'Small stores of charge. They keep the rails steady when a part takes a sudden gulp of current.',yours:'The silver can is marked <code>10</code> and <code>25V</code>: 10 µF, good for up to 25 V, with the black half marking its minus side. The three brown ones have no markings.',bench:''},
+ fuse:{n:12,name:'Fuse, probably',label:'Fuse?',d:box(735,486,28,55),at:[748,512],L:[706,342,1],to:'L745 486',
+  does:'It looks like a resettable fuse. Too much current heats it up and it chokes the flow, then it recovers as it cools.',yours:'The half-round notches in its gold ends are the giveaway. It isn’t on the published circuit, and the photo can’t show which line it protects.',bench:'Unplugged, use the meter’s beeper to find what each end is joined to.'}};
+// on: everything the rail reaches · link: a simplified way to show they are joined · run: x and pads at the breadboard pins
+const rails={
+ v5:{name:'5 V rail',on:[[780,602,55,38],[800,682,18,36],[649,610,28,68],[416,689,120,45],[463,611,34,43],[461,744,35,42],[932,682,19,36],[996,688,32,42]],
+  link:'M809 640V682M781 614C740 596 704 606 677 636M649 652C612 652 580 676 536 704M480 689V654M480 734V744M809 718C834 762 916 762 941 718M951 706C966 716 980 716 996 710',
+  does:'<b>Everything lit is joined by copper, so it all sits at 5 V.</b> It starts at the tab of the 5 V regulator. From there it reaches the header block, the left jumper, and the <code>VCC</code> and <code>+</code> pins that push into your breadboard.',
+  yours:'The regulator’s tab and middle leg are one piece of metal. This rail also feeds the 3.3 V regulator and the bare <code>5V</code> pin on the right. That pin is live even though the right jumper isn’t using it.',bench:'Touch a meter probe to any lit point, with the other on ground. You read the same 5 V at every one.'},
+ v3:{name:'3.3 V rail',on:[[882,602,56,38],[902,682,19,36],[649,680,28,72],[1033,685,118,48],[1042,603,36,44],[1047,737,36,43],[540,689,49,45]],
+  link:'M911 640V682M938 614C1004 606 1036 648 1050 685M1061 685V647M1065 733V737M911 718C884 776 734 780 677 740M649 716C628 716 608 712 589 711',
+  does:'<b>Everything lit sits at 3.3 V.</b> It starts at the tab of the 3.3 V regulator, and reaches the header block, the right jumper, and the <code>VCC</code> and <code>+</code> pins on the right.',
+  yours:'It’s fed from the 5 V rail. The bare <code>3.3</code> pin on the left is live too.',bench:'Expect 3.2 to 3.4 V at any lit point, with the other probe on ground.'},
+ gnd:{name:'Ground rail',on:[[680,610,30,142],[497,611,39,43],[497,744,37,42],[1079,603,39,44],[1084,737,39,43],[769,682,18,36],[873,682,18,36],[800,556,22,25]],
+  link:'M680 634C636 588 574 596 536 626M680 732C640 772 584 778 534 766M710 690C732 688 748 700 769 700M787 712C812 730 848 730 873 712M891 714C950 796 1062 806 1096 780M1123 754C1172 744 1172 640 1118 626M800 572C744 574 726 622 710 646',
+  does:'<b>Ground is a rail too.</b> It’s the shared way back for all the current, and the zero that every other voltage is measured from.',
+  yours:'Both sides share it, so left ground and right ground are the same piece of metal.',bench:'The black probe lives here. Unplugged, any two lit points should beep on the continuity setting.'}};
+const runs=[['v5',480,[463,611,34,43],[461,744,35,42],689,734,'5 V rail','5 V',-1],['gnd',514,[497,611,39,43],[497,744,37,42],689,734,'ground','0 V',1],['v3',1063,[1042,603,36,44],[1047,737,36,43],685,733,'3.3 V rail','3.3 V',-1],['gnd',1100,[1079,603,39,44],[1084,737,39,43],685,733,'ground','0 V',1]];
+const order=Object.keys(parts);
+function drawBoard(){
+ const frame='x="212" y="296" width="1166" height="596"';
+ const line=runs.map(([c,x,a,b,top,low,,,s])=>`<g class="run ${c}"><path d="${box(...a)}${box(...b)}"/><path class="under" d="M${x} ${a[1]+a[3]}V${top}M${x} ${low}V${b[1]}M${x} ${b[1]+b[3]}V815"/><path d="M${x} 815V852"/><text x="${x+6*s}" y="874" text-anchor="${s<0?'end':'start'}"></text></g>`).join('');
+ const net=Object.entries(rails).map(([id,r])=>`<g class="net ${id}" data-r="${id}"><mask id="hole-${id}"><rect ${frame} fill="#fff"/>${r.on.map(b=>`<path d="${box(...b)}" fill="#000"/>`).join('')}</mask><rect ${frame} fill="#03060c" opacity=".72" mask="url(#hole-${id})"/><path class="link" pathLength="1" d="${r.link}"/>${r.on.map(b=>`<path class="lit" d="${box(...b)}"/>`).join('')}</g>`).join('');
+ const hot=order.map(id=>{const p=parts[id],[x,y,s]=p.L,side=`x="${x}" dx="${1.2*s}em" text-anchor="${s<0?'end':'start'}"`;
+  return `<g class="hot" data-p="${id}" tabindex="0" role="button" aria-label="${p.name}${p.sub?', '+p.sub:''}"><path class="shape" d="${p.d}"/><path class="lead" d="M${x} ${y}${p.to}"/><circle class="badge"/><text class="num" dy=".36em">${p.n}</text><text class="lbl" y="${y}" dy=".35em" ${side}>${p.label??p.name}${p.sub?`<tspan class="sub" x="${x}" dx="${1.2*s}em" dy="1.25em">${p.sub}</tspan>`:''}</text></g>`}).join('');
+ $('#boardSvg').innerHTML=`<svg role="group" aria-label="Your power module with its parts and rails marked"><polygon points="${PCB}" fill="#0b0f16" stroke="#3a4b5e"/>${PHOTO}${net}${line}${hot}</svg>`;
+ all('#boardMap .hot').forEach(e=>{e.onclick=()=>pick(e.dataset.p);e.onkeydown=k=>{if(k.key==='Enter'||k.key===' '){k.preventDefault();pick(e.dataset.p)}}});
+ $('#lights').innerHTML=[['','Every part'],...Object.entries(rails).map(([id,r])=>[id,r.name])].map(([id,t])=>`<button class="${id}" data-light="${id}">${id?'<i></i>':''}${t}</button>`).join('');
+ $('#partList').innerHTML=order.map(id=>`<button data-show="${id}"><b>${parts[id].n}</b>${parts[id].name}</button>`).join('');
+}
+function fit(){
+ const c=$('#boardMap'),svg=c.querySelector('svg'),w=c.clientWidth;if(!w||w===fit.w)return;fit.w=w;
+ const small=w<760,view=small?[402,338,762,550]:[212,296,1166,596],k=view[2]/w;
+ c.classList.toggle('compact',small);$('#partList').hidden=!small;svg.setAttribute('viewBox',view.join(' '));svg.style.setProperty('--k',k);
+ all('#boardMap .hot').forEach(e=>{const p=parts[e.dataset.p],[x,y]=small?p.at:p.L,b=e.querySelector('.badge'),t=e.querySelector('.num');b.setAttribute('cx',x);b.setAttribute('cy',y);b.setAttribute('r',10*k);t.setAttribute('x',x);t.setAttribute('y',y)});
+ all('#boardMap .run text').forEach((t,i)=>t.textContent=runs[i][small?7:6]);
+ const s=$('#stripSvg');s.style.setProperty('--k',870/s.clientWidth);$('#strip').classList.toggle('compact',s.clientWidth<460);
+ for(const [id,wide] of [['#benchSvg',950],['#loopSvg',440]])$(id).style.setProperty('--k',wide/$(id).clientWidth);
+}
+function show(){
+ const r=rails[state.rail],p=r||parts[state.part],next=order[(order.indexOf(state.part)+1)%order.length];
+ $('#boardMap').classList.toggle('railOn',!!r);
+ all('#boardMap .hot').forEach(e=>{const on=!r&&e.dataset.p===state.part;e.classList.toggle('on',on);e.setAttribute('aria-pressed',on)});
+ all('#boardMap .net').forEach(e=>e.classList.toggle('show',e.dataset.r===state.rail));
+ all('#boardMap .run').forEach(e=>e.classList.toggle('off',!!r&&!e.classList.contains(state.rail)));
+ all('#lights button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.light===state.rail));
+ all('#partList button').forEach(b=>b.setAttribute('aria-pressed',!r&&b.dataset.show===state.part));
+ $('#partInfo').innerHTML=`<div><span class="tag">${r?'Lit up on the photo':'Part '+p.n}</span><h3>${p.name}${p.sub&&!r?` · ${p.sub}`:''}</h3><p>${p.does}</p><div class="tools">${r?'<a href="#what-is-a-rail">What is a rail?</a>':`<button data-show="${next}">Next: ${parts[next].name} →</button>`}</div></div><div><p><b>On yours.</b> ${p.yours}</p>${p.bench?`<p><b>At the bench.</b> ${p.bench}</p>`:''}</div>`;
+}
+function pick(id){state.part=id;state.rail='';save();show()}
+function light(id){state.rail=id;save();show()}
+document.addEventListener('click',e=>{const t=e.target.closest('[data-show],[data-rail],[data-light]');if(!t)return;const d=t.dataset;
+ const next=t.closest('#partInfo');if(d.show)pick(d.show);else light(d.rail??d.light);if(next)$('#partInfo button').focus();
+ if(t.tagName==='A')e.preventDefault();
+ if(t.tagName==='A'||t.closest('#partList')){$('#lights').scrollIntoView({behavior:calm?'auto':'smooth'})}});
+// ---- what a rail does: three parts along the 5 V strip. Currents are Ohm's law, with 2 V across a red LED
+const row=n=>764.5+35.3*n,loads=[
+ {id:'r',name:'220 Ω',btn:'220 Ω resistor',mA:5000/220,at:2,bands:['#c4372f','#c4372f','#7a4a26']},
+ {id:'k',name:'1 kΩ',btn:'1 kΩ resistor',mA:5000/1000,at:5,bands:['#7a4a26','#15181d','#c4372f']},
+ {id:'l',name:'LED + 330 Ω',btn:'LED + 330 Ω',mA:(5-2)/330*1000,at:8,bands:['#e07b24','#e07b24','#7a4a26']}];
+let still=calm;
+const bar=(x,a,b,c)=>`<g class="${c}"><path d="M${x} ${a}V${b}" stroke="var(--c)" stroke-width="19" stroke-opacity=".26"/><path d="M${x} ${a}V${b}" stroke="var(--c)" stroke-width="3"/></g>`;
+const body=(y,h,b)=>`<rect x="726" y="${y-h/2}" width="19" height="${h}" rx="6" fill="#c8b389"/>`+b.map((c,i)=>`<rect ${COLOURS[c]?`data-band="${c}" `:''}x="726" y="${y-h/2+h*(.2+i*.2)}" width="19" height="${h*.1}" fill="${COLOURS[c]??c}"/>`).join('')+`<rect x="726" y="${y+h*.32}" width="19" height="${h*.08}" fill="#b9973a"/>`;
+function drawStrip(){
+ const cut=state.cut,mA=loads.map((l,i)=>state.on[l.id]&&!(cut&&i)?l.mA:0),from=i=>mA.slice(i).reduce((a,b)=>a+b,0);
+ const pair=(x,c)=>cut&&x<600?bar(x,600,913,c)+bar(x,933,1136,'dead'):bar(x,600,1136,c);
+ const flow=(d,i)=>i?`<path class="moving" d="${d}" style="--speed:${(16/i).toFixed(2)}s"/>`:'';
+ let g=`<rect x="414" y="560" width="758" height="700" rx="12" fill="#0e1724" stroke="#26374a" stroke-width="2"/><rect x="577" y="600" width="177" height="560" fill="url(#holes)"/><rect x="824" y="600" width="177" height="560" fill="url(#holes)"/>`;
+ g+=pair(480,'v5')+pair(514,'gnd')+pair(1063,'v3')+pair(1100,'gnd');
+ loads.forEach((l,i)=>{const a=row(l.at),b=row(l.at+2),lit=mA[i]>0,on=state.on[l.id],gone=cut&&i,mid=(a+b)/2,led=l.id==='l',wire=(d,c)=>`<path d="${d}" stroke="#0a111b" stroke-width="12" fill="none"/><path class="${c}" d="${d}" stroke="var(--c)" stroke-width="5" stroke-linecap="round" fill="none"/>`;
+  g+=`<g class="part${on?'':' out'}">${[a,b].map(y=>`<rect x="582" y="${y-9}" width="166" height="18" rx="9" fill="#1c2f44"/>`).join('')}${wire(`M480 ${a}H594`,gone?'dead':'v5')}${wire(`M594 ${b}H514`,gone?'dead':'gnd')}<path d="M735.5 ${a}V${b}" stroke="#b8c6d2" stroke-width="3"/>${led?`<circle cx="735.5" cy="${a+18}" r="13" fill="${lit?'#ff6a5e':'#5a2c2c'}" stroke="#ffc2bb" stroke-opacity="${lit?.9:.35}" stroke-width="2"${lit?' style="filter:drop-shadow(0 0 14px #ff5a4d)"':''}/>${body(b-19,28,l.bands)}`:body(mid,42,l.bands)}</g>`;
+  g+=`<text x="774" y="${mid}" dy="-.15em"${on?'':' opacity=".55"'}>${l.name}</text><text class="mono" x="774" y="${mid}" dy="1.15em" style="fill:${lit?'#a6e4ff':'#8fa6b7'}">${on?fmt(mA[i],1)+' mA':'unplugged'}</text>`;
+  g+=flow(`M480 ${a}H735.5V${b}H514`,mA[i])+flow(`M480 ${i?row(loads[i-1].at):764}V${a}`,from(i))+flow(`M514 ${b}V${i?row(loads[i-1].at+2):764}`,from(i))});
+ g+=`<g clip-path="url(#pcb)">${PHOTO}</g><rect x="330" y="594" width="870" height="34" fill="url(#fade)"/>`;
+ g+=runs.map(([c,,a,b])=>`<path class="${c}" d="${box(...a)}${box(...b)}" fill="none" stroke="var(--c)" stroke-width="3.5"/>`).join('');
+ g+=[3,6.5,9.5].map((n,i)=>`<circle cx="480" cy="${row(n)}" r="6" fill="#f2fbff"/><text class="mono" x="462" y="${row(n)}" dy=".35em" text-anchor="end">${cut&&i?'0.00 V':'5.00 V'}</text>`).join('');
+ g+=[...(cut?[['cut',498,'cut off','middle']]:[['v5',492,'5 V rail','end','5 V'],['gnd',504,'ground','start','0 V']]),['v3',1075,'3.3 V rail','end','3.3 V'],['gnd',1088,'ground','start','0 V']].map(([c,x,t,s,o=t])=>`<text class="name ${c}" x="${x}" y="1164" text-anchor="${s}"><tspan class="long">${t}</tspan><tspan class="short">${o}</tspan></text>`).join('');
+ $('#stripSvg').className=still?'still':'';
+ $('#stripSvg').innerHTML=`<svg viewBox="330 596 870 582" role="img" aria-label="Your module plugged into a breadboard, feeding parts along the 5 volt strip"><defs><pattern id="holes" x="576.65" y="746.85" width="35.3" height="35.3" patternUnits="userSpaceOnUse"><circle class="hole" cx="17.65" cy="17.65" r="4.6"/></pattern><clipPath id="pcb"><polygon points="${PCB}"/></clipPath><linearGradient id="fade" x1="0" x2="0" y1="0" y2="1"><stop stop-color="#080d16"/><stop offset="1" stop-color="#080d16" stop-opacity="0"/></linearGradient></defs>${g}</svg>`;
+ const live=loads.filter((l,i)=>mA[i]),dead=loads.filter((l,i)=>state.on[l.id]&&!mA[i]),total=fmt(from(0),1);
+ $('#railNow').innerHTML='<b>Right now:</b> '+(live.length>1?`${live.length===2?'two':'three'} parts are on the 5 V rail. Each gets the full 5 V. The regulator supplies ${live.map(l=>fmt(l.mA,1)).join(' + ')} = <b>${total} mA</b>.`:live.length?`one part is on the 5 V rail. It gets the full 5 V and takes <b>${total} mA</b>.`:'nothing is drawing current. The rail still sits at 5 V, ready for whatever you plug in.')+(dead.length?` ${dead.length===1?`The ${dead[0].name} is past the cut, so it’s`:'The two parts past the cut are'} dead. That metal isn’t joined to the rail any more.`:cut?' The strip past the cut is just loose metal at 0 V.':'');
+ $('#plugs').innerHTML=loads.map(l=>`<button data-plug="${l.id}" aria-pressed="${!!state.on[l.id]}">${l.btn}</button>`).join('')+`<button data-plug="cut" aria-pressed="${cut}">Cut the strip halfway</button>`;
+ $('#flowBtn').textContent=still?'Play':'Pause';
+}
+$('#plugs').onclick=e=>{const id=e.target.closest('button')?.dataset.plug;if(!id)return;if(id==='cut')state.cut=!state.cut;else state.on={...state.on,[id]:!state.on[id]};save();drawStrip();$(`[data-plug=${id}]`).focus()};
+$('#flowBtn').onclick=()=>{still=!still;drawStrip();drawEx()};
+// each wrong answer names the slip
+const guesses=[['0 V','Not quite. 0 V would mean both probes are on the same rail. These are two different ones: the left is held at 5 V, the right at 3.3 V.'],
+ ['1.7 V','Yes. Both rails are measured up from the same ground. One sits 5 V above it and the other 3.3 V above it, so the gap between them is 5 − 3.3 = 1.7 V. With the meter on DC volts it’s safe to try on your board.'],
+ ['5 V','Not quite. You’d read 5 V with the black probe on ground. Here it’s on the 3.3 V rail, which is already part of the way up.'],
+ ['8.3 V','Not quite. That adds them. Both rails start from the same ground, so the meter shows the difference between them, not the sum.']];
+function quiz(){$('#guess').innerHTML=guesses.map(([t],i)=>`<button data-i="${i}" aria-pressed="${i===state.guess}">${t}</button>`).join('');$('#guessed').textContent=guesses[state.guess]?.[1]??''}
+$('#guess').onclick=e=>{const b=e.target.closest('button');if(!b)return;state.guess=+b.dataset.i;save();quiz();$(`#guess [data-i="${state.guess}"]`).focus()};
+// ---- worked example 2 + chart
+const LIMIT=1;
+function worked(){
+ const vin=$('#vin').valueAsNumber,rail=+$('#rail').value,mA=$('#load').valueAsNumber;
+ state.we={vin,rail,mA};save();
+ if(!(vin>0&&mA>=0&&mA<=700)){$('#weSteps').innerHTML='<li>Enter an input voltage and a load between 0 and 700 mA.</li>';chart(NaN,rail,0);return}
+ const I=mA/1000,drop=vin-rail,heat=drop*I,pout=rail*I,pin=vin*I,eff=vin>0?100*rail/vin:0,imax=Math.min(700,1000*LIMIT/drop);
+ const steps=[];
+ if(vin<6.5)steps.push(`<b>Not enough headroom.</b> ${fmt(vin,1)} V is below the board’s 6.5 V minimum. The regulators need roughly 1.1–1.3 V spare, plus a little for any input protection, so the 5 V rail will sag. ${vin<=5.5?'Use the USB input or a 7.5–9 V adapter.':'Use a 7.5–9 V adapter.'}`);
+ steps.push(`<b>Voltage the regulator must drop.</b> Input minus the rail you use. ${rail===3.3?'For 3.3 V the drop is shared by both regulators in a chain, but the total is the same.':''} <code>${fmt(vin,1)} − ${rail} = ${fmt(drop,1)} V</code>`);
+ steps.push(`<b>Heat.</b> P = dropped voltage × current, with the current in amps (${mA} mA = ${fmt(I,3)} A). <code>${fmt(drop,1)} × ${fmt(I,3)} = ${fmt(heat,2)} W</code>`);
+ steps.push(`<b>Power your circuit gets.</b> <code>${rail} × ${fmt(I,3)} = ${fmt(pout,2)} W</code> out of <code>${fmt(vin,1)} × ${fmt(I,3)} = ${fmt(pin,2)} W</code> taken from the adapter. Efficiency is ${rail} ÷ ${fmt(vin,1)}, about ${fmt(eff,0)}%: the rest is heat.`);
+ steps.push(`<b>Is that too hot?</b> ${heat<=0.5?'Under 0.5 W: barely warm.':heat<=LIMIT?'Between 0.5 and 1 W: warm to hot. Fine for a while; don’t enclose it.':'Over about 1 W: too hot to touch. The regulator will throttle or shut down, and its life suffers.'}`);
+ steps.push(`<b>Most you should draw at ${fmt(vin,1)} V.</b> Turn the heat sum round: current = 1 W ÷ dropped voltage. <code>1 ÷ ${fmt(drop,1)} = ${fmt(1000*LIMIT/drop,0)} mA</code>${1000*LIMIT/drop>700?', capped at the 700 mA rating':''}. So about <b>${fmt(imax,0)} mA</b>. At 7.5 V in it would be ${fmt(Math.min(700,1000/(7.5-rail)),0)} mA.`);
+ $('#weSteps').innerHTML=steps.map(t=>`<li>${t}</li>`).join('');
+ chart(vin,rail,I);
+}
+function chart(vin,rail,I){
+ const lo=6.5,hi=12,top=Math.max(1.6,(hi-rail)*I*1.12),X=v=>62+541*(v-lo)/(hi-lo),Y=w=>208-175*w/top,t=(x,y,s,c='fine',a='middle')=>`<text x="${x}" y="${y}" class="${c}" text-anchor="${a}">${s}</text>`;
+ let g='';
+ for(let j=0;j<=4;j++){const w=top*j/4;g+=`<path d="M62 ${Y(w)}H603" stroke="#243241"/>`+t(55,Y(w)+4,fmt(w,1),'fine','end')}
+ for(let v=7;v<=12;v++)g+=`<path d="M${X(v)} 29V208" stroke="#243241"/>`+t(X(v),226,v);
+ g+=`<path d="M62 ${Y(LIMIT)}H603" stroke="#d4e3eb" stroke-width="2" stroke-dasharray="7 5"/>`+t(598,Y(LIMIT)-6,'≈1 W too hot to touch','fine','end');
+ g+=`<path d="M${X(lo)} ${Y((lo-rail)*I)}L${X(hi)} ${Y((hi-rail)*I)}" stroke="#49ace9" stroke-width="3" fill="none"/>`;
+ if(vin>=lo&&vin<=hi)g+=`<circle cx="${X(vin)}" cy="${Y((vin-rail)*I)}" r="6" fill="#8cd9ff" stroke="#010107"/>`;
+ g+=t(332,250,'Input voltage from the adapter · V')+`<text transform="rotate(-90)" x="-118" y="14" class="fine" text-anchor="middle">Regulator heat · W</text>`;
+ $('#heatSvg').innerHTML=`<svg viewBox="0 0 640 262" role="img" aria-label="Regulator heat against input voltage">${g}</svg>`;
+ const sw={solid:'<svg viewBox="0 0 30 10"><path d="M0 5H30" stroke="#49ace9" stroke-width="3"/></svg>',dash:'<svg viewBox="0 0 30 10"><path d="M0 5H30" stroke="#d4e3eb" stroke-width="2" stroke-dasharray="6 4"/></svg>',dot:'<svg viewBox="0 0 30 12"><circle cx="15" cy="6" r="5" fill="#8cd9ff"/></svg>'};
+ $('#keyList').innerHTML=[['solid',`<b>Solid line</b> · regulator heat at your load (${fmt(I*1000,0)} mA from the ${rail} V rail)`],['dash','<b>Dashed line</b> · about 1 W, where boards this size get too hot to touch'],['dot','<b>Filled dot</b> · your input voltage']].map(([s,x])=>`<li>${sw[s]}<span>${x}</span></li>`).join('');
+ $('#howTo').innerHTML=['Along the bottom is the adapter voltage you plug in, from the 6.5 V minimum to 12 V. Up the side is the heat the regulators make, in watts.','The solid line climbs to the right: every extra volt in is another volt the regulator has to burn off, at the same current. Your circuit gets exactly the same power either way.','A steeper line means more current. At zero current it would lie flat on the bottom.','Anywhere the solid line is above the dashed line, the board runs too hot. Move left (a lower-voltage adapter) or draw less current to get under it.'].map(x=>`<li>${x}</li>`).join('');
+ const heat=(vin-rail)*I;
+ $('#readNow').textContent=!(vin>=lo&&vin<=hi)?`Your ${fmt(vin,1)} V input is off this chart, which runs from 6.5 to 12 V.`:`At ${fmt(vin,1)} V in, drawing ${fmt(I*1000,0)} mA from the ${rail} V rail, the regulators turn ${fmt(heat,2)} W into heat: ${heat>LIMIT?'above the dashed line, too hot':heat>0.5?'below the dashed line, but warm':'well below the dashed line'}. ${heat>LIMIT?`At ${fmt(vin,1)} V keep it under ${fmt(Math.min(700,1000/(vin-rail)),0)} mA, or use a lower-voltage adapter.`:''}`;
+}
+// ---- worked example 1: set it up, attach any load, work out the whole loop
+const x=state.ex,DIODE=.7,sig=v=>String(+v.toPrecision(3)),volts=v=>String(+v.toFixed(1)),watts=v=>String(+v.toFixed(v<1?3:2)),milli=v=>v>=99.95?fmt(v,0):v?String(+v.toFixed(v<1?2:1)):'0';
+function solve(){
+ const {rail:V,vin}=x,led=x.type==='led',R=led?x.lr:x.r,I=x.type==='mA'?x.mA/1000:(V-(led?x.vf:0))/R,ok=I>0&&Number.isFinite(I);
+ const parts=[['Diode',DIODE],[V===5?'Regulator':'Both regulators',vin-V-DIODE],...(led?[[`${R} Ω resistor`,V-x.vf,'ld'],['LED',x.vf,'ld']]:[[x.type==='r'?`${R} Ω resistor`:'Your load',V,'ld']])];
+ return {V,vin,led,R,I,ok,over:I>.7,parts,heat:(vin-V)*I,limit:1/(vin-V),name:x.type==='mA'?'your load':`${led?'LED + ':''}${R>0?R:'?'} Ω`};
+}
+// ordinary resistors are a quarter-watt; run one at no more than half its rating
+const rating=p=>p<=.125?'Fine for an ordinary ¼ W resistor.':`An ordinary ¼ W resistor would ${p<=.25?'run hot':'burn'}. Use a ${p<=.25?'½ W':p<=.5?'1 W':p<=1?'2 W':p<=2.5?'5 W':'much bigger'} one.`;
+const warmth=h=>h<=.5?'Barely warm.':h<=LIMIT?'Warm to hot. Fine for a while, but don’t enclose it.':'That’s too hot to touch. Use a lower-voltage adapter or a lighter load.';
+function drawEx(){
+ const c=solve(),{V,vin,I}=c,L=V===5,side=L?'left':'right',mA=milli(I*1000)+' mA',a=sig(I),li=t=>t.map(s=>`<li>${s}</li>`).join('');
+ all('#lab-5 [data-ex]').forEach(b=>{const [k,v]=b.dataset.ex.split(':');b.setAttribute('aria-pressed',v==='!'?!!x[k]:String(x[k])===v);
+  if(k==='on')b.textContent=x.on?'Switch: on':'Switch: off';if(k==='load')b.textContent=x.load?'Load: in':'Load: out';if(k==='still'){b.textContent=still?'Play':'Pause';b.removeAttribute('aria-pressed')}});
+ all('#lab-5 [data-for]').forEach(e=>e.hidden=e.dataset.for!==x.type);
+ $('#exSetup').innerHTML=li([`Switch off. Put the <b>${side}</b> jumper on <code>${L?'5V':'3.3'}</code>. In your photo it’s already there.`,`Push the board onto the end of the breadboard. Plug in an adapter that really reads about ${vin} V, then switch on.${vin===12?' That’s the most your board allows, so 9 V is a better choice.':''}`,
+  `Set the meter to DC volts. Red probe on the ${side} <code>+</code> strip, black on the <code>−</code> strip beside it. With nothing attached it should read about ${V} V. Switch off again.`]);
+ $('#exAttach').innerHTML=li(['Run a wire from the <code>+</code> strip to an empty row, and another from the <code>−</code> strip to a row a few holes further down.',
+  c.led?'Fit the resistor from the <code>+</code> row to a spare row, then the LED from there to the <code>−</code> row. The LED’s long leg goes on the <code>+</code> side.':x.type==='r'?'Fit the resistor between those two rows. Either way round works.':`Connect its <code>+</code> to the first row and its <code>−</code> to the second. Check it’s made for ${V} V.`,
+  'Do the sums below before you switch on. They tell you if anything will get too hot.']);
+ let sums,now,warn=false;
+ if(!c.ok){sums=[x.type==='mA'?'Type a current above 0 mA.':'Type a resistance above 0 Ω.'];now=sums[0]}
+ else{
+  sums=[`<b>Current.</b> `+(c.led?`The LED keeps about ${x.vf} V for itself, so the resistor gets the rest. <code>${V} − ${x.vf} = ${volts(V-x.vf)} V</code>That push, divided by the resistor holding it back, is the current. <code>${volts(V-x.vf)} ÷ ${c.R} = ${a} A</code>`:
+   x.type==='r'?`The rail pushes with ${V} V and the resistor holds it back with ${c.R} Ω. Divide the push by what’s holding it back. <code>${V} ÷ ${c.R} = ${a} A</code>`:
+   `Its label tells you: ${mA}, which is ${a} A. To the rail it looks like a resistor of this size: <code>${V} ÷ ${a} = ${sig(V/I)} Ω</code>`)+(x.type==='mA'?'':`Times 1000, that’s <b>${mA}</b>.`)];
+  if(c.over){warn=true;sums.push(`<b>Stop there.</b> The regulators can pass about 700 mA at the very most. Ask for ${mA} and the rail can’t stay at ${V} V, so the rest of the sums wouldn’t be true. Use a lighter load.`);now=`<b>Don’t switch this on.</b> It asks for ${mA} and the board’s limit is about 700 mA.`}
+  else{
+   const load=V*I,inn=watts(vin*I),one=watts(load),two=watts(c.heat),sum=watts(+one+ +two),left=Math.min(700,1000*c.limit)-I*1000,top=milli(Math.min(700,1000*c.limit));
+   sums.push(`<b>Volts round the loop.</b> There’s only one way round, so the same ${mA} goes through everything. The adapter’s ${vin} V all has to be used up by the time you’re back. The ${c.led?'LED and resistor use':'load uses'} ${V} V and the diode about ${DIODE} V. ${L?'The regulator takes':'The two regulators, one after the other, take'} whatever’s left. <code>${vin} − ${V} − ${DIODE} = ${volts(vin-V-DIODE)} V</code>`);
+   sums.push(`<b>Power in the load.</b> Watts are volts times amps. `+(c.led?`The LED: <code>${x.vf} × ${a} = ${watts(x.vf*I)} W</code>Its resistor: <code>${volts(V-x.vf)} × ${a} = ${watts((V-x.vf)*I)} W</code>${rating((V-x.vf)*I)}${I>.02?' But this is over the 20 mA an ordinary LED is happy with, so use a bigger resistor.':''}`:`<code>${V} × ${a} = ${one} W</code>${x.type==='r'?`It all turns into heat. ${rating(load)}`:'That’s what it turns into movement, light or heat.'}`));
+   sums.push(`<b>Heat in the board.</b> The diode and regulator${L?'':'s'} use the other ${volts(vin-V)} V, and all of that turns into heat. <code>${volts(vin-V)} × ${a} = ${two} W</code>${warmth(c.heat)} The limit is about 1 W.`);
+   sums.push(`<b>Check it adds up.</b> In from the adapter: <code>${vin} × ${a} = ${inn} W</code>Out, load plus board: <code>${one} + ${two} = ${sum} W</code>${inn===sum?'They match, so the sums are right.':'They match. The last digit is only rounding.'}`);
+   sums.push(`<b>What’s left.</b> From ${vin} V this rail can give about ${top} mA before the board gets too hot (<a href="#lab-2">why</a>). ${left>=0?`You’re using ${mA}, so there’s about <b>${fmt(left,0)} mA</b> left for other parts.`:`You’re <b>${fmt(-left,0)} mA over</b>.`}`);
+   warn=c.heat>LIMIT||(c.led&&(I>.02||V-x.vf<.5))||(x.type==='r'&&load>.25);
+   now=`<b>Right now:</b> ${c.name} on the ${V} V rail takes <b>${mA}</b>. The load gets ${one} W and the board wastes ${two} W as heat. ${c.heat>LIMIT?'The board gets too hot to touch.':c.led&&V-x.vf<.5?`That LED needs nearly all of the ${V} V, so it’ll be dim. Use the 5 V rail.`:c.led&&I>.02?'That’s too much for an ordinary LED.':x.type==='r'&&load>.125?rating(load):'Both are fine.'}`;
+  }
+ }
+ $('#exSums').innerHTML=li(sums);$('#exNow').innerHTML=now;$('#exNow').classList.toggle('warn',warn);
+ const good=c.ok&&!c.over,t=$('#exTable');t.hidden=!good;t.classList.toggle('v3',!L);
+ if(good){let at=0;
+  t.tBodies[0].innerHTML=c.parts.map(([n,v,k=''])=>{const h=`<tr><td>${n}</td><td>${volts(v)} V<span class="bar"><i class="${k}" style="left:${100*at/vin}%;width:${100*v/vin}%"></i></span></td><td>${mA}</td><td>${watts(v*I)} W</td></tr>`;at+=v;return h}).join('');
+  t.tFoot.innerHTML=`<tr><td>Adapter gives</td><td>${vin} V<span class="bar"><i class="all" style="left:0;width:100%"></i></span></td><td>${mA}</td><td>${watts(vin*I)} W</td></tr>`}
+ const span=good&&x.type!=='mA'?[(V-.1-(c.led?x.vf+.2:0))/(c.R*1.05),(V+.1-(c.led?x.vf-.2:0))/(c.R*.95)].map(v=>String(+(v*1000).toPrecision(2))):null;
+ $('#exCheck').innerHTML=!good?li([c.ok?'Not this one. Pick a lighter load first.':'Pick a load first.']):li([`<b>Volts across the load:</b> about ${V} V, the same as with nothing attached. The regulator lets through just enough current to hold it there.${c.led?` Across the LED on its own you’d read about ${x.vf} V.`:''}`,
+  `<b>Current:</b> ${span?`anything from ${span[0]} to ${span[1]} mA is fine. Resistors are only good to about 5%${c.led?', and LEDs vary too':''}.`:`about ${mA}. Motors take a lot more as they start.`}`,
+  '<b>To measure current,</b> switch off and pull the <code>+</code> wire out of its row. Put the meter in the gap, red probe on the wire and black in the row, using its mA socket and mA setting.',
+  '<b>Never</b> put the meter straight across <code>+</code> and <code>−</code> on mA. It’s almost a plain wire, so that’s a short circuit.']);
+ drawBench(c,good,mA);drawLoop(c,good,mA);
+}
+const COLOURS={black:'#15181d',brown:'#7a4a26',red:'#c4372f',orange:'#e07b24',yellow:'#e3c62e',green:'#3f9a4e',blue:'#3a6fd0',violet:'#8a52b8',grey:'#8c959d',white:'#eef2f5',gold:'#b9973a',silver:'#b9c2c9'},NAMES=Object.keys(COLOURS);
+function bandsOf(R){
+ if(!(R>=.1))return[];
+ let e=Math.floor(Math.log10(R))-1,n=Math.round(R/10**e);if(n===100){n=10;e++}
+ return[NAMES[Math.floor(n/10)],NAMES[n%10],e===-1?'gold':e===-2?'silver':NAMES[e]??'white'];
+}
+const dots=(d,I)=>I>0?`<path class="moving" d="${d}" style="--speed:${(3.36/Math.sqrt(I*1000)).toFixed(3)}s"/>`:'';
+function drawBench(c,good,mA){
+ const L=c.V===5,on=x.on,I=on&&x.load&&good?c.I:0,[p,m,w,lx,dx]=L?[480,514,594,735.5,0]:[1063,1100,982.7,841.5,106],col=on?(L?'v5':'v3'):'dead',gn=on?'gnd':'dead',A=row(3),B=row(c.led?7:6),M=row(5),mid=(A+B)/2,tx=L?774:803,an=L?'start':'end';
+ const wire=(d,k)=>`<path d="${d}" stroke="#0a111b" stroke-width="12" fill="none"/><path class="${k}" d="${d}" stroke="var(--c)" stroke-width="5" stroke-linecap="round" fill="none"/>`,via=['jack','sw','diode','reg5',...(L?['jumpL']:['reg3','jumpR'])],spot=id=>parts[id].at.join(' ');
+ const glow=(id,h)=>I&&h>.05?`<path d="${parts[id].d}" fill="#ff5a3a" opacity="${Math.min(.6,h*.5).toFixed(2)}"/>`:'',hot=I&&!c.led&&x.type==='r'&&c.V*c.I>.125;
+ let g=`<rect x="414" y="560" width="758" height="516" rx="12" fill="#0e1724" stroke="#26374a" stroke-width="2"/><rect x="577" y="782" width="177" height="282.4" fill="url(#exHoles)"/><rect x="824" y="782" width="177" height="282.4" fill="url(#exHoles)"/>`;
+ for(const [q,k] of [[480,L?col:'dead'],[514,L?gn:'dead'],[1063,L?'dead':col],[1100,L?'dead':gn]])g+=bar(q,600,1056,k);
+ if(x.load){
+  g+=`<g>${[A,...(c.led?[M]:[]),B].map(y=>`<rect x="${L?582:830}" y="${y-9}" width="166" height="18" rx="9" fill="#1c2f44"/>`).join('')}${wire(`M${p} ${A}H${w}`,col)}${wire(`M${w} ${B}H${m}`,gn)}<path d="M${lx} ${A}V${B}" stroke="#b8c6d2" stroke-width="3"/><g transform="translate(${dx} 0)">`+
+   (c.led?`${body((A+M)/2,40,bandsOf(c.R))}<circle cx="735.5" cy="${(M+B)/2}" r="15" fill="${I?(x.vf>2?'#dff1ff':'#ff6a5e'):'#5a2c2c'}" stroke="#ffc2bb" stroke-width="2"${I?` style="filter:drop-shadow(0 0 16px ${x.vf>2?'#bfe4ff':'#ff5a4d'})"`:''}/>`:
+    x.type==='r'?body(mid,46,bandsOf(c.R))+(hot?`<rect x="722" y="${mid-27}" width="27" height="54" rx="8" fill="#ff5a3a" opacity=".55"/>`:''):`<rect x="694" y="${mid-32}" width="83" height="64" rx="9" fill="#17324a" stroke="#63c2ff" stroke-width="3"/>`)+
+   `</g></g><text x="${tx+(x.type==='mA'?(L?14:-14):0)}" y="${mid}" dy="-.15em" text-anchor="${an}">${c.name}</text><text class="mono" x="${tx+(x.type==='mA'?(L?14:-14):0)}" y="${mid}" dy="1.15em" text-anchor="${an}" style="fill:${I?'#a6e4ff':'#8fa6b7'}">${c.ok&&c.over&&on?'too much':I?mA:'0 mA'}</text>`}
+ else g+=`<text x="${tx}" y="${mid}" text-anchor="${an}" style="fill:#8fa6b7">nothing attached</text><text class="mono" x="${tx}" y="${mid}" dy="1.3em" text-anchor="${an}" style="fill:#8fa6b7">0 mA</text>`;
+ g+=`<g clip-path="url(#exPcb)">${PHOTO}</g>${glow('reg5',(c.vin-DIODE-5)*c.I)}${L?'':glow('reg3',1.7*c.I)}<rect x="506" y="262" width="58" height="92" rx="7" fill="#1a2430" stroke="#3c5166" stroke-width="2"/><text x="580" y="318">${c.vin} V adapter</text>`;
+ g+=via.map(id=>`<path class="via" d="${parts[id].d}"/>`).join('');
+ g+=dots(`M535 300L${via.map(spot).join('L')}L${p} 765V${A}${x.load?`H${lx}V${B}H${m}V765L560 540`:''}`,I);
+ g+=`<circle cx="${p}" cy="${row(1.6)}" r="7" fill="#f2fbff"/><text class="mono" x="${L?p-20:1120}" y="${row(1.6)}" dy=".35em" text-anchor="${L?'end':'start'}">${on?(c.ok&&c.over&&x.load?'sags':fmt(c.V,2)+' V'):'0.00 V'}</text>`;
+ $('#benchSvg').className=still?'still':'';
+ $('#benchSvg').innerHTML=`<svg viewBox="318 270 950 812" role="img" aria-label="Your board on a breadboard, ${on?'switched on':'switched off'}, with ${x.load?c.name+' attached to the '+c.V+' volt rail':'nothing attached'}"><defs><pattern id="exHoles" x="576.65" y="746.85" width="35.3" height="35.3" patternUnits="userSpaceOnUse"><circle class="hole" cx="17.65" cy="17.65" r="4.6"/></pattern><clipPath id="exPcb"><polygon points="${PCB}"/></clipPath></defs>${g}</svg>`;
+}
+function drawLoop(c,good,mA){
+ const v=n=>good?volts(n)+' V':'?',W=(d,s='#85b5d2')=>`<path d="${d}" fill="none" stroke="${s}" stroke-width="2.4" stroke-linejoin="round"/>`,T=(X,Y,s,k='',an='middle')=>`<text x="${X}" y="${Y}" class="${k}" text-anchor="${an}">${s}</text>`,bx=(X,Y,w,h)=>`<rect class="device" x="${X}" y="${Y}" width="${w}" height="${h}" rx="3"/>`,rc=c.V===5?'var(--v5)':'var(--v3)';
+ let g=W('M48 126V52H196')+W('M246 74V222','#4a6075')+W(`M296 52H392V${c.led?84:104}`,rc)+(c.led?W('M392 128V158'):'')+W(`M392 ${c.led?177:c.ok&&x.type==='r'?162:156}V222H48V142`,'var(--gnd)')+W('M30 126H66')+`<path d="M38 142H58" stroke="#85b5d2" stroke-width="5"/>`+dots('M48 126V52H392V222H48V142',good&&x.on&&x.load?c.I:0);
+ g+=`<path d="M118 41V63L137 52Z" fill="#101b28" stroke="#c2dceb" stroke-width="2.2"/>`+W('M137 41V63','#c2dceb')+bx(196,30,100,44);
+ g+=T(76,128,'adapter','dim','start')+T(76,150,c.vin+' V','mono','start')+T(127,29,'diode','dim')+T(127,86,v(DIODE),'mono')+T(246,57,c.V===5?'regulator':'2 regulators')+T(254,96,v(c.vin-c.V-DIODE),'mono','start')+T(346,40,c.V+' V rail','dim')+T(150,244,'ground, 0 V','dim');
+ if(c.led)g+=bx(383,84,18,44)+W('M382 158H402L392 177Z','#c2dceb')+W('M382 177H402','#c2dceb')+T(374,102,`${good?c.R:'?'} Ω`,'dim','end')+T(374,122,v(c.V-x.vf),'mono','end')+T(374,162,'LED','dim','end')+T(374,182,v(x.vf),'mono','end');
+ else g+=(x.type==='r'?bx(383,104,18,58):bx(366,108,52,48))+T(x.type==='r'?374:357,128,x.type==='r'?`${c.ok?c.R:'?'} Ω`:'your load','dim','end')+T(x.type==='r'?374:357,150,v(c.V),'mono','end');
+ g+=T(158,182,good?mA:'?','mono big')+T(158,203,'all the way round','dim');
+ $('#loopSvg').className=still?'still':'';
+ $('#loopSvg').innerHTML=`<svg viewBox="0 0 440 256" role="img" aria-label="Circuit: ${c.vin} volt adapter, diode, regulator and load in one loop">${g}</svg>`;
+}
+$('#lab-5').addEventListener('click',e=>{const b=e.target.closest('[data-ex]');if(!b)return;const [k,v]=b.dataset.ex.split(':');if(k==='still'){still=!still;drawStrip()}else x[k]=v==='!'?!x[k]:isNaN(v)?v:+v;save();drawEx()});
+all('#lab-5 [data-num]').forEach(e=>{e.value=x[e.dataset.num]??'';e.oninput=()=>{x[e.dataset.num]=parseFloat(e.value);save();drawEx()}});
+// ---- bench checks
+const checks=[
+['Set both jumpers first','Switch off. On each side, put the jumper cap on 5 V or 3.3 V for what that rail will feed, or remove it to leave the rail off. Never bridge both positions. <a href="#lab-1" data-show="jumpL">Show me one</a>'],
+['Check the adapter','Read its label: output voltage between 6.5 V and your board’s maximum, current at least 500 mA, and the polarity symbol showing centre positive. 9 V is a good choice. Then measure it before you plug it in: yours says 9 V but read 14 V with nothing connected, and that is over the 12 V limit.'],
+['Seat it on an empty breadboard','Push the module onto the end of the breadboard with nothing else fitted. Check which breadboard rail each pin lands in. <a href="#lab-1" data-show="pinsL">Show me the pins</a>'],
+['Measure with no load','Plug in the adapter and switch on. LED should light. Meter in DC volts, black probe on a − rail, red on each + rail. Expect 4.9–5.1 V and 3.2–3.4 V. Write them down.'],
+['Measure with a small load','Switch off. Fit a 220 Ω resistor between + and − on the 5 V rail: about 23 mA and 0.11 W. Switch on and measure again. It should barely move. Switch off and remove the resistor.'],
+['Feel the regulator','After a minute with your real circuit running, touch near the regulators. Warm is fine. Too hot to keep a finger on means you are over about 1 W: use a lower-voltage adapter or draw less. <a href="#lab-1" data-show="reg5">Show me which part</a>'],
+['Only then add your circuit','Switch off, build or connect your circuit, switch on, and measure the rail again under the real load.']];
+// ---- the project's steps, ticked and saved the same way
+const build=[
+['Check the board on its own','Do the <a href="#lab-3">first power-up check</a> with your new adapter. Don’t go on until the 5 V rail reads 4.9 to 5.1 V.'],
+['Prove each build on the bench supply','Set 5 V, with the current limit from its guide: 30 mA for the buffer, 40 mA for the preamp and tone control, 100 mA for the amplifier. This board has no limit you can set, so catch the mistakes here.'],
+['Take the old supply away','Everything off. Disconnect the bench supply, and lift out the L7805CV if you built it. Never leave two supplies on one rail.'],
+['Set both jumpers to 5 V','Now neither side of the breadboard is 3.3 V by surprise. Switch on, measure both sides, switch off. <a href="#lab-1" data-show="jumpR">Show me the one to move</a>'],
+['Put the amplifier nearest the board','It takes the big gulps of current. Keep it close and those gulps don’t run through the strip your quiet preamp shares. Its 220 µF and 100 nF capacitors stay right beside pins 6 and 4.'],
+['Give the speaker its own ground wire','Run it straight to a <code>GND</code> pin on the header block, not along the preamp’s ground. <a href="#lab-1" data-show="hdr">Show me the header block</a>'],
+['Dummy resistor first','Fit the 8.2 Ω resistor where the speaker goes. Generator off, volume at minimum. Switch on and wait five seconds. Amplifier pin 5 should read about 2.5 V, and there should be less than 50 mV across the resistor. If not, switch off.'],
+['Listen','Switch off and swap in the 8 Ω speaker. Volume at minimum, switch on, then bring it up gently. A soft thump at switch-on is normal. Stay under 1 V peak-to-peak at the speaker.'],
+['Check it after five minutes','The 5 V rail should still read 4.9 to 5.1 V, and the 5 V regulator should be barely warm. If it’s hot, something is taking far more than 30 mA. Switch off and look for a wiring fault.']];
+const ticks=(rows,done)=>rows.map(([b,t],i)=>`<label class="chk"><input type="checkbox" data-i="${i}" ${done[i]?'checked':''}><span><b>${String(i+1).padStart(2,'0')} · ${b}</b>${t}</span></label>`).join('');
+function countBuild(){$('#buildCount').textContent=`${Object.values(state.build).filter(Boolean).length} / ${build.length} steps done`}
+$('#build').innerHTML=ticks(build,state.build);countBuild();
+$('#build').onchange=e=>{state.build[e.target.dataset.i]=e.target.checked;save();countBuild()};
+function renderChecks(){
+ $('#checks').innerHTML=ticks(checks,state.checks);
+ $('#progress').textContent=`${Object.values(state.checks).filter(Boolean).length} / ${checks.length} bench checks done`;
+}
+$('#checks').onchange=e=>{const c=e.target.closest('input');if(!c)return;state.checks[c.dataset.i]=c.checked;save();renderChecks()};
+$('#notes').oninput=e=>{state.notes=e.target.value;save()};
+$('#export').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([`# Breadboard power module · notes\n\n${checks.map(([b],i)=>`- [${state.checks[i]?'x':' '}] ${b}`).join('\n')}\n\n## Speaker project\n\n${build.map(([b],i)=>`- [${state.build[i]?'x':' '}] ${b}`).join('\n')}\n\n## Readings\n\n${state.notes||'—'}\n`],{type:'text/plain;charset=utf-8'}));a.download='Power module notes.md';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)};
+if(state.we){$('#vin').value=state.we.vin;$('#rail').value=String(state.we.rail);$('#load').value=state.we.mA}
+for(const id of ['#vin','#rail','#load'])$(id).oninput=worked;
+$('#notes').value=state.notes||'';
+if(!(state.part in parts))state.part='jack';if(!(state.rail in rails))state.rail='';
+drawBoard();show();drawStrip();quiz();drawEx();fit();new ResizeObserver(()=>requestAnimationFrame(fit)).observe($('#boardMap'));worked();renderChecks();save();
+</script><style>
+#equations{font:14px var(--mono);color:#8dd4ff;border-color:#326288;background:#0a2032}
+#eqDrawer{position:fixed;inset:0 0 0 auto;margin:0;width:min(100%,470px);max-width:100%;height:100dvh;max-height:100dvh;border:0;border-left:1px solid #32506a;border-radius:0;padding:0 20px 30px;background:#060a12;color:var(--fg);overflow:auto;overscroll-behavior:contain}
+#eqDrawer::backdrop{background:#01010788}
+#eqDrawer[open]{animation:eqslide .18s ease-out}@keyframes eqslide{from{transform:translateX(100%)}}
+@media(prefers-reduced-motion:reduce){#eqDrawer[open]{animation:none}}
+#eqDrawer .eqHead{position:sticky;top:0;background:#060a12;z-index:2;padding:18px 0 12px;border-bottom:1px solid #2b3848}
+#eqDrawer h2{margin:0;font-size:24px}#eqDrawer input,#eqDrawer select{display:block;width:100%;min-width:0;font:15px var(--mono);color:#d9ecfa;background:#0a1420;border:1px solid #32475b;border-radius:6px;padding:10px}
+#eqDrawer #eqSearch{margin:14px 0 0}#eqDrawer .eqCalc{margin:16px 0;padding:15px;background:#0b141f;border:1px solid #24384c;border-radius:10px}
+#eqDrawer .eqFields{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:10px 0}
+#eqDrawer label{font-size:13px;min-width:0;color:#a5bfce}#eqDrawer output{font-size:18px;display:block;color:#88d0ff;overflow-wrap:anywhere}
+#eqDrawer details{border:0;border-bottom:1px solid #263344;background:none;border-radius:0;padding:0;margin:0}
+#eqDrawer summary{padding:14px 0;color:#deedf7;font-weight:600;cursor:pointer}
+#eqDrawer summary span{display:block;font:14px/1.6 var(--mono);color:#78caff;margin-top:5px}
+#eqDrawer p{margin:0 0 12px;font-size:15px}#eqDrawer a{display:block;margin:18px 0}#eqDrawer small{color:#a6bdcf}
+#eqList > details{border:1px solid #26384b;border-radius:9px;background:#0b121d;margin:10px 0;padding:0 14px}
+#eqList > details > summary{list-style:none;display:grid;grid-template-columns:1fr auto auto;align-items:center;gap:10px;font-size:16px;line-height:1.4}
+#eqList > details > summary::after{content:'+';color:#79ccff;font:20px var(--mono)}
+#eqList > details[open] > summary::after{content:'−'}
+#eqList > details[open]{border-color:#326288}
+#eqList > details > summary small{font:13px var(--mono);color:#8dd4ff}
+#eqList > details > summary em{grid-column:1/-1;grid-row:2;font:13px/1.4 "Segoe UI",sans-serif;color:#9cb4c6}
+#eqList details details{border:0;border-top:1px solid #233145}
+#eqList details details summary{font-size:14px}
+#eqList details details summary span{overflow-wrap:anywhere}
+#eqList [hidden]{display:none}
+</style>
+<dialog id="eqDrawer" aria-labelledby="eqTitle">
+<div class="eqHead"><div class="row"><h2 id="eqTitle">Bench equations</h2><button id="eqClose">Close ×</button></div>
+<input type="search" id="eqSearch" aria-label="Find an equation" placeholder="Search: parallel, power, RC…" autofocus></div>
+<div class="eqCalc"><select id="eqMode" aria-label="Calculation"></select>
+<div class="eqFields"><label><span id="eqLabelA"></span><input id="eqA" type="number" step="any"></label><label><span id="eqLabelB"></span><input id="eqB" type="number" step="any"></label></div>
+<output id="eqOut" aria-live="polite"></output></div>
+<small id="eqCount"></small><div id="eqList"></div>
+<a id="eqLesson" href="circuit-analysis.html#lab-10">Explore Ohm’s law and parallel paths →</a>
+</dialog>
+<script>
+(()=>{
+const el=id=>document.getElementById(id),drawer=el('eqDrawer');
+const entries=[
+['Parallel resistance','Rₑq = (R1 × R2) ÷ (R1 + R2)','Both paths see the same voltage. Their currents add, so V/Rₑq = V/R1 + V/R2. Cancel V. Put the fractions over R1 × R2 and invert. The shortcut is for two resistors only.','1 kΩ and 2 kΩ in parallel give 667 Ω, less than either branch.'],
+['Ohm’s law · voltage, current, resistance','V = I × R   ·   I = V/R   ·   R = V/I','For an ohmic part at constant temperature, a stronger electric field produces proportionally more net drift. V is the drop in volts, I is conventional current in amps and R is resistance in ohms. A diode does not have a fixed R.','2.5 V ÷ 1,000 Ω = 0.0025 A = 2.5 mA.'],
+['Conductance · multiple paths','G = 1/R   ·   G_total = G1 + G2 + …','Conductance in siemens (S) is how much current flows per volt. Add it for any number of parallel resistors. Invert once at the end.','Three 1 kΩ paths give 3 mS together, or 333.3 Ω.'],
+['Series resistance','Rₑq = R1 + R2 + …','The same current crosses every part. The voltage drops add: I × R1 + I × R2 = I × (R1 + R2). A branch at the junction can break this condition.','1 kΩ followed by 2 kΩ gives 3 kΩ.'],
+['Charge and current','I_avg = ΔQ/Δt','Charge Q is measured in coulombs. Current is the rate of charge crossing a section of wire, not the speed of one electron.','2 mC crossing in 1 s means 2 mA on average.'],
+['Voltage and energy','V = W/Q','Voltage measures energy transferred per unit charge. W here is energy in joules, Q is charge in coulombs.','A 5 V drop transfers 5 J per coulomb.'],
+['Power and heating','P = VI = I²R = V²/R','Energy per charge times charge per second gives joules per second, or watts. The last two forms use Ohm’s law for a resistor.','5 V across 1 kΩ gives 25 mW. At fixed R, twice the voltage gives four times the heat per second.'],
+['Resistivity and geometry','R = ρL/A','For a uniform wire, resistivity ρ is in Ω·m, length L in m and cross-section A in m². A longer path raises R. More area gives more conducting paths.','At fixed material and temperature, double the diameter and resistance falls to a quarter.'],
+['Kirchhoff · KCL and KVL','Σ I entering = Σ I leaving   ·   Σ ΔV = 0','Charge balance at a node includes capacitor branch currents. Around a lumped circuit loop, count rises as positive and drops as negative.','3 mA in splits into 2 and 1 mA. A +5 V rise balances −3 V and −2 V.'],
+['Voltage divider · loading','X = Vs × Rbottom/(Rtop + Rbottom)','The same series current flows through the top and equivalent bottom resistances. With a load from X to ground use Rbottom = R2 in parallel with RL.','5 V with two 1 kΩ parts gives 2.5 V open. Add a 1 kΩ load and X falls to 1.667 V.'],
+['Thévenin · output resistance','Vout = Voc − Iload × Rth','A linear source can be described by its open voltage Voc and the drop per amp drawn, Rth. For a divider on an ideal source Rth is the two divider resistors in parallel.','2.5 V open and 500 Ω output resistance gives 2 V at 1 mA.'],
+['Capacitance · electric field','Q = CV   ·   I = C × dV/dt   ·   E = ½CV²','C is capacitance in farads. Moving charge onto a plate changes the voltage. The electric field stores energy. Use current entering the positive terminal and constant C.','100 nF at 5 V stores 500 nC of plate charge magnitude and 1.25 µJ.'],
+['Inductance · magnetic field','V = L × dI/dt   ·   E = ½LI²','For a linear inductor L in henries, changing current changes the magnetic field. Faster changes need more voltage. Use the voltage drop in the direction of current.','A 10 mH coil changing by 1 A in 1 ms has a 10 V average inductive drop.'],
+['RC and RL transients','τ = RC or L/R   ·   fraction left = e^(−t/τ)','Use the resistance seen by the storage element in the relevant switch position. A first-order step covers 63.2% of its change in one time constant.','1 kΩ × 100 nF = 100 µs. At 500 µs only 0.67% of the original gap remains.'],
+['AC · frequency and phase','f = 1/T   ·   lag = 360° × delay/T','T is one cycle in seconds. Compare matching slopes of same-frequency sinusoids. A positive delay here denotes a lag.','1 ms means 1 kHz. A 125 µs delay at 1 kHz is 45° of lag.'],
+['Reactance and filter corner','|XC| = 1/(2πfC)   ·   XL = 2πfL','Reactance is the opposition to sinusoidal current in Ω for ideal C or L. At the simple unloaded RC corner, |XC| = R, so fc = 1/(2πRC).','1 kΩ and 100 nF give a corner near 1.59 kHz.'],
+['Sine amplitude · RMS','Vrms = Vpp/(2√2)','For a zero-offset sine only. RMS is the DC voltage that produces the same average heating in a resistor.','2 V peak-to-peak means 1 V peak and 0.707 V RMS.'],
+['Impedance · series RLC resonance','|Z| = √(R² + (XL − |XC|)²) · f₀ = 1/(2π√(LC))','For sinusoidal steady state, inductive and capacitive voltage drops oppose each other in phase. At resonance they cancel in the sum. Total series resistance sets the remaining current limit. Use henries and farads for Hz.','10 mH and 100 nF resonate near 5.03 kHz. With 100 Ω total resistance, 1 V RMS drives 10 mA RMS at resonance.'],
+['Linear regulator · power loss','P_loss ≈ (Vin − Vout) × Iload','A linear regulator drops excess voltage while passing nearly the load current. The difference becomes heat. This estimate neglects quiescent current and does not apply to a switching converter.','9 V to 5 V at 100 mA dissipates about 0.4 W in the regulator.']
+];
+const calc={
+ parallel:['Parallel · two resistors','R1 (Ω)','R2 (Ω)',1000,1000,(a,b)=>a*b/(a+b),'Ω'],
+ series:['Series · two resistors','R1 (Ω)','R2 (Ω)',1000,1000,(a,b)=>a+b,'Ω'],
+ current:['Ohm · find current','Voltage (V)','R (Ω)',2.5,1000,(a,b)=>1000*a/b,'mA'],
+ voltage:['Ohm · find voltage','Current (mA)','R (Ω)',2.5,1000,(a,b)=>a*b/1000,'V'],
+ resistance:['Ohm · find resistance','Voltage (V)','Current (mA)',2.5,5,(a,b)=>1000*a/b,'Ω'],
+ power:['Resistor · heat','Voltage (V)','R (Ω)',5,1000,(a,b)=>1000*a*a/b,'mW'],
+ rc:['RC · time constant','R (kΩ)','C (nF)',1,100,(a,b)=>a*b,'µs'],
+ corner:['RC · corner frequency','R (kΩ)','C (nF)',1,100,(a,b)=>1e6/(2*Math.PI*a*b),'Hz']
+};
+const mode=el('eqMode'),a=el('eqA'),b=el('eqB'),search=el('eqSearch');
+for(const [id,item] of Object.entries(calc))mode.add(new Option(item[0],id));
+function compute(){
+ const x=a.valueAsNumber,y=b.valueAsNumber,item=calc[mode.value],answer=item[5](x,y);
+ const zeroOK=['current','voltage','power'].includes(mode.value);
+ el('eqOut').textContent=!(x>0||zeroOK&&x===0)||!(y>0)?'Use positive values in the units shown.':!Number.isFinite(answer)?'Outside calculator range':`${Number(answer.toPrecision(7))} ${item[6]}`;
+}
+function setup(){
+ const [,la,lb,x,y]=calc[mode.value];el('eqLabelA').textContent=la;el('eqLabelB').textContent=lb;a.value=x;b.value=y;compute()
+}
+const topics=[
+ ['Electrical basics','Charge, voltage, Ohm’s law and power',[4,5,1,6]],
+ ['Resistance','Series, parallel, conductance and geometry',[3,0,2,7]],
+ ['DC circuits & supplies','Kirchhoff, dividers, Thévenin and regulators',[8,9,10,18]],
+ ['Energy storage','Capacitors, inductors and transients',[11,12,13]],
+ ['AC & filters','Frequency, phase, RMS, reactance and resonance',[14,16,15,17]]
+];
+const norm=t=>t.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f’']/g,'');
+const groups=topics.map(([name,hint,ids])=>{
+ const group=document.createElement('details');
+ group.innerHTML=`<summary>${name}<small></small><em>${hint}</em></summary>`+ids.map(id=>{
+  const [h,f,why,example]=entries[id];
+  return `<details><summary>${h}<span>${f}</span></summary><p>${why}</p><p><b>Example</b> · ${example}</p></details>`;
+ }).join('');
+ el('eqList').append(group);
+ const rows=[...group.querySelectorAll('details')].map((row,i)=>[row,norm(name+' '+entries[ids[i]].join(' '))]);
+ return {group,rows,wasOpen:false};
+});
+let filtering=false;
+function list(){
+ const query=norm(search.value.trim()),terms=query.split(/\s+/);
+ let count=0;
+ for(const item of groups){
+  const {group,rows}=item;
+  if(!filtering)item.wasOpen=group.open;
+  let hits=0;
+  for(const [row,text] of rows){
+   row.hidden=!terms.every(t=>text.includes(t));
+   if(!row.hidden)hits++;
+  }
+  group.hidden=!hits;
+  group.open=query?hits>0:item.wasOpen;
+  group.querySelector('small').textContent=hits;
+  group.querySelector('em').hidden=!!query;
+  count+=hits;
+ }
+ filtering=!!query;
+ el('eqCount').textContent=query?(count?`${count} matching ${count===1?'reference':'references'}`:'No match. Try current, voltage or RC.'):`${count} references · ${groups.length} topics`;
+}
+search.oninput=list;mode.onchange=setup;a.oninput=b.oninput=compute;setup();list();
+el('equations').onclick=()=>{drawer.showModal();drawer.scrollTop=0};
+el('eqClose').onclick=()=>drawer.close();
+el('eqLesson').onclick=()=>drawer.close();
+drawer.onclick=e=>{if(e.target===drawer&&e.clientX<drawer.getBoundingClientRect().left)drawer.close()};
+})();
+</script>
+</body></html>

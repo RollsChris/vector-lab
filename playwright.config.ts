@@ -13,6 +13,8 @@ export default defineConfig({
   use: {
     baseURL: "http://localhost:5174",
     screenshot: "only-on-failure",
+    // Use an installed browser instead of Playwright's own: PW_CHANNEL=chrome npm run test:e2e
+    channel: process.env.PW_CHANNEL,
     launchOptions: {
       args: [
         "--no-sandbox",

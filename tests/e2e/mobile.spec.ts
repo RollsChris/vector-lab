@@ -20,7 +20,7 @@ test.describe("mobile shell", () => {
 
   test("boots stage-first chrome and opens drawers", async ({ page }) => {
     const errors = trackErrors(page);
-    await page.goto("/");
+    await page.goto("/maths/");
 
     await expect(page.locator("#stage canvas")).toBeVisible();
     await expect(page.locator("#topbar")).toBeVisible();
@@ -90,20 +90,20 @@ test.describe("mobile shell", () => {
   });
 
   test("touch hint copy is used on coarse pointers", async ({ page }) => {
-    await page.goto("/");
+    await page.goto("/maths/");
     await expect(page.locator(".hint")).toContainText(/Lessons \/ Lesson \/ Animate|pinch to zoom/);
   });
 
   test("investigations disables visible topbar prev/next lesson controls", async ({ page }) => {
     const errors = trackErrors(page);
-    await page.goto("/#geometry");
+    await page.goto("/maths/#geometry");
     await expect(page.locator("#topbar")).toBeVisible();
     await expect(page.locator("#prev-lesson")).toBeVisible();
     await expect(page.locator("#next-lesson")).toBeVisible();
     await expect(page.locator("#next-lesson")).toBeEnabled();
 
     // Hash route (avoids drawer/topbar hit-testing flakiness on narrow chrome).
-    await page.goto("/#investigations");
+    await page.goto("/maths/#investigations");
     await expect(page.locator("#investigations-chrome")).toBeVisible();
     await expect(page.locator("#tabbar-lesson")).toHaveText("Notes");
     await expect(page.locator("#tabbar-animate")).toBeHidden();
@@ -115,7 +115,7 @@ test.describe("mobile shell", () => {
     await expect(page.locator("#prev-lesson")).toHaveAttribute("aria-disabled", "true");
     await expect(page.locator("#next-lesson")).toHaveAttribute("aria-disabled", "true");
 
-    await page.goto("/#geometry");
+    await page.goto("/maths/#geometry");
     await expect(page.locator("#info h2")).toHaveText("Geometry");
     await expect(page.locator("#prev-lesson")).toBeEnabled();
     await expect(page.locator("#next-lesson")).toBeEnabled();
@@ -127,7 +127,7 @@ test.describe("mobile shell", () => {
 
   test("sheet and dock sit beside the canvas instead of covering it", async ({ page }) => {
     const errors = trackErrors(page);
-    await page.goto("/");
+    await page.goto("/maths/");
     const canvas = page.locator("#stage canvas");
     await expect(canvas).toBeVisible();
 
@@ -166,7 +166,7 @@ test.describe("mobile shell landscape", () => {
 
   test("lesson sheet is a right column and does not cover the canvas", async ({ page }) => {
     const errors = trackErrors(page);
-    await page.goto("/");
+    await page.goto("/maths/");
     await page.locator("#tabbar-lesson").click();
     await expect(page.locator("body")).toHaveClass(/panel-open/);
     await expect(page.locator("#panel")).toBeVisible();

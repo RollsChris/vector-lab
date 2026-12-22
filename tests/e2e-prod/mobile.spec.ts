@@ -15,7 +15,7 @@ function trackErrors(page: Page): string[] {
 
 test("prod mobile shell drawers and next lesson", async ({ page }) => {
   const errors = trackErrors(page);
-  await page.goto(`${BASE}/#foundations`, { waitUntil: "domcontentloaded" });
+  await page.goto(`${BASE}/maths/#foundations`, { waitUntil: "domcontentloaded" });
 
   await expect(page.locator("#stage canvas")).toBeVisible({ timeout: 30000 });
   await expect(page.locator("#topbar")).toBeVisible();

@@ -15,7 +15,7 @@ function trackErrors(page: Page): string[] {
 
 test("prod desktop: WebGL + deep link + lesson switch + search", async ({ page }) => {
   const errors = trackErrors(page);
-  await page.goto(`${BASE}/#foundations`, { waitUntil: "domcontentloaded" });
+  await page.goto(`${BASE}/maths/#foundations`, { waitUntil: "domcontentloaded" });
 
   await expect(page.locator("#stage canvas")).toBeVisible({ timeout: 30000 });
   const hasGL = await page.evaluate(() => {
@@ -27,7 +27,7 @@ test("prod desktop: WebGL + deep link + lesson switch + search", async ({ page }
   await expect(page.locator("#info h2")).toContainText(/Foundation/i, { timeout: 20000 });
   await expect(page).toHaveURL(/#foundations/);
 
-  await page.goto(`${BASE}/#vectors`);
+  await page.goto(`${BASE}/maths/#vectors`);
   await expect(page.locator("#info h2")).toContainText(/Vectors/i, { timeout: 20000 });
   await expect(page).toHaveURL(/#vectors/);
 

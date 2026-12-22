@@ -262,7 +262,7 @@ async function derivationControlProblems(page: Page, context: string): Promise<s
 }
 
 test("every initial lesson formula card declares a derivation or exemption", async ({ page }) => {
-  await page.goto("/");
+  await page.goto("/maths/");
   const problems: string[] = [];
 
   for (const lesson of LESSONS) {
@@ -274,7 +274,7 @@ test("every initial lesson formula card declares a derivation or exemption", asy
 });
 
 test("derivation controls resolve across initial and current dynamic lesson states", async ({ page }) => {
-  await page.goto("/");
+  await page.goto("/maths/");
   const problems = new Set<string>();
 
   for (const lesson of LESSONS) {
@@ -307,7 +307,7 @@ test("derivation controls resolve across initial and current dynamic lesson stat
 });
 
 test("an open derivation dialog closes and is replaced when the lesson changes", async ({ page }) => {
-  await page.goto("/#circle-calculations");
+  await page.goto("/maths/#circle-calculations");
   await expect(page.locator("#info h2")).toHaveText("Circle Geometry & Calculations");
 
   await page.locator('[data-derivation="circumference"]').click();

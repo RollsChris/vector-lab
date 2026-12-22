@@ -1,0 +1,351 @@
+<!doctype html>
+<html lang="en-GB"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Op-amp preamp · Electronics lab</title>
+<style>
+:root{color-scheme:dark;--bg:#010107;--panel:#12141d;--fg:#becfda;--dim:#8fa6b7;--blue:#49ace9;--line:#25303d;--mono:"JetBrains Mono",Consolas,monospace}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.62 Inter,"Segoe UI",sans-serif}
+button,input,textarea,select{font:inherit;color:inherit;accent-color:var(--blue)}button,select{background:#101722;border:1px solid #304154;border-radius:6px;cursor:pointer;padding:7px 12px;font-size:13px}
+button:hover,button[aria-pressed=true],button.active{color:#bde8ff;background:#10293d;border-color:var(--blue)}button:disabled{opacity:.35;cursor:default}button:focus-visible,summary:focus-visible{outline:2px solid var(--blue)}a,summary{color:var(--blue)}summary{cursor:pointer}
+h1,h2,h3,p{margin:0}h1,h2,h3,.brand{font-family:"Space Grotesk","Segoe UI",sans-serif;color:#e8f4fc;line-height:1.18;font-weight:600;letter-spacing:-.035em}
+h1{font-size:clamp(29px,3.1vw,46px);margin:8px 0 10px}h2{font-size:24px;margin-bottom:15px}h3{font-size:18px}
+.tag,small,.num,output,.read,.tiny{font:12px/1.5 var(--mono);font-variant-numeric:tabular-nums}
+.tag{letter-spacing:.13em;text-transform:uppercase;font-size:11px;color:var(--blue)}small,.tiny{color:var(--dim)}.row,header,.tools,.foot{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.row,header,.foot{justify-content:space-between}
+header{min-height:66px;padding:12px 3%;border-bottom:1px solid var(--line);background:#080b12}.brand{font-size:20px;display:flex;align-items:center;gap:13px}.brand svg{width:41px}.brand span{color:var(--blue)}
+.wrap{display:grid;grid-template-columns:225px minmax(0,1fr);max-width:1600px;margin:auto}aside{border-right:1px solid var(--line);padding:26px 14px;position:sticky;top:0;align-self:start;max-height:100vh;overflow:auto}
+progress{display:block;width:100%;height:5px;border:0;margin:10px 0 22px}progress::-webkit-progress-bar{background:var(--line)}progress::-webkit-progress-value{background:var(--blue)}
+nav button{display:flex;text-align:left;gap:10px;align-items:baseline;width:100%;padding:8px;background:none;border-color:transparent;line-height:1.4}nav .tag{margin:17px 7px 6px;color:var(--dim)}.num{color:var(--blue)}
+main{padding:30px clamp(16px,3vw,50px) 60px;min-width:0}.lead{max-width:76ch;font-size:16px;margin-bottom:22px}
+.deck{display:grid;grid-template-columns:minmax(0,1fr) 265px;border:1px solid var(--line);border-radius:12px;overflow:hidden;background:#080d16}
+.stage{min-width:0}.toolbar,.transport,.pane,.scopehead{padding:14px 18px}.toolbar,.scopehead{border-bottom:1px solid var(--line)}.transport{border-top:1px solid var(--line);flex-wrap:nowrap}.transport input{flex:1;min-width:50px}
+#board{background:radial-gradient(#233144 0.8px,transparent 1px) center/18px 18px,#080d16}svg{display:block;width:100%}#board svg{max-height:370px}
+.wire{fill:none;stroke:#85b5d2;stroke-width:2;stroke-linejoin:round;stroke-linecap:round}.device{fill:#101b28;stroke:#c2dceb;stroke-width:2}.dot{fill:#6dc7ff}.charge{stroke:#8ed8ff;stroke-width:5;stroke-linecap:round;fill:none}
+svg text{font:14px var(--mono);fill:var(--fg)}svg .accent{fill:#78caff;font-weight:bold}svg .light{fill:#edf7ff}svg .fine{font-size:12px;fill:#94acbe}
+.pane{background:var(--panel);border-left:1px solid var(--line)}.pane label{display:block;margin:14px 0;font-size:13px}.pane output{color:#a3daff}.pane input{width:100%;margin:7px 0 0}.pane button{width:100%;margin-top:6px}
+#meters{border-top:1px solid #2c3847;margin-top:16px;padding-top:8px}.read{display:flex;justify-content:space-between;align-items:center;gap:5px;padding:6px 0;color:var(--dim)}.read b{color:#e0f4ff;font-size:16px;font-weight:500}
+#insight{margin:14px 0 4px;font-size:14px;line-height:1.55}.scopehead{border-top:1px solid var(--line);padding:10px 18px}.scopehead small{font-size:11px}#trace{background:#060b12}#trace svg{max-height:208px}
+.stripe{border-left:2px solid var(--blue);margin:20px 0 28px;padding:3px 16px;color:var(--dim);font-size:14px}.stripe b,strong{color:#deeffa}
+.grid{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:26px;align-items:start}.card,dialog{background:#0c1019;border:1px solid var(--line);border-radius:10px;padding:22px}.card+.card{margin-top:16px}
+article p,dialog p,.card p{margin:10px 0}article ol,dialog ol{padding-left:24px}li{padding-left:5px;margin:9px 0}li::marker{color:var(--blue)}article{max-width:78ch}
+.reveal{border:1px solid #254158;padding:13px 16px;border-radius:7px;margin:20px 0}.reveal summary:before{content:"Show reasoning · "}.reveal[open] summary:before{content:"Hide · "}
+textarea{background:var(--bg);border:1px solid #324456;border-radius:6px;width:100%;padding:12px;resize:vertical;margin:10px 0;font-size:14px;min-height:112px}
+.foot{margin-top:28px;padding-top:20px;border-top:1px solid var(--line)}.primary{background:var(--blue);color:#010107;border-color:var(--blue);font-weight:600}
+dialog{max-width:min(750px,95vw);color:var(--fg);max-height:90vh}dialog::backdrop{background:#010107db}table{border-collapse:collapse;width:100%}th,td{border-bottom:1px solid var(--line);padding:8px;text-align:left;vertical-align:top}
+#jump{display:none}#warning{color:#e9c349}.check button{margin:6px 4px 0 0}.check p{font-size:14px}.lens{margin-bottom:24px;border-bottom:1px solid var(--line);padding-bottom:14px}.lens summary{font-size:15px}.lens p{max-width:82ch;margin:10px 0}
+@media(max-width:1180px){.wrap{grid-template-columns:1fr}aside{display:none}#jump{display:block;max-width:100%}}
+@media(max-width:880px){.deck,.grid{grid-template-columns:1fr}.pane{border:0;border-top:1px solid var(--line)}#controls,#meters{display:grid;grid-template-columns:1fr 1fr;column-gap:20px}.pane label{margin:6px 0}.pane button{align-self:center}.read{flex-wrap:wrap}.read b{font-size:14px}main{padding-top:20px}}
+@media(max-width:540px){header{padding:13px 16px}header .tools{width:100%}header button{padding:6px 9px}#jump{width:100%}.toolbar,.transport,.pane,.scopehead{padding:10px}.toolbar button,.transport button{font-size:12px;padding:6px 8px}.transport{gap:6px}.transport .tiny{font-size:10px}.card{padding:16px}#board{overflow-x:auto}#board svg{min-width:500px}#trace svg{min-height:124px}.tag{font-size:10px}#meters{column-gap:10px}.read{display:grid}.lead{font-size:15px}}
+@media print{body,article,.card{color:#111;background:white}header,aside,.deck,.foot,.tools,.check,button{display:none}.grid,.wrap{display:block}h1,h2,h3,strong{color:black}}
+@media(max-width:540px){#board svg{min-width:0}#board svg text{font-size:16px}#board svg .fine{font-size:13px}#trace svg{min-height:0}#trace svg .fine{font-size:15px}.toolbar{gap:6px}.toolbar .tools{gap:6px}}
+.edge:empty{display:none}.edge{padding:10px 14px;display:flex;flex-wrap:wrap;gap:6px;border-top:1px solid var(--line)}.edge button{font:12px var(--mono);padding:5px 9px}
+#micro{margin-top:18px;border-top:1px solid var(--line);padding-top:14px}#micro p{font-size:13px;line-height:1.5;margin-top:7px}#micro svg{margin:8px auto 0;max-width:305px}.lens[open]{padding:18px;background:#0c1019;border:1px solid var(--line);border-radius:9px}
+
+main{max-width:1180px;margin:auto;padding:36px 5% 80px}
+header{flex-wrap:wrap;gap:12px}main h1{font-size:clamp(36px,5vw,64px);margin:12px 0 16px}
+main p{max-width:72ch;margin-bottom:16px}main b,main small{color:#8dd4ff}
+main .row{margin:22px 0;gap:12px}#builds,.pair{display:grid;gap:18px;grid-template-columns:repeat(2,minmax(0,1fr))}
+#builds a,.module{display:block;text-decoration:none;color:var(--fg);border:1px solid #26384c;background:#090e18;border-radius:13px;overflow:hidden}
+#builds a:hover,#builds a:focus-visible{border-color:#49ace9;background:#0c1927}
+.pad,.module{padding:clamp(16px,2vw,24px)}.module{margin:10px 0}
+main h2{margin:8px 0 10px}main .tag{color:#72c7ff}
+.drawing{background:radial-gradient(#1a2c3f .8px,transparent 1px) center/16px 16px,#050b13;border-bottom:1px solid #25303d;overflow:auto}
+.drawing svg{margin:auto;max-height:330px}.drawing path,.drawing rect,.drawing circle{stroke:#88cdf6;stroke-width:2.3;fill:#091422;stroke-linejoin:round}
+.drawing path{fill:none}.drawing text{font:16px var(--mono);fill:#d6eefe;text-anchor:middle}
+#builds .drawing svg{height:145px}.drawing .junction{fill:#77caff}
+.pair>*{min-width:0}#builds a[hidden]{display:none}#guide .drawing{border:1px solid #294258;border-radius:10px}
+.notice{margin:18px 0;padding:13px 16px;border-left:2px solid #49ace9;background:#091b2a}
+.check{display:grid;grid-template-columns:20px 1fr;align-items:start;gap:11px;padding:13px 0;border-bottom:1px solid #213040;cursor:pointer}
+.check input{width:17px;height:17px;margin:4px 0}.check:has(:checked){color:#95adc0}
+#steps b{display:block;margin-bottom:4px}main textarea{width:100%;min-height:110px;background:#040912;border:1px solid #304559;padding:12px;border-radius:6px}
+main output{display:block;color:#86d3ff;font:16px/1.7 var(--mono);margin:10px 0}main input[type=range]{width:100%}
+main nav{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px;margin-top:24px}
+@media(max-width:760px){#builds,.pair{grid-template-columns:1fr}.pair{gap:0}#builds .drawing svg{height:auto}main{padding-top:22px}}
+</style></head><body><script src="/site-bar.js"></script>
+<header><a id="backHub" href="index.html">← Electronics</a><div class="brand">Audio <span>workshop</span></div><button id="equations" aria-haspopup="dialog">ƒx · Equations</button></header>
+<main></main>
+<script>
+(()=>{
+const n=4;
+const wire=d=>`<path d="${d}"/>`,label=(x,y,t)=>`<text x="${x}" y="${y}">${t}</text>`,dot=(x,y)=>`<circle class="junction" cx="${x}" cy="${y}" r="4"/>`;
+const box=(x,y,w,h)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}"/>`;
+const r=(x,y,t)=>box(x-30,y-9,60,18)+label(x,y-19,t);
+const rv=(x,y,t)=>box(x-9,y-24,18,48)+label(x+49,y+6,t);
+const cap=(x,y,t)=>wire(`M${x-5} ${y-18}v36 M${x+5} ${y-18}v36`)+label(x,y-28,t);
+const cv=(x,y,t)=>wire(`M${x-18} ${y-5}h36 M${x-18} ${y+5}h36`)+label(x+(t==='10 nF'?-56:56),y+6,t);
+const amp=(x,y,id)=>wire(`M${x} ${y-50}v100l100 -50Z`)+label(x+15,y-18,'+')+label(x+15,y+31,'−')+label(x+43,y+6,id);
+const drawings=[
+()=>wire('M65 50H225V92 M225 140V210H65 M425 116H237l13 -7 M237 116l13 7 M425 116H540 M425 116V140 M425 188V210H225')+rv(225,116,'')+label(155,121,'10 kΩ')+rv(425,164,'1 kΩ')+label(86,35,'GEN')+label(84,234,'0 V')+label(495,97,'WIPER')+label(425,50,'Test load only')+dot(425,116)+dot(225,210),
+()=>wire('M45 75H225 M375 75H565 M300 110V205 M115 75V135 M115 145V205H510V145 M510 135V75')+box(225,40,150,70)+label(300,81,'L7805CV')+label(200,61,'1')+label(400,61,'3')+label(314,132,'2')+cv(115,140,'330 nF')+cv(510,140,'100 nF')+label(57,57,'9 V')+label(551,57,'5 V')+label(300,232,'0 V')+dot(115,75)+dot(510,75)+dot(300,205),
+()=>wire('M45 120H110 M120 120H350 M220 120V99 M220 51V25H410V80L350 108 M350 83V157 M350 132L410 160V168 M410 216V235H220V204 M220 156V120 M410 160H555 M390 151l-10 -12 M390 151l-15 1')+cap(115,120,'1 µF')+rv(220,75,'47 kΩ')+rv(220,180,'47 kΩ')+rv(410,192,'2.2 kΩ')+dot(220,120)+dot(410,160)+label(45,105,'IN')+label(455,30,'+5 V')+label(318,111,'B')+label(425,76,'C')+label(525,145,'E OUT')+label(495,103,'2N3904')+label(178,240,'0 V'),
+()=>wire('M30 85H90 M100 85H330 M190 85V71 M190 23V12H240 M190 85V121 M190 169V181H75V230H115 M330 135H285V205H345 M405 205H475V110H430 M475 110H565 M285 205V230H255 M195 230H125')+cap(95,85,'1 µF')+rv(190,47,'47 kΩ')+rv(190,145,'47 kΩ')+amp(330,110,'A')+r(375,205,'20 kΩ')+r(225,230,'10 kΩ')+cap(120,230,'10 µF')+label(142,223,'+')+label(38,69,'IN')+label(271,20,'+5 V')+label(46,235,'0 V')+label(528,95,'1 OUT')+label(313,76,'3')+label(313,157,'2')+dot(190,85)+dot(285,205)+dot(475,110),
+()=>wire('M25 85H80 M140 85H205 M265 85H370 M235 40V72l-6 -9 M235 72l6 -9 M235 40H284V85 M310 85V165 M310 175V225 M370 135H351V202H502V110H470 M502 110H566')+r(110,85,'1 kΩ')+r(235,85,'')+label(205,29,'10 kΩ pot')+cv(310,170,'10 nF')+amp(370,110,'B')+label(41,68,'IN')+label(311,247,'0 V')+label(352,73,'5')+label(335,141,'6')+label(534,94,'7 OUT')+dot(310,85)+dot(502,110)+dot(284,85),
+()=>wire('M30 87H90 M100 87H215 M215 137H180V215H305V165 M305 59V25 M375 112H450 M460 112H537V143 M537 192V215H305 M410 112V137 M410 185V191 M410 201V215')+box(215,59,160,106)+label(294,116,'LM386')+label(199,79,'3')+label(199,158,'2')+label(318,189,'4')+label(322,47,'6')+label(390,102,'5')+label(305,18,'+5 V')+label(283,239,'0 V')+cap(95,87,'1 µF')+cap(455,112,'470 µF')+label(435,104,'+')+rv(410,161,'10 Ω')+cv(410,196,'47 nF')+box(524,143,26,49)+wire('M550 153l26 -13v55l-26 -13')+label(568,126,'8 Ω')+label(35,70,'IN')+dot(410,112)+dot(410,215)+dot(305,215)
+];
+const builds=[
+{
+name:'Volume control',time:'25 min',topic:'Loading',goal:'Build a passive level control for your signal generator. Discover why plugging in a second circuit changes the volume, even when the knob stays put.',
+why:'The wiper divides one resistive track into two. At halfway each side is 5 kΩ. An external load gives current another route to ground, just like the load on your 2.5 V divider. The lower half now behaves like a smaller resistor.',
+parts:['1 × 10 kΩ linear potentiometer, marked B10K where applicable','1 × 1 kΩ resistor, ¼ W, temporary test load','Generator lead, two 10× probes and breadboard jumpers'],
+caption:'The right-hand 1 kΩ is removable. Leave it out until step 5. No DC supply.',
+steps:[
+['Find the wiper','Disconnect the pot. In Ω mode find the two terminals that stay near 10 kΩ as you turn it. The remaining terminal is the wiper. Mark it W.'],
+['Set electrical halfway','Measure W to either end and turn until it reads about 5 kΩ. Check the other half, then return the meter to DC volts.'],
+['Build the signal path','Generator output off. Connect its return to 0 V and its signal to one outer terminal. Connect the opposite end to 0 V. W is your output.'],
+['Establish the reference','Set High Z display, sine, 1 kHz, 1 Vpp, zero offset. C1 at input, C2 at W, both grounds at 0 V. Start at 200 µs/div and 200 mV/div. Enable and read both peak-to-peak amplitudes.'],
+['Make the load visible','Output off. Add 1 kΩ from W to 0 V. Re-enable without moving the knob. Compare C2 with C1. Remove the load again with output off.'],
+['Set the direction','Turn towards minimum. If clockwise reduces volume, disable output and swap only the two outer wires. Label W and 0 V for the buffer.']],
+test:'Halfway: about 500 mVpp unloaded and 143 mVpp loaded for 1 Vpp measured at the input. Two 5 kΩ halves look like 2.5 kΩ in the change-only model. The load gets 1 ÷ (2.5 + 1) of the original 500 mVpp.',
+fault:'A fixed output usually means you probed an end terminal. A reading twice as large as expected suggests a 50 Ω generator display setting. Measure C1 before blaming the pot.',
+vary:['Load at halfway · kΩ',1,50,1,1,x=>`${(500*x/(2.5+x)).toFixed(1)} mVpp at W · unloaded 500 mVpp`]},
+{
+name:'5 V supply',time:'40 min',topic:'Regulation',goal:'Turn a current-limited 9 V bench input into a reusable, tested 5 V rail. Use it to power the remaining stages, not just an indicator LED.',
+why:'Feedback inside the regulator adjusts a series transistor as load current changes. Unlike a divider it can hold the output near 5 V over a range of loads. The price is heat: each coulomb loses about four joules inside the regulator at 9 V in.',
+parts:['1 × ST L7805CV, TO-220 package','1 × 330 nF and 1 × 100 nF ceramic, ≥16 V','1 × 1 kΩ, ¼ W preload; leave fitted','1 × 100 Ω, 1 W test resistor; remove after testing','Two labelled rail pairs: 9 V input and 5 V output, common 0 V'],
+caption:'Core regulator. Fit the 1 kΩ preload across 5 V and 0 V as well. The 100 Ω test load goes in parallel with it.',
+steps:[
+['Identify the legs','For the ST L7805CV TO-220 only, lettering facing you and leads down: left 1 input, middle 2 ground, right 3 output. Confirm against the package drawing. Use separate breadboard rows.'],
+['Separate the rails','With nothing powered, check the 9 V and 5 V positive rails are not linked. Wire pin 2 to the common return. Pin 1 goes to 9 V and pin 3 to the new 5 V rail.'],
+['Keep the loop small','Place 330 nF directly between pins 1 and 2, then 100 nF between 3 and 2. Add 1 kΩ from output to ground. The capacitors supply fast local currents; the resistor draws about 5 mA.'],
+['First power','Set 9 V, 30 mA limit, output off. Connect only the input pair. Enable. Measure pins 1 and 3 relative to pin 2. Disable immediately if limiting or outside 4.75–5.25 V at pin 3.'],
+['Prove the rail','Output off. Add the 100 Ω resistor from pin 3 to ground. Set 80 mA limit. Power briefly, record the new voltage, then switch off. The resistor can get hot. Let it cool before removal.'],
+['Make a reusable connector','Remove 100 Ω. Leave 1 kΩ. Label the output pair +5 and 0. Keep the 9 V positive physically separate. For each later build set the stated current limit on the 9 V source.']],
+test:'The extra load draws about 50 mA and dissipates 0.25 W. Aim for less than 0.1 V change between readings. At 55 mA total output, regulator loss is approximately 0.22 W plus its own operating current. This test qualifies a small rail, not a 1 A supply.',
+fault:'If the output collapses, first measure pin 1 while loaded. Check current limiting, reversed pin order and split breadboard rails. Never bypass the regulator with a wire.',
+vary:['Total output current · mA',5,100,5,55,x=>`${(4*x).toFixed(0)} mW regulator loss · excludes ground current`]},
+{
+name:'Transistor buffer',time:'45 min',topic:'Current gain',goal:'Stop the 1 kΩ test load dragging down your volume knob. Build an emitter follower and measure what changes when the load moves from W to the buffer output.',
+why:'A small base current controls a much larger current from the 5 V rail. The emitter follows changes at the base, roughly one base–emitter drop below it. The voltage gain is just under one. The useful gain is the ability to supply current without asking the pot for all of it.',
+parts:['1 × 2N3904 NPN; check your manufacturer’s lead order','2 × 47 kΩ, 1 × 2.2 kΩ and 1 × 1 kΩ, ¼ W','1 × 1 µF film input capacitor; 1 × 10 µF electrolytic ≥10 V for the test load','1 × 100 nF ceramic at the local supply rails','Volume control and 5 V rail, or direct isolated 5 V for a standalone test'],
+caption:'IN is W. The optional test branch is E → 10 µF (+ towards E) → 1 kΩ → 0 V. Never use the 1 kΩ directly on E for this comparison.',
+steps:[
+['Set the operating point','Power off. Fit 47 kΩ from +5 to B and another from B to 0 V. Put 100 nF across the local rails. Before fitting the transistor, power with a 30 mA limit and check B ≈ 2.5 V. Switch off.'],
+['Fit the transistor','Identify C, B and E from the exact datasheet, not the flat face alone. Collector to +5, base to B, emitter to one end of 2.2 kΩ. Other end to 0 V.'],
+['Check DC first','Enable without a signal. Measure base and emitter. Expect some sag at B because the base takes current. Record B minus E. Disable power.'],
+['Let audio in','Connect W through the 1 µF film capacitor to B. This passes changes but keeps the bias off the pot. Standalone: use a 500 mVpp, 1 kHz zero-offset sine instead of W.'],
+['Compare both traces','With the original 1 Vpp source and pot halfway, use C1 at W and C2 at E. First use DC coupling to see the offset. Then use AC coupling for amplitude.'],
+['Repeat the loading test','Outputs off. Add the series test branch from the caption. Re-enable. Compare E with and without that branch. Switch off and remove the branch. Keep E for the preamp.']],
+test:'B typically sits near 2.2–2.5 V and E about 0.55–0.8 V lower. At E = 1.6 V, 2.2 kΩ carries 0.73 mA. The loaded sine should remain close to the unloaded amplitude, not collapse to 143 mVpp. The 47 kΩ pair still loads W slightly.',
+fault:'A flattened negative half-cycle can mean the transistor ran out of emitter current. Reduce the generator amplitude. If E stays near zero, check the lead order and base voltage.',
+vary:['Measured emitter voltage · V',1,2,0.05,1.6,x=>`${(x/2.2).toFixed(3)} mA standing emitter current`]},
+{
+name:'Op-amp preamp',time:'50 min',topic:'Negative feedback',goal:'Give a quiet source three times the signal voltage, without tripling the DC offset. Use half a dual op-amp now and save the other half for tone control.',
+why:'The op-amp moves its output until the voltage at its minus input nearly matches its plus input. For audio, the feedback divider returns one third of the output change. To make that third match the input, the output must move three times as far. At DC the 10 µF capacitor blocks the lower leg, so DC gain is one.',
+parts:['1 × MCP6002-I/P, DIP-8 dual op-amp','2 × 47 kΩ, 1 × 10 kΩ and 1 × 20 kΩ (or two 10 kΩ in series), ¼ W','1 × 1 µF film, 1 × 10 µF electrolytic ≥10 V, 1 × 100 nF ceramic','5 V rail and emitter output E, or a 100 mVpp generator signal'],
+caption:'A = first half of MCP6002. Pin 8 to +5 V, pin 4 to 0 V. The bottom 10 µF has its positive leg towards 10 kΩ. All 0 V symbols share one rail.',
+steps:[
+['Orient and power the chip','Power off. Straddle the centre gap. Notch up, pin 1 top left, count down the left then up the right. Wire 8 to +5 and 4 to 0. Put 100 nF directly between those supply pins.'],
+['Give the signal room','Use two 47 kΩ resistors, +5 to pin 3 and pin 3 to ground. The input will sit halfway between the rails so the waveform can swing in both directions.'],
+['Close the feedback loop','Fit 20 kΩ from pin 1 to pin 2. From pin 2 run 10 kΩ to the positive leg of 10 µF. Negative leg to 0 V. Do not connect pin 2 directly to ground.'],
+['Park the spare half','Join 7 to 6 and connect 5 to the bias node at 3. This gives the spare amplifier a defined input and unity gain. Leave 7 otherwise unloaded.'],
+['Check the quiet circuit','Enable with a 40 mA limit. Wait two seconds. Pins 1, 2 and 3 should all be near 2.5 V. Stop if pin 1 sits against either rail. Power off.'],
+['Measure gain','Connect E through 1 µF film to pin 3. For standalone use feed the capacitor from the generator. Set 1 kHz and adjust until pin 3 measures 100 mVpp. Compare C1 at 3 with C2 at 1.'],
+['Prove feedback sets gain','Power off. Substitute 10 kΩ for the 20 kΩ feedback resistor. Predict and measure the new output, then restore 20 kΩ with power off. Keep pin 1 as OUT.']],
+test:'At 1 kHz the 10 µF reactance is about 16 Ω, tiny beside 10 kΩ. Gain ≈ 1 + 20/10 = 3. A 100 mVpp input gives about 300 mVpp centred on 2.5 V. Fitting 10 kΩ gives about 200 mVpp.',
+fault:'A rail-stuck output suggests missing feedback or swapped pins 2 and 3. If the peaks flatten only at high input, reduce the signal. This stage cannot drive an 8 Ω speaker.',
+vary:['Feedback resistance · kΩ',10,40,5,20,x=>`Gain ×${1+x/10} · ${100*(1+x/10)} mVpp for 100 mVpp in`]},
+{
+name:'Tone control',time:'45 min',topic:'Frequency response',goal:'Build a variable treble cut using the spare op-amp. Measure the point where the top end starts to roll off, then hear it in the final build.',
+why:'The capacitor needs a larger current to follow faster voltage changes. That current creates a larger voltage drop across the series resistance. The second op-amp copies the filtered voltage without making the capacitor supply the next stage’s current.',
+parts:['The powered MCP6002 preamp from 04, including its bypass capacitor','1 × 10 kΩ linear pot, separate from the volume knob','1 × 1 kΩ resistor, ¼ W and 1 × 10 nF film or ceramic capacitor'],
+caption:'IN is pin 1 from the preamp. The arrow is the wiper strapped to the downstream end. B is the second half of the same chip, not another IC.',
+steps:[
+['Free the spare input','Power off. Remove only the wire from pin 5 to pin 3. Keep 6 joined to 7. Check pin 3 still has both 47 kΩ resistors.'],
+['Wire a variable resistor','Pin 1 through 1 kΩ to one outer pot terminal. Join the other end and the wiper together at pin 5. The fixed resistor prevents a zero-resistance setting.'],
+['Add the filter','Connect 10 nF from pin 5 to 0 V. Keep the leads short. Pin 7 is the output. The 10 nF is not the 100 nF supply bypass.'],
+['Identify the dark end','Power at a 40 mA limit. Apply a 5 kHz sine through the preamp, about 300 mVpp measured on pin 1. C1 at 1, C2 at 7. Turn the tone knob to minimum C2 amplitude. That is maximum resistance.'],
+['Find the corner','At that setting sweep from 100 Hz upwards. Hold C1 amplitude constant. Find where C2 is 70.7% of C1. Record frequency and time lag between rising zero crossings using AC coupling.'],
+['Test the bright end','Repeat at minimum resistance. Then return to 1 kHz and mark the knob direction. Leave the follower connected for the speaker amplifier.']],
+test:'At 11 kΩ total and 10 nF, the corner is about 1.45 kHz. At 1 kΩ it is 15.9 kHz. With 300 mVpp in, the corner means 212 mVpp out, about 45° behind. This circuit cuts treble; it does not boost bass.',
+fault:'If the knob has no effect, check pin 5 is no longer tied to pin 3. A corner ten times too low often means 100 nF was used instead of 10 nF.',
+vary:['Pot resistance · kΩ',0,10,0.5,10,x=>`${(15.9155/(1+x)).toFixed(2)} kHz corner · ${(1+x).toFixed(1)} kΩ total`]},
+{
+name:'Speaker amplifier',time:'75 min',topic:'Power & integration',goal:'Turn the conditioned waveform into sound. Start on a dummy load, prove the output is safe for the speaker, then connect all five earlier modules.',
+why:'At 1 Vpp a sine into 8 Ω needs about 62.5 mA at its peaks. Your preamp is for voltage, not that current. The LM386 takes energy from the supply and drives the load. Its output rests near half supply, so the large series capacitor keeps steady DC out of the voice coil.',
+parts:['1 × LM386N-1 DIP-8 and a regulated 5 V rail','1 × 8 Ω speaker ≥0.5 W; 1 × 8.2 Ω dummy resistor ≥1 W','1 × 1 µF film input, 1 × 470 µF output and 1 × 220 µF rail electrolytic, ≥10 V','1 × 100 nF ceramic bypass, 1 × 47 nF film and 1 × 10 Ω ¼ W for output stability','Short jumpers, separate speaker return wire, completed tone stage or generator'],
+caption:'First substitute 8.2 Ω for the speaker. The 10 Ω and 47 nF are in series from pin 5 to ground, before the output capacitor. Supply bypass parts are in step 1.',
+steps:[
+['Power and layout','Outputs off. Fit the LM386N-1 across the gap, notch up, pin 1 top left. Wire 6 to +5 and 4 to 0 V. Place 100 nF and 220 µF directly across 6 and 4, positive at 6. Return speaker current directly to supply 0 V, not along the preamp ground wire.'],
+['Choose the minimum gain','Wire 2 to 0 V. Leave 1, 8 and 7 open. Pin 3 receives signal through 1 µF film. Ground the source side of that capacitor for the initial quiet test.'],
+['Stabilise the output','Wire pin 5 through 10 Ω then 47 nF to 0 V. Keep both close to the chip. From pin 5 connect the positive leg of 470 µF. Its negative leg is SPK.'],
+['Test without a speaker','Connect 8.2 Ω between SPK and 0 V. Use a 100 mA supply limit for this low-level test. Enable and wait five seconds. Check pin 5 near 2.5 V and SPK below 50 mV DC in magnitude. If not, stop.'],
+['Try a small sine','Outputs off. Remove the temporary input ground. Feed 1 kHz, 20 mVpp, zero offset into the film capacitor. Enable supply then generator. Check C1 at pin 3 and C2 at SPK. Increase only to 50 mVpp at pin 3. Check clean peaks and no current limiting.'],
+['Connect the chain','Mute, power down and wait for the rails to discharge. Replace the generator at the film capacitor with tone pin 7. Generator now goes to the volume pot, 1 kHz, 100 mVpp initially. Set volume minimum. Keep the dummy resistor.'],
+['Commission end to end','Power up and raise volume slowly. Trace W → E → preamp 1 → tone 7 → LM386 pin 3 → SPK. Stop at 1 Vpp at SPK. If it clips, back down. Repeat the DC check with the signal muted.'],
+['Listen','Outputs off, verify zero volts. Replace the dummy load with the 8 Ω speaker. Start at minimum volume and bring it up gently, speaker away from ears. Try a quiet 3 kHz tone and turn the filter. Keep SPK below 1 Vpp for this bench build.']],
+test:'At gain 20, 20 mVpp becomes about 400 mVpp. At 1 Vpp into 8 Ω the sine delivers about 15.6 mW. The 470 µF and 8 Ω form a high-pass corner near 42 Hz. This is a quiet powered test speaker, not a full-power rating.',
+fault:'If it squeals or draws unexpected current, shut down. Check supply bypass, ground routing and the 10 Ω / 47 nF branch. If using the 9 V regulator, monitor its heat. Do not raise the limit to cure distortion.',
+vary:['Speaker sine · Vpp',0.1,1,0.05,0.4,x=>`${(1000*x*x/64).toFixed(2)} mW into 8 Ω · ${(1000*x/16).toFixed(1)} mA peak`]}
+];
+const main=document.querySelector('main'),number=i=>String(i+1).padStart(2,'0'),tier=i=>['Starter','Intermediate','Advanced'][Math.floor(i/2)];
+const href=i=>builds[i].name.toLowerCase().replaceAll(' ','-')+'.html';
+const art=i=>`<div class="drawing"><svg viewBox="0 0 610 260" role="img" aria-label="${builds[i].name} circuit, connections described in the steps">${drawings[i]()}</svg></div>`;
+if(!n){
+ main.innerHTML=`<div class="tag">Projects / 01 — 06</div><h1>Build a powered speaker.</h1>
+ <p>One bench build, six useful modules. Start with your divider, add power and current gain, then shape the sound. Each card opens a full build guide.</p>
+ <div class="row"><label>Level &nbsp;<select id="difficulty"><option>All</option><option>Starter</option><option>Intermediate</option><option>Advanced</option></select></label><small>Signal path · 01 → 03 → 04 → 05 → 06 &nbsp; / &nbsp; Power · 02</small></div>
+ <div id="builds">${builds.map((b,i)=>`<a href="${href(i)}" data-level="${tier(i)}">${art(i)}<div class="pad"><div class="tag">${number(i)} · ${tier(i)} · ${b.time}</div><h2>${b.name}</h2><p>${b.goal}</p><b>Open build guide →</b></div></a>`).join('')}</div>`;
+ document.getElementById('difficulty').onchange=e=>main.querySelectorAll('#builds a').forEach(a=>a.hidden=e.target.value!=='All'&&a.dataset.level!==e.target.value);
+ return;
+}
+const i=n-1,b=builds[i],key='ink.audio.'+n+'.v1';
+const [control,min,max,step,value,result]=b.vary;
+const checks=(rows,kind)=>rows.map((row,j)=>`<label class="check"><input id="${kind}${j}" type="checkbox"><span>${kind==='step'?`<b>${number(j)} · ${row[0]}</b>${row[1]}`:row}</span></label>`).join('');
+main.id='guide';
+main.innerHTML=`<nav><a href="projects.html">← All projects</a><small>${number(i)} / 06 · ${tier(i)} · ${b.time}</small></nav>
+<h1>${b.name}</h1><p>${b.goal}</p>
+<div class="notice">Use isolated low-voltage DC only. Disable all outputs before wiring. Verify zero volts before resistance checks. Connect generator return and all scope ground clips only to the same verified 0 V. Keep protective earth intact. <a href="safe-oscilloscope-use.html#lab-1">Scope setup →</a></div>
+<div class="pair"><div>${art(i)}<p style="margin-top:12px">${b.caption}</p></div>
+<div class="module"><div class="tag">${b.topic}</div><h2>Why it works</h2><p>${b.why}</p>
+<label for="vary">${control} · <b id="setting"></b></label><input type="range" id="vary" min="${min}" max="${max}" step="${step}" value="${value}"><output id="prediction"></output><small>Calculated estimate · not a measurement</small></div></div>
+<div class="pair"><div><div class="module" id="parts"><div class="tag">Shopping list · check your kit first</div><h2>Parts for this stage</h2>${checks(b.parts,'part')}</div>
+<div class="module"><h2>Bench setup</h2><p>Breadboard, jumpers and DMM with leads in COM and V. ${n===2?'Use the current-limited bench supply.':'Set generator display load to High Z. Match both 10× probe settings. Start with DC coupling and 200 µs/div at 1 kHz. Vpp means peak-to-peak voltage.'}</p>
+<div class="tag">Record the result</div><textarea id="notes" aria-label="Measurements" placeholder="Prediction, actual reading, what changed…"></textarea><small id="saved" role="status"></small></div></div>
+<div class="module" id="steps"><div class="tag" id="progress"></div><h2>Build & measure</h2>${checks(b.steps,'step')}</div></div>
+<div class="pair"><div class="module"><h2>Before you connect the next stage</h2>${b.test}</div><div class="module"><h2>If it looks wrong</h2>${b.fault}</div></div>
+<nav><a href="${i?href(i-1):'projects.html'}">← ${i?builds[i-1].name:'Projects'}</a><a href="${n<6?href(n):'projects.html'}">${n<6?builds[n].name:'All projects'} →</a></nav>`;
+const fields=[...main.querySelectorAll('input,textarea')],get=id=>document.getElementById(id);
+function update(){
+ const x=+get('vary').value;
+ get('setting').textContent=x;get('prediction').textContent=result(x);
+ get('progress').textContent=`${main.querySelectorAll('#steps input:checked').length} / ${b.steps.length} steps checked`;
+}
+try{
+ const saved=JSON.parse(localStorage.getItem(key)||'{}');
+ for(const f of fields)if(f.id in saved)f[f.type==='checkbox'?'checked':'value']=saved[f.id];
+ get('saved').textContent='Saved locally in this browser';
+}catch{get('saved').textContent='Could not read browser storage.'}
+main.oninput=()=>{
+ update();
+ try{
+ localStorage.setItem(key,JSON.stringify(Object.fromEntries(fields.map(f=>[f.id,f.type==='checkbox'?f.checked:f.value]))));
+ get('saved').textContent='Saved locally in this browser';
+ }catch{get('saved').textContent='Storage unavailable. Copy your readings before leaving.'}
+};
+update();
+})();
+</script><style>
+#equations{font:14px var(--mono);color:#8dd4ff;border-color:#326288;background:#0a2032}
+#eqDrawer{position:fixed;inset:0 0 0 auto;margin:0;width:min(100%,470px);max-width:100%;height:100dvh;max-height:100dvh;border:0;border-left:1px solid #32506a;border-radius:0;padding:0 20px 30px;background:#060a12;color:var(--fg);overflow:auto;overscroll-behavior:contain}
+#eqDrawer::backdrop{background:#01010788}
+#eqDrawer[open]{animation:eqslide .18s ease-out}@keyframes eqslide{from{transform:translateX(100%)}}
+@media(prefers-reduced-motion:reduce){#eqDrawer[open]{animation:none}}
+#eqDrawer .eqHead{position:sticky;top:0;background:#060a12;z-index:2;padding:18px 0 12px;border-bottom:1px solid #2b3848}
+#eqDrawer h2{margin:0;font-size:24px}#eqDrawer input,#eqDrawer select{display:block;width:100%;min-width:0;font:15px var(--mono);color:#d9ecfa;background:#0a1420;border:1px solid #32475b;border-radius:6px;padding:10px}
+#eqDrawer #eqSearch{margin:14px 0 0}#eqDrawer .eqCalc{margin:16px 0;padding:15px;background:#0b141f;border:1px solid #24384c;border-radius:10px}
+#eqDrawer .eqFields{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:10px 0}
+#eqDrawer label{font-size:13px;min-width:0;color:#a5bfce}#eqDrawer output{font-size:18px;display:block;color:#88d0ff;overflow-wrap:anywhere}
+#eqDrawer details{border:0;border-bottom:1px solid #263344;background:none;border-radius:0;padding:0;margin:0}
+#eqDrawer summary{padding:14px 0;color:#deedf7;font-weight:600;cursor:pointer}
+#eqDrawer summary span{display:block;font:14px/1.6 var(--mono);color:#78caff;margin-top:5px}
+#eqDrawer p{margin:0 0 12px;font-size:15px}#eqDrawer a{display:block;margin:18px 0}#eqDrawer small{color:#a6bdcf}
+#eqList > details{border:1px solid #26384b;border-radius:9px;background:#0b121d;margin:10px 0;padding:0 14px}
+#eqList > details > summary{list-style:none;display:grid;grid-template-columns:1fr auto auto;align-items:center;gap:10px;font-size:16px;line-height:1.4}
+#eqList > details > summary::after{content:'+';color:#79ccff;font:20px var(--mono)}
+#eqList > details[open] > summary::after{content:'−'}
+#eqList > details[open]{border-color:#326288}
+#eqList > details > summary small{font:13px var(--mono);color:#8dd4ff}
+#eqList > details > summary em{grid-column:1/-1;grid-row:2;font:13px/1.4 "Segoe UI",sans-serif;color:#9cb4c6}
+#eqList details details{border:0;border-top:1px solid #233145}
+#eqList details details summary{font-size:14px}
+#eqList details details summary span{overflow-wrap:anywhere}
+#eqList [hidden]{display:none}
+</style>
+<dialog id="eqDrawer" aria-labelledby="eqTitle">
+<div class="eqHead"><div class="row"><h2 id="eqTitle">Bench equations</h2><button id="eqClose">Close ×</button></div>
+<input type="search" id="eqSearch" aria-label="Find an equation" placeholder="Search: parallel, power, RC…" autofocus></div>
+<div class="eqCalc"><select id="eqMode" aria-label="Calculation"></select>
+<div class="eqFields"><label><span id="eqLabelA"></span><input id="eqA" type="number" step="any"></label><label><span id="eqLabelB"></span><input id="eqB" type="number" step="any"></label></div>
+<output id="eqOut" aria-live="polite"></output></div>
+<small id="eqCount"></small><div id="eqList"></div>
+<a id="eqLesson" href="circuit-analysis.html#lab-10">Explore Ohm’s law and parallel paths →</a>
+</dialog>
+<script>
+(()=>{
+const el=id=>document.getElementById(id),drawer=el('eqDrawer');
+const entries=[
+['Parallel resistance','Rₑq = (R1 × R2) ÷ (R1 + R2)','Both paths see the same voltage. Their currents add, so V/Rₑq = V/R1 + V/R2. Cancel V. Put the fractions over R1 × R2 and invert. The shortcut is for two resistors only.','1 kΩ and 2 kΩ in parallel give 667 Ω, less than either branch.'],
+['Ohm’s law · voltage, current, resistance','V = I × R   ·   I = V/R   ·   R = V/I','For an ohmic part at constant temperature, a stronger electric field produces proportionally more net drift. V is the drop in volts, I is conventional current in amps and R is resistance in ohms. A diode does not have a fixed R.','2.5 V ÷ 1,000 Ω = 0.0025 A = 2.5 mA.'],
+['Conductance · multiple paths','G = 1/R   ·   G_total = G1 + G2 + …','Conductance in siemens (S) is how much current flows per volt. Add it for any number of parallel resistors. Invert once at the end.','Three 1 kΩ paths give 3 mS together, or 333.3 Ω.'],
+['Series resistance','Rₑq = R1 + R2 + …','The same current crosses every part. The voltage drops add: I × R1 + I × R2 = I × (R1 + R2). A branch at the junction can break this condition.','1 kΩ followed by 2 kΩ gives 3 kΩ.'],
+['Charge and current','I_avg = ΔQ/Δt','Charge Q is measured in coulombs. Current is the rate of charge crossing a section of wire, not the speed of one electron.','2 mC crossing in 1 s means 2 mA on average.'],
+['Voltage and energy','V = W/Q','Voltage measures energy transferred per unit charge. W here is energy in joules, Q is charge in coulombs.','A 5 V drop transfers 5 J per coulomb.'],
+['Power and heating','P = VI = I²R = V²/R','Energy per charge times charge per second gives joules per second, or watts. The last two forms use Ohm’s law for a resistor.','5 V across 1 kΩ gives 25 mW. At fixed R, twice the voltage gives four times the heat per second.'],
+['Resistivity and geometry','R = ρL/A','For a uniform wire, resistivity ρ is in Ω·m, length L in m and cross-section A in m². A longer path raises R. More area gives more conducting paths.','At fixed material and temperature, double the diameter and resistance falls to a quarter.'],
+['Kirchhoff · KCL and KVL','Σ I entering = Σ I leaving   ·   Σ ΔV = 0','Charge balance at a node includes capacitor branch currents. Around a lumped circuit loop, count rises as positive and drops as negative.','3 mA in splits into 2 and 1 mA. A +5 V rise balances −3 V and −2 V.'],
+['Voltage divider · loading','X = Vs × Rbottom/(Rtop + Rbottom)','The same series current flows through the top and equivalent bottom resistances. With a load from X to ground use Rbottom = R2 in parallel with RL.','5 V with two 1 kΩ parts gives 2.5 V open. Add a 1 kΩ load and X falls to 1.667 V.'],
+['Thévenin · output resistance','Vout = Voc − Iload × Rth','A linear source can be described by its open voltage Voc and the drop per amp drawn, Rth. For a divider on an ideal source Rth is the two divider resistors in parallel.','2.5 V open and 500 Ω output resistance gives 2 V at 1 mA.'],
+['Capacitance · electric field','Q = CV   ·   I = C × dV/dt   ·   E = ½CV²','C is capacitance in farads. Moving charge onto a plate changes the voltage. The electric field stores energy. Use current entering the positive terminal and constant C.','100 nF at 5 V stores 500 nC of plate charge magnitude and 1.25 µJ.'],
+['Inductance · magnetic field','V = L × dI/dt   ·   E = ½LI²','For a linear inductor L in henries, changing current changes the magnetic field. Faster changes need more voltage. Use the voltage drop in the direction of current.','A 10 mH coil changing by 1 A in 1 ms has a 10 V average inductive drop.'],
+['RC and RL transients','τ = RC or L/R   ·   fraction left = e^(−t/τ)','Use the resistance seen by the storage element in the relevant switch position. A first-order step covers 63.2% of its change in one time constant.','1 kΩ × 100 nF = 100 µs. At 500 µs only 0.67% of the original gap remains.'],
+['AC · frequency and phase','f = 1/T   ·   lag = 360° × delay/T','T is one cycle in seconds. Compare matching slopes of same-frequency sinusoids. A positive delay here denotes a lag.','1 ms means 1 kHz. A 125 µs delay at 1 kHz is 45° of lag.'],
+['Reactance and filter corner','|XC| = 1/(2πfC)   ·   XL = 2πfL','Reactance is the opposition to sinusoidal current in Ω for ideal C or L. At the simple unloaded RC corner, |XC| = R, so fc = 1/(2πRC).','1 kΩ and 100 nF give a corner near 1.59 kHz.'],
+['Sine amplitude · RMS','Vrms = Vpp/(2√2)','For a zero-offset sine only. RMS is the DC voltage that produces the same average heating in a resistor.','2 V peak-to-peak means 1 V peak and 0.707 V RMS.'],
+['Impedance · series RLC resonance','|Z| = √(R² + (XL − |XC|)²) · f₀ = 1/(2π√(LC))','For sinusoidal steady state, inductive and capacitive voltage drops oppose each other in phase. At resonance they cancel in the sum. Total series resistance sets the remaining current limit. Use henries and farads for Hz.','10 mH and 100 nF resonate near 5.03 kHz. With 100 Ω total resistance, 1 V RMS drives 10 mA RMS at resonance.'],
+['Linear regulator · power loss','P_loss ≈ (Vin − Vout) × Iload','A linear regulator drops excess voltage while passing nearly the load current. The difference becomes heat. This estimate neglects quiescent current and does not apply to a switching converter.','9 V to 5 V at 100 mA dissipates about 0.4 W in the regulator.']
+];
+const calc={
+ parallel:['Parallel · two resistors','R1 (Ω)','R2 (Ω)',1000,1000,(a,b)=>a*b/(a+b),'Ω'],
+ series:['Series · two resistors','R1 (Ω)','R2 (Ω)',1000,1000,(a,b)=>a+b,'Ω'],
+ current:['Ohm · find current','Voltage (V)','R (Ω)',2.5,1000,(a,b)=>1000*a/b,'mA'],
+ voltage:['Ohm · find voltage','Current (mA)','R (Ω)',2.5,1000,(a,b)=>a*b/1000,'V'],
+ resistance:['Ohm · find resistance','Voltage (V)','Current (mA)',2.5,5,(a,b)=>1000*a/b,'Ω'],
+ power:['Resistor · heat','Voltage (V)','R (Ω)',5,1000,(a,b)=>1000*a*a/b,'mW'],
+ rc:['RC · time constant','R (kΩ)','C (nF)',1,100,(a,b)=>a*b,'µs'],
+ corner:['RC · corner frequency','R (kΩ)','C (nF)',1,100,(a,b)=>1e6/(2*Math.PI*a*b),'Hz']
+};
+const mode=el('eqMode'),a=el('eqA'),b=el('eqB'),search=el('eqSearch');
+for(const [id,item] of Object.entries(calc))mode.add(new Option(item[0],id));
+function compute(){
+ const x=a.valueAsNumber,y=b.valueAsNumber,item=calc[mode.value],answer=item[5](x,y);
+ const zeroOK=['current','voltage','power'].includes(mode.value);
+ el('eqOut').textContent=!(x>0||zeroOK&&x===0)||!(y>0)?'Use positive values in the units shown.':!Number.isFinite(answer)?'Outside calculator range':`${Number(answer.toPrecision(7))} ${item[6]}`;
+}
+function setup(){
+ const [,la,lb,x,y]=calc[mode.value];el('eqLabelA').textContent=la;el('eqLabelB').textContent=lb;a.value=x;b.value=y;compute()
+}
+const topics=[
+ ['Electrical basics','Charge, voltage, Ohm’s law and power',[4,5,1,6]],
+ ['Resistance','Series, parallel, conductance and geometry',[3,0,2,7]],
+ ['DC circuits & supplies','Kirchhoff, dividers, Thévenin and regulators',[8,9,10,18]],
+ ['Energy storage','Capacitors, inductors and transients',[11,12,13]],
+ ['AC & filters','Frequency, phase, RMS, reactance and resonance',[14,16,15,17]]
+];
+const norm=t=>t.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f’']/g,'');
+const groups=topics.map(([name,hint,ids])=>{
+ const group=document.createElement('details');
+ group.innerHTML=`<summary>${name}<small></small><em>${hint}</em></summary>`+ids.map(id=>{
+  const [h,f,why,example]=entries[id];
+  return `<details><summary>${h}<span>${f}</span></summary><p>${why}</p><p><b>Example</b> · ${example}</p></details>`;
+ }).join('');
+ el('eqList').append(group);
+ const rows=[...group.querySelectorAll('details')].map((row,i)=>[row,norm(name+' '+entries[ids[i]].join(' '))]);
+ return {group,rows,wasOpen:false};
+});
+let filtering=false;
+function list(){
+ const query=norm(search.value.trim()),terms=query.split(/\s+/);
+ let count=0;
+ for(const item of groups){
+  const {group,rows}=item;
+  if(!filtering)item.wasOpen=group.open;
+  let hits=0;
+  for(const [row,text] of rows){
+   row.hidden=!terms.every(t=>text.includes(t));
+   if(!row.hidden)hits++;
+  }
+  group.hidden=!hits;
+  group.open=query?hits>0:item.wasOpen;
+  group.querySelector('small').textContent=hits;
+  group.querySelector('em').hidden=!!query;
+  count+=hits;
+ }
+ filtering=!!query;
+ el('eqCount').textContent=query?(count?`${count} matching ${count===1?'reference':'references'}`:'No match. Try current, voltage or RC.'):`${count} references · ${groups.length} topics`;
+}
+search.oninput=list;mode.onchange=setup;a.oninput=b.oninput=compute;setup();list();
+el('equations').onclick=()=>{drawer.showModal();drawer.scrollTop=0};
+el('eqClose').onclick=()=>drawer.close();
+el('eqLesson').onclick=()=>drawer.close();
+drawer.onclick=e=>{if(e.target===drawer&&e.clientX<drawer.getBoundingClientRect().left)drawer.close()};
+})();
+</script>
+</body></html>

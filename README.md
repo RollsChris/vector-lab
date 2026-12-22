@@ -1,3 +1,38 @@
+# Learning Lab
+
+One site for everything Chris is learning, live at https://math-lab-delta.vercel.app. The home
+page has a card for each subject, one search across all of them, and pairs of pages that explain
+the same idea two ways.
+
+| Subject | Address | Where it lives |
+|---------|---------|----------------|
+| Maths (Vector Lab) | `/maths/` | `maths/index.html` and `src/` |
+| Electronics | `/electronics/` | `public/electronics/`, plain HTML pages |
+
+This repo is the master copy of the electronics pages. The parts list and project log ("My bench")
+stay in the private vault: this repo and the site are public.
+
+## Adding to the site
+
+```
+npm run add -- "Programming"                 a new subject
+npm run add -- "Programming" "Recursion"     a page in it
+```
+
+The subject gets its own folder, a card on the home page and a link in the top bar. The page gets
+starter headings and a "got it" button. Then:
+
+- Write the page in `public/programming/recursion.html`.
+- Write the subject's one-line `blurb` in `public/site-bar.js`, the only list of subjects.
+- Add search words for the page in `public/programming/catalogue.json`.
+- To pair a page with one from another subject, add a row to `src/home/bridges.ts`.
+
+A new maths lesson is a 3D scene in `src/lessons`, registered in `src/main.ts` and placed in
+`src/curriculum/stages.ts`. Search picks it up from there.
+
+`npm run validate` checks that every link, search result and pair lands. Pushing to `main` deploys.
+If Playwright's own browser isn't installed, set `PW_CHANNEL=chrome` to use Chrome.
+
 # Vector Lab
 
 An interactive, browser-based playground that takes you **from no maths at all to elite
@@ -12,7 +47,7 @@ The app has two top-level sections:
 - **Lessons** — the 78-lesson zero-to-elite path (interactive Three.js scenes).
 - **Investigations** — a separate 100-item Riemann Hypothesis mastery roadmap plus a bounded
   Hardy `Z(t)` experiments bench. It is for serious personal study; it does **not** claim to
-  prove RH. Deep links: `/#investigations`, `/#investigations/experiments`.
+  prove RH. Deep links: `/maths/#investigations`, `/maths/#investigations/experiments`.
 
 The 78 lessons are a single ordered path, split into twelve stages. Nothing assumes prior
 knowledge: Stage 1 starts at counting and fractions, and Stage 12 ends at maths expressed as

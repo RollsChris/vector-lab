@@ -1,0 +1,425 @@
+<!doctype html>
+<html lang="en-GB"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Safe oscilloscope use · Electronics lab</title>
+<style>
+:root{color-scheme:dark;--bg:#010107;--panel:#12141d;--fg:#becfda;--dim:#8fa6b7;--blue:#49ace9;--line:#25303d;--mono:"JetBrains Mono",Consolas,monospace}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.62 Inter,"Segoe UI",sans-serif}
+button,input,textarea,select{font:inherit;color:inherit;accent-color:var(--blue)}button,select{background:#101722;border:1px solid #304154;border-radius:6px;cursor:pointer;padding:7px 12px;font-size:13px}
+button:hover,button[aria-pressed=true],button.active{color:#bde8ff;background:#10293d;border-color:var(--blue)}button:disabled{opacity:.35;cursor:default}button:focus-visible,summary:focus-visible{outline:2px solid var(--blue)}a,summary{color:var(--blue)}summary{cursor:pointer}
+h1,h2,h3,p{margin:0}h1,h2,h3,.brand{font-family:"Space Grotesk","Segoe UI",sans-serif;color:#e8f4fc;line-height:1.18;font-weight:600;letter-spacing:-.035em}
+h1{font-size:clamp(29px,3.1vw,46px);margin:8px 0 10px}h2{font-size:24px;margin-bottom:15px}h3{font-size:18px}
+.tag,small,.num,output,.read,.tiny{font:12px/1.5 var(--mono);font-variant-numeric:tabular-nums}
+.tag{letter-spacing:.13em;text-transform:uppercase;font-size:11px;color:var(--blue)}small,.tiny{color:var(--dim)}.row,header,.tools,.foot{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.row,header,.foot{justify-content:space-between}
+header{min-height:66px;padding:12px 3%;border-bottom:1px solid var(--line);background:#080b12}.brand{font-size:20px;display:flex;align-items:center;gap:13px}.brand svg{width:41px}.brand span{color:var(--blue)}
+.wrap{display:grid;grid-template-columns:225px minmax(0,1fr);max-width:1600px;margin:auto}aside{border-right:1px solid var(--line);padding:26px 14px;position:sticky;top:0;align-self:start;max-height:100vh;overflow:auto}
+progress{display:block;width:100%;height:5px;border:0;margin:10px 0 22px}progress::-webkit-progress-bar{background:var(--line)}progress::-webkit-progress-value{background:var(--blue)}
+nav button{display:flex;text-align:left;gap:10px;align-items:baseline;width:100%;padding:8px;background:none;border-color:transparent;line-height:1.4}nav .tag{margin:17px 7px 6px;color:var(--dim)}.num{color:var(--blue)}
+main{padding:30px clamp(16px,3vw,50px) 60px;min-width:0}.lead{max-width:76ch;font-size:16px;margin-bottom:22px}
+.deck{display:grid;grid-template-columns:minmax(0,1fr) 265px;border:1px solid var(--line);border-radius:12px;overflow:hidden;background:#080d16}
+.stage{min-width:0}.toolbar,.transport,.pane,.scopehead{padding:14px 18px}.toolbar,.scopehead{border-bottom:1px solid var(--line)}.transport{border-top:1px solid var(--line);flex-wrap:nowrap}.transport input{flex:1;min-width:50px}
+#board{background:radial-gradient(#233144 0.8px,transparent 1px) center/18px 18px,#080d16}svg{display:block;width:100%}#board svg{max-height:370px}
+.wire{fill:none;stroke:#85b5d2;stroke-width:2;stroke-linejoin:round;stroke-linecap:round}.device{fill:#101b28;stroke:#c2dceb;stroke-width:2}.dot{fill:#6dc7ff}.charge{stroke:#8ed8ff;stroke-width:5;stroke-linecap:round;fill:none}
+svg text{font:14px var(--mono);fill:var(--fg)}svg .accent{fill:#78caff;font-weight:bold}svg .light{fill:#edf7ff}svg .fine{font-size:12px;fill:#94acbe}
+.pane{background:var(--panel);border-left:1px solid var(--line)}.pane label{display:block;margin:14px 0;font-size:13px}.pane output{color:#a3daff}.pane input{width:100%;margin:7px 0 0}.pane button{width:100%;margin-top:6px}
+#meters{border-top:1px solid #2c3847;margin-top:16px;padding-top:8px}.read{display:flex;justify-content:space-between;align-items:center;gap:5px;padding:6px 0;color:var(--dim)}.read b{color:#e0f4ff;font-size:16px;font-weight:500}
+#insight{margin:14px 0 4px;font-size:14px;line-height:1.55}.scopehead{border-top:1px solid var(--line);padding:10px 18px}.scopehead small{font-size:11px}#trace{background:#060b12}#trace svg{max-height:208px}
+.stripe{border-left:2px solid var(--blue);margin:20px 0 28px;padding:3px 16px;color:var(--dim);font-size:14px}.stripe b,strong{color:#deeffa}
+.grid{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:26px;align-items:start}.card,dialog{background:#0c1019;border:1px solid var(--line);border-radius:10px;padding:22px}.card+.card{margin-top:16px}
+article p,dialog p,.card p{margin:10px 0}article ol,dialog ol{padding-left:24px}li{padding-left:5px;margin:9px 0}li::marker{color:var(--blue)}article{max-width:78ch}
+.reveal{border:1px solid #254158;padding:13px 16px;border-radius:7px;margin:20px 0}.reveal summary:before{content:"Show reasoning · "}.reveal[open] summary:before{content:"Hide · "}
+textarea{background:var(--bg);border:1px solid #324456;border-radius:6px;width:100%;padding:12px;resize:vertical;margin:10px 0;font-size:14px;min-height:112px}
+.foot{margin-top:28px;padding-top:20px;border-top:1px solid var(--line)}.primary{background:var(--blue);color:#010107;border-color:var(--blue);font-weight:600}
+dialog{max-width:min(750px,95vw);color:var(--fg);max-height:90vh}dialog::backdrop{background:#010107db}table{border-collapse:collapse;width:100%}th,td{border-bottom:1px solid var(--line);padding:8px;text-align:left;vertical-align:top}
+#jump{display:none}#warning{color:#e9c349}.check button{margin:6px 4px 0 0}.check p{font-size:14px}.lens{margin-bottom:24px;border-bottom:1px solid var(--line);padding-bottom:14px}.lens summary{font-size:15px}.lens p{max-width:82ch;margin:10px 0}
+@media(max-width:1180px){.wrap{grid-template-columns:1fr}aside{display:none}#jump{display:block;max-width:100%}}
+@media(max-width:880px){.deck,.grid{grid-template-columns:1fr}.pane{border:0;border-top:1px solid var(--line)}#controls,#meters{display:grid;grid-template-columns:1fr 1fr;column-gap:20px}.pane label{margin:6px 0}.pane button{align-self:center}.read{flex-wrap:wrap}.read b{font-size:14px}main{padding-top:20px}}
+@media(max-width:540px){header{padding:13px 16px}header .tools{width:100%}header button{padding:6px 9px}#jump{width:100%}.toolbar,.transport,.pane,.scopehead{padding:10px}.toolbar button,.transport button{font-size:12px;padding:6px 8px}.transport{gap:6px}.transport .tiny{font-size:10px}.card{padding:16px}#board{overflow-x:auto}#board svg{min-width:500px}#trace svg{min-height:124px}.tag{font-size:10px}#meters{column-gap:10px}.read{display:grid}.lead{font-size:15px}}
+@media print{body,article,.card{color:#111;background:white}header,aside,.deck,.foot,.tools,.check,button{display:none}.grid,.wrap{display:block}h1,h2,h3,strong{color:black}}
+@media(max-width:540px){#board svg{min-width:0}#board svg text{font-size:16px}#board svg .fine{font-size:13px}#trace svg{min-height:0}#trace svg .fine{font-size:15px}.toolbar{gap:6px}.toolbar .tools{gap:6px}}
+.edge:empty{display:none}.edge{padding:10px 14px;display:flex;flex-wrap:wrap;gap:6px;border-top:1px solid var(--line)}.edge button{font:12px var(--mono);padding:5px 9px}
+#micro{margin-top:18px;border-top:1px solid var(--line);padding-top:14px}#micro p{font-size:13px;line-height:1.5;margin-top:7px}#micro svg{margin:8px auto 0;max-width:305px}.lens[open]{padding:18px;background:#0c1019;border:1px solid var(--line);border-radius:9px}
+
+main{max-width:1320px;margin:auto}header{position:static}.brand b{color:var(--blue);font:14px var(--mono)}main #jump{display:block}
+.pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;margin:18px 0}
+.box,details{border:1px solid #2b394b;background:#0a101a;border-radius:12px;overflow:hidden}
+.pad,summary{padding:17px 21px}.box>.row{padding:13px 18px;border-bottom:1px solid var(--line)}
+.box p+p,li+li{margin-top:10px}.box h3{margin:20px 0 9px}ol{padding-left:22px;margin:0}li::marker{color:var(--blue)}
+.screen{background:#050b13}.diagram{background:radial-gradient(#203146 .8px,transparent 1px) center/17px 17px,#080d16}
+.diagram svg,.screen svg{max-height:300px}#reading,#warning{color:#b8e5ff;font:14px/1.6 var(--mono);display:block;padding:14px 18px;border-top:1px solid var(--line)}
+#controls{padding:12px 18px;display:flex;align-items:center;gap:10px;flex-wrap:wrap}#controls label{font-size:13px;display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.rule{border-left:3px solid var(--blue);background:#091829;padding:12px 18px;margin:12px 0 14px}
+details[open] summary{border-bottom:1px solid var(--line)}summary{font-weight:600}.checks label{display:block;margin:8px 0}
+textarea{width:100%;min-height:105px;background:#050a12;padding:12px;border:1px solid #31465c;border-radius:6px}
+footer{border-top:1px solid var(--line);margin-top:24px;padding:16px 0;font-size:13px;color:#9bb2c3}
+svg text{font-size:16px}#status{color:#bde6ff}#jump{max-width:100%}.wave{stroke-dasharray:1;animation:sweep .6s ease-out}
+@keyframes sweep{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
+@media(prefers-reduced-motion:reduce){.wave{animation:none}}
+@media(max-width:820px){.pair{grid-template-columns:1fr}.pad,summary{padding:14px}.brand{font-size:17px}main{padding:18px 14px}.box>.row{padding:11px 14px}}
+#legend{display:flex;flex-wrap:wrap;gap:10px 20px;padding:12px 16px;background:#050b13;font:14px var(--mono)}
+#legend span{display:flex;align-items:center;gap:8px;color:#8dd3ff}
+#legend span:before{content:"";width:32px;border-top:3px solid #49ace9}
+#legend .second{color:#e2edf4}#legend .second:before{border-top:3px dashed #e2edf4}
+#legend .ref{color:#acbbcc}#legend .ref:before{border-top:1px solid #778899}
+#clipGuide{margin:14px 0}#clipGuide div:last-child{overflow:auto}#clipGuide img{display:block;width:100%;max-width:1200px;margin:auto}#clipGuide img.large{min-width:1200px}
+</style></head><body><script src="/site-bar.js"></script>
+<header><div class="brand"><svg viewBox="0 0 44 32"><path d="M1 23H9V7H25V23H41" class="wire"/></svg>Scope school <b>SDS800X HD</b></div>
+<div class="tools"><a id="home" href="index.html">← Electronics</a><button id="export">Export notes ↓</button></div><button id="equations" aria-haspopup="dialog">ƒx · Equations</button></header>
+<main>
+<div class="row"><span class="tag" id="number"></span><select id="jump" aria-label="Lab"></select><small id="progress"></small></div>
+<h1 id="title"></h1><p class="lead" id="idea"></p>
+<div class="rule"><b>Every ground clip is connected to protective earth.</b> Both clips go to the same verified 0 V. Never lift earth. No mains, opened power supplies, unknown circuits or body-contact tests.</div>
+<details id="safety"><summary>Before connecting · parts, stop conditions and a fresh safety check</summary>
+<div class="pad checks">
+<p><b>Kit:</b> two compatible compensated 10× passive probes, insulated hooks, non-metallic trim tool, breadboard, two 1 kΩ resistors, one 10 kΩ (¼ W), one 100 nF non-polar capacitor, normally open push-button, DMM, isolated current-limited bench supply and separate function generator. No optional scope generator required.</p>
+<label><input type="checkbox"> My scope has an intact earthed mains lead and sound probes, insulation and clips. I’ve checked the scope and probe manuals, ratings and frequency derating. The lower limit applies. A 10× setting is not isolation.</label>
+<label><input type="checkbox"> Only the source shown is connected. No USB, charger, second supply or external circuit on the board. I know every earth connection, including generator low. If a reference is unknown, I stop rather than try a clip.</label>
+<label><input type="checkbox"> Board output off. DMM leads in COM and V, not A. Capacitors discharged through resistance and checked near 0 V. I’ve checked polarity, resistor values, breadboard rail breaks and switch pins unpowered.</label>
+<label><input type="checkbox"> I know the order below. With two probes, connect both plugs, then both clips, then both tips.</label>
+<ol><li>Push the round metal cable plug (BNC) onto the scope input and twist to lock.</li><li>Attach the crocodile clip to the designated ground.</li><li>Hook the tip onto the signal point, clear of neighbouring rows.</li></ol>
+<p><b>On a board:</b> enable the source output only after checking the connections.</p>
+<p><b>Disconnect:</b> disable the board output, discharge capacitors and verify 0 V. Remove the tips, then the clips, then unlock the round plugs.</p>
+<p id="checked" aria-live="polite"></p>
+<p><b>Stop</b> for an unexpected voltage, current limiting, heat, sparks, damage or uncertain wiring. Switch off at the source if safe. Do not touch a suspect live circuit. A dark trace is not proof of zero voltage. These checks reset for every lab; they cannot validate your wiring.</p>
+</div></details>
+<div class="pair">
+<section class="box"><div class="row"><span class="tag" id="source"></span><small>Tip labels above nodes</small></div><div class="diagram" id="wiring"></div><div id="warning" aria-live="polite"></div><div id="controls"></div></section>
+<section class="box"><div class="row"><span class="tag">Virtual trace · 10 × 8</span><small id="status"></small></div><div id="legend" aria-label="Trace key"></div><div class="screen" id="screen"></div><output id="reading"></output><div class="pad"><small id="key"></small></div></section>
+</div>
+<details id="clipGuide"><summary>Where do the clips go? · Illustrated probe guide</summary>
+<div class="row pad"><span id="which"></span><button id="zoomGuide">Enlarge</button></div>
+<div><img alt="Cal: clip to lower ground tab, hook to upper Cal tab. Separate divider example: C1 tip to IN, C2 tip to X, both clips to the same verified 0 V return." src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMjAwIDEzMDAiIHdpZHRoPSIxMjAwIiBoZWlnaHQ9IjEzMDAiIHJvbGU9ImltZyIgYXJpYS1sYWJlbGxlZGJ5PSJ0aXRsZSBkZXNjIj4NCjx0aXRsZSBpZD0idGl0bGUiPlNpZ2xlbnQgU0RTODAwWCBIRCDCtyBjb25uZWN0aW5nIHBhc3NpdmUgcHJvYmVzPC90aXRsZT4NCjxkZXNjIGlkPSJkZXNjIj5QbHVnIHRoZSByb3VuZCBjYWJsZSBjb25uZWN0b3IgaW50byBDMSwgY2xpcCB0byBHcm91bmQgYmVsb3cgQ2FsLCB0aGVuIGhvb2sgdGhlIHRpcCBvbnRvIENhbC4gU2VwYXJhdGUgZGl2aWRlciBleGFtcGxlOiBib3RoIGNsaXBzIGdvIHRvIDAgViBiZWZvcmUgdGhlIHRpcHMgZ28gdG8gSU4gYW5kIFguPC9kZXNjPg0KPGRlZnM+DQogPGxpbmVhckdyYWRpZW50IGlkPSJib2R5IiB4Mj0iMCIgeTI9IjEiPjxzdG9wIHN0b3AtY29sb3I9IiM2MDc0ODciLz48c3RvcCBvZmZzZXQ9Ii40IiBzdG9wLWNvbG9yPSIjMzU0NDU0Ii8+PHN0b3Agb2Zmc2V0PSIxIiBzdG9wLWNvbG9yPSIjMTQyMTMxIi8+PC9saW5lYXJHcmFkaWVudD4NCiA8cGF0dGVybiBpZD0iZG90cyIgd2lkdGg9IjIwIiBoZWlnaHQ9IjIwIiBwYXR0ZXJuVW5pdHM9InVzZXJTcGFjZU9uVXNlIj48Y2lyY2xlIGN4PSIyIiBjeT0iMiIgcj0iMSIgZmlsbD0iIzIwMzA0NiIvPjwvcGF0dGVybj4NCiA8c3R5bGU+DQogdGV4dHtmb250OjIycHggJ1NlZ29lIFVJJyxzYW5zLXNlcmlmO2ZpbGw6I2JlY2ZkYX0uaHtmb250LXNpemU6MzJweDtmb250LXdlaWdodDo2MDA7ZmlsbDojZWRmNmZkfS5te2ZvbnQ6IGJvbGQgMTlweCBDb25zb2xhcyxtb25vc3BhY2U7ZmlsbDojNzRjOGZmO2xldHRlci1zcGFjaW5nOjFweH0uYntmaWxsOiNlZmY3ZmY7Zm9udC13ZWlnaHQ6NjAwfS53e3N0cm9rZTojYTRiYWNlO3N0cm9rZS13aWR0aDo0O2ZpbGw6bm9uZTtzdHJva2UtbGluZWpvaW46cm91bmR9LmxlYWR7c3Ryb2tlOiM4MTk0YTg7c3Ryb2tlLXdpZHRoOjg7ZmlsbDpub25lO3N0cm9rZS1saW5lY2FwOnJvdW5kfS5ub2Rle2ZpbGw6IzBhMTUyMDtzdHJva2U6IzZmYzVmZjtzdHJva2Utd2lkdGg6NX0ucGFuZWx7ZmlsbDojMDkwZjE5O3N0cm9rZTojMjkzOTQ5O3N0cm9rZS13aWR0aDoyfQ0KIDwvc3R5bGU+DQogPGcgaWQ9InByb2JlIj4NCiA8cGF0aCBkPSJNLTQxOCAwSC0zMTkiIHN0cm9rZT0iIzQxNTI2NiIgc3Ryb2tlLXdpZHRoPSIxNyIvPg0KIDxwYXRoIGQ9Ik0tMzQwIC0xM0wtMzAwIC0yMkgtMTcwTC04NyAtMTJILTQwVjEySC04N0wtMTcwIDIySC0zMDBMLTM0MCAxM1oiIGZpbGw9InVybCgjYm9keSkiIHN0cm9rZT0iIzg0OWJiMSIgc3Ryb2tlLXdpZHRoPSIyIi8+DQogPHBhdGggZD0iTS0zMjMgLTEzVjEzTS0zMTIgLTE2VjE2TS0zMDEgLTE4VjE4TS0yOTAgLTE5VjE5TS0yNzkgLTE5VjE5IiBzdHJva2U9IiMxMzIwMmQiIHN0cm9rZS13aWR0aD0iNSIvPg0KIDxyZWN0IHg9Ii0xNzciIHk9Ii0zNCIgd2lkdGg9IjE0IiBoZWlnaHQ9IjY4IiByeD0iNSIgZmlsbD0iIzYxNzY4OSIgc3Ryb2tlPSIjYjZjOGQ3Ii8+DQogPHJlY3QgeD0iLTExMCIgeT0iLTE2IiB3aWR0aD0iMTIiIGhlaWdodD0iMzIiIHJ4PSIyIiBmaWxsPSIjNDlhY2U5Ii8+DQogPHJlY3QgeD0iLTg0IiB5PSItMTMiIHdpZHRoPSIxMiIgaGVpZ2h0PSIyNiIgcng9IjIiIGZpbGw9IiM5Y2FlYzEiLz4NCiA8dGV4dCB4PSItMjU5IiB5PSI3IiBjbGFzcz0ibSI+MTDDlzwvdGV4dD4NCiA8cGF0aCBkPSJNLTQwIDBINlExOSAwIDEzIC0xMkw1IC0xOCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZTJmM2ZmIiBzdHJva2Utd2lkdGg9IjUiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIvPg0KIDxjaXJjbGUgY3g9Ii0xMzIiIGN5PSIxNiIgcj0iNiIgZmlsbD0iI2FlYzBkMSIvPg0KIDwvZz4NCiA8ZyBpZD0iY2xpcCI+DQogPHBhdGggZD0iTS0xMTcgLTE3TC02MSAtMTFMNCAtNkwtMSAwTC0yMiAtMUwtMjkgLTRMLTM3IC0xTC01NyAtM0wtMTEyIDE0WiIgZmlsbD0iI2M3ZDZlMyIvPg0KIDxwYXRoIGQ9Ik0tMTE3IDE3TC02MSAxMUw0IDZMLTEgMEwtMjIgMUwtMjkgNEwtMzcgMUwtNTcgM0wtMTEyIC0xNFoiIGZpbGw9IiM5MWE3YmMiLz4NCiA8cGF0aCBkPSJNLTE0MyAtMTFMLTEzMCAtMjNMLTYxIC0xNEwtNTAgMEwtNjEgMTRMLTEzMCAyM0wtMTQzIDExWiIgZmlsbD0idXJsKCNib2R5KSIgc3Ryb2tlPSIjOWRiMWMzIiBzdHJva2Utd2lkdGg9IjIiLz4NCiA8Y2lyY2xlIGN4PSItNjkiIHI9IjUiIGZpbGw9IiNjM2Q1ZTciLz4NCiA8L2c+DQogPGcgaWQ9InJlcyI+PHJlY3QgeD0iLTE2IiB5PSItMzYiIHdpZHRoPSIzMiIgaGVpZ2h0PSI3MiIgcng9IjkiIGZpbGw9IiNiY2QwZDciLz48cGF0aCBkPSJNLTE2IC0yM0gxNk0tMTYgLTExSDE2TS0xNiAxSDE2TS0xNiAyM0gxNiIgc3Ryb2tlPSIjMzI0YzYzIiBzdHJva2Utd2lkdGg9IjYiLz48L2c+DQo8L2RlZnM+DQo8cmVjdCB3aWR0aD0iMTIwMCIgaGVpZ2h0PSIxMzAwIiBmaWxsPSIjMDEwMTA3Ii8+DQo8dGV4dCB4PSI0NiIgeT0iNDMiIGNsYXNzPSJtIj5TSUdMRU5UICAvICBTRFM4MDBYIEhEICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgUEFTU0lWRSBQUk9CRVMgIOKAoiAgMTDDlzwvdGV4dD4NCjx0ZXh0IHg9IjQ2IiB5PSI5MyIgY2xhc3M9ImgiIHN0eWxlPSJmb250LXNpemU6NDBweCI+Q29ubmVjdCB5b3VyIHByb2JlIGluIHRocmVlIHN0ZXBzPC90ZXh0Pg0KPHRleHQgeD0iNDYiIHk9IjE0NiIgY2xhc3M9ImgiIHN0eWxlPSJmb250LXNpemU6MjZweCI+MSAgIFBsdWcgdGhlIGNhYmxlIGludG8gdGhlIHNjb3BlPC90ZXh0Pg0KPHRleHQgeD0iNDcxIiB5PSIxNDYiPlB1c2ggdGhlIHJvdW5kIG1ldGFsIHBsdWcgKEJOQykgb250byBDMS4gVHdpc3QgdG8gbG9jay48L3RleHQ+DQo8dGV4dCB4PSI0NiIgeT0iMTkzIiBjbGFzcz0iaCIgc3R5bGU9ImZvbnQtc2l6ZToyNnB4Ij4yICAgQXR0YWNoIHRoZSBncm91bmQgY2xpcDwvdGV4dD4NCjx0ZXh0IHg9IjQ3MSIgeT0iMTkzIj5TcXVlZXplIHRoZSBjcm9jb2RpbGUgY2xpcCBvbnRvIEdyb3VuZCBvciB0aGUgMCBWIHJhaWwuPC90ZXh0Pg0KPHRleHQgeD0iNDYiIHk9IjI0MCIgY2xhc3M9ImgiIHN0eWxlPSJmb250LXNpemU6MjZweCI+MyAgIEF0dGFjaCB0aGUgaG9vayB0aXA8L3RleHQ+DQo8dGV4dCB4PSI0NzEiIHk9IjI0MCI+SG9vayB0aGUgcHJvYmUgdGlwIG9udG8gdGhlIHNpZ25hbCB5b3Ugd2FudCB0byBtZWFzdXJlLjwvdGV4dD4NCjxnIHRyYW5zZm9ybT0idHJhbnNsYXRlKDAgMTE1KSI+DQo8cmVjdCB4PSI0MCIgeT0iMTY4IiB3aWR0aD0iMTEyMCIgaGVpZ2h0PSIzMzciIHJ4PSIxOCIgY2xhc3M9InBhbmVsIi8+DQo8dGV4dCB4PSI3MCIgeT0iMjEzIiBjbGFzcz0iaCI+QSAgIFRlc3QgdGhlIHNjb3BlIG9uIGl0cyBvd248L3RleHQ+DQo8dGV4dCB4PSIxMTI4IiB5PSIyMTEiIGNsYXNzPSJtIiB0ZXh0LWFuY2hvcj0iZW5kIj5MQUJTIDAy4oCTMDMgIC8gIE5PIEJPQVJEPC90ZXh0Pg0KPHJlY3QgeD0iNzMwIiB5PSIyNDIiIHdpZHRoPSIzODQiIGhlaWdodD0iMjE5IiByeD0iMTUiIGZpbGw9IiMxMTFlMmMiIHN0cm9rZT0iIzM1NDg1OSIvPg0KPHJlY3QgeD0iNzU4IiB5PSIyODMiIHdpZHRoPSI3MCIgaGVpZ2h0PSIyNiIgcng9IjUiIGZpbGw9Im5vbmUiIHN0cm9rZT0iI2MzZDVlNyIgc3Ryb2tlLXdpZHRoPSI3Ii8+DQo8cmVjdCB4PSI3NTgiIHk9IjM5NCIgd2lkdGg9IjcwIiBoZWlnaHQ9IjI2IiByeD0iNSIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjYzNkNWU3IiBzdHJva2Utd2lkdGg9IjciLz4NCjxwYXRoIGQ9Ik04NjAgMjc5aDE0di0xOGgyMnYxOGgxNE04NjAgMzgxaDMybS0yNiA2aDIwbS0xNCA2aDgiIGNsYXNzPSJ3Ii8+DQo8dGV4dCB4PSI4NTkiIHk9IjMwNyIgY2xhc3M9ImIiPkNhbCDCtyB1cHBlciB0YWI8L3RleHQ+PHRleHQgeD0iODU5IiB5PSIzMzYiPjDigJMzIFYgwrcgMSBrSHo8L3RleHQ+DQo8dGV4dCB4PSI4NTkiIHk9IjQyNiIgY2xhc3M9ImIiPkdyb3VuZCDCtyBsb3dlciB0YWI8L3RleHQ+DQo8dGV4dCB4PSI3MiIgeT0iMjg5IiBjbGFzcz0ibSI+MSAgQzEgU09DS0VUPC90ZXh0Pjx0ZXh0IHg9IjcyIiB5PSIzMjAiPk9uIHRoZSBzY29wZTwvdGV4dD48cGF0aCBkPSJNMjQ3IDI5NkgzNDIiIHN0cm9rZT0iIzQxNTI2NiIgc3Ryb2tlLXdpZHRoPSIxNyIvPg0KPHJlY3QgeD0iMjE2IiB5PSIyNzUiIHdpZHRoPSI2NSIgaGVpZ2h0PSI0MiIgcng9IjUiIGZpbGw9InVybCgjYm9keSkiIHN0cm9rZT0iI2JiZDNlMiIgc3Ryb2tlLXdpZHRoPSIyIi8+DQo8cGF0aCBkPSJNMjI2IDI3OXYzNG05IC0zNHYzNG05IC0zNHYzNG05IC0zNHYzNG05IC0zNHYzNCIgY2xhc3M9InciLz4NCjx0ZXh0IHg9IjIwNyIgeT0iMjU4IiBjbGFzcz0ibSI+Qk5DIFBMVUc8L3RleHQ+DQo8cGF0aCBjbGFzcz0ibGVhZCIgZD0iTTYyNiAzMTJDNjI2IDM1NCAzNDggMzEzIDM0OCAzOTRTNTA3IDQwNyA2MTkgNDA3Ii8+DQo8dXNlIGhyZWY9IiNwcm9iZSIgeD0iNzU4IiB5PSIyOTYiLz48dXNlIGhyZWY9IiNjbGlwIiB4PSI3NTgiIHk9IjQwNyIvPg0KPHRleHQgeD0iNjA4IiB5PSIyNTUiIGNsYXNzPSJtIj4zICBIT09LIFRJUDwvdGV4dD48dGV4dCB4PSI3MiIgeT0iNDA2IiBjbGFzcz0iYiI+U2hvcnQgZ3JvdW5kIGxlYWQ8L3RleHQ+DQo8dGV4dCB4PSI0NTEiIHk9IjQ3NCIgY2xhc3M9Im0iPjIgIEdST1VORCBDTElQPC90ZXh0Pg0KPHJlY3QgeD0iNDAiIHk9IjUyNSIgd2lkdGg9IjExMjAiIGhlaWdodD0iNDQyIiByeD0iMTgiIGNsYXNzPSJwYW5lbCIvPg0KPHJlY3QgeD0iNTYiIHk9IjYxMiIgd2lkdGg9IjEwODAiIGhlaWdodD0iMzAwIiBmaWxsPSJ1cmwoI2RvdHMpIi8+DQo8dGV4dCB4PSI3MCIgeT0iNTcwIiBjbGFzcz0iaCI+QiAgIFVzZSB0d28gcHJvYmVzIG9uIHRoZSA1IFYgZGl2aWRlcjwvdGV4dD4NCjx0ZXh0IHg9IjExMjgiIHk9IjU2OCIgY2xhc3M9Im0iIHRleHQtYW5jaG9yPSJlbmQiPkxBQiAwNSAgLyAgQ0FMIERJU0NPTk5FQ1RFRDwvdGV4dD4NCjx0ZXh0IHg9IjcwIiB5PSI2MDciPklzb2xhdGVkIHN1cHBseSDCtyAxMCBtQSBsaW1pdCDCtyBvdXRwdXQgT0ZGIHdoaWxlIGNvbm5lY3RpbmcuIFVzZSBzZWN1cmUgdGVzdCBsb29wcy48L3RleHQ+DQo8cGF0aCBkPSJNNzY0IDY3MEgxMDkwTTc2NCA2NzBWOTA4SDM1Mk03NjQgOTA4SDEwOTAiIGNsYXNzPSJ3Ii8+DQo8dXNlIGhyZWY9IiNyZXMiIHg9Ijc2NCIgeT0iNzI5Ii8+PHVzZSBocmVmPSIjcmVzIiB4PSI3NjQiIHk9Ijg0OCIvPg0KPHRleHQgeD0iODA3IiB5PSI3MzYiPlIxIMK3IDEga86pPC90ZXh0Pjx0ZXh0IHg9IjgwNyIgeT0iODU2Ij5SMiDCtyAxIGvOqTwvdGV4dD4NCjx0ZXh0IHg9IjEwOTAiIHk9IjY1NiIgY2xhc3M9Im0iIHRleHQtYW5jaG9yPSJlbmQiPklOICAvICArNSBWPC90ZXh0Pg0KPHRleHQgeD0iODA2IiB5PSI3OTciIGNsYXNzPSJiIj5YIMK3IG1pZHBvaW50IOKJiCAyLjUgVjwvdGV4dD4NCjx0ZXh0IHg9IjEwOTAiIHk9Ijg5NCIgY2xhc3M9Im0iIHRleHQtYW5jaG9yPSJlbmQiPjAgViAgLyAgU1VQUExZIOKIkjwvdGV4dD4NCjxwYXRoIGNsYXNzPSJsZWFkIiBkPSJNNjMyIDY4NkM2MzIgNzMwIDI4MCA2NzggMjgwIDc0NVY4MDhRMjgwIDgyMiAzMDcgODIySDM2MVEzNzYgODIyIDM3NiA4MzEiLz4NCjxwYXRoIGNsYXNzPSJsZWFkIiBkPSJNNjMyIDgwNVY4MzIiLz4NCjxwYXRoIGQ9Ik0yMDMgNjcwSDM1ME0zMzUgNzg5SDM1MCIgc3Ryb2tlPSIjNDE1MjY2IiBzdHJva2Utd2lkdGg9IjE3Ii8+DQo8Y2lyY2xlIGN4PSI3NjQiIGN5PSI2NzAiIHI9IjEwIiBjbGFzcz0ibm9kZSIvPjxyZWN0IHg9Ijc1NCIgeT0iNzc5IiB3aWR0aD0iMjAiIGhlaWdodD0iMjAiIGZpbGw9IiMwYTE1MjAiIHN0cm9rZT0iI2UyZWRmNCIgc3Ryb2tlLXdpZHRoPSI0Ii8+DQo8dXNlIGhyZWY9IiNwcm9iZSIgeD0iNzY0IiB5PSI2NzAiLz48dXNlIGhyZWY9IiNwcm9iZSIgeD0iNzY0IiB5PSI3ODkiLz4NCjx0ZXh0IHg9IjcyIiB5PSI2NzciIGNsYXNzPSJtIj5DMSDihpIgSU48L3RleHQ+PHRleHQgeD0iNzIiIHk9Ijc5NSIgY2xhc3M9Im0iIHN0eWxlPSJmaWxsOiNlMmVkZjQiPkMyIOKGkiBYPC90ZXh0Pg0KPHBhdGggZD0iTTcyIDY5MUgxNTgiIHN0cm9rZT0iIzQ5YWNlOSIgc3Ryb2tlLXdpZHRoPSI0Ii8+PHBhdGggZD0iTTcyIDgwOUgxNTgiIHN0cm9rZT0iI2UyZWRmNCIgc3Ryb2tlLXdpZHRoPSI0IiBzdHJva2UtZGFzaGFycmF5PSI5IDUiLz4NCjxjaXJjbGUgY3g9IjM3NiIgY3k9IjkwOCIgcj0iOCIgY2xhc3M9Im5vZGUiLz48Y2lyY2xlIGN4PSI2MzIiIGN5PSI5MDgiIHI9IjgiIGNsYXNzPSJub2RlIi8+DQo8dXNlIGhyZWY9IiNjbGlwIiB0cmFuc2Zvcm09InRyYW5zbGF0ZSgzNzYgOTA4KSByb3RhdGUoOTApIHNjYWxlKC41NiAuODUpIi8+PHVzZSBocmVmPSIjY2xpcCIgdHJhbnNmb3JtPSJ0cmFuc2xhdGUoNjMyIDkwOCkgcm90YXRlKDkwKSBzY2FsZSguNTYgLjg1KSIvPg0KPHRleHQgeD0iNzIiIHk9IjkxNSIgY2xhc3M9ImIiPkJvdGggY2xpcHMg4oaSPC90ZXh0Pjx0ZXh0IHg9IjM3NiIgeT0iOTQ1IiBjbGFzcz0ibSIgdGV4dC1hbmNob3I9Im1pZGRsZSI+QzEgR05EPC90ZXh0Pjx0ZXh0IHg9IjYzMiIgeT0iOTQ1IiBjbGFzcz0ibSIgdGV4dC1hbmNob3I9Im1pZGRsZSI+QzIgR05EPC90ZXh0Pjx0ZXh0IHg9IjEwOTAiIHk9Ijk0NSIgdGV4dC1hbmNob3I9ImVuZCI+T25lIGNvbnRpbnVvdXMgMCBWIHJhaWw8L3RleHQ+DQo8dGV4dCB4PSI0NiIgeT0iMTAxMCIgY2xhc3M9ImIiPlRoZSBjbGlwcyBzaGFyZSBwcm90ZWN0aXZlIGVhcnRoLiBOZXZlciBjbGlwIHRvIFggb3IgKzUgViBvbiB0aGlzIGJvYXJkLjwvdGV4dD4NCjx0ZXh0IHg9IjQ2IiB5PSIxMDQxIj5QbHVnIGludG8gQzEgYW5kIEMyLiBBdHRhY2ggYm90aCBjbGlwcyB0byAwIFYsIHRoZW4gYm90aCB0aXBzIGFzIHNob3duLiBFbmFibGUgdGhlIHN1cHBseSBsYXN0LjwvdGV4dD4NCjwvZz4NCjxwYXRoIGQ9Ik00NiAxMTgxSDExNTQiIHN0cm9rZT0iIzM1NDg1OSIvPg0KPHRleHQgeD0iNDYiIHk9IjEyMjIiIGNsYXNzPSJoIj5EaXNjb25uZWN0PC90ZXh0Pg0KPHRleHQgeD0iMjY3IiB5PSIxMjIyIj5PbiB0aGUgZGl2aWRlciwgdHVybiB0aGUgc3VwcGx5IG91dHB1dCBPRkYgYW5kIHZlcmlmeSAwIFYgZmlyc3QuPC90ZXh0Pg0KPHRleHQgeD0iNDYiIHk9IjEyNzAiIGNsYXNzPSJiIj5SZW1vdmUgdGhlIGhvb2sgdGlwIOKGkiByZWxlYXNlIHRoZSBncm91bmQgY2xpcCDihpIgdHdpc3QgYW5kIHJlbW92ZSB0aGUgcm91bmQgcGx1Zy48L3RleHQ+DQo8L3N2Zz4NCg=="></div></details>
+<div class="pair">
+<section class="box pad"><h2>At the bench</h2><ol id="steps"></ol><h3>What to look for</h3><p id="why"></p><h3>If it looks wrong</h3><p id="fault"></p></section>
+<section class="box pad"><div class="tag">Predict → check</div><h3 id="question"></h3><div class="tools" id="answers"></div><p id="feedback" aria-live="polite"></p>
+<h3><label for="memo">Bench record</label></h3><textarea id="memo" placeholder="Probe / channel · settings · predicted · measured · difference · explanation"></textarea>
+<label><input type="checkbox" id="done"> I can explain this measurement</label><p id="storage" role="status"></p>
+<div class="row" style="margin-top:18px"><button id="prev">← Previous</button><button id="next">Next lab →</button></div></section>
+</div>
+<footer>Predictions, not a live connection. Notes stay in this browser for this file; export before moving it. Button names follow Siglent’s English documentation; firmware can differ.
+<br><a href="https://www.siglent.com/wp-content/uploads/2024/08/SDS800X_HD_UserManual_EN01A.pdf">SDS800X HD User Manual</a> · Front panel, probe compensation, vertical settings, trigger, cursors and maths ·
+<a href="https://www.siglent.com/wp-content/uploads/2024/08/SDS800X-HD_QuickStart_EN01B.pdf">Quick Start</a> · Safety and probe compensation. These links alone require internet.</footer>
+</main><script>
+const $=s=>document.querySelector(s), key='ink.sds800x.v1';
+const labs=[
+['One shared earth','The clip is a wire, not a second sensing tip. Your first experiment is entirely on screen. Trace what happens when two clips join two different nodes.',
+['Leave the board and probes disconnected. Find C1, C2, the front compensation output and the ground terminal directly below it. Identify the probe tip, reference clip, attenuation marking and adjustment point.',
+'In the simulation, C1’s clip already connects 0 V to the scope chassis. Predict the result of putting the C2 clip at X. Select X on screen only, then return to 0 V.',
+'Follow the path: X → C2 clip → common scope ground → C1 clip → 0 V. The lower resistor has been bypassed. Sketch the same path if a generator’s earthed low lead replaces C1’s clip.'],
+'A passive tip presents a high impedance. The clip does not. Even a single clip can complete a short through an earthed generator. A floating supply does not make the scope float.',
+'If you cannot draw the return path, do not connect. Never use a ground-lift adaptor, isolation transformer on the scope or a USB disconnect as a substitute for suitable measurement equipment.',
+'Does switching C2 off disconnect its clip?',['Yes','No'],1,'Channel controls change acquisition, not the metal connection.'],
+['Match the probe','Use the Siglent as its own signal source. Match the attenuation first, then tune the probe so fast and slow parts of a step get the same gain.',
+['Leave the breadboard disconnected. Align the slots on the round metal cable plug (BNC) with the pins on the C1 socket. Push it on and turn the collar clockwise to lock.',
+'Squeeze the crocodile clip on the short lead. Attach it to the lower tab marked Ground, below Cal.',
+'Hook the probe tip onto the upper tab marked Cal.',
+'Set the probe to 10× if switchable. Activate C1, open its channel dialogue and set Probe attenuation to 10X, DC coupling, inversion off. Press Auto Setup. Recheck the attenuation. Expect roughly 0 to 3 V, 1 kHz. Try 1 V/div and 200 µs/div.',
+'Compare the corners with the three virtual shapes. If the probe is adjustable, use its non-metallic tool on the specified compensation trimmer only. Aim for a flat top without a spike. Remove tip then clip. Repeat for the second probe on C2 and label the pairs.'],
+'The probe and input form a divider for fast changes as well as DC. Too little compensation rounds the leading edge; too much exaggerates it. Adjust shape, never amplitude. The simulated corner shapes are illustrative.',
+'A tenfold amplitude error means check both attenuation settings before trimming. If the probe cannot compensate, stop and check its compatibility and instructions. This is not a calibration of the instrument.',
+'A 10× probe is on C1 but the channel says 1X. What does a 3 V step read?',['30 V','0.3 V','3 V'],1,'The tip signal is divided by ten before the scope sees it. The channel must multiply it back.'],
+['Lock the trace','A trigger gives successive acquisitions the same time origin. Make the square wave stand still without relying on Auto Setup.',
+['Use the matched C1 probe on Cal and its own ground as in lab 02. Set DC, 1 V/div and 200 µs/div. Put 0 V two divisions below centre.',
+'Press Setup in the trigger group. Choose Edge, source C1, rising slope, level 1.5 V, Normal mode. Centre the horizontal trigger position. Two cycles should occupy ten divisions.',
+'Press Cursors. Use X cursors on consecutive rising edges and Y cursors on the two plateaux. Compare ΔX and ΔY with Period and Peak-to-Peak under Measure. Try 500 µs/div, then restore 200 µs/div.',
+'In the simulator move the trigger above the signal. On the scope, Normal may keep the last frame; Auto can free-run. Restore 1.5 V before finishing.'],
+'Five divisions at 200 µs each give 1 ms. One second contains 1,000 of those periods. Measure between matching edges, not a rising and falling pair.',
+'Check Run/Stop, C1 enabled, trigger source, slope and level. A frozen trace can be an old acquisition. Auto Setup is useful for a repeating reference, not for a single event.',
+'The trigger level is 4 V. Why no new Normal acquisition?',['No crossing','Too few samples'],0,'The signal never rises through 4 V. Changing the timebase will not fix that.'],
+['Read a divider','Replace Cal with a board. First measure a voltage you already know, then see why a perfectly steady voltage can disappear from the display.',
+['Disconnect Cal. Use only an isolated bench output whose negative terminal can be earthed. Set 5.00 V and a 10 mA limit using its controls. Verify with the DMM, then disable output. Do not short it to set the limit.',
+'Wire +5 V → R1 (1 kΩ) → X → R2 (1 kΩ) → 0 V. Negative goes to 0 V. Clip C1 to 0 V and tip to X. C1 DC, 10X, 1 V/div, 1 ms/div, trigger Auto, zero marker two divisions below centre.',
+'Enable. Compare X to the DMM in DC volts. Change C1 coupling to AC briefly and wait for settling, then return to DC. Disable the supply.'],
+'About 2.50 mA flows through both equal resistors. Each drops 2.50 V. AC coupling inserts a high-pass path at the input; it removes the steady display component, not the board voltage.',
+'A flat line at 0 V? Check coupling, zero marker, tip contact, rail continuity with power off and whether the supply is limiting. Never put a current-range meter across X and ground.',
+'If AC coupling shows zero, what happened to X?',['It discharged','Still about 2.5 V'],1,'The measurement path changed. The resistor network did not.'],
+['Measure across R1','Use two earth-referenced readings to recover the voltage between two non-ground nodes, then infer current without inserting an ammeter.',
+['Keep the divider from lab 04, output off. Attach both clips to 0 V. C1 tip at IN, C2 tip at X. Both channels DC, 10X, 1 V/div, zero markers three divisions below centre, 1 ms/div and trigger Auto.',
+'Enable and check C1 ≈ 5 V, C2 ≈ 2.5 V. Press MATH, select subtraction with C1 first and C2 second. Adjust the maths trace scale and position so its zero is visible.',
+'Read the difference and divide by R1. For the bench value use the resistance measured loose before assembly. Disable power. Swap the operand order on screen and predict the sign.'],
+'Each channel measures its tip relative to the same 0 V. Subtraction cancels that reference. A 2.50 V drop divided by 1,000 Ω gives 0.00250 A. Positive means conventional current from IN towards X.',
+'Check both channel scales, probe factors, inversion and maths zero. Subtraction neither isolates the inputs nor extends their ratings. Small differences between large signals are sensitive to gain error and timing skew.',
+'Where does the second reference clip go?',['X','IN','Same 0 V'],2,'Only the tips move. The two ground leads are already joined inside the instrument.'],
+['Catch a single press','Replace the lower resistor and add a capacitor. Freeze the charge and discharge separately. The same capacitor sees two different paths.',
+['Supply off. Wire +5 V → normally open button → 1 kΩ → X. From X to 0 V fit 10 kΩ and a 100 nF non-polar capacitor in parallel. Check the button pairs unpowered. Use the same isolated 5 V, 10 mA source.',
+'C1 tip at X, clip at 0 V. DC, 10X, 1 V/div, zero three divisions below centre. Set 100 µs/div. Trigger Setup → Edge, C1, rising, 1 V. Put the trigger about two divisions from the left. Enable with button released. Press Single; once armed, press and hold the button.',
+'For release, keep holding. Change to 1 ms/div, falling edge, 4 V. Press Single again, wait for armed, then release. Compare with the virtual falling edge. Disable, let the 10 kΩ bleed C, verify with DMM.',
+'Use X cursors from the actual start of the change, not the trigger marker, to 2.87 V rising or 1.67 V falling. Use the measured plateau times 0.632 or 0.368 if it differs from nominal.'],
+'Held: X tends to 4.545 V. The resistance seen by the capacitor is 1 kΩ in parallel with 10 kΩ, about 909 Ω. Times 100 nF gives 90.91 µs. Released: the source path is open. Only 10 kΩ remains, giving 1.00 ms.',
+'Multiple edges can be real button bounce. Repeat and inspect the trace rather than averaging it away. A press caught late may start above zero. Allow full discharge and re-arm. The ideal plot omits bounce.',
+'Which edge takes longer?',['Press','Release'],1,'On release the 1 kΩ path disappears. The 10 kΩ bleed has to do all the work.'],
+['Verify the generator','Remove the DC supply completely. Check what the generator actually delivers before trusting the number on its display.',
+['Disconnect both supply leads and remove the previous parts. Use a separate generator whose manual permits the low terminal to be earthed. Output off. Connect low to 0 V and signal to IN. No terminator. C1 clip to 0 V, tip to IN.',
+'Select sine, 1 kHz, zero DC offset, 2 V peak-to-peak with the generator load display set to High Z. Disable burst, modulation and sweep. If fixed for 50 Ω, consult its manual; for the standard 50 Ω model set 1 Vpp indicated for about 2 Vpp unloaded.',
+'C1 DC, 10X, 500 mV/div, zero centred, 200 µs/div. Edge C1 rising at 0 V. Enable, verify −1 V to +1 V and a 1 ms period. If different, turn off and resolve before the filter. Switch off.'],
+'A typical 50 Ω source loses half its internal voltage into a matched 50 Ω load. A high-impedance probe draws very little, so almost all of it appears at IN. The virtual selector holds the display entry at 2 Vpp; it is not an instruction to increase output.',
+'Check Vpp versus peak versus RMS and the generator load convention. For a centred 2 Vpp sine, peak is 1 V and RMS ≈ 0.707 V. Do not add a terminator just to correct the display.',
+'With the same 2 Vpp entry, which display convention can give 4 Vpp unloaded?',['High Z','50 Ω'],1,'The matched-load convention anticipates a factor-of-two loss that is absent here.'],
+['Measure a filter','Bring the 100 nF capacitor back. See how long the output lags behind the input, then connect the delay to the charge you measured in lab 06.',
+['Generator off, no bench supply. Generator high to IN, low to 0 V. IN → 1 kΩ → X, 100 nF non-polar from X to 0 V. No button or 10 kΩ. Both clips at 0 V, C1 at IN and C2 at X.',
+'Both DC, 10X, 500 mV/div, zeros centred. Start at 200 µs/div, trigger Edge on C1 rising at 0 V. Use the verified 2 Vpp High Z sine, zero offset, 1 kHz. Enable. Read both Vpp values and divide C2 by C1.',
+'Place X cursors at adjacent rising zero crossings, first C1 then C2. Read the time gap. Divide it by one period and multiply by 360 for degrees of lag. Repeat near 1.59 kHz and 5 kHz, adjusting time/div to show two cycles.',
+'Disable output. With generator off, bleed the capacitor through 10 kΩ and verify before dismantling. Log the measured ratio and delay, not just a screenshot.'],
+'R times C is 100 µs. Near 1.59 kHz, C2 is about 70.7% of C1 and lags by 45°. Charge has to move through R to change the field. Faster reversals leave less time. The plot includes a 50 Ω generator; the ratio uses the measured IN, not the generator setting.',
+'If the delay is close to a whole period, check you used the nearest matching slopes. Check identical coupling and reference positions. At higher frequencies shorten both ground loops to reduce pickup.',
+'At the corner, with 2 Vpp actually measured on C1, what should C2 show?',['1.00 Vpp','1.41 Vpp','2.00 Vpp'],1,'0.707 times 2 Vpp gives about 1.41 Vpp. Half power does not mean half voltage.']
+];
+let state={lab:1,notes:{},done:{},answers:{}};
+function storageError(){ $('#storage').textContent='Browser storage unavailable. Export your notes before leaving.' }
+try{Object.assign(state,JSON.parse(localStorage.getItem(key)||'{}'))}catch{storageError()}
+function save(){try{localStorage.setItem(key,JSON.stringify(state))}catch{storageError()}
+ $('#progress').textContent=Object.values(state.done).filter(Boolean).length+' / 8 complete'}
+const wire=d=>`<path class="wire" d="${d}"/>`, label=(x,y,t,col='')=>`<text x="${x}" y="${y}" text-anchor="middle" class="${col}">${t}</text>`,dot=(x,y)=>`<circle cx="${x}" cy="${y}" r="4" class="dot"/>`;
+const svg=(body,desc)=>`<svg viewBox="0 0 500 260" role="img" aria-label="${desc}">${body}</svg>`;
+function board(n,short){
+ const cal=n===2||n===3,gen=n>=7,rc=n===6,dual=[1,5,8].includes(n);
+ $('#source').textContent=n===1?'Simulation only':cal?'Front panel only':gen?'Generator only':'5 V DC · 10 mA limit';
+ let a='';
+ if(cal){
+ a=`<rect x="24" y="20" width="452" height="218" rx="12" class="device"/>`+label(117,57,'SDS800X HD')+label(53,111,'C1')+label(400,49,'Cal')+label(396,217,'Ground')+
+ `<circle cx="94" cy="150" r="30" class="wire"/><circle cx="94" cy="150" r="11" class="device"/>`+
+ wire('M94 150V80H395M94 180V197H202L236 184H395M375 88V72H406V88ZM375 192V176H406V192Z')+label(294,67,'Tip','accent')+label(291,168,'Clip','accent')+dot(395,80)+dot(395,184);
+ }else{
+ a=wire('M54 115V60H122M54 165V217H437M237 217v10m-16 0h32m-25 6h18m-12 6h6')+
+ `<circle cx="54" cy="140" r="25" class="device"/>`+(gen?label(54,146,'∿'):label(54,137,'+')+label(54,155,'−'))+label(114,143,gen?'Sine':'5 V')+label(122,37,rc?'+5 V':dual||gen?'C1 · IN':'IN','accent')+dot(122,60)+
+ label(115,202,dual?'Both clips':'C1 clip','accent')+dot(122,217)+label(418,242,'0 V');
+ if(n!==7){
+ a+=wire(rc?'M122 60H143M143 60L181 40M185 60H206':'M122 60H206')+(rc?dot(143,60)+dot(185,60)+label(164,92,'Push'):'')+
+ `<rect x="206" y="50" width="74" height="20" class="device"/>`+label(243,35,'1 kΩ')+wire('M280 60H355')+dot(355,60)+label(355,34,dual?'C2 · X':'C1 · X','accent');
+ if(dual)a+='<rect x="349" y="54" width="12" height="12" fill="#e2edf4"/>';
+ if(n!==8)a+=wire('M355 60V104M355 170V217')+`<rect x="345" y="104" width="20" height="66" class="device"/>`+label(302,143,rc?'10 kΩ':'1 kΩ')+dot(355,217);
+ if(rc||n===8)a+=wire('M355 60H437V128M415 128H459M415 142H459M437 142V217')+label(398,96,'100 nF')+dot(437,217);
+ if(short)a+='<path d="M355 60H441V217H355" fill="none" stroke="#81d0ff" stroke-dasharray="6 4" stroke-width="4"/>'+label(403,99,'Short');
+ }else a+=wire('M122 60H427')+label(280,110,'No load · tip at IN')+label(278,174,'Generator low → 0 V');
+ }
+ $('#wiring').innerHTML=svg(a,labs[n-1][2][0]);
+}
+const select=(id,name,items)=>`<label>${name}<select id="${id}">${items.map(([v,t])=>`<option value="${v}">${t}</option>`).join('')}</select></label>`;
+const btn=(id,t)=>`<button id="${id}">${t}</button>`;
+const controls=[
+ btn('right','C2 clip · 0 V')+btn('wrong','Simulate error · X'),
+ select('shape','Trim',[[0,'Matched'],[-1,'Under'],[1,'Over']])+select('ratio','C1 setting',[[10,'10X'],[1,'1X']]),
+ select('trigger','Level',[[1.5,'1.5 V'],[4,'4 V']])+select('span','Time/div',[[200,'200 µs'],[500,'500 µs'],[100,'100 µs']]),
+ select('couple','C1 coupling',[[0,'DC'],[1,'AC · settled']]),
+ select('order','Maths',[[1,'C1 − C2'],[-1,'C2 − C1']]),
+ btn('press','Press · rising')+btn('release','Release · falling'),
+ select('load','Generator display · 2 Vpp',[[0,'High Z'],[50,'50 Ω']]),
+ select('freq','Sine',[[1000,'1 kHz'],[250,'250 Hz'],[1591.55,'1.59 kHz'],[5000,'5 kHz']])
+];
+let mode='';
+function paint(){
+ const n=state.lab,short=mode==='wrong',fall=mode==='release',v=id=>Number($('#'+id)?.value||0);
+ board(n,short);
+ let scale=1,zero=6,step=1000,r='',warn='',guide='',status='Auto',waves=[],mark='';
+ const put=(fn,style=0)=>waves.push([fn,style]);
+ if([1,4,5].includes(n)){
+ zero=n===4?6:7;const x=short||v('couple')?0:2.5;
+ if(n!==4)put(()=>5);
+ put(()=>x,n===4?0:1);
+ warn=short?'STOP · earth short bypasses R2. Simulation only.':n===1?'C1 and C2 returns are joined inside the scope. No physical connection yet.':n===4?'C1 → X. The clip stays on 0 V even in AC mode.':'C1 → IN · C2 → X · both clips → 0 V.';
+ r=n===4?`C1 ${x.toFixed(2)} V · actual X 2.50 V`:`C1 5.00 V · C2 ${x.toFixed(2)} V`;
+ guide=n===4?'Solid: C1 after settling. Trigger Auto for steady DC.':'Solid: C1 · dashed: C2. The display shows both inputs.';
+ if(n===5)r+=` · Maths ${(2.5*v('order')).toFixed(2)} V · ${(2.5*v('order')).toFixed(2)} mA in the selected direction`;
+ if(n===1)r+=short?' · R1 carries 5 mA':' · R1 carries 2.5 mA';
+ }else if(n<=3){
+ step=v('span')||200;const amp=n===2?3*v('ratio')/10:3;
+ const level=n===2?amp/2:v('trigger');
+ status=level>=amp?'Waiting · no crossing':'Edge ↑ · C1';
+ if(level<amp)put(t=>{const u=(t+10000-5*step)%1000;return amp*((u<500?1:0)+(u<500?1:-1)*v('shape')*.21*Math.exp(-(u%500)/65))});
+ if(level<amp)mark=wire('M250 10V250').replace('class="wire"','stroke="#50708a" stroke-dasharray="4 5"');
+ warn='C1 tip → Cal · clip → Ground directly below. No other circuit.';
+ r=`${amp.toFixed(2)} V nominal step on display · 1.00 ms · 1 kHz`;
+ guide=n===2?'Actual probe: 10×. Shape is exaggerated. Trim cannot fix a scale error.':'Trigger at centre. Blank means no new frame here; the scope may retain an older one.';
+ }else if(n===6){
+ zero=7;step=fall?1000:100;const tau=fall?1000:1000/11,hi=50/11;
+ const start=2*step+tau*Math.log(fall?4/hi:1-1/hi);
+ put(t=>{const f=Math.exp(-Math.max(0,t-start)/tau);return hi*(fall?f:1-f)});
+ const cx=40+42*(start+tau)/step,cy=10+30*(zero-hi*(fall?Math.exp(-1):1-Math.exp(-1)));
+ mark=`<path stroke="#8296ac" stroke-dasharray="4 4" fill="none" d="M124 10V250M40 ${cy}H${cx}V250"/>`+dot(cx,cy)+label(cx+35,cy-10,'1τ','accent');
+ status=fall?'Single ↓ · 4 V':'Single ↑ · 1 V';
+ r=fall?'τ 1.00 ms · 1.67 V after release':'τ 90.91 µs · 2.87 V after press';
+ guide='Dashed vertical: trigger. Dot: one time constant from the start of the edge. Switch bounce not modelled.';
+ warn='C1 → X · clip → 0 V. The 10 kΩ resistor stays in place to discharge C.';
+ }else{
+ zero=4;scale=v('load')?1:.5;const f=v('freq')||1000,w=2*Math.PI*f,k=w*.0001;
+ step=f===250?1000:f===5000?50:f>1000?100:200;
+ const gain=1/Math.hypot(1,k),lag=Math.atan(k),amp=n===7?(v('load')?2:1):Math.hypot(1,k)/Math.hypot(1,1.05*k);
+ put(t=>amp*Math.sin(w*(t-step*5)/1e6));
+ if(n===8)put(t=>amp*gain*Math.sin(w*(t-step*5)/1e6-lag),1);
+ status='Edge ↑ · C1 · 0 V';r=`C1 ${(2*amp).toFixed(2)} Vpp`;
+ if(n===8)r+=` · C2 ${(2*amp*gain).toFixed(2)} Vpp · ${(gain*100).toFixed(1)}% · ${(lag/w*1e6).toFixed(1)} µs lag · ${(lag*180/Math.PI).toFixed(1)}°`;
+ guide=n===7?'Solid: unloaded generator. The virtual scale changes to fit.':'Solid: measured IN model · dashed: X. Compare rising zero crossings near centre.';
+ warn='No DC supply. Generator low and all clips → 0 V. '+(n===7?'Verify IN before adding parts.':'C1 → IN · C2 → X.');
+ }
+ let grid='';
+ for(let i=0;i<=10;i++)grid+=`M${40+42*i} 10v240`;
+ for(let i=0;i<=8;i++)grid+=`M40 ${10+30*i}h420`;
+ let art=`<path d="${grid}" stroke="#233345"/><path d="M40 ${10+30*zero}h420" stroke="#778899"/>`+label(20,15+30*zero,'0 V')+mark;
+ for(const [fn,dashed] of waves){
+ let d='';for(let i=0;i<=1200;i++)d+=(i?'L':'M')+(40+i*.35).toFixed(2)+' '+(10+30*(zero-fn(i*step/120)/scale)).toFixed(2);
+ art+=`<path d="${d}" fill="none" stroke="${dashed?'#e2edf4':'#49ace9'}" stroke-width="2.6" ${dashed?'stroke-dasharray="7 5"':'class="wave" pathLength="1"'}/>`;
+ }
+ const dual=[1,5,8].includes(n),dc=n===1||n===5;
+ const tip=n===2||n===3?'Cal':n===4||n===6?'X':'IN';
+ $('#legend').innerHTML=`<span>● C1 · ${tip}${dc?' · 5 V':''}</span>`+
+ (dual?`<span class="second">■ C2 · X${dc?(short?' · 0 V':' · 2.5 V'):''}</span>`:'')+
+ '<span class="ref">0 V · ground</span>';
+ $('#screen').innerHTML=svg(art,r);$('#reading').textContent=r;$('#warning').textContent=warn;$('#status').textContent=status;
+ $('#key').textContent=`${scale} V/div · ${step===1000?'1 ms':step+' µs'}/div · ${guide}`;
+}
+function openLab(n){
+ state.lab=n;const [name,idea,steps,why,fault,q,options,correct,reason]=labs[n-1];
+ $('#number').textContent=`Course 05 · Lab 0${n}`;$('#jump').value=n;$('#title').textContent=name;$('#idea').textContent=idea;
+ $('#steps').innerHTML=steps.map(s=>`<li>${s}</li>`).join('');$('#why').textContent=why;$('#fault').textContent=fault;
+ $('#clipGuide').open=[1,2,3,5].includes(n);
+ $('#which').textContent=n===1?'Study example B only. Leave the probes disconnected for this simulation.':n===2||n===3?'Use example A only. No breadboard.':n===5?'Use example B only. Disconnect Cal first.':'Reference examples only. Use the circuit above for this lab.';
+ $('#clipGuide img').classList.remove('large');$('#zoomGuide').textContent='Enlarge';
+ $('#safety').open=n===1;document.querySelectorAll('.checks input').forEach(x=>x.checked=false);check();
+ $('#controls').innerHTML=controls[n-1];mode=n===1?'right':n===6?'press':'';
+ function choose(id){mode=id;$('#controls').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.id===id));paint()}
+ $('#controls').onclick=e=>{if(e.target.tagName==='BUTTON')choose(e.target.id)};$('#controls').onchange=paint;choose(mode);
+ $('#question').textContent=q;$('#answers').replaceChildren();$('#feedback').textContent='';
+ function answer(i){$('#feedback').textContent=(i===correct?'Correct. ':'Not quite. ')+reason;[...$('#answers').children].forEach((b,j)=>b.setAttribute('aria-pressed',j===i))}
+ options.forEach((o,i)=>{const b=document.createElement('button');b.textContent=o;b.onclick=()=>{state.answers[n]=i;answer(i);save()};$('#answers').append(b)});
+ if(n in state.answers)answer(state.answers[n]);
+ $('#memo').value=state.notes[n]||'';$('#done').checked=!!state.done[n];$('#prev').disabled=n===1;$('#next').disabled=n===8;save();window.scrollTo(0,0);
+}
+function check(){const left=document.querySelectorAll('.checks input:not(:checked)').length;$('#checked').textContent=left?`${left} checks left · complete before bench work.`:'Self-check recorded for this lab only. Stop if anything changes.'}
+$('#safety').onchange=check;
+$('#zoomGuide').onclick=()=>{$('#zoomGuide').textContent=$('#clipGuide img').classList.toggle('large')?'Fit to page':'Enlarge'};
+labs.forEach(([name],i)=>$('#jump').add(new Option(`0${i+1} · ${name}`,i+1)));
+$('#jump').onchange=e=>openLab(+e.target.value);$('#prev').onclick=()=>openLab(state.lab-1);$('#next').onclick=()=>openLab(state.lab+1);
+$('#memo').oninput=e=>{state.notes[state.lab]=e.target.value;save()};$('#done').onchange=e=>{state.done[state.lab]=e.target.checked;save()};
+$('#export').onclick=()=>{const a=document.createElement('a');a.download='SDS800X HD bench record.txt';a.href=URL.createObjectURL(new Blob([labs.map(([name],i)=>`${i+1}. ${name} ${state.done[i+1]?'[done]':''}\n${state.notes[i+1]||''}`).join('\n\n')],{type:'text/plain;charset=utf-8'}));a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)};
+function navigate(){
+ const target=/^#lab-([1-8])$/.exec(location.hash);
+ if(target)history.replaceState(null,'',location.href.split('#')[0]);
+ openLab(target?+target[1]:state.lab);
+}
+window.onhashchange=navigate;navigate();
+</script><style>
+#equations{font:14px var(--mono);color:#8dd4ff;border-color:#326288;background:#0a2032}
+#eqDrawer{position:fixed;inset:0 0 0 auto;margin:0;width:min(100%,470px);max-width:100%;height:100dvh;max-height:100dvh;border:0;border-left:1px solid #32506a;border-radius:0;padding:0 20px 30px;background:#060a12;color:var(--fg);overflow:auto;overscroll-behavior:contain}
+#eqDrawer::backdrop{background:#01010788}
+#eqDrawer[open]{animation:eqslide .18s ease-out}@keyframes eqslide{from{transform:translateX(100%)}}
+@media(prefers-reduced-motion:reduce){#eqDrawer[open]{animation:none}}
+#eqDrawer .eqHead{position:sticky;top:0;background:#060a12;z-index:2;padding:18px 0 12px;border-bottom:1px solid #2b3848}
+#eqDrawer h2{margin:0;font-size:24px}#eqDrawer input,#eqDrawer select{display:block;width:100%;min-width:0;font:15px var(--mono);color:#d9ecfa;background:#0a1420;border:1px solid #32475b;border-radius:6px;padding:10px}
+#eqDrawer #eqSearch{margin:14px 0 0}#eqDrawer .eqCalc{margin:16px 0;padding:15px;background:#0b141f;border:1px solid #24384c;border-radius:10px}
+#eqDrawer .eqFields{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:10px 0}
+#eqDrawer label{font-size:13px;min-width:0;color:#a5bfce}#eqDrawer output{font-size:18px;display:block;color:#88d0ff;overflow-wrap:anywhere}
+#eqDrawer details{border:0;border-bottom:1px solid #263344;background:none;border-radius:0;padding:0;margin:0}
+#eqDrawer summary{padding:14px 0;color:#deedf7;font-weight:600;cursor:pointer}
+#eqDrawer summary span{display:block;font:14px/1.6 var(--mono);color:#78caff;margin-top:5px}
+#eqDrawer p{margin:0 0 12px;font-size:15px}#eqDrawer a{display:block;margin:18px 0}#eqDrawer small{color:#a6bdcf}
+#eqList > details{border:1px solid #26384b;border-radius:9px;background:#0b121d;margin:10px 0;padding:0 14px}
+#eqList > details > summary{list-style:none;display:grid;grid-template-columns:1fr auto auto;align-items:center;gap:10px;font-size:16px;line-height:1.4}
+#eqList > details > summary::after{content:'+';color:#79ccff;font:20px var(--mono)}
+#eqList > details[open] > summary::after{content:'−'}
+#eqList > details[open]{border-color:#326288}
+#eqList > details > summary small{font:13px var(--mono);color:#8dd4ff}
+#eqList > details > summary em{grid-column:1/-1;grid-row:2;font:13px/1.4 "Segoe UI",sans-serif;color:#9cb4c6}
+#eqList details details{border:0;border-top:1px solid #233145}
+#eqList details details summary{font-size:14px}
+#eqList details details summary span{overflow-wrap:anywhere}
+#eqList [hidden]{display:none}
+</style>
+<dialog id="eqDrawer" aria-labelledby="eqTitle">
+<div class="eqHead"><div class="row"><h2 id="eqTitle">Bench equations</h2><button id="eqClose">Close ×</button></div>
+<input type="search" id="eqSearch" aria-label="Find an equation" placeholder="Search: parallel, power, RC…" autofocus></div>
+<div class="eqCalc"><select id="eqMode" aria-label="Calculation"></select>
+<div class="eqFields"><label><span id="eqLabelA"></span><input id="eqA" type="number" step="any"></label><label><span id="eqLabelB"></span><input id="eqB" type="number" step="any"></label></div>
+<output id="eqOut" aria-live="polite"></output></div>
+<small id="eqCount"></small><div id="eqList"></div>
+<a id="eqLesson" href="circuit-analysis.html#lab-10">Explore Ohm’s law and parallel paths →</a>
+</dialog>
+<script>
+(()=>{
+const el=id=>document.getElementById(id),drawer=el('eqDrawer');
+const entries=[
+['Parallel resistance','Rₑq = (R1 × R2) ÷ (R1 + R2)','Both paths see the same voltage. Their currents add, so V/Rₑq = V/R1 + V/R2. Cancel V. Put the fractions over R1 × R2 and invert. The shortcut is for two resistors only.','1 kΩ and 2 kΩ in parallel give 667 Ω, less than either branch.'],
+['Ohm’s law · voltage, current, resistance','V = I × R   ·   I = V/R   ·   R = V/I','For an ohmic part at constant temperature, a stronger electric field produces proportionally more net drift. V is the drop in volts, I is conventional current in amps and R is resistance in ohms. A diode does not have a fixed R.','2.5 V ÷ 1,000 Ω = 0.0025 A = 2.5 mA.'],
+['Conductance · multiple paths','G = 1/R   ·   G_total = G1 + G2 + …','Conductance in siemens (S) is how much current flows per volt. Add it for any number of parallel resistors. Invert once at the end.','Three 1 kΩ paths give 3 mS together, or 333.3 Ω.'],
+['Series resistance','Rₑq = R1 + R2 + …','The same current crosses every part. The voltage drops add: I × R1 + I × R2 = I × (R1 + R2). A branch at the junction can break this condition.','1 kΩ followed by 2 kΩ gives 3 kΩ.'],
+['Charge and current','I_avg = ΔQ/Δt','Charge Q is measured in coulombs. Current is the rate of charge crossing a section of wire, not the speed of one electron.','2 mC crossing in 1 s means 2 mA on average.'],
+['Voltage and energy','V = W/Q','Voltage measures energy transferred per unit charge. W here is energy in joules, Q is charge in coulombs.','A 5 V drop transfers 5 J per coulomb.'],
+['Power and heating','P = VI = I²R = V²/R','Energy per charge times charge per second gives joules per second, or watts. The last two forms use Ohm’s law for a resistor.','5 V across 1 kΩ gives 25 mW. At fixed R, twice the voltage gives four times the heat per second.'],
+['Resistivity and geometry','R = ρL/A','For a uniform wire, resistivity ρ is in Ω·m, length L in m and cross-section A in m². A longer path raises R. More area gives more conducting paths.','At fixed material and temperature, double the diameter and resistance falls to a quarter.'],
+['Kirchhoff · KCL and KVL','Σ I entering = Σ I leaving   ·   Σ ΔV = 0','Charge balance at a node includes capacitor branch currents. Around a lumped circuit loop, count rises as positive and drops as negative.','3 mA in splits into 2 and 1 mA. A +5 V rise balances −3 V and −2 V.'],
+['Voltage divider · loading','X = Vs × Rbottom/(Rtop + Rbottom)','The same series current flows through the top and equivalent bottom resistances. With a load from X to ground use Rbottom = R2 in parallel with RL.','5 V with two 1 kΩ parts gives 2.5 V open. Add a 1 kΩ load and X falls to 1.667 V.'],
+['Thévenin · output resistance','Vout = Voc − Iload × Rth','A linear source can be described by its open voltage Voc and the drop per amp drawn, Rth. For a divider on an ideal source Rth is the two divider resistors in parallel.','2.5 V open and 500 Ω output resistance gives 2 V at 1 mA.'],
+['Capacitance · electric field','Q = CV   ·   I = C × dV/dt   ·   E = ½CV²','C is capacitance in farads. Moving charge onto a plate changes the voltage. The electric field stores energy. Use current entering the positive terminal and constant C.','100 nF at 5 V stores 500 nC of plate charge magnitude and 1.25 µJ.'],
+['Inductance · magnetic field','V = L × dI/dt   ·   E = ½LI²','For a linear inductor L in henries, changing current changes the magnetic field. Faster changes need more voltage. Use the voltage drop in the direction of current.','A 10 mH coil changing by 1 A in 1 ms has a 10 V average inductive drop.'],
+['RC and RL transients','τ = RC or L/R   ·   fraction left = e^(−t/τ)','Use the resistance seen by the storage element in the relevant switch position. A first-order step covers 63.2% of its change in one time constant.','1 kΩ × 100 nF = 100 µs. At 500 µs only 0.67% of the original gap remains.'],
+['AC · frequency and phase','f = 1/T   ·   lag = 360° × delay/T','T is one cycle in seconds. Compare matching slopes of same-frequency sinusoids. A positive delay here denotes a lag.','1 ms means 1 kHz. A 125 µs delay at 1 kHz is 45° of lag.'],
+['Reactance and filter corner','|XC| = 1/(2πfC)   ·   XL = 2πfL','Reactance is the opposition to sinusoidal current in Ω for ideal C or L. At the simple unloaded RC corner, |XC| = R, so fc = 1/(2πRC).','1 kΩ and 100 nF give a corner near 1.59 kHz.'],
+['Sine amplitude · RMS','Vrms = Vpp/(2√2)','For a zero-offset sine only. RMS is the DC voltage that produces the same average heating in a resistor.','2 V peak-to-peak means 1 V peak and 0.707 V RMS.'],
+['Impedance · series RLC resonance','|Z| = √(R² + (XL − |XC|)²) · f₀ = 1/(2π√(LC))','For sinusoidal steady state, inductive and capacitive voltage drops oppose each other in phase. At resonance they cancel in the sum. Total series resistance sets the remaining current limit. Use henries and farads for Hz.','10 mH and 100 nF resonate near 5.03 kHz. With 100 Ω total resistance, 1 V RMS drives 10 mA RMS at resonance.'],
+['Linear regulator · power loss','P_loss ≈ (Vin − Vout) × Iload','A linear regulator drops excess voltage while passing nearly the load current. The difference becomes heat. This estimate neglects quiescent current and does not apply to a switching converter.','9 V to 5 V at 100 mA dissipates about 0.4 W in the regulator.']
+];
+const calc={
+ parallel:['Parallel · two resistors','R1 (Ω)','R2 (Ω)',1000,1000,(a,b)=>a*b/(a+b),'Ω'],
+ series:['Series · two resistors','R1 (Ω)','R2 (Ω)',1000,1000,(a,b)=>a+b,'Ω'],
+ current:['Ohm · find current','Voltage (V)','R (Ω)',2.5,1000,(a,b)=>1000*a/b,'mA'],
+ voltage:['Ohm · find voltage','Current (mA)','R (Ω)',2.5,1000,(a,b)=>a*b/1000,'V'],
+ resistance:['Ohm · find resistance','Voltage (V)','Current (mA)',2.5,5,(a,b)=>1000*a/b,'Ω'],
+ power:['Resistor · heat','Voltage (V)','R (Ω)',5,1000,(a,b)=>1000*a*a/b,'mW'],
+ rc:['RC · time constant','R (kΩ)','C (nF)',1,100,(a,b)=>a*b,'µs'],
+ corner:['RC · corner frequency','R (kΩ)','C (nF)',1,100,(a,b)=>1e6/(2*Math.PI*a*b),'Hz']
+};
+const mode=el('eqMode'),a=el('eqA'),b=el('eqB'),search=el('eqSearch');
+for(const [id,item] of Object.entries(calc))mode.add(new Option(item[0],id));
+function compute(){
+ const x=a.valueAsNumber,y=b.valueAsNumber,item=calc[mode.value],answer=item[5](x,y);
+ const zeroOK=['current','voltage','power'].includes(mode.value);
+ el('eqOut').textContent=!(x>0||zeroOK&&x===0)||!(y>0)?'Use positive values in the units shown.':!Number.isFinite(answer)?'Outside calculator range':`${Number(answer.toPrecision(7))} ${item[6]}`;
+}
+function setup(){
+ const [,la,lb,x,y]=calc[mode.value];el('eqLabelA').textContent=la;el('eqLabelB').textContent=lb;a.value=x;b.value=y;compute()
+}
+const topics=[
+ ['Electrical basics','Charge, voltage, Ohm’s law and power',[4,5,1,6]],
+ ['Resistance','Series, parallel, conductance and geometry',[3,0,2,7]],
+ ['DC circuits & supplies','Kirchhoff, dividers, Thévenin and regulators',[8,9,10,18]],
+ ['Energy storage','Capacitors, inductors and transients',[11,12,13]],
+ ['AC & filters','Frequency, phase, RMS, reactance and resonance',[14,16,15,17]]
+];
+const norm=t=>t.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f’']/g,'');
+const groups=topics.map(([name,hint,ids])=>{
+ const group=document.createElement('details');
+ group.innerHTML=`<summary>${name}<small></small><em>${hint}</em></summary>`+ids.map(id=>{
+  const [h,f,why,example]=entries[id];
+  return `<details><summary>${h}<span>${f}</span></summary><p>${why}</p><p><b>Example</b> · ${example}</p></details>`;
+ }).join('');
+ el('eqList').append(group);
+ const rows=[...group.querySelectorAll('details')].map((row,i)=>[row,norm(name+' '+entries[ids[i]].join(' '))]);
+ return {group,rows,wasOpen:false};
+});
+let filtering=false;
+function list(){
+ const query=norm(search.value.trim()),terms=query.split(/\s+/);
+ let count=0;
+ for(const item of groups){
+  const {group,rows}=item;
+  if(!filtering)item.wasOpen=group.open;
+  let hits=0;
+  for(const [row,text] of rows){
+   row.hidden=!terms.every(t=>text.includes(t));
+   if(!row.hidden)hits++;
+  }
+  group.hidden=!hits;
+  group.open=query?hits>0:item.wasOpen;
+  group.querySelector('small').textContent=hits;
+  group.querySelector('em').hidden=!!query;
+  count+=hits;
+ }
+ filtering=!!query;
+ el('eqCount').textContent=query?(count?`${count} matching ${count===1?'reference':'references'}`:'No match. Try current, voltage or RC.'):`${count} references · ${groups.length} topics`;
+}
+search.oninput=list;mode.onchange=setup;a.oninput=b.oninput=compute;setup();list();
+el('equations').onclick=()=>{drawer.showModal();drawer.scrollTop=0};
+el('eqClose').onclick=()=>drawer.close();
+el('eqLesson').onclick=()=>drawer.close();
+drawer.onclick=e=>{if(e.target===drawer&&e.clientX<drawer.getBoundingClientRect().left)drawer.close()};
+})();
+</script>
+</body></html>

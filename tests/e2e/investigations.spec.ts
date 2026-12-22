@@ -13,7 +13,7 @@ function trackErrors(page: Page): string[] {
 
 test("investigations section switches, deep-links, and keeps lesson nav independent", async ({ page }) => {
   const errors = trackErrors(page);
-  await page.goto("/#geometry");
+  await page.goto("/maths/#geometry");
   await expect(page.locator("#info h2")).toHaveText("Geometry");
   await expect(page.locator(".nav-item.active .nav-title")).toContainText("Geometry");
 
@@ -172,7 +172,7 @@ test("investigations section switches, deep-links, and keeps lesson nav independ
   await expect(page.getByTestId("rh-evidence-caveat")).toBeVisible();
 
   // Deep link cold load.
-  await page.goto("/#investigations/experiments");
+  await page.goto("/maths/#investigations/experiments");
   await expect(page.getByTestId("rh-evidence-caveat")).toBeVisible();
   await expect(page.locator("#investigations-stage")).toBeVisible();
   await expect(invNav).toBeHidden();
@@ -212,7 +212,7 @@ test("investigations section switches, deep-links, and keeps lesson nav independ
   await expect(page).toHaveURL(/#angles$/);
 
   // Investigations hash is not claimed as a lesson.
-  await page.goto("/#investigations");
+  await page.goto("/maths/#investigations");
   await expect(page.locator("#investigations-chrome")).toBeVisible();
   await expect(page.locator(".inv-nav-item")).toHaveCount(100);
   const activeLesson = await page.evaluate(() => (window as any).__lab.manager.activeLesson);
@@ -223,7 +223,7 @@ test("investigations section switches, deep-links, and keeps lesson nav independ
 
 test("lesson selections produce distinct stage study text and prereq navigation", async ({ page }) => {
   const errors = trackErrors(page);
-  await page.goto("/#investigations");
+  await page.goto("/maths/#investigations");
   await expect(page.locator(".inv-nav-item")).toHaveCount(100);
 
   // Ensure stage containing item 7 is reachable (open Foundations).
@@ -282,7 +282,7 @@ test("investigations resumes lastVisited and does not clobber it on #investigati
   const errors = trackErrors(page);
   const storageKey = "vector-lab:investigations-progress:v1";
 
-  await page.goto("/#investigations");
+  await page.goto("/maths/#investigations");
   await expect(page.locator(".inv-nav-item")).toHaveCount(100);
 
   // Select a non-first roadmap item.
@@ -295,7 +295,7 @@ test("investigations resumes lastVisited and does not clobber it on #investigati
   expect(JSON.parse(storedAfterSelect!).last).toBe(7);
 
   // Cold deep-link back to #investigations must resume 7, not overwrite with 1.
-  await page.goto("/#investigations");
+  await page.goto("/maths/#investigations");
   await expect(page.locator(".inv-nav-item.active")).toHaveAttribute("data-inv-id", "7");
   await expect(page.locator("#investigations-stage h1")).toContainText("7.");
 
@@ -309,7 +309,7 @@ test("three.js canvas is display:none on Investigations and restored on Lessons"
   page,
 }) => {
   const errors = trackErrors(page);
-  await page.goto("/#geometry");
+  await page.goto("/maths/#geometry");
   await expect(page.locator("#info h2")).toHaveText("Geometry");
 
   const canvas = page.locator("#stage > canvas").first();
@@ -349,7 +349,7 @@ test("investigations disables lesson step controls, exposes tab semantics, and p
   page,
 }) => {
   const errors = trackErrors(page);
-  await page.goto("/#geometry");
+  await page.goto("/maths/#geometry");
   await expect(page.locator("#info h2")).toHaveText("Geometry");
 
   const prev = page.locator("#prev-lesson");

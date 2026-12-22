@@ -1,0 +1,357 @@
+<!doctype html>
+<html lang="en-GB"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Electronics · Electronics lab</title>
+<style>
+:root{color-scheme:dark;--bg:#010107;--panel:#12141d;--fg:#becfda;--dim:#8fa6b7;--blue:#49ace9;--line:#25303d;--mono:"JetBrains Mono",Consolas,monospace}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.62 Inter,"Segoe UI",sans-serif}
+button,input,textarea,select{font:inherit;color:inherit;accent-color:var(--blue)}button,select{background:#101722;border:1px solid #304154;border-radius:6px;cursor:pointer;padding:7px 12px;font-size:13px}
+button:hover,button[aria-pressed=true],button.active{color:#bde8ff;background:#10293d;border-color:var(--blue)}button:disabled{opacity:.35;cursor:default}button:focus-visible,summary:focus-visible{outline:2px solid var(--blue)}a,summary{color:var(--blue)}summary{cursor:pointer}
+h1,h2,h3,p{margin:0}h1,h2,h3,.brand{font-family:"Space Grotesk","Segoe UI",sans-serif;color:#e8f4fc;line-height:1.18;font-weight:600;letter-spacing:-.035em}
+h1{font-size:clamp(29px,3.1vw,46px);margin:8px 0 10px}h2{font-size:24px;margin-bottom:15px}h3{font-size:18px}
+.tag,small,.num,output,.read,.tiny{font:12px/1.5 var(--mono);font-variant-numeric:tabular-nums}
+.tag{letter-spacing:.13em;text-transform:uppercase;font-size:11px;color:var(--blue)}small,.tiny{color:var(--dim)}.row,header,.tools,.foot{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.row,header,.foot{justify-content:space-between}
+header{min-height:66px;padding:12px 3%;border-bottom:1px solid var(--line);background:#080b12}.brand{font-size:20px;display:flex;align-items:center;gap:13px}.brand svg{width:41px}.brand span{color:var(--blue)}
+.wrap{display:grid;grid-template-columns:225px minmax(0,1fr);max-width:1600px;margin:auto}aside{border-right:1px solid var(--line);padding:26px 14px;position:sticky;top:0;align-self:start;max-height:100vh;overflow:auto}
+progress{display:block;width:100%;height:5px;border:0;margin:10px 0 22px}progress::-webkit-progress-bar{background:var(--line)}progress::-webkit-progress-value{background:var(--blue)}
+nav button{display:flex;text-align:left;gap:10px;align-items:baseline;width:100%;padding:8px;background:none;border-color:transparent;line-height:1.4}nav .tag{margin:17px 7px 6px;color:var(--dim)}.num{color:var(--blue)}
+main{padding:30px clamp(16px,3vw,50px) 60px;min-width:0}.lead{max-width:76ch;font-size:16px;margin-bottom:22px}
+.deck{display:grid;grid-template-columns:minmax(0,1fr) 265px;border:1px solid var(--line);border-radius:12px;overflow:hidden;background:#080d16}
+.stage{min-width:0}.toolbar,.transport,.pane,.scopehead{padding:14px 18px}.toolbar,.scopehead{border-bottom:1px solid var(--line)}.transport{border-top:1px solid var(--line);flex-wrap:nowrap}.transport input{flex:1;min-width:50px}
+#board{background:radial-gradient(#233144 0.8px,transparent 1px) center/18px 18px,#080d16}svg{display:block;width:100%}#board svg{max-height:370px}
+.wire{fill:none;stroke:#85b5d2;stroke-width:2;stroke-linejoin:round;stroke-linecap:round}.device{fill:#101b28;stroke:#c2dceb;stroke-width:2}.dot{fill:#6dc7ff}.charge{stroke:#8ed8ff;stroke-width:5;stroke-linecap:round;fill:none}
+svg text{font:14px var(--mono);fill:var(--fg)}svg .accent{fill:#78caff;font-weight:bold}svg .light{fill:#edf7ff}svg .fine{font-size:12px;fill:#94acbe}
+.pane{background:var(--panel);border-left:1px solid var(--line)}.pane label{display:block;margin:14px 0;font-size:13px}.pane output{color:#a3daff}.pane input{width:100%;margin:7px 0 0}.pane button{width:100%;margin-top:6px}
+#meters{border-top:1px solid #2c3847;margin-top:16px;padding-top:8px}.read{display:flex;justify-content:space-between;align-items:center;gap:5px;padding:6px 0;color:var(--dim)}.read b{color:#e0f4ff;font-size:16px;font-weight:500}
+#insight{margin:14px 0 4px;font-size:14px;line-height:1.55}.scopehead{border-top:1px solid var(--line);padding:10px 18px}.scopehead small{font-size:11px}#trace{background:#060b12}#trace svg{max-height:208px}
+.stripe{border-left:2px solid var(--blue);margin:20px 0 28px;padding:3px 16px;color:var(--dim);font-size:14px}.stripe b,strong{color:#deeffa}
+.grid{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:26px;align-items:start}.card,dialog{background:#0c1019;border:1px solid var(--line);border-radius:10px;padding:22px}.card+.card{margin-top:16px}
+article p,dialog p,.card p{margin:10px 0}article ol,dialog ol{padding-left:24px}li{padding-left:5px;margin:9px 0}li::marker{color:var(--blue)}article{max-width:78ch}
+.reveal{border:1px solid #254158;padding:13px 16px;border-radius:7px;margin:20px 0}.reveal summary:before{content:"Show reasoning · "}.reveal[open] summary:before{content:"Hide · "}
+textarea{background:var(--bg);border:1px solid #324456;border-radius:6px;width:100%;padding:12px;resize:vertical;margin:10px 0;font-size:14px;min-height:112px}
+.foot{margin-top:28px;padding-top:20px;border-top:1px solid var(--line)}.primary{background:var(--blue);color:#010107;border-color:var(--blue);font-weight:600}
+dialog{max-width:min(750px,95vw);color:var(--fg);max-height:90vh}dialog::backdrop{background:#010107db}table{border-collapse:collapse;width:100%}th,td{border-bottom:1px solid var(--line);padding:8px;text-align:left;vertical-align:top}
+#jump{display:none}#warning{color:#e9c349}.check button{margin:6px 4px 0 0}.check p{font-size:14px}.lens{margin-bottom:24px;border-bottom:1px solid var(--line);padding-bottom:14px}.lens summary{font-size:15px}.lens p{max-width:82ch;margin:10px 0}
+@media(max-width:1180px){.wrap{grid-template-columns:1fr}aside{display:none}#jump{display:block;max-width:100%}}
+@media(max-width:880px){.deck,.grid{grid-template-columns:1fr}.pane{border:0;border-top:1px solid var(--line)}#controls,#meters{display:grid;grid-template-columns:1fr 1fr;column-gap:20px}.pane label{margin:6px 0}.pane button{align-self:center}.read{flex-wrap:wrap}.read b{font-size:14px}main{padding-top:20px}}
+@media(max-width:540px){header{padding:13px 16px}header .tools{width:100%}header button{padding:6px 9px}#jump{width:100%}.toolbar,.transport,.pane,.scopehead{padding:10px}.toolbar button,.transport button{font-size:12px;padding:6px 8px}.transport{gap:6px}.transport .tiny{font-size:10px}.card{padding:16px}#board{overflow-x:auto}#board svg{min-width:500px}#trace svg{min-height:124px}.tag{font-size:10px}#meters{column-gap:10px}.read{display:grid}.lead{font-size:15px}}
+@media print{body,article,.card{color:#111;background:white}header,aside,.deck,.foot,.tools,.check,button{display:none}.grid,.wrap{display:block}h1,h2,h3,strong{color:black}}
+@media(max-width:540px){#board svg{min-width:0}#board svg text{font-size:16px}#board svg .fine{font-size:13px}#trace svg{min-height:0}#trace svg .fine{font-size:15px}.toolbar{gap:6px}.toolbar .tools{gap:6px}}
+.edge:empty{display:none}.edge{padding:10px 14px;display:flex;flex-wrap:wrap;gap:6px;border-top:1px solid var(--line)}.edge button{font:12px var(--mono);padding:5px 9px}
+#micro{margin-top:18px;border-top:1px solid var(--line);padding-top:14px}#micro p{font-size:13px;line-height:1.5;margin-top:7px}#micro svg{margin:8px auto 0;max-width:305px}.lens[open]{padding:18px;background:#0c1019;border:1px solid var(--line);border-radius:9px}
+
+body{min-height:100vh;background:radial-gradient(ellipse at 75% -30%,#0a2236,transparent 62%),var(--bg)}main{max-width:1250px;margin:auto;padding:clamp(30px,5vw,72px) 5%}
+.courses{display:grid;grid-template-columns:1fr 1fr;gap:22px;margin:30px 0}
+.course{color:var(--fg);text-decoration:none;display:flex;flex-direction:column;background:#0b101a;border:1px solid #293748;border-radius:15px;overflow:hidden;transition:border-color .18s}
+.course:hover,.course:focus-visible{border-color:var(--blue)}.art{background:radial-gradient(#20334a .8px,transparent 1px) center/16px 16px,#060c15;border-bottom:1px solid var(--line);padding:12px}
+.art .charge{animation:flow 2s linear infinite}.course:hover .charge{animation-duration:.8s}@keyframes flow{to{stroke-dashoffset:-40}}
+.body{padding:clamp(18px,2.2vw,32px);display:flex;flex-direction:column;flex:1}.body h2{margin:10px 0}.body p{flex:1}.body .row{margin-top:22px;color:var(--blue)}
+h1{font-size:clamp(44px,6vw,76px);margin:6px 0 14px}h1 span{color:var(--blue)}.lead{max-width:65ch;color:#a9bfcd;font-size:18px}.strip{border-top:1px solid var(--line);padding:20px 0;display:grid;grid-template-columns:1fr 2fr;gap:20px}.strip p{max-width:70ch}
+@media(max-width:730px){.courses,.strip{grid-template-columns:1fr}}@media(prefers-reduced-motion:reduce){.art .charge{animation:none}}
+.courses{grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}.body{padding:21px}.body h2{font-size:23px}.body .row{font-size:14px}
+.course .art svg{max-height:128px}.course .art{padding:6px}
+.shortcuts{display:flex;gap:10px;flex-wrap:wrap}.shortcuts a{border:1px solid #284864;background:#0e1d2e;border-radius:6px;text-decoration:none;padding:8px 14px;font-size:14px;color:#bde5ff}
+.shortcuts a:hover,#results a:hover{background:#12334c}#find{background:#080e19;border:1px solid #2c4257;padding:11px;border-radius:7px;width:min(100%,380px)}
+#results{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px 18px;margin:18px 0 28px}
+#results a{padding:9px 5px;border-bottom:1px solid var(--line);text-decoration:none;color:var(--fg);font-size:14px;display:flex;align-items:baseline;gap:12px}
+#results a small{color:var(--blue);white-space:nowrap}.search{padding-top:20px;border-top:1px solid var(--line)}
+@media(max-width:950px){.courses,#results{grid-template-columns:1fr 1fr}}
+@media(max-width:650px){.courses,#results{grid-template-columns:1fr}.body{padding:17px}}
+#sig .art,#analysis .art{display:grid;align-items:center}
+#path{display:grid;grid-template-columns:minmax(0,1fr) 220px;gap:28px;align-items:center;margin:26px 0 14px;padding:clamp(18px,2.4vw,30px);border:1px solid #2f6f9c;border-radius:15px;background:#0b101a}
+#path h2{margin:8px 0;font-size:clamp(24px,3vw,34px)}#path p{max-width:62ch}#path progress{margin:18px 0 12px}
+#path .charge{animation:flow 2s linear infinite}
+.routes{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.routes a{border:1px solid #326288;border-radius:7px;text-decoration:none;padding:10px 16px;font-size:14px}
+.routes a:hover{border-color:var(--blue);background:#10293d}
+.routes a.go{background:var(--blue);border-color:var(--blue);color:#010107;font-weight:600}.routes a.go:hover{background:#7cc6f2}
+main>.routes{margin-bottom:22px}
+@media(max-width:730px){#path{grid-template-columns:1fr}#path svg{display:none}}
+@media(prefers-reduced-motion:reduce){#path .charge{animation:none}}
+h1{font-size:clamp(40px,5vw,60px)}main>section{scroll-margin-top:16px}main>section[data-section]{margin-top:54px}
+.shead{display:flex;align-items:baseline;gap:6px 18px;flex-wrap:wrap;border-bottom:1px solid var(--line);padding-bottom:10px;margin-bottom:18px}.shead h2{margin:0;font-size:clamp(25px,3vw,32px)}.shead p{color:#a9bfcd}
+.courses{margin:0 0 22px;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr))}#lessons .courses{grid-template-columns:repeat(2,minmax(0,1fr))}
+.jump{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:8px;margin:20px 0}.jump a{border:1px solid #284864;background:#0b1522;border-radius:9px;padding:12px 14px;text-decoration:none;color:#e0f4ff;line-height:1.35}.jump a:hover{border-color:var(--blue);background:#10293d}.jump span{display:block;font-size:12.5px;color:#92abba;margin-top:3px}
+#directory{border:0;padding:0}#directory #find{width:min(100%,560px);font-size:15px}#results:empty{display:none}#path{margin-top:26px!important}
+.split{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:16px;align-items:start}.panel{background:#0b101a;border:1px solid #293748;border-radius:15px;padding:21px}.panel h3{font-size:22px;margin:8px 0}.panel h3 a{color:#e8f4fc;text-decoration:none}.panel h3 a:hover{color:var(--blue)}
+.stages{display:grid;grid-template-columns:1fr 1fr;gap:4px 34px;padding-left:22px;margin:14px 0 0}.stages li{margin:6px 0}.stages small{display:block;font:13px/1.45 Inter,"Segoe UI",sans-serif}
+.list{display:grid;gap:12px}.list a{background:#0b101a;border:1px solid #293748;border-radius:11px;padding:15px 18px;text-decoration:none;color:var(--fg)}.list a:hover{border-color:var(--blue)}.list b{color:#e0f4ff;display:block}.list span{font-size:14px;color:#a9bfcd}.three{grid-template-columns:repeat(3,minmax(0,1fr))}
+.looks{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-bottom:16px}.look{background:#0b101a;border:1px solid #293748;border-radius:11px;padding:17px;display:flex;flex-direction:column;scroll-margin-top:16px}.look:target{border-color:var(--blue)}.look h3{font-size:17px}.look code{font:12.5px var(--mono);color:#92abba;margin:5px 0 12px}
+.fields{display:grid;grid-template-columns:1fr 1fr;gap:10px}.fields label{font-size:12.5px;color:#a7bccc}.fields .full{grid-column:1/-1}.look input,.look select{display:block;width:100%;margin-top:4px;background:#0a1420;border:1px solid #32475b;border-radius:6px;padding:8px;font:14px var(--mono);color:#e0f4ff}
+.look output{display:block;margin-top:auto;padding-top:14px;font:13px/1.5 Inter,"Segoe UI",sans-serif;color:#a9bfcd}.look output b{display:block;font:21px/1.35 var(--mono);color:#88d0ff;font-weight:500}.swatches{display:flex;gap:6px;margin-top:10px}.swatches i{height:10px;flex:1;border-radius:3px;border:1px solid #4a5b6c}
+@media(max-width:950px){.jump{grid-template-columns:repeat(3,minmax(0,1fr))}.looks,.three{grid-template-columns:1fr 1fr}.split{grid-template-columns:1fr}}
+@media(max-width:650px){.jump{grid-template-columns:1fr 1fr}.looks,.three,.stages,#lessons .courses{grid-template-columns:1fr}main>section[data-section]{margin-top:40px}}
+</style></head><body><script src="/site-bar.js"></script>
+<header><div class="brand"><svg viewBox="0 0 44 32"><path d="M1 17H9L14 4L22 28L29 10L34 17H43" stroke="#49ace9" fill="none" stroke-width="2.6"/></svg>Electronics <span>lab</span></div><span class="tag">Home workshop &nbsp; / &nbsp; 7 courses &nbsp; · &nbsp; 36 discoveries</span><button id="equations" aria-haspopup="dialog">ƒx · Equations</button></header>
+<main><div class="tag">Your workshop library</div><h1>Electronics<span>.</span></h1>
+<nav class="jump" aria-label="Sections"><a href="#path"><b>Discovery path</b><span>36 steps from nothing</span></a><a href="#lessons"><b>Lessons</b><span>One page each</span></a><a href="#courses"><b>Courses</b><span>Several labs each</span></a><a href="#projects"><b>Projects</b><span>Things to build</span></a><a href="#tools"><b>Tools</b><span>Use your own readings</span></a><a href="#lookups"><b>Quick lookups</b><span>Common sums</span></a></nav>
+<section id="directory" class="search"><div class="row"><input type="search" id="find" placeholder="Search everything: dropout, coil, LED resistor…" aria-label="Search everything"><small id="matches" role="status"></small></div><div id="results"></div></section>
+<section id="path" data-section aria-label="Discovery path">
+<div><span class="tag">Start from nothing &nbsp; / &nbsp; 36 investigations</span>
+<h2>Discovery path</h2>
+<p>Begin with a ruler and four scraps of paper. Every idea is built from simpler ones you have already met, and each lesson adds one line of maths to the last.</p>
+<progress id="pathBar" max="36" value="0" aria-label="Discovery lessons explored"></progress>
+<div class="row"><small id="pathCount">Not started · progress is kept in this browser</small><span class="routes"><a href="discovery.html#tree">Tree map</a><a class="go" id="pathGo" href="discovery.html#static">Start · A moving scrap →</a></span></div></div>
+<svg viewBox="0 0 220 150" aria-hidden="true">
+<path class="wire" d="M40 22V52M40 52C40 70 90 62 90 82M150 22V52M150 52C150 70 90 62 90 82M90 100V118M150 52C150 84 170 92 170 118"/>
+<path class="charge" stroke-dasharray=".1 16" d="M40 22V52C40 70 90 62 90 82M150 22V52C150 70 90 62 90 82M90 100V128"/>
+<rect class="device" x="18" y="8" width="44" height="16" rx="3"/><rect class="device" x="128" y="8" width="44" height="16" rx="3"/>
+<rect class="device" x="18" y="40" width="44" height="16" rx="3"/><rect class="device" x="128" y="40" width="44" height="16" rx="3"/>
+<rect class="device" x="68" y="82" width="44" height="16" rx="3"/><rect class="device" x="148" y="118" width="44" height="16" rx="3"/>
+<rect x="68" y="118" width="44" height="16" rx="3" fill="#102238" stroke="#49ace9" stroke-width="2"/></svg>
+</section>
+<section id="lessons" data-section><div class="shead"><h2>Lessons</h2><p>One topic, one page. Read it top to bottom.</p></div><div class="courses"><a class="course" id="psu" href="breadboard-power-module.html">
+<div class="art"><svg viewBox="0 0 480 172" aria-label="A breadboard power module with two output rails">
+<rect x="40" y="36" width="250" height="100" rx="9" class="device"/><rect x="58" y="70" width="46" height="34" rx="4" class="device"/><rect x="132" y="58" width="60" height="26" rx="3" class="device"/><rect x="132" y="94" width="60" height="26" rx="3" class="device"/>
+<text x="162" y="76" text-anchor="middle" style="font-size:12px">5 V</text><text x="162" y="112" text-anchor="middle" style="font-size:12px">3.3 V</text>
+<path d="M290 58H450M290 114H450" class="wire"/><path d="M290 58H450M290 114H450" class="charge" stroke-dasharray=".1 20"/>
+<text x="370" y="48" class="accent">5 V rail</text><text x="370" y="138" class="accent">3.3 V rail</text><text x="60" y="158" style="font-size:12px">9 V IN</text></svg></div>
+<div class="body"><span class="tag">Component · Elegoo Power MB V2</span><h2>Breadboard power module</h2><p>What a rail is, what every part does, and how to attach a load and work out the whole circuit.</p><div class="row"><small>5 V · 3.3 V · jumpers · heat</small><b>Open lesson →</b></div></div></a>
+<a class="course" href="history.html"><div class="art"><svg viewBox="0 0 480 172" aria-label="A timeline from charge to chips">
+<path d="M40 100H440" class="wire"/><path d="M40 100H440" class="charge" stroke-dasharray=".1 20"/><g class="dot"><circle cx="70" cy="100" r="6"/><circle cx="185" cy="100" r="6"/><circle cx="300" cy="100" r="6"/><circle cx="415" cy="100" r="6"/></g>
+<g text-anchor="middle"><text x="70" y="76">Charge</text><text x="185" y="132">Ohm</text><text x="300" y="76">Transistor</text><text x="415" y="132" class="accent">Chips</text></g></svg></div>
+<div class="body"><span class="tag">History · from charge to chips</span><h2>How the maths grew</h2><p>Who worked each idea out, what they could measure at the time, and how one result led to the next.</p><div class="row"><small>Timeline · sources</small><b>Open lesson →</b></div></div></a></div></section>
+<section id="courses" data-section><div class="shead"><h2>Courses</h2><p>Several labs, one at a time. Each remembers your place in this browser.</p></div><div class="courses">
+<a class="course" id="bench" href="electronics-bench-lab.html">
+<div class="art"><svg viewBox="0 0 480 172" aria-label="RC filter with its charging waveform">
+<path d="M47 68V38H106M174 38H225V88M225 102V139H47V112M39 82h16m-8-8v16M39 100h16M205 88h40m-40 14h40" class="wire"/>
+<circle cx="47" cy="90" r="22" class="wire"/><rect x="106" y="29" width="68" height="18" class="device"/>
+<path d="M47 68V38H106M174 38H225V88M225 102V139H47V112" class="charge" stroke-dasharray=".1 20"/>
+<text x="113" y="75">1 kΩ</text><text x="133" y="103">100 nF</text>
+<path d="M275 139V34M275 139H456" stroke="#30455b" fill="none"/><path d="M275 139V36H450" stroke="#92abbd" stroke-dasharray="5 5" fill="none"/>
+<path d="M275 139Q298 36 449 36" fill="none" stroke="#49ace9" stroke-width="3"/><circle cx="330" cy="62" r="4" class="dot"/><text x="372" y="110" class="accent">V(t)</text></svg></div>
+<div class="body"><span class="tag">01 &nbsp; / &nbsp; Fundamentals · 16 labs</span><h2>Electronics bench lab</h2><p>Start with one resistor. Follow charge through a changing network, explore capacitance and inductance, then build a signal generator and peak detector.</p><div class="row"><small>DC · AC · feedback</small><b>Open course →</b></div></div></a>
+<a class="course" id="power" href="project-power-supplies.html">
+<div class="art"><svg viewBox="0 0 480 172" aria-label="Regulator with a steady output under changing input">
+<path d="M23 82H171M305 82H454M238 110V143H23" class="wire"/><path d="M23 82H171M305 82H454M238 110V143H23" class="charge" stroke-dasharray=".1 20"/>
+<rect x="171" y="54" width="134" height="56" rx="5" class="device"/><text x="238" y="87" text-anchor="middle" class="light">Regulator</text>
+<path d="M22 36q15 -21 30 0t30 0t30 0t30 0M340 36H455" fill="none" stroke="#49ace9" stroke-width="3"/>
+<text x="25" y="111">9 V IN</text><text x="362" y="111" class="accent">5 V OUT</text><circle cx="454" cy="82" r="5" class="dot"/></svg></div>
+<div class="body"><span class="tag">02 &nbsp; / &nbsp; Power design · 12 labs</span><h2>Project power supplies</h2><p>Turn a 9 V DC input into a rail a project can use. Build a linear supply, change its set point, compare a buck converter and qualify the output under load.</p><div class="row"><small>5 V · 3.3 V · regulation</small><b>Open course →</b></div></div></a>
+<a class="course" id="transient" href="inside-the-transient.html">
+<div class="art"><svg viewBox="0 0 480 172" aria-label="A falling voltage and the 63 percent crossing">
+<path d="M32 28V144H452M109 22V144M210 22V144M310 22V144M410 22V144M32 84H452" stroke="#26394e" fill="none"/>
+<path d="M32 32H109C143 90 177 111 210 119S300 138 450 138" stroke="#49ace9" stroke-width="3" fill="none"/>
+<path d="M32 99H178V144" stroke-dasharray="5 5" stroke="#b8d7ef" fill="none"/><circle cx="178" cy="99" r="5" class="dot"/>
+<text x="219" y="58" class="accent" style="font-size:21px">τ = 90.91 µs</text><text x="219" y="82">5.000 → 4.545 V</text>
+</svg></div>
+<div class="body"><span class="tag">03 &nbsp; / &nbsp; Transients · 6 labs</span><h2>Inside the transient</h2><p>Freeze the first instant of contact. See which branch supplies the current, track the field energy and identify an unknown component from its trace.</p><div class="row"><small>Charge · time · energy</small><b>Open course →</b></div></div></a>
+<a class="course" id="junction" href="inside-a-diode.html">
+<div class="art"><svg viewBox="0 0 480 172" aria-label="P and N regions and a diode curve">
+<rect x="22" y="38" width="242" height="96" class="device" rx="6"/><rect x="117" y="39" width="52" height="94" fill="#264863"/>
+<text x="57" y="70" class="accent">P</text><text x="217" y="70" class="accent">N</text><text x="126" y="89">− +</text>
+<g stroke="#8bd6ff" fill="none"><circle cx="49" cy="99" r="7"/><circle cx="74" cy="114" r="7"/><circle cx="95" cy="88" r="7"/></g>
+<circle cx="194" cy="99" r="6" class="dot"/><circle cx="219" cy="114" r="6" class="dot"/><circle cx="241" cy="88" r="6" class="dot"/>
+<path d="M306 34V134H453" stroke="#51687d" fill="none"/><path d="M306 134C420 134 418 133 438 28" fill="none" stroke="#49ace9" stroke-width="3"/><text x="325" y="58">I(V)</text></svg></div>
+<div class="body"><span class="tag">04 &nbsp; / &nbsp; Semiconductors · 4 labs</span><h2>Inside a diode</h2><p>Meet electrons and holes at a junction. Plot your own diode curve, turn a sine wave into pulses and use two diodes to reshape both peaks.</p><div class="row"><small>Junctions · rectifiers · clipping</small><b>Open course →</b></div></div></a>
+<a class="course" id="sig" href="safe-oscilloscope-use.html">
+<div class="art"><svg viewBox="0 0 480 160" aria-label="Two scope channels showing a filter’s delay">
+<rect x="36" y="9" width="405" height="142" rx="10" class="device"/><path d="M45 80H355M200 18V142" stroke="#385067"/>
+<path d="M46 80q38 -104 76 0t76 0t76 0t76 0" fill="none" stroke="#49ace9" stroke-width="3"/>
+<path d="M64 80q36 -72 72 0t72 0t72 0t72 0" class="wire" stroke-dasharray="6 4"/>
+<circle cx="398" cy="52" r="18" class="wire"/><circle cx="398" cy="108" r="18" class="wire"/><path d="M398 52l12 -12M398 108v-17" class="wire"/></svg></div>
+<div class="body"><span class="tag">05 &nbsp; / &nbsp; 8 labs · do this before probing</span><h2>Safe oscilloscope use · SDS800X HD</h2><p>Learn where the ground clips go before connecting a circuit. Tune your probes, catch a single edge and measure a filter’s delay.</p><div class="row"><small>Siglent · C1 + C2</small><b>Open course →</b></div></div></a>
+<a class="course" id="analysis" href="circuit-analysis.html">
+<div class="art"><svg viewBox="0 0 480 172" aria-label="Two clockwise meshes sharing a resistor">
+<path class="wire" d="M50 66V32H104M164 32H330M390 32H438V139H50V104M239 32V65M239 108V139"/>
+<circle class="wire" cx="50" cy="85" r="19"/><rect class="device" x="104" y="23" width="60" height="18"/><rect class="device" x="330" y="23" width="60" height="18"/><rect class="device" x="230" y="65" width="18" height="43"/>
+<path d="M121 108a32 32 0 1 1 49 0l13 -3m-13 3v-13M317 108a32 32 0 1 1 49 0l13 -3m-13 3v-13" fill="none" stroke="#49ace9" stroke-width="3"/>
+<text x="140" y="92">A</text><text x="336" y="92">B</text><text x="210" y="158" class="accent">A − B</text></svg></div>
+<div class="body"><span class="tag">06 &nbsp; / &nbsp; Analysis &amp; design · 10 labs</span><h2>Kirchhoff’s laws &amp; mesh analysis</h2><p>See why parallel resistances combine, solve a circuit two ways and work backwards from a load to choose the parts.</p><div class="row"><small>Ohm · KCL · KVL · nodal · mesh</small><b>Open course →</b></div></div></a>
+<a class="course" id="led" href="inside-an-led.html">
+<div class="art"><svg viewBox="0 0 480 172" aria-label="An LED glowing beside its current against voltage curve">
+<defs><radialGradient id="ledGlow"><stop offset="0" stop-color="#49ace9" stop-opacity=".55"/><stop offset="1" stop-color="#49ace9" stop-opacity="0"/></radialGradient></defs>
+<circle cx="120" cy="86" r="62" fill="url(#ledGlow)"/><path d="M120 20V64M120 104V150" class="wire"/><path d="M100 64H140L120 102Z" class="device"/><path d="M98 104H142M150 66l20 -16m-9 0h9v9M156 86l20 -16m-9 0h9v9" class="wire"/>
+<path d="M120 20V64M120 104V150" class="charge" stroke-dasharray=".1 20"/>
+<path d="M260 34V140H452" stroke="#51687d" fill="none"/><path d="M260 140C380 140 386 138 404 30" fill="none" stroke="#49ace9" stroke-width="3"/><text x="276" y="58">I(V)</text><text x="352" y="160" class="accent">Vf?</text></svg></div>
+<div class="body"><span class="tag">07 &nbsp; / &nbsp; Semiconductors · 4 labs</span><h2>Inside an LED</h2><p>See why colour sets the voltage, choose a series resistor, drive an LED from a current limit and identify a spare LED with no datasheet.</p><div class="row"><small>Colour · current · mystery LEDs</small><b>Open course →</b></div></div></a></div>
+<div class="strip"><h3>Where to start</h3><p>Build the first four experiments in course 01. For the physics of the instant a switch closes, go straight to course 03. For a regulated project supply, follow course 02. Each course remembers its own place in this browser.</p></div>
+<div class="strip"><h3>Bring them together</h3><p>Use the oscillator as a target load only after measuring its current on the original supply. Check the new rail against the narrowest component limits first. Never connect two supplies to the same rail.</p></div></section>
+<section id="projects" data-section><div class="shead"><h2>Projects</h2><p>Real things to build on the bench.</p></div><div class="split"><div class="panel"><span class="tag">Six stages</span><h3><a href="projects.html">Build a powered speaker →</a></h3><p>Each stage works on its own. Connect them in order and you have an amplifier.</p><ol class="stages"><li><a href="volume-control.html">Volume control</a><small>Turn the level up and down</small></li><li><a href="5-v-supply.html">5 V supply</a><small>A steady rail for the rest</small></li><li><a href="transistor-buffer.html">Transistor buffer</a><small>Stop a load dragging the volume down</small></li><li><a href="op-amp-preamp.html">Op-amp preamp</a><small>Make a small signal bigger</small></li><li><a href="tone-control.html">Tone control</a><small>Shape bass and treble</small></li><li><a href="speaker-amplifier.html">Speaker amplifier</a><small>Move a real speaker</small></li></ol></div>
+<div class="list"><a href="ghost-finder.html"><b>Ghost finder</b><span>A 30-minute build: three transistors so sensitive they light an LED near a mains cable.</span></a><a href="breadboard-power-module.html#lab-4"><b>Run your speaker from the power board</b><span>Once the speaker is built, power it from the breadboard module.</span></a></div></div></section>
+<section id="tools" data-section><div class="shead"><h2>Tools</h2><p>Put your own readings or parts in.</p></div><div class="list three"><a href="inside-the-transient.html#scope"><b>Compare a scope CSV</b><span>Load a trace from your scope and lay it over the theory.</span></a><a href="inside-a-diode.html#lab-2"><b>Plot a diode curve</b><span>Type in volts and current and see the curve.</span></a><a href="inside-a-diode.html#worked"><b>Attach a load through a diode</b><span>Protect a circuit from a backwards supply, with every volt, amp and watt worked out.</span></a><a href="inside-an-led.html#lab-4"><b>Identify a mystery LED</b><span>Work out what a spare LED is without a datasheet.</span></a><a href="inside-an-led.html#worked"><b>Attach an LED</b><span>Pick a supply and LED, then get the resistor and every volt, amp and watt.</span></a><a href="inside-the-transient.html#fault"><b>Solve a mystery circuit</b><span>Find the hidden part from its trace.</span></a><a href="breadboard-power-module.html#lab-5"><b>Attach a load</b><span>Any resistor, LED or other load on the power board, worked out in full.</span></a><a href="breadboard-power-module.html#lab-2"><b>Power board current limit</b><span>How much current you can take before it gets too hot.</span></a></div></section>
+<section id="lookups" data-section><div class="shead"><h2>Quick lookups</h2><p>Type your numbers and read the answer.</p></div><div id="looks" class="looks"></div><div class="tools"><button id="allEq">ƒx · All 19 equations, with the reasoning</button></div></section>
+</main>
+<script>
+const find=document.querySelector('#find');
+function search(){
+ const words=find.value.toLowerCase().trim().split(/\s+/),list=document.querySelector('#results'),out=document.querySelector('#matches');
+ list.replaceChildren();out.textContent='';
+ if(!words[0])return;
+ for(const {kind,name,words:terms,href} of catalogue){
+  if(!words.every(w=>(kind+' '+name+' '+terms).toLowerCase().includes(w)))continue;
+  const link=document.createElement('a'),tag=document.createElement('small');link.href=href.replace(/^index\.html(?=#)/,'');tag.textContent=kind;link.append(tag,name);list.append(link);
+ }
+ out.textContent=list.children.length?`${list.children.length} found`:'No matches · try a component name';
+}
+// ---- quick lookups: [id, name, formula, fields [key, label, start], sum, search words]
+const num=(v,d=3)=>String(+v.toPrecision(d)),ohms=(r,d=3)=>r>=1e6?num(r/1e6,d)+' MΩ':r>=1000?num(r/1000,d)+' kΩ':num(r,d)+' Ω',secs=t=>t>=1?num(t)+' s':t>=1e-3?num(t*1e3)+' ms':t>=1e-6?num(t*1e6)+' µs':num(t*1e9)+' ns',hertz=f=>f>=1e6?num(f/1e6)+' MHz':f>=1e3?num(f/1e3)+' kHz':num(f)+' Hz',watt=p=>num(p)+' W';
+const E24=[10,11,12,13,15,16,18,20,22,24,27,30,33,36,39,43,47,51,56,62,68,75,82,91,100];
+const nextUp=r=>{const d=10**(Math.floor(Math.log10(r))-1);return E24.find(e=>e>=r/d-1e-9)*d};
+const bandColour={black:'#15181d',brown:'#7a4a26',red:'#c4372f',orange:'#e07b24',yellow:'#e3c62e',green:'#3f9a4e',blue:'#3a6fd0',violet:'#8a52b8',grey:'#8c959d',white:'#eef2f5',gold:'#b9973a',silver:'#b9c2c9'},digits=Object.keys(bandColour).slice(0,10);
+const tolerance={brown:1,red:2,gold:5,silver:10};
+const ohmAsk={I:['Voltage (V)','Resistance (Ω)'],V:['Current (mA)','Resistance (Ω)'],R:['Voltage (V)','Current (mA)']};
+const looks=[
+ ['ohm','Ohm’s law','V = I × R',[['find','Find','I',{I:'Current',V:'Voltage',R:'Resistance'}],['a','',5],['b','',220]],({find,a,b})=>{const [v,i,r]=find==='I'?[a,a/b,b]:find==='V'?[a/1000*b,a/1000,b]:[a,b/1000,a/b*1000];return [find==='I'?num(i*1000)+' mA':find==='V'?num(v)+' V':ohms(r),`Power: ${watt(v*i)}`]},'volts current resistance power watts'],
+ ['led','LED resistor','R = (supply − LED) ÷ current',[['v','Supply (V)',9],['f','LED voltage (V)',2],['i','Current (mA)',10]],({v,f,i})=>{if(v<=f)return ['Not enough volts','The supply must be higher than the LED voltage.'];const r=(v-f)/i*1000,n=nextUp(r),real=(v-f)/n;return [ohms(n),`Exact answer ${ohms(r)}. The next standard size up gives ${num(real*1000)} mA and makes ${watt((v-f)*real)} of heat.`]},'series limit forward voltage'],
+ ['divider','Voltage divider','Out = in × bottom ÷ (top + bottom)',[['v','In (V)',5],['a','Top (kΩ)',1],['b','Bottom (kΩ)',1]],({v,a,b})=>[num(v*b/(a+b))+' V',`With nothing attached. It uses ${num(v/(a+b))} mA all the time.`],'potential resistors'],
+ ['parallel','Resistors in parallel','R1 × R2 ÷ (R1 + R2)',[['a','R1 (Ω)',1000],['b','R2 (Ω)',1000]],({a,b})=>[ohms(a*b/(a+b)),`In series they’d be ${ohms(a+b)}.`],'series combine total resistance'],
+ ['rc','Resistor + capacitor','τ = R × C',[['r','R (kΩ)',1],['c','C (nF)',100]],({r,c})=>[secs(r*c*1e-6),`to get 63% of the way. About ${secs(5*r*c*1e-6)} to settle. As a filter, the corner is ${hertz(1e6/(2*Math.PI*r*c))}.`],'time constant tau corner cutoff frequency filter charge'],
+ ['regulator','Regulator heat','(in − out) × current',[['v','In (V)',9],['o','Out (V)',5],['i','Current (mA)',100]],({v,o,i})=>v<=o?['Won’t regulate','The input must be higher than the output.']:[watt((v-o)*i/1000),`of heat. ${Math.round(100*o/v)}% of the power reaches the load.`],'linear LDO dissipation efficiency thermal'],
+ ['battery','Battery life','capacity ÷ current',[['c','Capacity (mAh)',500],['i','Current (mA)',20]],({c,i})=>{const h=c/i;return [h>=48?num(h/24)+' days':num(h)+' hours','A best case. Heavy loads and cold get you less.']},'mah runtime hours'],
+ ['sine','Sine wave','T = 1 ÷ f · RMS = Vpp ÷ 2.83',[['f','Frequency (Hz)',1000],['p','Peak to peak (V)',1]],({f,p})=>[secs(1/f),`for one cycle. ${num(p/(2*Math.SQRT2))} V RMS, ${num(p/2)} V peak.`],'period frequency rms vpp ac'],
+ ['bands','Resistor colours','two digits, then how many zeros',[['a','1st band','red',digits.slice(1)],['b','2nd band','red',digits],['m','Multiplier','brown',Object.keys(bandColour)],['t','Tolerance','gold',Object.keys(tolerance)]],({a,b,m,t})=>{const power=m==='gold'?-1:m==='silver'?-2:digits.indexOf(m),r=(digits.indexOf(a)*10+digits.indexOf(b))*10**power,k=tolerance[t]/100;return [`${ohms(r)} ±${tolerance[t]}%`,`Anything from ${ohms(r*(1-k),4)} to ${ohms(r*(1+k),4)} is within spec.<span class="swatches">${[a,b,m,t].map(c=>`<i style="background:${bandColour[c]}"></i>`).join('')}</span>`]},'colour code color bands four 4 band']
+];
+let kept={};try{kept=JSON.parse(localStorage.getItem('ink.lookups.v1'))||{}}catch{}
+document.querySelector('#looks').innerHTML=looks.map(([id,name,formula,fields])=>`<div class="look" id="look-${id}"><h3>${name}</h3><code>${formula}</code><div class="fields">${fields.map(([k,label,start,options])=>`<label ${k==='find'?'class="full"':''}><span>${label}</span>${options?`<select data-k="${k}">${(Array.isArray(options)?options.map(o=>[o,o]):Object.entries(options)).map(([v,t])=>`<option value="${v}">${t}</option>`).join('')}</select>`:`<input type="number" step="any" min="0" data-k="${k}">`}</label>`).join('')}</div><output aria-live="polite"></output></div>`).join('');
+for(const [id,,,fields,sum] of looks){
+ const card=document.getElementById('look-'+id),boxes=[...card.querySelectorAll('[data-k]')];
+ const work=()=>{
+  const vals={};for(const e of boxes)vals[e.dataset.k]=e.tagName==='SELECT'?e.value:e.valueAsNumber;
+  if(id==='ohm')ohmAsk[vals.find].forEach((t,j)=>boxes[j+1].previousElementSibling.textContent=t);
+  const [big,small]=Object.values(vals).every(v=>typeof v==='string'||v>0)?sum(vals):['—','Type a number above 0 in every box.'];
+  card.querySelector('output').innerHTML=`<b>${big}</b>${small}`;
+ };
+ fields.forEach(([k,,start],j)=>{boxes[j].value=kept[id]?.[k]??start;boxes[j].oninput=()=>{(kept[id]??={})[k]=boxes[j].value;try{localStorage.setItem('ink.lookups.v1',JSON.stringify(kept))}catch{}work()}});
+ work();
+}
+document.querySelector('#allEq').onclick=()=>document.querySelector('#equations').click();
+// Everything the search can find lives in catalogue.json, shared with the site home page.
+let catalogue=[];find.oninput=search;fetch('catalogue.json').then(r=>r.json()).then(list=>{catalogue=list;search()});
+// Discovery leaves a small summary of its progress for this page to show.
+try{
+ const seen=JSON.parse(localStorage.getItem('ink.discovery.v1.summary'));
+ if(seen?.done){
+  document.querySelector('#pathBar').value=seen.done;
+  document.querySelector('#pathCount').textContent=`${seen.done} / ${seen.total} explored`;
+  const go=document.querySelector('#pathGo');
+  go.href=seen.next?'discovery.html#'+seen.next.id:'discovery.html#tree';
+  go.textContent=seen.next?`Continue · ${seen.next.name} →`:'All explored · see the tree →';
+ }
+}catch{}
+</script><style>
+#equations{font:14px var(--mono);color:#8dd4ff;border-color:#326288;background:#0a2032}
+#eqDrawer{position:fixed;inset:0 0 0 auto;margin:0;width:min(100%,470px);max-width:100%;height:100dvh;max-height:100dvh;border:0;border-left:1px solid #32506a;border-radius:0;padding:0 20px 30px;background:#060a12;color:var(--fg);overflow:auto;overscroll-behavior:contain}
+#eqDrawer::backdrop{background:#01010788}
+#eqDrawer[open]{animation:eqslide .18s ease-out}@keyframes eqslide{from{transform:translateX(100%)}}
+@media(prefers-reduced-motion:reduce){#eqDrawer[open]{animation:none}}
+#eqDrawer .eqHead{position:sticky;top:0;background:#060a12;z-index:2;padding:18px 0 12px;border-bottom:1px solid #2b3848}
+#eqDrawer h2{margin:0;font-size:24px}#eqDrawer input,#eqDrawer select{display:block;width:100%;min-width:0;font:15px var(--mono);color:#d9ecfa;background:#0a1420;border:1px solid #32475b;border-radius:6px;padding:10px}
+#eqDrawer #eqSearch{margin:14px 0 0}#eqDrawer .eqCalc{margin:16px 0;padding:15px;background:#0b141f;border:1px solid #24384c;border-radius:10px}
+#eqDrawer .eqFields{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:10px 0}
+#eqDrawer label{font-size:13px;min-width:0;color:#a5bfce}#eqDrawer output{font-size:18px;display:block;color:#88d0ff;overflow-wrap:anywhere}
+#eqDrawer details{border:0;border-bottom:1px solid #263344;background:none;border-radius:0;padding:0;margin:0}
+#eqDrawer summary{padding:14px 0;color:#deedf7;font-weight:600;cursor:pointer}
+#eqDrawer summary span{display:block;font:14px/1.6 var(--mono);color:#78caff;margin-top:5px}
+#eqDrawer p{margin:0 0 12px;font-size:15px}#eqDrawer a{display:block;margin:18px 0}#eqDrawer small{color:#a6bdcf}
+#eqList > details{border:1px solid #26384b;border-radius:9px;background:#0b121d;margin:10px 0;padding:0 14px}
+#eqList > details > summary{list-style:none;display:grid;grid-template-columns:1fr auto auto;align-items:center;gap:10px;font-size:16px;line-height:1.4}
+#eqList > details > summary::after{content:'+';color:#79ccff;font:20px var(--mono)}
+#eqList > details[open] > summary::after{content:'−'}
+#eqList > details[open]{border-color:#326288}
+#eqList > details > summary small{font:13px var(--mono);color:#8dd4ff}
+#eqList > details > summary em{grid-column:1/-1;grid-row:2;font:13px/1.4 "Segoe UI",sans-serif;color:#9cb4c6}
+#eqList details details{border:0;border-top:1px solid #233145}
+#eqList details details summary{font-size:14px}
+#eqList details details summary span{overflow-wrap:anywhere}
+#eqList [hidden]{display:none}
+</style>
+<dialog id="eqDrawer" aria-labelledby="eqTitle">
+<div class="eqHead"><div class="row"><h2 id="eqTitle">Bench equations</h2><button id="eqClose">Close ×</button></div>
+<input type="search" id="eqSearch" aria-label="Find an equation" placeholder="Search: parallel, power, RC…" autofocus></div>
+<div class="eqCalc"><select id="eqMode" aria-label="Calculation"></select>
+<div class="eqFields"><label><span id="eqLabelA"></span><input id="eqA" type="number" step="any"></label><label><span id="eqLabelB"></span><input id="eqB" type="number" step="any"></label></div>
+<output id="eqOut" aria-live="polite"></output></div>
+<small id="eqCount"></small><div id="eqList"></div>
+<a id="eqLesson" href="circuit-analysis.html#lab-10">Explore Ohm’s law and parallel paths →</a>
+</dialog>
+<script>
+(()=>{
+const el=id=>document.getElementById(id),drawer=el('eqDrawer');
+const entries=[
+['Parallel resistance','Rₑq = (R1 × R2) ÷ (R1 + R2)','Both paths see the same voltage. Their currents add, so V/Rₑq = V/R1 + V/R2. Cancel V. Put the fractions over R1 × R2 and invert. The shortcut is for two resistors only.','1 kΩ and 2 kΩ in parallel give 667 Ω, less than either branch.'],
+['Ohm’s law · voltage, current, resistance','V = I × R   ·   I = V/R   ·   R = V/I','For an ohmic part at constant temperature, a stronger electric field produces proportionally more net drift. V is the drop in volts, I is conventional current in amps and R is resistance in ohms. A diode does not have a fixed R.','2.5 V ÷ 1,000 Ω = 0.0025 A = 2.5 mA.'],
+['Conductance · multiple paths','G = 1/R   ·   G_total = G1 + G2 + …','Conductance in siemens (S) is how much current flows per volt. Add it for any number of parallel resistors. Invert once at the end.','Three 1 kΩ paths give 3 mS together, or 333.3 Ω.'],
+['Series resistance','Rₑq = R1 + R2 + …','The same current crosses every part. The voltage drops add: I × R1 + I × R2 = I × (R1 + R2). A branch at the junction can break this condition.','1 kΩ followed by 2 kΩ gives 3 kΩ.'],
+['Charge and current','I_avg = ΔQ/Δt','Charge Q is measured in coulombs. Current is the rate of charge crossing a section of wire, not the speed of one electron.','2 mC crossing in 1 s means 2 mA on average.'],
+['Voltage and energy','V = W/Q','Voltage measures energy transferred per unit charge. W here is energy in joules, Q is charge in coulombs.','A 5 V drop transfers 5 J per coulomb.'],
+['Power and heating','P = VI = I²R = V²/R','Energy per charge times charge per second gives joules per second, or watts. The last two forms use Ohm’s law for a resistor.','5 V across 1 kΩ gives 25 mW. At fixed R, twice the voltage gives four times the heat per second.'],
+['Resistivity and geometry','R = ρL/A','For a uniform wire, resistivity ρ is in Ω·m, length L in m and cross-section A in m². A longer path raises R. More area gives more conducting paths.','At fixed material and temperature, double the diameter and resistance falls to a quarter.'],
+['Kirchhoff · KCL and KVL','Σ I entering = Σ I leaving   ·   Σ ΔV = 0','Charge balance at a node includes capacitor branch currents. Around a lumped circuit loop, count rises as positive and drops as negative.','3 mA in splits into 2 and 1 mA. A +5 V rise balances −3 V and −2 V.'],
+['Voltage divider · loading','X = Vs × Rbottom/(Rtop + Rbottom)','The same series current flows through the top and equivalent bottom resistances. With a load from X to ground use Rbottom = R2 in parallel with RL.','5 V with two 1 kΩ parts gives 2.5 V open. Add a 1 kΩ load and X falls to 1.667 V.'],
+['Thévenin · output resistance','Vout = Voc − Iload × Rth','A linear source can be described by its open voltage Voc and the drop per amp drawn, Rth. For a divider on an ideal source Rth is the two divider resistors in parallel.','2.5 V open and 500 Ω output resistance gives 2 V at 1 mA.'],
+['Capacitance · electric field','Q = CV   ·   I = C × dV/dt   ·   E = ½CV²','C is capacitance in farads. Moving charge onto a plate changes the voltage. The electric field stores energy. Use current entering the positive terminal and constant C.','100 nF at 5 V stores 500 nC of plate charge magnitude and 1.25 µJ.'],
+['Inductance · magnetic field','V = L × dI/dt   ·   E = ½LI²','For a linear inductor L in henries, changing current changes the magnetic field. Faster changes need more voltage. Use the voltage drop in the direction of current.','A 10 mH coil changing by 1 A in 1 ms has a 10 V average inductive drop.'],
+['RC and RL transients','τ = RC or L/R   ·   fraction left = e^(−t/τ)','Use the resistance seen by the storage element in the relevant switch position. A first-order step covers 63.2% of its change in one time constant.','1 kΩ × 100 nF = 100 µs. At 500 µs only 0.67% of the original gap remains.'],
+['AC · frequency and phase','f = 1/T   ·   lag = 360° × delay/T','T is one cycle in seconds. Compare matching slopes of same-frequency sinusoids. A positive delay here denotes a lag.','1 ms means 1 kHz. A 125 µs delay at 1 kHz is 45° of lag.'],
+['Reactance and filter corner','|XC| = 1/(2πfC)   ·   XL = 2πfL','Reactance is the opposition to sinusoidal current in Ω for ideal C or L. At the simple unloaded RC corner, |XC| = R, so fc = 1/(2πRC).','1 kΩ and 100 nF give a corner near 1.59 kHz.'],
+['Sine amplitude · RMS','Vrms = Vpp/(2√2)','For a zero-offset sine only. RMS is the DC voltage that produces the same average heating in a resistor.','2 V peak-to-peak means 1 V peak and 0.707 V RMS.'],
+['Impedance · series RLC resonance','|Z| = √(R² + (XL − |XC|)²) · f₀ = 1/(2π√(LC))','For sinusoidal steady state, inductive and capacitive voltage drops oppose each other in phase. At resonance they cancel in the sum. Total series resistance sets the remaining current limit. Use henries and farads for Hz.','10 mH and 100 nF resonate near 5.03 kHz. With 100 Ω total resistance, 1 V RMS drives 10 mA RMS at resonance.'],
+['Linear regulator · power loss','P_loss ≈ (Vin − Vout) × Iload','A linear regulator drops excess voltage while passing nearly the load current. The difference becomes heat. This estimate neglects quiescent current and does not apply to a switching converter.','9 V to 5 V at 100 mA dissipates about 0.4 W in the regulator.']
+];
+const calc={
+ parallel:['Parallel · two resistors','R1 (Ω)','R2 (Ω)',1000,1000,(a,b)=>a*b/(a+b),'Ω'],
+ series:['Series · two resistors','R1 (Ω)','R2 (Ω)',1000,1000,(a,b)=>a+b,'Ω'],
+ current:['Ohm · find current','Voltage (V)','R (Ω)',2.5,1000,(a,b)=>1000*a/b,'mA'],
+ voltage:['Ohm · find voltage','Current (mA)','R (Ω)',2.5,1000,(a,b)=>a*b/1000,'V'],
+ resistance:['Ohm · find resistance','Voltage (V)','Current (mA)',2.5,5,(a,b)=>1000*a/b,'Ω'],
+ power:['Resistor · heat','Voltage (V)','R (Ω)',5,1000,(a,b)=>1000*a*a/b,'mW'],
+ rc:['RC · time constant','R (kΩ)','C (nF)',1,100,(a,b)=>a*b,'µs'],
+ corner:['RC · corner frequency','R (kΩ)','C (nF)',1,100,(a,b)=>1e6/(2*Math.PI*a*b),'Hz']
+};
+const mode=el('eqMode'),a=el('eqA'),b=el('eqB'),search=el('eqSearch');
+for(const [id,item] of Object.entries(calc))mode.add(new Option(item[0],id));
+function compute(){
+ const x=a.valueAsNumber,y=b.valueAsNumber,item=calc[mode.value],answer=item[5](x,y);
+ const zeroOK=['current','voltage','power'].includes(mode.value);
+ el('eqOut').textContent=!(x>0||zeroOK&&x===0)||!(y>0)?'Use positive values in the units shown.':!Number.isFinite(answer)?'Outside calculator range':`${Number(answer.toPrecision(7))} ${item[6]}`;
+}
+function setup(){
+ const [,la,lb,x,y]=calc[mode.value];el('eqLabelA').textContent=la;el('eqLabelB').textContent=lb;a.value=x;b.value=y;compute()
+}
+const topics=[
+ ['Electrical basics','Charge, voltage, Ohm’s law and power',[4,5,1,6]],
+ ['Resistance','Series, parallel, conductance and geometry',[3,0,2,7]],
+ ['DC circuits & supplies','Kirchhoff, dividers, Thévenin and regulators',[8,9,10,18]],
+ ['Energy storage','Capacitors, inductors and transients',[11,12,13]],
+ ['AC & filters','Frequency, phase, RMS, reactance and resonance',[14,16,15,17]]
+];
+const norm=t=>t.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f’']/g,'');
+const groups=topics.map(([name,hint,ids])=>{
+ const group=document.createElement('details');
+ group.innerHTML=`<summary>${name}<small></small><em>${hint}</em></summary>`+ids.map(id=>{
+  const [h,f,why,example]=entries[id];
+  return `<details><summary>${h}<span>${f}</span></summary><p>${why}</p><p><b>Example</b> · ${example}</p></details>`;
+ }).join('');
+ el('eqList').append(group);
+ const rows=[...group.querySelectorAll('details')].map((row,i)=>[row,norm(name+' '+entries[ids[i]].join(' '))]);
+ return {group,rows,wasOpen:false};
+});
+let filtering=false;
+function list(){
+ const query=norm(search.value.trim()),terms=query.split(/\s+/);
+ let count=0;
+ for(const item of groups){
+  const {group,rows}=item;
+  if(!filtering)item.wasOpen=group.open;
+  let hits=0;
+  for(const [row,text] of rows){
+   row.hidden=!terms.every(t=>text.includes(t));
+   if(!row.hidden)hits++;
+  }
+  group.hidden=!hits;
+  group.open=query?hits>0:item.wasOpen;
+  group.querySelector('small').textContent=hits;
+  group.querySelector('em').hidden=!!query;
+  count+=hits;
+ }
+ filtering=!!query;
+ el('eqCount').textContent=query?(count?`${count} matching ${count===1?'reference':'references'}`:'No match. Try current, voltage or RC.'):`${count} references · ${groups.length} topics`;
+}
+search.oninput=list;mode.onchange=setup;a.oninput=b.oninput=compute;setup();list();
+el('equations').onclick=()=>{drawer.showModal();drawer.scrollTop=0};
+el('eqClose').onclick=()=>drawer.close();
+el('eqLesson').onclick=()=>drawer.close();
+drawer.onclick=e=>{if(e.target===drawer&&e.clientX<drawer.getBoundingClientRect().left)drawer.close()};
+})();
+</script>
+</body></html>

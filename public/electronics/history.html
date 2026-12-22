@@ -1,0 +1,499 @@
+<!doctype html>
+<html lang="en-GB"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>History · Electronics lab</title>
+<style>
+:root{color-scheme:dark;--bg:#010107;--panel:#12141d;--fg:#becfda;--dim:#8fa6b7;--blue:#49ace9;--line:#25303d;--mono:"JetBrains Mono",Consolas,monospace}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.62 Inter,"Segoe UI",sans-serif}
+button,input,textarea,select{font:inherit;color:inherit;accent-color:var(--blue)}button,select{background:#101722;border:1px solid #304154;border-radius:6px;cursor:pointer;padding:7px 12px;font-size:13px}
+button:hover,button[aria-pressed=true],button.active{color:#bde8ff;background:#10293d;border-color:var(--blue)}button:disabled{opacity:.35;cursor:default}button:focus-visible,summary:focus-visible{outline:2px solid var(--blue)}a,summary{color:var(--blue)}summary{cursor:pointer}
+h1,h2,h3,p{margin:0}h1,h2,h3,.brand{font-family:"Space Grotesk","Segoe UI",sans-serif;color:#e8f4fc;line-height:1.18;font-weight:600;letter-spacing:-.035em}
+h1{font-size:clamp(29px,3.1vw,46px);margin:8px 0 10px}h2{font-size:24px;margin-bottom:15px}h3{font-size:18px}
+.tag,small,.num,output,.read,.tiny{font:12px/1.5 var(--mono);font-variant-numeric:tabular-nums}
+.tag{letter-spacing:.13em;text-transform:uppercase;font-size:11px;color:var(--blue)}small,.tiny{color:var(--dim)}.row,header,.tools,.foot{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.row,header,.foot{justify-content:space-between}
+header{min-height:66px;padding:12px 3%;border-bottom:1px solid var(--line);background:#080b12}.brand{font-size:20px;display:flex;align-items:center;gap:13px}.brand svg{width:41px}.brand span{color:var(--blue)}
+.wrap{display:grid;grid-template-columns:225px minmax(0,1fr);max-width:1600px;margin:auto}aside{border-right:1px solid var(--line);padding:26px 14px;position:sticky;top:0;align-self:start;max-height:100vh;overflow:auto}
+progress{display:block;width:100%;height:5px;border:0;margin:10px 0 22px}progress::-webkit-progress-bar{background:var(--line)}progress::-webkit-progress-value{background:var(--blue)}
+nav button{display:flex;text-align:left;gap:10px;align-items:baseline;width:100%;padding:8px;background:none;border-color:transparent;line-height:1.4}nav .tag{margin:17px 7px 6px;color:var(--dim)}.num{color:var(--blue)}
+main{padding:30px clamp(16px,3vw,50px) 60px;min-width:0}.lead{max-width:76ch;font-size:16px;margin-bottom:22px}
+.deck{display:grid;grid-template-columns:minmax(0,1fr) 265px;border:1px solid var(--line);border-radius:12px;overflow:hidden;background:#080d16}
+.stage{min-width:0}.toolbar,.transport,.pane,.scopehead{padding:14px 18px}.toolbar,.scopehead{border-bottom:1px solid var(--line)}.transport{border-top:1px solid var(--line);flex-wrap:nowrap}.transport input{flex:1;min-width:50px}
+#board{background:radial-gradient(#233144 0.8px,transparent 1px) center/18px 18px,#080d16}svg{display:block;width:100%}#board svg{max-height:370px}
+.wire{fill:none;stroke:#85b5d2;stroke-width:2;stroke-linejoin:round;stroke-linecap:round}.device{fill:#101b28;stroke:#c2dceb;stroke-width:2}.dot{fill:#6dc7ff}.charge{stroke:#8ed8ff;stroke-width:5;stroke-linecap:round;fill:none}
+svg text{font:14px var(--mono);fill:var(--fg)}svg .accent{fill:#78caff;font-weight:bold}svg .light{fill:#edf7ff}svg .fine{font-size:12px;fill:#94acbe}
+.pane{background:var(--panel);border-left:1px solid var(--line)}.pane label{display:block;margin:14px 0;font-size:13px}.pane output{color:#a3daff}.pane input{width:100%;margin:7px 0 0}.pane button{width:100%;margin-top:6px}
+#meters{border-top:1px solid #2c3847;margin-top:16px;padding-top:8px}.read{display:flex;justify-content:space-between;align-items:center;gap:5px;padding:6px 0;color:var(--dim)}.read b{color:#e0f4ff;font-size:16px;font-weight:500}
+#insight{margin:14px 0 4px;font-size:14px;line-height:1.55}.scopehead{border-top:1px solid var(--line);padding:10px 18px}.scopehead small{font-size:11px}#trace{background:#060b12}#trace svg{max-height:208px}
+.stripe{border-left:2px solid var(--blue);margin:20px 0 28px;padding:3px 16px;color:var(--dim);font-size:14px}.stripe b,strong{color:#deeffa}
+.grid{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:26px;align-items:start}.card,dialog{background:#0c1019;border:1px solid var(--line);border-radius:10px;padding:22px}.card+.card{margin-top:16px}
+article p,dialog p,.card p{margin:10px 0}article ol,dialog ol{padding-left:24px}li{padding-left:5px;margin:9px 0}li::marker{color:var(--blue)}article{max-width:78ch}
+.reveal{border:1px solid #254158;padding:13px 16px;border-radius:7px;margin:20px 0}.reveal summary:before{content:"Show reasoning · "}.reveal[open] summary:before{content:"Hide · "}
+textarea{background:var(--bg);border:1px solid #324456;border-radius:6px;width:100%;padding:12px;resize:vertical;margin:10px 0;font-size:14px;min-height:112px}
+.foot{margin-top:28px;padding-top:20px;border-top:1px solid var(--line)}.primary{background:var(--blue);color:#010107;border-color:var(--blue);font-weight:600}
+dialog{max-width:min(750px,95vw);color:var(--fg);max-height:90vh}dialog::backdrop{background:#010107db}table{border-collapse:collapse;width:100%}th,td{border-bottom:1px solid var(--line);padding:8px;text-align:left;vertical-align:top}
+#jump{display:none}#warning{color:#e9c349}.check button{margin:6px 4px 0 0}.check p{font-size:14px}.lens{margin-bottom:24px;border-bottom:1px solid var(--line);padding-bottom:14px}.lens summary{font-size:15px}.lens p{max-width:82ch;margin:10px 0}
+@media(max-width:1180px){.wrap{grid-template-columns:1fr}aside{display:none}#jump{display:block;max-width:100%}}
+@media(max-width:880px){.deck,.grid{grid-template-columns:1fr}.pane{border:0;border-top:1px solid var(--line)}#controls,#meters{display:grid;grid-template-columns:1fr 1fr;column-gap:20px}.pane label{margin:6px 0}.pane button{align-self:center}.read{flex-wrap:wrap}.read b{font-size:14px}main{padding-top:20px}}
+@media(max-width:540px){header{padding:13px 16px}header .tools{width:100%}header button{padding:6px 9px}#jump{width:100%}.toolbar,.transport,.pane,.scopehead{padding:10px}.toolbar button,.transport button{font-size:12px;padding:6px 8px}.transport{gap:6px}.transport .tiny{font-size:10px}.card{padding:16px}#board{overflow-x:auto}#board svg{min-width:500px}#trace svg{min-height:124px}.tag{font-size:10px}#meters{column-gap:10px}.read{display:grid}.lead{font-size:15px}}
+@media print{body,article,.card{color:#111;background:white}header,aside,.deck,.foot,.tools,.check,button{display:none}.grid,.wrap{display:block}h1,h2,h3,strong{color:black}}
+@media(max-width:540px){#board svg{min-width:0}#board svg text{font-size:16px}#board svg .fine{font-size:13px}#trace svg{min-height:0}#trace svg .fine{font-size:15px}.toolbar{gap:6px}.toolbar .tools{gap:6px}}
+.edge:empty{display:none}.edge{padding:10px 14px;display:flex;flex-wrap:wrap;gap:6px;border-top:1px solid var(--line)}.edge button{font:12px var(--mono);padding:5px 9px}
+#micro{margin-top:18px;border-top:1px solid var(--line);padding-top:14px}#micro p{font-size:13px;line-height:1.5;margin-top:7px}#micro svg{margin:8px auto 0;max-width:305px}.lens[open]{padding:18px;background:#0c1019;border:1px solid var(--line);border-radius:9px}
+
+header{flex-wrap:wrap;gap:12px}main{max-width:1100px;margin:auto;padding:44px 5% 90px}main h1{font-size:clamp(36px,6vw,70px);margin:8px 0 18px}
+main h2{margin:10px 0}main p{max-width:72ch;margin:10px 0 16px}main b,main h1 span{color:#80ceff}
+main nav{display:flex;gap:12px;flex-wrap:wrap;align-items:center;margin:22px 0}main nav a{padding:9px 14px;border:1px solid #325675;border-radius:7px;text-decoration:none}
+#jumpProof{background:#49ace9;color:#010107;font-weight:600}#timeline{border-left:1px solid #2b536f;margin-left:7px;padding-left:24px}
+#timeline article{position:relative;padding:20px 0;border-top:1px solid #233244;display:grid;grid-template-columns:135px minmax(0,1fr);gap:14px}
+#timeline article:before{content:'';position:absolute;left:-30px;top:27px;width:9px;height:9px;background:#49ace9;border:1px solid #9ddaff;border-radius:50%}
+#timeline label{font:15px var(--mono);color:#80ceff;line-height:1.7}#timeline input{vertical-align:middle;margin:0 6px 0 0}
+#timeline article h2{margin:0;font-size:22px}#timeline a{margin-right:18px;font-size:14px}#timeline article:has(:checked):before{background:#010107}
+#proof{border-top:1px solid #365773;margin-top:24px;padding-top:22px}
+.experiment{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
+.experiment>div{background:#0b111c;border:1px solid #2a394c;padding:18px;border-radius:12px}
+#proof select{width:100%;margin:6px 0 12px}#proof svg{background:radial-gradient(#203451 1px,transparent 1px) center/15px 15px,#050b14}
+#proof svg text{font:16px var(--mono);fill:#c7edff;text-anchor:middle}#proof svg path,#proof svg rect{stroke:#83cfff;stroke-width:2.5;fill:none}
+#readings,#algebra code{display:block;font:15px/1.65 var(--mono);color:#80ceff;margin:12px 0;overflow-wrap:anywhere}
+#algebra{padding-left:22px}#algebra li{padding:7px 0;border-bottom:1px solid #233244}#algebra li::marker{color:#49ace9}
+@media(max-width:680px){#timeline article,.experiment{grid-template-columns:minmax(0,1fr)}#timeline{padding-left:15px}#timeline article:before{left:-21px}.experiment>div{padding:12px}main nav{gap:8px}}
+.pathway{display:grid;grid-template-columns:225px minmax(0,1fr);gap:20px;margin:22px 0 36px;align-items:start}
+#trail{display:grid;gap:5px}#trail button{text-align:left;display:flex;gap:12px;padding:10px;background:#080e18}
+#trail button[aria-pressed=true]{background:#102941;color:#e1f5ff;border-color:#49ace9}
+#trail button span{font:13px var(--mono);color:#79caff}
+#lesson{background:#080f19;border:1px solid #2b4158;padding:clamp(15px,3vw,28px);border-radius:12px;scroll-margin-top:12px}
+#lesson h2{font-size:clamp(22px,3vw,30px)}#lesson p{margin:10px 0}
+#lesson code{display:block;padding:10px 12px;margin:10px 0;border-left:2px solid #49ace9;background:#0c1d2c;color:#9bd9ff;font:15px/1.6 var(--mono);overflow-wrap:anywhere}
+#lesson .borrow{color:#a6bed0;font-size:14px;border-bottom:1px solid #27394d;padding:0 0 13px}
+#lesson .row{gap:10px;flex-wrap:wrap;margin-top:18px}
+#lesson svg{max-height:205px}#plotData{font:14px/1.65 var(--mono);color:#b3e1ff;margin:8px 0}
+#lesson a,#timeline button{font-size:13px}#timeline button{margin-top:10px}
+#lesson .tag{letter-spacing:.09em}
+@media(max-width:680px){.pathway{grid-template-columns:minmax(0,1fr);gap:12px}#trail{grid-template-columns:repeat(2,minmax(0,1fr))}#trail button{font-size:12px;gap:6px;padding:8px 6px}}
+#origin{background:#090f1a;border:1px solid #2b4158;border-radius:12px;padding:clamp(14px,3vw,28px);scroll-margin-top:10px}
+#origin .row{gap:10px;flex-wrap:wrap}#origin p{margin:12px 0}
+#origin code,#origin output{display:block;background:#0e2031;color:#9ddaff;padding:12px;font:15px/1.6 var(--mono);overflow-wrap:anywhere}
+#origin svg{max-height:210px;margin:12px auto}#origin select{margin-bottom:8px;max-width:100%}
+#origin a{font-size:14px}#origin b{color:#94d6ff}#chargeStart{background:#49ace9;color:#010107;font-weight:600}
+#jumpProof{background:none;color:#80ceff;font-weight:400}
+</style></head><body><script src="/site-bar.js"></script>
+<header><a href="index.html">← Electronics</a><a href="discovery.html">Discovery tree · Find the pattern →</a><div class="brand">Bench <span>history</span></div><button id="equations" aria-haspopup="dialog">ƒx · Equations</button></header>
+<main><div class="tag">History &nbsp; / &nbsp; 1745 — 2019</div>
+<h1>How the <span>maths grew.</span></h1>
+<p>How did a compass needle and a piece of wire lead to a prediction of <b>407.4 mVpp</b> on your scope? Follow the questions in order. The first seven build one argument. The last three show where the same ideas branch off.</p>
+<nav><a href="#origin" id="chargeStart">00 · Where did the coulomb come from?</a><a href="#proof" id="jumpProof">Parallel resistance simulator ↓</a><a href="#timeline">Historical timeline & sources ↓</a></nav>
+<section id="origin" aria-label="Measuring charge">
+<div class="tag" id="chargeCount"></div>
+<div id="chargeStory" aria-live="polite"></div>
+<div class="row"><button id="chargeBack">← Back</button><button id="chargeNext"></button></div>
+</section>
+<section class="pathway" aria-label="How the mathematics fits together"><div id="trail"></div><div id="lesson" aria-live="polite"></div></section>
+<h2>From charge to chips · the timeline</h2>
+<p>The dates below follow the historical record. The path above follows the logic instead. Its worked numbers are teaching examples, not readings copied from a scientist’s notebook.</p>
+<p><small id="historyStatus"></small> · Tick a date to mark it read. Historical sources open online; the lessons work offline.</p>
+<section id="timeline" aria-label="Timeline"></section>
+<section id="proof">
+<div class="tag">A modern derivation · two parallel resistors</div>
+<h2>Why does multiplication turn up when currents add?</h2>
+<p>Ohm described conduction. Kirchhoff gave a general rule for junctions. The sources above establish those contributions, not who first wrote this particular shortcut. Here is how to reconstruct it with a meter, starting without any fractions.</p>
+<div class="experiment"><div>
+<label for="example">Choose a circuit</label>
+<select id="example"><option value="equal">2.5 V · two 1 kΩ branches</option><option value="unequal">3 V · 1 kΩ and 1.5 kΩ</option><option value="pot">Wiper · 1 kΩ load</option><option value="eleven">Wiper · 11 kΩ load</option></select>
+<svg id="circuit" viewBox="0 0 400 245" role="img" aria-label="Two branches sharing the same top and bottom nodes"></svg>
+<output id="readings" aria-live="polite"></output>
+<button id="branch">Disconnect R2</button><p id="explain"></p>
+<a href="volume-control.html">Open the volume control build →</a>
+</div><div><div class="tag">One move at a time</div>
+<ol id="algebra">
+<li>Hold both branches at 2.5 V. Each 1 kΩ draws 2.5 mA. The source has to deliver 5 mA. One resistor drawing that much would be <b>500 Ω</b>.</li>
+<li>Call the replacement Rₑq. Both branches join the same two nodes, so the voltage V is the same. Current is charge per second. With no charge building up at the junction, the two rates add.<code>I_total = I₁ + I₂</code></li>
+<li>Write each current as its voltage divided by resistance. The replacement draws the same total.<code>V/Rₑq = V/R1 + V/R2</code></li>
+<li>Divide each term by the same non-zero V. What adds is the current per volt, called conductance.<code>1/Rₑq = 1/R1 + 1/R2</code></li>
+<li>Make the denominators match. Multiply the first fraction by R2/R2 and the second by R1/R1. Each multiplier is one, so neither value changes.<code>1/Rₑq = R2/(R1 × R2)<br> + R1/(R1 × R2)</code></li>
+<li>Now the pieces are the same size. Add the numerators and keep that denominator.<code>1/Rₑq = (R1 + R2)/(R1 × R2)</code></li>
+<li>We want resistance, not its reciprocal. Flip both sides.<code>Rₑq = (R1 × R2) ÷ (R1 + R2)</code>For three or more paths add all the conductances, then invert once. For two positive finite resistors, check the answer is smaller than either one.</li>
+</ol>
+<button id="nextMove">Next step →</button> <button id="showProof">Show all steps</button>
+<p><a href="circuit-analysis.html#lab-10">Try the bench experiment →</a></p>
+</div></div></section>
+<nav><a href="#timeline">↑ Timeline</a><a href="index.html">Course library</a></nav></main>
+<script>
+(()=>{
+const id=s=>document.getElementById(s);
+const wiki='https://en.wikipedia.org/wiki/',st='https://mathshistory.st-andrews.ac.uk/Biographies/',museum='https://www.computerhistory.org/siliconengine/',nobel='https://www.nobelprize.org/prizes/physics/';
+const events=[
+['1745–46','Can you keep a spark for later?','Ewald von Kleist and Pieter van Musschenbroek independently found ways to store charge using glass vessels. Later Leyden jars put foil on each side of the glass.','Opposite charges collect on conductors separated by insulation. Energy sits in the electric field. Your small capacitor does the same job without the historical high voltages.','Leyden jar',wiki+'Leyden_jar','inside-the-transient.html#lab-4','See charge move'],
+['1799–1800','From a pulse to a sustained current','Alessandro Volta stacked pairs of different metals separated by wet material. His pile could keep a current flowing through a connected wire. Now an experimenter had time to compare different wires.','Chemical reactions replenish the separation of charge. A source supplies energy to charges already in the circuit; it need not manufacture new electrons.','Voltaic pile',wiki+'Voltaic_pile','5-v-supply.html','Compare a regulated rail'],
+['1820','How do you see an invisible current?','Hans Christian Ørsted showed that a wire carrying current could turn a compass needle. Georg Ohm later used magnetic effects to compare currents in wires.','Current produces a magnetic field. Reverse the current and the magnetic deflection reverses. A mechanical movement can therefore reveal an electrical change.','St Andrews · Ohm',st+'Ohm/'],
+['1825–27','How much does the wire matter?','Ohm varied wire length and studied the magnetic effect of the current. Drawing on Fourier’s mathematics of heat flow, he published papers in 1826 and a fuller theory in 1827.','In modern terms, doubling the voltage across a fixed ohmic resistor doubles the current at constant temperature. A longer uniform wire of the same cross-section needs more voltage for that current.','St Andrews · Ohm',st+'Ohm/','#proof','Derive the parallel rule'],
+['1831','Can magnetism produce a voltage?','Michael Faraday demonstrated induction. Moving a magnet relative to a coil produced a response while the magnetic flux through the coil changed.','A constant flux alone induces no voltage in a stationary loop. Change it faster and the induced voltage grows. Your loudspeaker coil generates a voltage as it moves, too.','Royal Institution · generator', 'https://www.rigb.org/explore-science/explore/collection/michael-faradays-generator','speaker-amplifier.html','Meet the speaker coil'],
+['1845','Where does the current go at a fork?','Gustav Kirchhoff announced rules for solving networks with junctions and loops. A complicated drawing could now be translated systematically into simultaneous equations.','At a steady junction, charge cannot pile up indefinitely. Whatever enters must leave. Around an ordinary resistive loop, the voltage rises balance the drops.','St Andrews · Kirchhoff',st+'Kirchhoff/','#proof','Follow the two paths'],
+['1865','What travels down a wire?','James Clerk Maxwell published a theory connecting electric and magnetic fields. The waves it predicted travelled at a speed close to the measured speed of light. He identified light as an electromagnetic wave.','A change in the fields can travel along a cable much faster than electrons drift through the metal. Switching on a lamp does not require one electron to travel from the switch to the bulb.','Maxwell’s paper · background',wiki+'A_Dynamical_Theory_of_the_Electromagnetic_Field'],
+['1874','What if reversing the voltage changes the resistance?','Ferdinand Braun found that a metal point touching a galena crystal conducted much more readily in one direction. This was an early semiconductor rectifier.','A single fixed resistance cannot describe both directions. That is why a diode needs a current–voltage curve, not just a number in ohms.','Computer History Museum',museum+'timeline/','inside-a-diode.html#lab-2','Plot the diode curve'],
+['1897','What actually carries negative charge?','J. J. Thomson’s cathode-ray experiments showed that the beam consisted of very small negatively charged particles, now called electrons. The circuit laws already worked before anyone knew this.','In copper, electron drift points opposite to conventional current. Negative charge moving left transports the same signed current as positive charge moving right.','Nobel Prize · Thomson',nobel+'1906/thomson/facts/'],
+['1906–08','Can a small signal control a larger one?','Lee de Forest developed the Audion. A grid between the filament and plate allowed a small change of grid voltage to control the flow of electrons. Later valve amplifiers put that control to work.','The input is the control, not the energy source. The extra output power comes from a supply. Keep this distinction when moving from valves to transistors.','Audion · background',wiki+'Audion'],
+['1947','Can a crystal amplify?','At Bell Labs, John Bardeen and Walter Brattain demonstrated transistor action with two closely spaced contacts on germanium. The device was very different from a modern three-legged junction transistor.','A small input controls a larger current supplied by the rail. Your emitter follower uses this to drive a load without dragging the volume control down as much.','Computer History Museum',museum+'invention-of-the-point-contact-transistor/','transistor-buffer.html','Build a buffer'],
+['1958–59','What if the connections were part of the chip?','Jack Kilby and Robert Noyce independently developed approaches to integrating components on semiconductor material. Instead of wiring every transistor separately, engineers could work with whole circuits as parts.','Your dual op-amp is a later example. Its internal transistors provide gain. Two external resistors feed some output back and set the gain you actually use.','Nobel Prize · Kilby',nobel+'2000/kilby/facts/','op-amp-preamp.html','Set the gain']
+];
+const key='ink.history.v1';let state={},storage=true;
+try{state=JSON.parse(localStorage.getItem(key)||'{}')}catch{storage=false}
+id('timeline').innerHTML=events.map(([year,title,story,physics,source,url,link,action])=>`<article><label><input type="checkbox" value="${year}" ${state[year]?'checked':''}>${year}</label><div><h2>${title}</h2><p>${story}</p><p><b>Physics today ·</b> ${physics}</p>${link?`<a href="${link}">${action} →</a>`:''}<a href="${url}" target="_blank" rel="noopener noreferrer">${source} ↗</a></div></article>`).join('');
+function status(){id('historyStatus').textContent=`${events.filter(e=>state[e[0]]).length} / ${events.length} read`+(storage?'':' · Storage unavailable; changes not saved')}
+function save(){try{localStorage.setItem(key,JSON.stringify(state))}catch{storage=false}status()}
+id('timeline').onchange=e=>{state[e.target.value]=e.target.checked;save()};status();
+const lessons=[
+['Measuring flow','1799–1820 · instruments','How can you compare currents before you have an ammeter?',
+'Start with a problem: a spark is over before you can change the wire and compare two readings.',
+`<p>Volta’s pile sustained a current. Ørsted then showed that a nearby compass needle turned when a wire carried current. That gave experimenters a way to compare invisible flows by their magnetic effects.</p>
+<p>A compass angle is not automatically proportional to current. Hold the geometry fixed and use a calibrated instrument. You can now ask whether changing the wire changes the flow.</p>
+<p><b>Modern definition.</b> If 6 millicoulombs of charge cross a point in 3 seconds, the average rate is 2 millicoulombs per second.</p>
+<code>Average current = charge transferred ÷ elapsed time<br>I = ΔQ / Δt = 6 mC / 3 s = 2 mA</code>
+<p>Δ means the change over the interval. This defines what we are counting. It does not tell us what sets the rate.</p>
+<p>Now count the energy transferred with that charge. If a source supplies 12 millijoules for those 6 millicoulombs, each coulomb gets 2 joules. That is what a voltage of 2 V means.</p>
+<code>Voltage = energy transferred / charge<br>12 mJ / 6 mC = 2 V</code>
+<p>Multiply joules per coulomb by coulombs per second. The coulombs cancel, leaving joules per second. We have just derived electrical power for steady flow: 2 V × 2 mA = 4 mW. Check it against the original figures: 12 mJ in 3 seconds.</p>`,
+'What could predict the rate? A useful mathematical pattern came from the study of heat.',st+'Ohm/','Ohm’s experimental background'],
+['Fourier’s clue','1807–1822 · documented influence','What does a hot metal bar have to do with a wire?',
+'We can compare rates. Fourier supplied a way to relate a rate to a difference across a material.',
+`<p>Imagine a uniform bar with its ends held 20 °C apart. Suppose 6 joules of heat pass through each second. Make the bar twice as long with the same end temperatures. At steady state only about 3 joules pass each second, assuming no heat escapes the sides.</p>
+<code>Same temperature difference ÷ twice the length<br>→ half the temperature gradient</code>
+<p>Put two identical bars side by side. Each still carries 6 watts, giving 12 watts. Doubling the cross-sectional area doubles the flow.</p>
+<code>Heat flow rate = k × area × temperature difference ÷ length</code>
+<p>Here k is the material’s thermal conductivity. Ohm drew on Fourier’s work. The analogy suggests trying potential difference in place of temperature difference, and electric current in place of heat flow. It does not prove the electrical law.</p>`,
+'The test: keep the source steady and change only the length of wire.',st+'Fourier/','Fourier’s work on heat'],
+['Ohm’s wire','1825–1827 · experiment','What pattern is hiding in the readings?',
+'A magnetic instrument gives a reading. Fourier’s work suggests looking at how it changes with length.',
+`<p>Ohm used a thermocouple for a steadier source and compared wires of different lengths. Below is a <b>reconstruction with invented units</b>, not his data. The instrument reading x tracks the current.</p>
+<div id="plot"></div><button id="invert"></button>
+<p>Equal additions of wire knock off 20, then 10, then 6 reading units. No constant drop. Divide the same number, 120, by each reading instead. The results rise by exactly one each time.</p>
+<code>120 / x = 1 + length<br>x = 120 / (1 + length)</code>
+<p>Why try a reciprocal? Fourier’s bar suggested that length belongs underneath the driving difference. Flipping the readings brings length back on top, where equal increments are easy to spot. The 120 just makes the numbers tidy.</p>
+<p>Extend the straight line back to zero test length. It crosses at 1, not 0. That suggests the rest of the circuit already behaves like one length of wire.</p>
+<code>General form: x = a / (b + ℓ)</code>
+<p>ℓ is test length, b is the fixed contribution expressed as an equivalent length, and a sets the scale. The reciprocal plot is our way to see the pattern, not a claim about how Ohm plotted it.</p>`,
+'How do we turn a reading and a length into volts, amps and ohms?',wiki+'Ohm%27s_law#History','Ohm’s apparatus and fitted relation'],
+['From wire to V = IR','Modern reconstruction · Ohm','Why does resistance sit underneath voltage?',
+'The reading fell as one divided by the total effective length. Now give every length a resistance.',
+`<p>Keep the same four readings. Suppose calibration tells us 20 instrument units mean 1 A. Divide 60, 40, 30 and 24 by 20: the currents are 3, 2, 1.5 and 1.2 A. These are model values, not bench instructions.</p>
+<p>Suppose the source provides 6 joules per coulomb. Divide that 6 V drive by each current. Notice which quantity now grows in equal steps.</p>
+<code>6 / 3 = 2 Ω &nbsp; · &nbsp; 6 / 2 = 3 Ω<br>6 / 1.5 = 4 Ω &nbsp; · &nbsp; 6 / 1.2 = 5 Ω</code>
+<p>For 1, 2, 3 and 4 metres of wire, each metre contributes 1 Ω. The remaining 1 Ω belongs to the fixed circuit. That is the extra 1 from the graph. Take the second reading:</p>
+<code>I = source voltage / (fixed resistance + wire resistance)<br>I = 6 V / (1 Ω + 2 Ω) = 2 A</code>
+<p>The fixed part drops 2 V. That leaves 4 V across the test wire. Do not mistake the source voltage for the wire voltage.</p>
+<code>Wire alone: 4 V / 2 A = 2 Ω</code>
+<p>Now double the drive at the same temperature. For an ohmic wire both current and wire voltage double. Their ratio stays 2 Ω. <b>That constancy is the experimental claim.</b> Defining a ratio alone would not establish it.</p>
+<code>R = V / I &nbsp; → &nbsp; V = I × R</code>
+<p>For a uniform wire, R = ρ × length / area. Resistivity ρ captures the material and temperature. This is the electrical counterpart of Fourier’s bar.</p>`,
+'One resistor is predictable. What extra information do we need when a wire forks?',st+'Ohm/','Ohm and Fourier'],
+['Kirchhoff’s rules','1845 · network laws','Why add currents at a fork but voltages around a loop?',
+'Ohm gives one relation per resistor. He does not tell you the unknown voltage at a junction just by naming the resistors.',
+`<p><b>Count charge.</b> Suppose 5 mA enters and just 4 mA leaves. After 1 ms the junction would have gained 1 µC. That charge changes the electric field and the node voltage. In a settled circuit the imbalance cannot continue.</p>
+<code>Charge stored per second = current in − current out<br>Steady node: current in = current out</code>
+<p><b>Count energy.</b> A 5 V source gives 5 joules per coulomb. If the first resistor takes 3 joules per coulomb, there are 2 left to lose on the way back to the starting potential.</p>
+<code>One closed resistive loop: +5 V − 3 V − 2 V = 0</code>
+<p>Two lower branches from the same node to 0 V each span that same 2 V. A single route back goes through one lower branch, not both. This is why those drops do not add.</p>`,
+'Write the current in each path using Ohm’s law. Then add the rates, not the voltages.',st+'Kirchhoff/','Kirchhoff’s network laws'],
+['Parallel paths','Deduction · Ohm + charge balance','Why do we multiply two resistances?',
+'Both paths have the same voltage. Their currents add. Ask which one resistor would draw the same total.',
+`<p>Try 2 Ω and 3 Ω with 6 V across both on paper. The currents are 3 A and 2 A. A replacement must take 5 A, so it must be 6 ÷ 5 = 1.2 Ω.</p>
+<code>Per volt: 1/2 + 1/3 amp per volt<br>= 3/6 + 2/6 = 5/6 amp per volt</code>
+<p>That six is the product of two and three. We used it so both fractions count the same sized pieces. The physical quantity we added was <b>conductance</b>, measured in amperes per volt, or siemens.</p>
+<code>V / Rₑq = V / R1 + V / R2<br>1 / Rₑq = 1 / R1 + 1 / R2<br>1 / Rₑq = (R2 + R1) / (R1 × R2)</code>
+<p>We have current per volt. We want volts per amp, so take the reciprocal.</p><code>Rₑq = (R1 × R2) / (R1 + R2)</code>
+<p>Check: 1.2 Ω is less than either original resistance. For three paths, add all three conductances before inverting.</p>`,
+'Now leave the source fixed but put a resistor between it and the fork. Can the fork voltage stay fixed?','#proof','Open the interactive proof'],
+['Your wiper','Worked prediction · the scope','Where did 407.4 mVpp come from?',
+'Combine a parallel pair, then use a loop. Assume an ideal 1 Vpp input measured across the pot and a negligible probe load.',
+`<p>The 10 kΩ track is halfway. Call the top half A and the lower half B. Each is 5 kΩ. The 11 kΩ load goes from the wiper W to ground, so it shares both ends with B only.</p>
+<code>Lower pair = (5 × 11) / (5 + 11)<br>= 55 / 16 = 3.4375 kΩ</code>
+<p>The current through A also goes through the combined lower block. By the loop rule, their voltage drops add. Write each as current times resistance.</p>
+<code>Input = I × (5 + 3.4375)<br>W = I × 3.4375</code>
+<p>Divide the second equation by the first. The same current cancels. That gives the divider formula rather than asking you to remember it.</p>
+<code>W / input = 3.4375 / 8.4375<br>W = 1,000 mVpp × 0.407407…<br>W ≈ 407.4 mVpp</code>
+<p>The same ratio applies at every instant because this model is purely resistive. Remove the load and the lower half returns to 5 kΩ, giving 500 mVpp. The difference appears across the top half.</p>`,
+'So far nothing stored charge. What happens when a node can collect it?','#proof','Change the wiper load'],
+['Charge & time','Branch A · storage + current balance','Why does a capacitor charge in a curve?',
+'Bring back the Leyden jar. A capacitor can store separated charge, so the difference between incoming and outgoing resistor currents matters.',
+`<p>Take a discharged 100 µF capacitor fed from 5 V through 1 kΩ. Capacitance means charge stored per volt. Each extra volt needs another 100 µC.</p>
+<code>Q = C × V &nbsp; → &nbsp; ΔQ = C × ΔV<br>Average current = C × ΔV / Δt</code>
+<p>At first the resistor sees 5 V, so 5 mA flows. At 4 V on the capacitor only 1 V remains across the resistor. Now just 1 mA flows. The same extra volt takes longer because the charging current is falling.</p>
+<code>At any instant: C × dV/dt = (5 − V) / R</code>
+<p>dV/dt means the instantaneous slope on your scope. Divide by C: the slope equals the gap left to 5 V divided by RC. Halve the gap and the slope halves. That constant fractional decay is the signature of an exponential.</p>
+<code>RC = 1,000 Ω × 0.0001 F = 0.1 s<br>Gap left = 5 × e^(−t/RC)<br>At 0.1 s: V ≈ 5 − 1.84 = 3.16 V</code>
+<p>Here e is about 2.718. Each further 0.1 s leaves about 37% of the preceding gap, not 37% of the original five volts.</p>`,
+'The capacitor stores energy in an electric field. A coil gives a different kind of memory.','inside-the-transient.html#lab-1','Explore a transient'],
+['Fields & coils','Branch B · Faraday and Maxwell','Why can a coil generate voltage?',
+'Ørsted connected current to magnetism. Faraday found a different relationship: a changing magnetic flux induces a voltage. It cannot be deduced from Ohm’s law.',
+`<p>Magnetic flux measures how much magnetic field passes through a loop. A coil links the flux of every turn. Change that total linkage by 0.002 weber-turns in 0.001 s and the average induced voltage has magnitude 2 V.</p>
+<code>Induced emf = −change of flux linkage / elapsed time (average)</code>
+<p>The minus sign expresses opposition to the change. In a linear coil, flux linkage is proportional to its own current. Call the constant of proportionality inductance L. For the terminal voltage drop in the current direction:</p>
+<code>Linkage = L × I &nbsp; → &nbsp; V = L × dI/dt<br>10 mH × (0.2 A / 1 ms) = 2 V average</code>
+<p>That is the counterpart of the capacitor equation. A capacitor needs current to change voltage; an inductor needs voltage to change current. Maxwell’s later theory linked changing electric and magnetic fields and predicted travelling waves.</p>`,
+'When adding loop voltages, include the induced voltage. A moving speaker coil is a practical example.',events[4][5],'Faraday’s generator'],
+['Amplification','Branch C · devices + feedback','How do two resistors set the gain of an integrated circuit?',
+'A valve or transistor lets a small signal control energy from a supply. An op-amp combines many devices. Bring back the divider to control that gain.',
+`<p>In your preamp, the signal enters the plus input. Feed the output back through 20 kΩ to the minus input. At 1 kHz the 10 µF capacitor has only about 16 Ω of reactance, so the 10 kΩ lower leg is effectively connected to AC ground.</p>
+<code>Returned signal = output × 10 / (20 + 10)<br>= output / 3</code>
+<p>If the plus input rises more than the minus input, the output rises. That raises the returned voltage and reduces the difference. With large gain, stable negative feedback and no clipping, the two input signals nearly match.</p>
+<code>Input ≈ output / 3<br>Output ≈ 3 × input<br>100 mVpp in → 300 mVpp out</code>
+<p>At DC the capacitor blocks the lower path. The feedback then returns essentially the full output, so the DC gain is one. That is why the 2.5 V bias does not get multiplied to 7.5 V.</p>`,
+'The divider that lost signal at the wiper now sets how much signal the amplifier adds.','op-amp-preamp.html','Build the preamp']
+];
+const trail=id('trail'),lesson=id('lesson');
+trail.innerHTML=lessons.map(([name],i)=>`<button><span>${String(i+1).padStart(2,'0')}</span>${name}</button>`).join('');
+function plot(){
+ const inverse=!!state.inverse,values=[60,40,30,24],points=values.map(x=>inverse?120/x:x);
+ const y=v=>157-v*(inverse?26:2.2);
+ id('plot').innerHTML=`<svg viewBox="0 0 390 195" role="img" aria-label="${inverse?'Scaled reciprocal increases in equal steps':'Reading falls in unequal steps'}"><path d="M36 12V157H380" fill="none" stroke="#577083"/><polyline points="${points.map((v,j)=>`${75+j*90},${y(v)}`).join(' ')}" stroke="#49ace9" stroke-width="2.5" fill="none"/>${points.map((v,j)=>`<circle cx="${75+j*90}" cy="${y(v)}" r="5" fill="#83d1ff"/><text x="${75+j*90}" y="${y(v)-10}" text-anchor="middle" fill="#d5f1ff">${v}</text><text x="${75+j*90}" y="178" text-anchor="middle" fill="#bdd3e2">${j+1}</text>`).join('')}</svg><div id="plotData">Wire length: 1 · 2 · 3 · 4 units<br>${inverse?'120 ÷ reading':'Reading x'}: ${points.join(' · ')}</div>`;
+ id('invert').textContent=inverse?'Show original readings':'Plot 120 ÷ reading';
+ id('invert').setAttribute('aria-pressed',String(inverse));
+}
+function selectLesson(i,move){
+ const [name,period,title,prior,body,question,url,link]=lessons[i];
+ state.lesson=i;
+ [...trail.children].forEach((btn,j)=>btn.setAttribute('aria-pressed',String(i===j)));
+ lesson.innerHTML=`<div class="tag">${i+1} / ${lessons.length} · ${period}</div><h2>${title}</h2><p class="borrow">${prior}</p>${body}<p><b>${question}</b></p><a href="${url}" ${url.startsWith('https:')?'target="_blank" rel="noopener noreferrer"':''}>${link} ↗</a><div class="row"><button id="previousIdea" ${i?'':'disabled'}>← Back</button><button id="nextIdea">${i===lessons.length-1?'Start again':`Next · ${lessons[i+1][0]} →`}</button></div>`;
+ if(i===2){plot();id('invert').onclick=()=>{state.inverse=!state.inverse;plot();save()}}
+ if(i===6)lesson.querySelector('a').onclick=()=>{id('example').value='eleven';id('example').onchange()};
+ id('previousIdea').onclick=()=>selectLesson(i-1,true);
+ id('nextIdea').onclick=()=>selectLesson((i+1)%lessons.length,true);
+ if(move){save();lesson.scrollIntoView({block:'start'})}
+}
+[...trail.children].forEach((btn,j)=>btn.onclick=()=>selectLesson(j,true));
+selectLesson(state.lesson||0,false);
+const related=[7,0,0,2,8,4,8,3,0,9,9,9];
+id('timeline').querySelectorAll('article').forEach((a,j)=>{
+ const button=document.createElement('button'),target=related[j];
+ button.textContent=`Related maths · ${lessons[target][0]} ↑`;
+ button.onclick=()=>selectLesson(target,true);a.lastElementChild.append(button);
+});
+const nist='https://www.nist.gov/si-redefinition/ampere';
+const source=(url,name)=>`<a href="${url}" target="_blank" rel="noopener noreferrer">${name} ↗</a>`;
+const chargePages=[
+['How do you measure something you cannot see?',
+`<p>Rub a balloon on fabric and it can attract small pieces of paper. Attraction alone is ambiguous: even neutral paper can be attracted. Two balloons rubbed the same way can <b>repel</b> one another. Something has changed that we can compare by its force.</p>
+<p><b>1785 · Charles-Augustin de Coulomb.</b> A charged ball on a suspended arm moved when another charged ball approached. The suspension wire twisted. The more torque needed to balance the repulsion, the larger the force. That turned a barely visible push into an angle you could read.</p>
+<p>Imagine two small charged spheres far enough apart to treat as points. Keep the charges fixed. Double their separation and the force falls to a quarter. Triple it and the force falls to a ninth.</p>
+<code>Distance: r → 2r → 3r<br>Force: F → F/4 → F/9</code>
+<p>Now share one sphere’s charge equally with an identical, initially neutral sphere, away from other objects. Return the first sphere to the same test position. Half the charge gives half the force. You can compare <b>amounts of charge</b> without naming a unit or knowing about electrons.</p>
+<p>In modern notation, the force magnitude is F = k |q₁q₂| / r². The two q’s are charges and k sets the scale for the medium and units. The inverse-square pattern does not decide how big one coulomb should be.</p>
+${source(st+'Coulomb/','St Andrews · Coulomb')}`],
+['Who decided how big one coulomb was?',
+`<p>The quantity is charge; the <b>coulomb (C)</b> is a unit named in Coulomb’s honour. It was chosen to fit a practical system of electrical units. It was not a particular lump of charge he found.</p>
+<p><b>1881 · Paris.</b> The International Electrical Congress endorsed practical units for voltage and resistance. Once those sizes were chosen, it made sense to keep the arithmetic simple: one volt across one ohm gives one ampere. Let that current run for one second and call the transferred charge one coulomb.</p>
+<code>1 V ÷ 1 Ω = 1 A<br>1 ampere × 1 second = 1 coulomb</code>
+<p>That sounds circular if we then define an ampere as a coulomb per second. So what did a laboratory actually measure? <b>Mass and time.</b></p>
+<p><b>1893 · A historical standard.</b> Current through a silver voltameter deposited silver on an electrode. Under specified conditions, a gain of 1.118 mg per second represented one international ampere. Weighing the deposit let researchers compare transferred charge without counting individual particles.</p>
+<code>11.18 mg gained ÷ 1.118 mg per historical C = 10 C<br>10 C in 20 seconds → 0.5 A on average</code>
+<p>This was a way of reproducing an agreed scale, not how the scale originated. Calibration mattered. The international ampere differed slightly from today’s ampere. Later the SI used the force between ideal parallel wires. Both methods predate the present definition.</p>
+${source(wiki+'International_Electrical_Congress#1881_in_Paris','Paris · practical units')} · ${source(nist+'/ampere-history','NIST · silver standard and wire forces')}`],
+['How much charge did one electron carry?',
+`<p><b>1897 → 1910.</b> Thomson’s cathode rays revealed negative particles and a charge-to-mass ratio. The ratio alone cannot tell you the charge: doubling both charge and mass leaves it unchanged. Oil-drop experiments by Robert Millikan, with Harvey Fletcher involved in the early work, provided another route.</p>
+<p>With the field off, a tiny drop settles at a steady speed. At that speed air drag balances its weight after allowing for buoyancy. The speed, air viscosity and oil density let experimenters estimate the radius and hence that effective weight.</p>
+<p>Now adjust the electric field until the drop hovers. It has stopped moving, so there is no settling drag. The upward electric force must equal the downward effective weight.</p>
+<code>Field strength E = plate voltage ÷ gap<br>Electric force = |q| × E<br>So |q| = effective weight ÷ E</code>
+<p><b>Illustrative simulation only.</b> Keep the same drop and change its charge. Each setting shows the field needed to balance it. These are rounded teaching numbers, not original observations.</p>
+<label>Observation <select id="drop"><option value="2">A · stronger field</option><option value="3">B · middle field</option><option value="5">C · weaker field</option></select></label>
+<svg viewBox="0 0 420 196" role="img" aria-label="A negatively charged oil drop held still by equal upward electric and downward gravitational forces">
+<g stroke="#66bfff" stroke-width="3" fill="none"><path d="M30 24H390 M30 172H390 M210 80V38l-7 9m7 -9l7 9 M210 116V158l-7 -9m7 9l7 -9"/></g>
+<g fill="#c8dfef" font-size="15" text-anchor="middle"><text x="210" y="16">+ &nbsp; + &nbsp; + &nbsp; + &nbsp; +</text><text x="210" y="191">− &nbsp; − &nbsp; − &nbsp; − &nbsp; −</text><text x="305" y="61">Electric force</text><text x="113" y="143">Effective weight</text><circle cx="210" cy="98" r="15" fill="#49ace9"/><text x="210" y="104" fill="#010107">−</text></g></svg>
+<output id="balance"></output>
+<p>Field strength is force per coulomb. Dividing newtons by newtons per coulomb leaves coulombs. A weaker field holding up the same weight means the drop carries more charge.</p>
+${source(nobel+'1923/millikan/facts/','Nobel Prize · oil drops')}`],
+['How do several drops give one electron’s charge?',
+`<p>Here are the three charge magnitudes from the model. The point is not to find the smallest drop. It is to find a <b>repeating step</b> across many observations.</p>
+<code>A &nbsp; 3.2 × 10⁻¹⁹ C = 2 × 1.6 × 10⁻¹⁹ C<br>B &nbsp; 4.8 × 10⁻¹⁹ C = 3 × 1.6 × 10⁻¹⁹ C<br>C &nbsp; 8.0 × 10⁻¹⁹ C = 5 × 1.6 × 10⁻¹⁹ C</code>
+<p>B minus A is 1.6 × 10⁻¹⁹ C. C minus B is twice that. The three examples suggest a step; they cannot prove there is no smaller one. Repeated measurements of many drops and changes of charge on a single drop supplied the evidence.</p>
+<p><b>2019 · The direction of the definition changed.</b> Originally scientists measured the elementary charge e in an existing unit. After decades of improved measurements, the SI fixed its numerical value exactly, keeping the size of the unit consistent with previous measurements.</p>
+<code>e = 1.602 176 634 × 10⁻¹⁹ C exactly<br>One electron has charge −e.</code>
+<p>How many charges of that size fit into one coulomb? Divide the total by the size of one. Dividing by 10⁻¹⁹ is multiplying by 10¹⁹.</p>
+<code>1 C ÷ e = (1 ÷ 1.602176634) × 10¹⁹<br>≈ 0.62415 × 10¹⁹<br>≈ 6.2415 × 10¹⁸ elementary charges</code>
+<p>That count is approximate. A collection of electrons has negative charge; we are comparing magnitudes. Millikan did not measure all the digits in the modern definition.</p>
+${source('https://physics.nist.gov/cgi-bin/cuu/Value?e','NIST · exact value')} · ${source(nist+'-introduction','NIST · SI definition')}`],
+['What does this mean in your 1 kΩ resistor?',
+`<p>Use the original DC divider, not the sine wave. With 2.5 V across 1 kΩ, your current is 2.5 mA. Picture an imaginary line drawn across the wire. We want the <b>net</b> charge crossing it, not the total random motion in both directions.</p>
+<label>Steady current <select id="current"><option value="2.5">2.5 mA · divider</option><option value="1">1 mA</option><option value="5">5 mA</option></select></label>
+<output id="flowTotal"></output>
+<p>Those electrons were already present in the metal. The same net charge per second passes every cross-section of a steady series circuit. Heat transfers energy out of the electrical system; it does not consume the electrons.</p>
+<p>At 2.5 mA, it takes 400 seconds for one coulomb of net charge to cross the line. A zero-offset sine through a resistor is different: the current reverses, so net charge transfer over a full cycle is zero even while the resistor warms.</p>`]
+];
+function chargePage(page,scroll){
+ state.origin=page;
+ id('chargeCount').textContent=`00 · Measuring charge / ${page+1} of ${chargePages.length}`;
+ const [title,body]=chargePages[page];
+ id('chargeStory').innerHTML=`<h2>${title}</h2>${body}`;
+ id('chargeBack').disabled=page===0;
+ id('chargeNext').textContent=['How big is one C? →','Measure a drop →','Find the common step →','Try your divider →','01 · Measuring flow →'][page];
+ if(page===2){
+  const drop=id('drop');drop.value=state.drop||'2';
+  const update=()=>{
+   const field={2:3,3:2,5:1.2}[drop.value];
+   id('balance').innerHTML=`Weight: 9.6 × 10⁻¹⁴ N<br>Field: ${field} × 10⁵ N/C<br>|q| = (9.6 ÷ ${field}) × 10⁻¹⁹ C<br>= ${(9.6/field).toFixed(1)} × 10⁻¹⁹ C`;
+  };
+  drop.onchange=()=>{state.drop=drop.value;update();save()};update();
+ }
+ if(page===4){
+  const current=id('current');current.value=state.current||'2.5';
+  const update=()=>{
+   const amps=Number(current.value)/1000;
+   const [digits,power]=(amps/1.602176634e-19).toExponential(4).split('e+');
+   id('flowTotal').innerHTML=`In one second: ${amps} A × 1 s = ${amps} C<br>${amps} C ÷ (1.602176634 × 10⁻¹⁹ C)<br>≈ ${digits} × 10<sup>${power}</sup> net electron crossings`;
+  };
+  current.onchange=()=>{state.current=current.value;update();save()};update();
+ }
+ if(scroll){save();id('origin').scrollIntoView()}
+}
+id('chargeStart').onclick=()=>chargePage(0,true);
+id('chargeBack').onclick=()=>chargePage(state.origin-1,true);
+id('chargeNext').onclick=()=>state.origin===4?selectLesson(0,true):chargePage(state.origin+1,true);
+chargePage(state.origin||0,false);
+const moves=[...id('algebra').children];
+function reveal(count){
+ moves.forEach((m,i)=>m.hidden=i>=count);state.count=count;
+ id('nextMove').textContent=count===moves.length?'Start again':`Next step · ${count+1} / ${moves.length}`;
+}
+reveal(state.count||1);
+id('nextMove').onclick=()=>{reveal(state.count%moves.length+1);save()};
+id('showProof').onclick=()=>{reveal(moves.length);save()};
+let connected=true;
+function draw(){
+ const mode=id('example').value,pot=['pot','eleven'].includes(mode),a=pot?5:1,b=mode==='eleven'?11:mode==='unequal'?1.5:1;
+ const req=1/(1/a+(connected?1/b:0)),v=pot?req/(5+req):mode==='equal'?2.5:3;
+ const text=(x,y,s)=>`<text x="${x}" y="${y}">${s}</text>`;
+ id('circuit').innerHTML=`<path d="M20 62H95 M155 62H345V99 M210 62V99 M210 157V211H20 M210 211H345V157"/>`+
+ (pot?`<rect x="95" y="52" width="60" height="20"/>${text(125,40,'5 kΩ')}`:'<path d="M95 62H155"/>')+
+ `<rect x="198" y="99" width="24" height="58"/>${text(149,132,a+' kΩ')}${text(175,90,'R1')}${text(308,90,'R2')}`+
+ (connected?`<rect x="333" y="99" width="24" height="58"/>${text(281,132,b+' kΩ')}`:`<path d="M345 99L368 143"/>${text(294,132,'Open')}`)+
+ text(53,41,pot?'1 Vpp':v+' V')+text(277,35,pot?'W · wiper':'X · shared')+text(42,235,'0 V')+`<circle cx="210" cy="62" r="5" fill="#49ace9"/>`;
+ id('readings').innerHTML=`Rₑq = ${+(1000*req).toFixed(2)} Ω<br>`+(pot?`W = ${(v*1000).toFixed(1)} mVpp · unloaded 500 mVpp`:`${(v/a).toFixed(2)} mA + ${(connected?v/b:0).toFixed(2)} mA = ${(v/req).toFixed(2)} mA`);
+ id('explain').textContent=pot?(connected?`The 10 kΩ pot is halfway. Only its lower 5 kΩ shares both ends with the load. The upper 5 kΩ is in series with their equivalent. With a 1 Vpp input, W gets ${+req.toFixed(4)} ÷ (5 + ${+req.toFixed(4)}) of that swing. The extra path increases the drop across the upper half.`:'With the load removed the two 5 kΩ halves are in series again. W gets half the 1 Vpp input.'):'The source holds X fixed. Open R2 and R1 still draws the same current. Reconnect R2 and the source supplies the extra charge per second.';
+ id('algebra').firstElementChild.textContent=pot?`Start with the lower half of the track and the ${b} kΩ load connected. They share the voltage from W to 0 V. The upper 5 kΩ sets W together with this pair; it is not part of the parallel calculation.`:`With both paths connected at ${v} V, R1 draws ${v/a} mA and R2 draws ${v/b} mA. One resistor drawing ${v/a+v/b} mA at ${v} V would be ${mode==='equal'?500:600} Ω.`;
+ id('branch').textContent=connected?'Disconnect R2':'Reconnect R2';
+}
+id('branch').onclick=()=>{connected=!connected;draw()};id('example').onchange=()=>{connected=true;draw()};draw();
+})();
+</script><style>
+#equations{font:14px var(--mono);color:#8dd4ff;border-color:#326288;background:#0a2032}
+#eqDrawer{position:fixed;inset:0 0 0 auto;margin:0;width:min(100%,470px);max-width:100%;height:100dvh;max-height:100dvh;border:0;border-left:1px solid #32506a;border-radius:0;padding:0 20px 30px;background:#060a12;color:var(--fg);overflow:auto;overscroll-behavior:contain}
+#eqDrawer::backdrop{background:#01010788}
+#eqDrawer[open]{animation:eqslide .18s ease-out}@keyframes eqslide{from{transform:translateX(100%)}}
+@media(prefers-reduced-motion:reduce){#eqDrawer[open]{animation:none}}
+#eqDrawer .eqHead{position:sticky;top:0;background:#060a12;z-index:2;padding:18px 0 12px;border-bottom:1px solid #2b3848}
+#eqDrawer h2{margin:0;font-size:24px}#eqDrawer input,#eqDrawer select{display:block;width:100%;min-width:0;font:15px var(--mono);color:#d9ecfa;background:#0a1420;border:1px solid #32475b;border-radius:6px;padding:10px}
+#eqDrawer #eqSearch{margin:14px 0 0}#eqDrawer .eqCalc{margin:16px 0;padding:15px;background:#0b141f;border:1px solid #24384c;border-radius:10px}
+#eqDrawer .eqFields{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:10px 0}
+#eqDrawer label{font-size:13px;min-width:0;color:#a5bfce}#eqDrawer output{font-size:18px;display:block;color:#88d0ff;overflow-wrap:anywhere}
+#eqDrawer details{border:0;border-bottom:1px solid #263344;background:none;border-radius:0;padding:0;margin:0}
+#eqDrawer summary{padding:14px 0;color:#deedf7;font-weight:600;cursor:pointer}
+#eqDrawer summary span{display:block;font:14px/1.6 var(--mono);color:#78caff;margin-top:5px}
+#eqDrawer p{margin:0 0 12px;font-size:15px}#eqDrawer a{display:block;margin:18px 0}#eqDrawer small{color:#a6bdcf}
+#eqList > details{border:1px solid #26384b;border-radius:9px;background:#0b121d;margin:10px 0;padding:0 14px}
+#eqList > details > summary{list-style:none;display:grid;grid-template-columns:1fr auto auto;align-items:center;gap:10px;font-size:16px;line-height:1.4}
+#eqList > details > summary::after{content:'+';color:#79ccff;font:20px var(--mono)}
+#eqList > details[open] > summary::after{content:'−'}
+#eqList > details[open]{border-color:#326288}
+#eqList > details > summary small{font:13px var(--mono);color:#8dd4ff}
+#eqList > details > summary em{grid-column:1/-1;grid-row:2;font:13px/1.4 "Segoe UI",sans-serif;color:#9cb4c6}
+#eqList details details{border:0;border-top:1px solid #233145}
+#eqList details details summary{font-size:14px}
+#eqList details details summary span{overflow-wrap:anywhere}
+#eqList [hidden]{display:none}
+</style>
+<dialog id="eqDrawer" aria-labelledby="eqTitle">
+<div class="eqHead"><div class="row"><h2 id="eqTitle">Bench equations</h2><button id="eqClose">Close ×</button></div>
+<input type="search" id="eqSearch" aria-label="Find an equation" placeholder="Search: parallel, power, RC…" autofocus></div>
+<div class="eqCalc"><select id="eqMode" aria-label="Calculation"></select>
+<div class="eqFields"><label><span id="eqLabelA"></span><input id="eqA" type="number" step="any"></label><label><span id="eqLabelB"></span><input id="eqB" type="number" step="any"></label></div>
+<output id="eqOut" aria-live="polite"></output></div>
+<small id="eqCount"></small><div id="eqList"></div>
+<a id="eqLesson" href="circuit-analysis.html#lab-10">Explore Ohm’s law and parallel paths →</a>
+</dialog>
+<script>
+(()=>{
+const el=id=>document.getElementById(id),drawer=el('eqDrawer');
+const entries=[
+['Parallel resistance','Rₑq = (R1 × R2) ÷ (R1 + R2)','Both paths see the same voltage. Their currents add, so V/Rₑq = V/R1 + V/R2. Cancel V. Put the fractions over R1 × R2 and invert. The shortcut is for two resistors only.','1 kΩ and 2 kΩ in parallel give 667 Ω, less than either branch.'],
+['Ohm’s law · voltage, current, resistance','V = I × R   ·   I = V/R   ·   R = V/I','For an ohmic part at constant temperature, a stronger electric field produces proportionally more net drift. V is the drop in volts, I is conventional current in amps and R is resistance in ohms. A diode does not have a fixed R.','2.5 V ÷ 1,000 Ω = 0.0025 A = 2.5 mA.'],
+['Conductance · multiple paths','G = 1/R   ·   G_total = G1 + G2 + …','Conductance in siemens (S) is how much current flows per volt. Add it for any number of parallel resistors. Invert once at the end.','Three 1 kΩ paths give 3 mS together, or 333.3 Ω.'],
+['Series resistance','Rₑq = R1 + R2 + …','The same current crosses every part. The voltage drops add: I × R1 + I × R2 = I × (R1 + R2). A branch at the junction can break this condition.','1 kΩ followed by 2 kΩ gives 3 kΩ.'],
+['Charge and current','I_avg = ΔQ/Δt','Charge Q is measured in coulombs. Current is the rate of charge crossing a section of wire, not the speed of one electron.','2 mC crossing in 1 s means 2 mA on average.'],
+['Voltage and energy','V = W/Q','Voltage measures energy transferred per unit charge. W here is energy in joules, Q is charge in coulombs.','A 5 V drop transfers 5 J per coulomb.'],
+['Power and heating','P = VI = I²R = V²/R','Energy per charge times charge per second gives joules per second, or watts. The last two forms use Ohm’s law for a resistor.','5 V across 1 kΩ gives 25 mW. At fixed R, twice the voltage gives four times the heat per second.'],
+['Resistivity and geometry','R = ρL/A','For a uniform wire, resistivity ρ is in Ω·m, length L in m and cross-section A in m². A longer path raises R. More area gives more conducting paths.','At fixed material and temperature, double the diameter and resistance falls to a quarter.'],
+['Kirchhoff · KCL and KVL','Σ I entering = Σ I leaving   ·   Σ ΔV = 0','Charge balance at a node includes capacitor branch currents. Around a lumped circuit loop, count rises as positive and drops as negative.','3 mA in splits into 2 and 1 mA. A +5 V rise balances −3 V and −2 V.'],
+['Voltage divider · loading','X = Vs × Rbottom/(Rtop + Rbottom)','The same series current flows through the top and equivalent bottom resistances. With a load from X to ground use Rbottom = R2 in parallel with RL.','5 V with two 1 kΩ parts gives 2.5 V open. Add a 1 kΩ load and X falls to 1.667 V.'],
+['Thévenin · output resistance','Vout = Voc − Iload × Rth','A linear source can be described by its open voltage Voc and the drop per amp drawn, Rth. For a divider on an ideal source Rth is the two divider resistors in parallel.','2.5 V open and 500 Ω output resistance gives 2 V at 1 mA.'],
+['Capacitance · electric field','Q = CV   ·   I = C × dV/dt   ·   E = ½CV²','C is capacitance in farads. Moving charge onto a plate changes the voltage. The electric field stores energy. Use current entering the positive terminal and constant C.','100 nF at 5 V stores 500 nC of plate charge magnitude and 1.25 µJ.'],
+['Inductance · magnetic field','V = L × dI/dt   ·   E = ½LI²','For a linear inductor L in henries, changing current changes the magnetic field. Faster changes need more voltage. Use the voltage drop in the direction of current.','A 10 mH coil changing by 1 A in 1 ms has a 10 V average inductive drop.'],
+['RC and RL transients','τ = RC or L/R   ·   fraction left = e^(−t/τ)','Use the resistance seen by the storage element in the relevant switch position. A first-order step covers 63.2% of its change in one time constant.','1 kΩ × 100 nF = 100 µs. At 500 µs only 0.67% of the original gap remains.'],
+['AC · frequency and phase','f = 1/T   ·   lag = 360° × delay/T','T is one cycle in seconds. Compare matching slopes of same-frequency sinusoids. A positive delay here denotes a lag.','1 ms means 1 kHz. A 125 µs delay at 1 kHz is 45° of lag.'],
+['Reactance and filter corner','|XC| = 1/(2πfC)   ·   XL = 2πfL','Reactance is the opposition to sinusoidal current in Ω for ideal C or L. At the simple unloaded RC corner, |XC| = R, so fc = 1/(2πRC).','1 kΩ and 100 nF give a corner near 1.59 kHz.'],
+['Sine amplitude · RMS','Vrms = Vpp/(2√2)','For a zero-offset sine only. RMS is the DC voltage that produces the same average heating in a resistor.','2 V peak-to-peak means 1 V peak and 0.707 V RMS.'],
+['Impedance · series RLC resonance','|Z| = √(R² + (XL − |XC|)²) · f₀ = 1/(2π√(LC))','For sinusoidal steady state, inductive and capacitive voltage drops oppose each other in phase. At resonance they cancel in the sum. Total series resistance sets the remaining current limit. Use henries and farads for Hz.','10 mH and 100 nF resonate near 5.03 kHz. With 100 Ω total resistance, 1 V RMS drives 10 mA RMS at resonance.'],
+['Linear regulator · power loss','P_loss ≈ (Vin − Vout) × Iload','A linear regulator drops excess voltage while passing nearly the load current. The difference becomes heat. This estimate neglects quiescent current and does not apply to a switching converter.','9 V to 5 V at 100 mA dissipates about 0.4 W in the regulator.']
+];
+const calc={
+ parallel:['Parallel · two resistors','R1 (Ω)','R2 (Ω)',1000,1000,(a,b)=>a*b/(a+b),'Ω'],
+ series:['Series · two resistors','R1 (Ω)','R2 (Ω)',1000,1000,(a,b)=>a+b,'Ω'],
+ current:['Ohm · find current','Voltage (V)','R (Ω)',2.5,1000,(a,b)=>1000*a/b,'mA'],
+ voltage:['Ohm · find voltage','Current (mA)','R (Ω)',2.5,1000,(a,b)=>a*b/1000,'V'],
+ resistance:['Ohm · find resistance','Voltage (V)','Current (mA)',2.5,5,(a,b)=>1000*a/b,'Ω'],
+ power:['Resistor · heat','Voltage (V)','R (Ω)',5,1000,(a,b)=>1000*a*a/b,'mW'],
+ rc:['RC · time constant','R (kΩ)','C (nF)',1,100,(a,b)=>a*b,'µs'],
+ corner:['RC · corner frequency','R (kΩ)','C (nF)',1,100,(a,b)=>1e6/(2*Math.PI*a*b),'Hz']
+};
+const mode=el('eqMode'),a=el('eqA'),b=el('eqB'),search=el('eqSearch');
+for(const [id,item] of Object.entries(calc))mode.add(new Option(item[0],id));
+function compute(){
+ const x=a.valueAsNumber,y=b.valueAsNumber,item=calc[mode.value],answer=item[5](x,y);
+ const zeroOK=['current','voltage','power'].includes(mode.value);
+ el('eqOut').textContent=!(x>0||zeroOK&&x===0)||!(y>0)?'Use positive values in the units shown.':!Number.isFinite(answer)?'Outside calculator range':`${Number(answer.toPrecision(7))} ${item[6]}`;
+}
+function setup(){
+ const [,la,lb,x,y]=calc[mode.value];el('eqLabelA').textContent=la;el('eqLabelB').textContent=lb;a.value=x;b.value=y;compute()
+}
+const topics=[
+ ['Electrical basics','Charge, voltage, Ohm’s law and power',[4,5,1,6]],
+ ['Resistance','Series, parallel, conductance and geometry',[3,0,2,7]],
+ ['DC circuits & supplies','Kirchhoff, dividers, Thévenin and regulators',[8,9,10,18]],
+ ['Energy storage','Capacitors, inductors and transients',[11,12,13]],
+ ['AC & filters','Frequency, phase, RMS, reactance and resonance',[14,16,15,17]]
+];
+const norm=t=>t.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f’']/g,'');
+const groups=topics.map(([name,hint,ids])=>{
+ const group=document.createElement('details');
+ group.innerHTML=`<summary>${name}<small></small><em>${hint}</em></summary>`+ids.map(id=>{
+  const [h,f,why,example]=entries[id];
+  return `<details><summary>${h}<span>${f}</span></summary><p>${why}</p><p><b>Example</b> · ${example}</p></details>`;
+ }).join('');
+ el('eqList').append(group);
+ const rows=[...group.querySelectorAll('details')].map((row,i)=>[row,norm(name+' '+entries[ids[i]].join(' '))]);
+ return {group,rows,wasOpen:false};
+});
+let filtering=false;
+function list(){
+ const query=norm(search.value.trim()),terms=query.split(/\s+/);
+ let count=0;
+ for(const item of groups){
+  const {group,rows}=item;
+  if(!filtering)item.wasOpen=group.open;
+  let hits=0;
+  for(const [row,text] of rows){
+   row.hidden=!terms.every(t=>text.includes(t));
+   if(!row.hidden)hits++;
+  }
+  group.hidden=!hits;
+  group.open=query?hits>0:item.wasOpen;
+  group.querySelector('small').textContent=hits;
+  group.querySelector('em').hidden=!!query;
+  count+=hits;
+ }
+ filtering=!!query;
+ el('eqCount').textContent=query?(count?`${count} matching ${count===1?'reference':'references'}`:'No match. Try current, voltage or RC.'):`${count} references · ${groups.length} topics`;
+}
+search.oninput=list;mode.onchange=setup;a.oninput=b.oninput=compute;setup();list();
+el('equations').onclick=()=>{drawer.showModal();drawer.scrollTop=0};
+el('eqClose').onclick=()=>drawer.close();
+el('eqLesson').onclick=()=>drawer.close();
+drawer.onclick=e=>{if(e.target===drawer&&e.clientX<drawer.getBoundingClientRect().left)drawer.close()};
+})();
+</script>
+</body></html>

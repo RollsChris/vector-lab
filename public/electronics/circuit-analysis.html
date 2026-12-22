@@ -1,0 +1,420 @@
+<!doctype html>
+<html lang="en-GB"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Circuit analysis · Electronics lab</title>
+<style>
+:root{color-scheme:dark;--bg:#010107;--panel:#12141d;--fg:#becfda;--dim:#8fa6b7;--blue:#49ace9;--line:#25303d;--mono:"JetBrains Mono",Consolas,monospace}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.62 Inter,"Segoe UI",sans-serif}
+button,input,textarea,select{font:inherit;color:inherit;accent-color:var(--blue)}button,select{background:#101722;border:1px solid #304154;border-radius:6px;cursor:pointer;padding:7px 12px;font-size:13px}
+button:hover,button[aria-pressed=true],button.active{color:#bde8ff;background:#10293d;border-color:var(--blue)}button:disabled{opacity:.35;cursor:default}button:focus-visible,summary:focus-visible{outline:2px solid var(--blue)}a,summary{color:var(--blue)}summary{cursor:pointer}
+h1,h2,h3,p{margin:0}h1,h2,h3,.brand{font-family:"Space Grotesk","Segoe UI",sans-serif;color:#e8f4fc;line-height:1.18;font-weight:600;letter-spacing:-.035em}
+h1{font-size:clamp(29px,3.1vw,46px);margin:8px 0 10px}h2{font-size:24px;margin-bottom:15px}h3{font-size:18px}
+.tag,small,.num,output,.read,.tiny{font:12px/1.5 var(--mono);font-variant-numeric:tabular-nums}
+.tag{letter-spacing:.13em;text-transform:uppercase;font-size:11px;color:var(--blue)}small,.tiny{color:var(--dim)}.row,header,.tools,.foot{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.row,header,.foot{justify-content:space-between}
+header{min-height:66px;padding:12px 3%;border-bottom:1px solid var(--line);background:#080b12}.brand{font-size:20px;display:flex;align-items:center;gap:13px}.brand svg{width:41px}.brand span{color:var(--blue)}
+.wrap{display:grid;grid-template-columns:225px minmax(0,1fr);max-width:1600px;margin:auto}aside{border-right:1px solid var(--line);padding:26px 14px;position:sticky;top:0;align-self:start;max-height:100vh;overflow:auto}
+progress{display:block;width:100%;height:5px;border:0;margin:10px 0 22px}progress::-webkit-progress-bar{background:var(--line)}progress::-webkit-progress-value{background:var(--blue)}
+nav button{display:flex;text-align:left;gap:10px;align-items:baseline;width:100%;padding:8px;background:none;border-color:transparent;line-height:1.4}nav .tag{margin:17px 7px 6px;color:var(--dim)}.num{color:var(--blue)}
+main{padding:30px clamp(16px,3vw,50px) 60px;min-width:0}.lead{max-width:76ch;font-size:16px;margin-bottom:22px}
+.deck{display:grid;grid-template-columns:minmax(0,1fr) 265px;border:1px solid var(--line);border-radius:12px;overflow:hidden;background:#080d16}
+.stage{min-width:0}.toolbar,.transport,.pane,.scopehead{padding:14px 18px}.toolbar,.scopehead{border-bottom:1px solid var(--line)}.transport{border-top:1px solid var(--line);flex-wrap:nowrap}.transport input{flex:1;min-width:50px}
+#board{background:radial-gradient(#233144 0.8px,transparent 1px) center/18px 18px,#080d16}svg{display:block;width:100%}#board svg{max-height:370px}
+.wire{fill:none;stroke:#85b5d2;stroke-width:2;stroke-linejoin:round;stroke-linecap:round}.device{fill:#101b28;stroke:#c2dceb;stroke-width:2}.dot{fill:#6dc7ff}.charge{stroke:#8ed8ff;stroke-width:5;stroke-linecap:round;fill:none}
+svg text{font:14px var(--mono);fill:var(--fg)}svg .accent{fill:#78caff;font-weight:bold}svg .light{fill:#edf7ff}svg .fine{font-size:12px;fill:#94acbe}
+.pane{background:var(--panel);border-left:1px solid var(--line)}.pane label{display:block;margin:14px 0;font-size:13px}.pane output{color:#a3daff}.pane input{width:100%;margin:7px 0 0}.pane button{width:100%;margin-top:6px}
+#meters{border-top:1px solid #2c3847;margin-top:16px;padding-top:8px}.read{display:flex;justify-content:space-between;align-items:center;gap:5px;padding:6px 0;color:var(--dim)}.read b{color:#e0f4ff;font-size:16px;font-weight:500}
+#insight{margin:14px 0 4px;font-size:14px;line-height:1.55}.scopehead{border-top:1px solid var(--line);padding:10px 18px}.scopehead small{font-size:11px}#trace{background:#060b12}#trace svg{max-height:208px}
+.stripe{border-left:2px solid var(--blue);margin:20px 0 28px;padding:3px 16px;color:var(--dim);font-size:14px}.stripe b,strong{color:#deeffa}
+.grid{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:26px;align-items:start}.card,dialog{background:#0c1019;border:1px solid var(--line);border-radius:10px;padding:22px}.card+.card{margin-top:16px}
+article p,dialog p,.card p{margin:10px 0}article ol,dialog ol{padding-left:24px}li{padding-left:5px;margin:9px 0}li::marker{color:var(--blue)}article{max-width:78ch}
+.reveal{border:1px solid #254158;padding:13px 16px;border-radius:7px;margin:20px 0}.reveal summary:before{content:"Show reasoning · "}.reveal[open] summary:before{content:"Hide · "}
+textarea{background:var(--bg);border:1px solid #324456;border-radius:6px;width:100%;padding:12px;resize:vertical;margin:10px 0;font-size:14px;min-height:112px}
+.foot{margin-top:28px;padding-top:20px;border-top:1px solid var(--line)}.primary{background:var(--blue);color:#010107;border-color:var(--blue);font-weight:600}
+dialog{max-width:min(750px,95vw);color:var(--fg);max-height:90vh}dialog::backdrop{background:#010107db}table{border-collapse:collapse;width:100%}th,td{border-bottom:1px solid var(--line);padding:8px;text-align:left;vertical-align:top}
+#jump{display:none}#warning{color:#e9c349}.check button{margin:6px 4px 0 0}.check p{font-size:14px}.lens{margin-bottom:24px;border-bottom:1px solid var(--line);padding-bottom:14px}.lens summary{font-size:15px}.lens p{max-width:82ch;margin:10px 0}
+@media(max-width:1180px){.wrap{grid-template-columns:1fr}aside{display:none}#jump{display:block;max-width:100%}}
+@media(max-width:880px){.deck,.grid{grid-template-columns:1fr}.pane{border:0;border-top:1px solid var(--line)}#controls,#meters{display:grid;grid-template-columns:1fr 1fr;column-gap:20px}.pane label{margin:6px 0}.pane button{align-self:center}.read{flex-wrap:wrap}.read b{font-size:14px}main{padding-top:20px}}
+@media(max-width:540px){header{padding:13px 16px}header .tools{width:100%}header button{padding:6px 9px}#jump{width:100%}.toolbar,.transport,.pane,.scopehead{padding:10px}.toolbar button,.transport button{font-size:12px;padding:6px 8px}.transport{gap:6px}.transport .tiny{font-size:10px}.card{padding:16px}#board{overflow-x:auto}#board svg{min-width:500px}#trace svg{min-height:124px}.tag{font-size:10px}#meters{column-gap:10px}.read{display:grid}.lead{font-size:15px}}
+@media print{body,article,.card{color:#111;background:white}header,aside,.deck,.foot,.tools,.check,button{display:none}.grid,.wrap{display:block}h1,h2,h3,strong{color:black}}
+@media(max-width:540px){#board svg{min-width:0}#board svg text{font-size:16px}#board svg .fine{font-size:13px}#trace svg{min-height:0}#trace svg .fine{font-size:15px}.toolbar{gap:6px}.toolbar .tools{gap:6px}}
+.edge:empty{display:none}.edge{padding:10px 14px;display:flex;flex-wrap:wrap;gap:6px;border-top:1px solid var(--line)}.edge button{font:12px var(--mono);padding:5px 9px}
+#micro{margin-top:18px;border-top:1px solid var(--line);padding-top:14px}#micro p{font-size:13px;line-height:1.5;margin-top:7px}#micro svg{margin:8px auto 0;max-width:305px}.lens[open]{padding:18px;background:#0c1019;border:1px solid var(--line);border-radius:9px}
+
+main{max-width:1350px;margin:auto}main #jump{display:block;max-width:100%}.pair{display:grid;grid-template-columns:1.17fr 1fr;gap:20px;margin:20px 0;align-items:start}
+.sheet,details{border:1px solid #263648;background:#0a101b;border-radius:13px;min-width:0;overflow:hidden}
+.in,summary{padding:17px 20px}.rule{border-left:3px solid #49ace9;background:#0b1a2a;padding:10px 16px;margin-bottom:12px}
+#map{background:radial-gradient(#20314a 1px,transparent 1px) center/18px 18px,#060c14}
+#map svg{max-height:365px}#map text{font-size:17px}
+#values{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;font:15px var(--mono);color:#99daff}
+#values span{display:flex;justify-content:space-between;gap:4px;flex-wrap:wrap}#values b{color:#b6c8d9;font-weight:400}
+.bar{border-bottom:1px solid var(--line);padding:13px 17px}.bottom{border-top:1px solid var(--line)}
+#legend{display:block;color:#a4bbcb;font-size:13px}#work{counter-reset:step}
+.step{padding:14px 0 14px 38px;border-top:1px solid #243247;position:relative}.step:before{counter-increment:step;content:counter(step);position:absolute;left:0;top:16px;border:1px solid #305170;border-radius:50%;width:23px;text-align:center;color:#79cfff;font:14px/23px var(--mono)}
+.step strong{display:block;color:#e5f3ff}.eq{display:block;margin-top:7px;color:#8ad4ff;font:15px/1.65 var(--mono);overflow-wrap:anywhere}
+.sheet p+p,.sheet h3+p,li+li{margin-top:9px}ol{margin:10px 0 0;padding-left:22px}li::marker{color:var(--blue)}
+input[type=number],textarea{background:#050b14;border:1px solid #36506a;border-radius:6px;padding:10px;width:100%}input[type=number]{width:115px}textarea{min-height:106px}
+#feedback{color:#aadaff;margin-top:10px}#legend,#work,#feedback{overflow-wrap:anywhere}
+.moving{stroke:#70c8ff;stroke-width:5;stroke-linecap:round;fill:none;stroke-dasharray:.1 18;animation:drift var(--speed) linear infinite}
+@keyframes drift{to{stroke-dashoffset:-18.1}}.reverse .moving{animation-direction:reverse}.still .moving{animation-play-state:paused}
+@media(max-width:870px){.pair{grid-template-columns:1fr}main{padding:18px 12px}.in,summary{padding:14px}#map text{font-size:19px}#values{font-size:13px}}
+</style></head><body><script src="/site-bar.js"></script>
+<header><div class="brand"><svg viewBox="0 0 44 32"><path class="wire" d="M3 16H21V4H41M21 16V28H41"/><circle cx="21" cy="16" r="4" class="dot"/></svg>Circuit <span>analysis</span></div><div class="tools"><a href="index.html">← Electronics</a><button id="export">Export lab book ↓</button></div><button id="equations" aria-haspopup="dialog">ƒx · Equations</button></header>
+<main><div class="row"><span class="tag" id="num"></span><select id="jump" aria-label="Lesson"></select><small id="progress"></small></div>
+<h1 id="title"></h1><p class="lead" id="intro"></p>
+<div class="rule">Isolated <b class="benchV">5 V</b> DC · 10 mA limit · output off before rewiring. Measure DC volts relative to 0 V. Never put a current-range meter across a component.</div>
+<details><summary>Bench setup · parts, measurement and sign conventions</summary><div class="in">
+<p>Keep the same breadboard throughout. Gather five 1 kΩ resistors (¼ W), jumpers, a DMM and an isolated bench supply. Optional loads: 2 kΩ, 4.7 kΩ and 10 kΩ. Two spare 1 kΩ in series also make 2 kΩ. Use one source only.</p>
+<p>Disconnect the supply and instruments, verify zero volts, then measure each loose resistor in Ω. Other paths through a connected supply can change an in-circuit reading even with its output off. Return the meter to DC volts, black lead in COM, red in V. Check the <b class="benchV">5 V</b> setting and 10 mA limit, then disable output.</p>
+<p>Build as drawn, with supply negative at 0 V. Check rail continuity unpowered. Enable only to take readings. Stop if the supply limits or a component warms. Measure each labelled voltage relative to 0 V. Infer each current from its voltage drop divided by its measured resistance. If using your Siglent, read <a href="safe-oscilloscope-use.html#lab-1">scope safety</a> first. Both clips stay at 0 V; use C1 − C2 between nodes.</p>
+<p>DC steady state, ideal wires and nominal resistances. X and Y mean voltages relative to 0 V. Use V, kΩ and mA: 1 V across 1 kΩ gives 1 mA. Multiply V by mA for mW. Display rounding can leave a final digit out. Dots represent net drift in wires, not individual electron speeds.</p></div></details>
+<div class="pair"><section class="sheet">
+<div class="row bar"><span class="tag">Live circuit</span><div class="tools"><button id="flow"></button><button id="pause"></button></div></div>
+<div id="map"></div><div id="values" class="in"></div>
+<div id="physics" class="in bottom" hidden><div class="row"><label>Virtual supply <select id="volts"><option value="2.5">2.5 V</option><option value="1">1 V</option><option value="5">5 V · simulation only</option></select></label><label>Second path <select id="second"><option value="1">1 kΩ</option><option value="open">Disconnected</option><option value="1.5">1.5 kΩ</option><option value="2">2 kΩ</option><option value="10">10 kΩ</option></select></label></div>
+<p id="observed" class="eq"></p></div>
+<div class="in bottom" id="design" hidden>
+<div class="row"><label>Build <select id="build"><option value="original">Original divider</option><option value="pair">500 Ω feed · keep R2</option><option value="omit">1 kΩ feed · remove R2</option></select></label>
+<label>Test load <select id="testLoad"><option value="1">1 kΩ</option><option value="0.5">500 Ω</option><option value="2">2 kΩ</option><option value="10">10 kΩ</option><option value="open">Disconnected</option></select></label></div>
+<div class="eq" id="verdict" role="status"></div></div>
+<div class="in bottom"><div class="row"><label id="loadBox">Load RL <select id="load"><option value="1">1 kΩ</option><option value="2">2 kΩ</option><option value="4.7">4.7 kΩ</option><option value="10">10 kΩ</option></select></label>
+<label id="meshBox">Loop overlay <select id="overlay"><option value="both">A and B</option><option value="A">A only</option><option value="B">B only</option><option value="none">Branches only</option></select></label></div>
+<small id="legend"></small></div>
+<div class="in bottom" id="limits"><div class="row"><h3>How much can I draw?</h3><label>Minimum X <select id="floor"><option value="2.5">2.50 V</option><option value="2.475">2.475 V</option><option value="2.4">2.40 V</option><option value="2.25">2.25 V</option><option value="2">2.00 V</option><option value="1.5">1.50 V</option></select></label></div>
+<div id="budget" aria-live="polite"></div><small>Changing the minimum sets a target, not a regulator. Every extra 1 mA drawn from X costs 0.5 V on this divider.</small></div></section>
+<section class="sheet in"><div class="row"><span class="tag" id="method"></span><small id="count"></small></div><h2 style="margin-top:9px" id="task"></h2>
+<div id="work"></div><div class="tools"><button id="step">Next step →</button><button id="all">Show all</button><button id="reset">Start again</button></div></section></div>
+<div class="pair"><section class="sheet in"><h2>At the bench</h2><ol id="bench"></ol><div class="bottom" style="margin-top:20px;padding-top:15px"><h3>Why it matters</h3><p id="point"></p></div></section>
+<section class="sheet in"><div class="tag">Try it yourself · independent check</div><p id="prompt" style="margin:12px 0"></p>
+<form class="tools" id="quiz"><input type="number" id="guess" step="any" required aria-label="Numerical prediction"><span id="unit"></span><button id="check">Check</button></form><p id="feedback" role="status"></p>
+<h3 style="margin:16px 0 8px"><label for="memo">Bench record</label></h3><textarea id="memo" placeholder="Prediction → readings → difference → explanation"></textarea>
+<label><input id="done" type="checkbox"> I can reproduce this on paper</label><p id="notice" role="status"></p></section></div>
+<div class="row"><button id="prev">← Previous</button><small>Course 06 · DC networks</small><button id="next">Next lab →</button></div></main>
+<script>
+const $=q=>document.querySelector(q),F=x=>x.toFixed(3),key='ink.analysis.v1';
+const labs=[
+['Map the nodes','One wire, one potential','Before doing any maths, decide which points are electrically the same. Your divider has three nodes, even if it uses twenty holes on the breadboard.',
+['Output off. Build IN → R1 → X → R2 → 0 V. Both resistors are 1 kΩ. Make X a spare row so you can add a load later.',
+'Enable. With black at 0 V, measure IN and both legs meeting at X. Now place the meter across two points on the same X row.',
+'Disable and move one jumper along that same connected strip. Measure again. If X changes appreciably, check your breadboard connections.'],
+'Series means the same current must pass through both parts. It is the absence of another conducting branch at X that makes this true, not the way the parts line up.',
+'Replace only R2 with 4 kΩ on paper. What is X?','V',4,'The chain draws 1 mA, so R1 drops 1 V.'],
+['Walk the loop','Kirchhoff’s voltage law · KVL','A coulomb gains 5 joules in the supply and transfers that energy to the resistors. Start at ground and keep a running total of the voltage changes.',
+['Keep the two 1 kΩ parts. Measure with red at IN and black at 0 V. Record the signed reading.',
+'Put black at IN and red at X, then black at X and red at 0 V. Each reading is the destination voltage minus the starting voltage.',
+'Add your three signed readings. Repeat the walk backwards. Use the DMM in DC volts, not the scope ground clip, to reverse the measurement.'],
+'A negative result is information about direction. In this DC circuit the voltage changes sum to zero around a closed path. The resistors transfer energy to their surroundings; they do not consume electrons.',
+'Another loop has a +5 V rise and a −1.8 V change. What signed change closes it?','V',-3.2,'Add the signed changes. +5 − 1.8 − 3.2 = 0.'],
+['Split the current','Kirchhoff’s current law · KCL','Connect your 1 kΩ load from X to 0 V. R1 now feeds two paths. X cannot stay at 2.5 V because the outgoing current would exceed the incoming current.',
+['Record unloaded X. Disable output. Leave R2 fitted and add RL from X to 0 V. Start with 1 kΩ.',
+'Enable and measure IN and X. Calculate incoming current from (IN − X) divided by R1. Divide X by R2 and RL separately. Add those two results.',
+'Try a 10 kΩ load instead, with output off for the swap. Predict which branch current changes most. Compare with the selector.'],
+'During the brief change, charge redistributes and the electric field changes. Once steady, no net charge builds up at X. The supply current increases; you are not just sharing a fixed 2.5 mA.',
+'If 4.2 mA arrives and 1.6 mA leaves through R2, how much leaves through the load?','mA',2.6,'The two outgoing currents must sum to 4.2 mA.'],
+['Solve for X','Nodal analysis · one unknown','Start with the voltage you want to know. Write every branch current in terms of X, then solve one equation. Compare it with a simpler equivalent circuit.',
+['Restore the loaded divider. Before enabling, write one current entering X and two leaving it. Use the actual resistance values if available.',
+'Predict X, then measure. Repeat for another load. The load selector changes the resistor, not the source.',
+'For a fixed 1 kΩ load only, put a second 1 kΩ across R1 with power off. Measure X with RL fitted, then disable and remove RL. Recheck X. Restore R1 afterwards.'],
+'The last change makes the feed 500 Ω. X is then 2.5 V loaded but 3.33 V unloaded. A divider sets one operating point; it does not regulate. The equivalent source seen by the load is called the Thévenin equivalent.',
+'A 2.5 V equivalent source has 0.5 kΩ in series. What voltage reaches a 2 kΩ load?','V',2,'The total is 2.5 kΩ, so 1 mA flows through 2 kΩ.'],
+['Two node voltages','Nodal analysis · two unknowns','Insert a resistor between X and the load. That creates Y. The voltage at each node now depends on the other. Use the current balance at Y to remove one unknown at X.',
+['Output off. Keep R1 from IN to X and R2 from X to 0 V. Move the top of RL to a new row Y. Add R3 between X and Y. All four parts start at 1 kΩ.',
+'Enable. Measure X and Y separately. Use X − Y to calculate the current in R3. Independently calculate the load current from Y.',
+'Compare the currents at Y and then at X. Change RL to 2 kΩ if available. Do the algebra before selecting 2 kΩ on screen.'],
+'R3 and RL carry the same current because Y has no other significant path. R2 and RL are no longer parallel: their top ends are different nodes.',
+'With X = 3 V and Y = 1 V, how much flows from X through a 2 kΩ link to Y?','mA',1,'The link sees the difference, 2 V, not the full 3 V.'],
+['Choose mesh currents','Mesh analysis · shared branches','Keep the same board. Draw one clockwise arrow inside each window. These are bookkeeping currents, not two streams of electrons passing through each other.',
+['Use the four 1 kΩ ladder from lab 05. Select A only. Follow the left loop down R2. Select B only. Follow the right loop up R2.',
+'Restore both arrows. Measure IN, X and Y. Calculate A from the drop across R1 and B from the drop across RL. Subtract B from A.',
+'Compare that difference with X divided by R2. Toggle electron drift. Notice that the mathematical arrows stay put.'],
+'A mesh is a loop enclosing no smaller loop in a planar drawing. We chose both clockwise. If an answer comes out negative the physical current runs against the chosen reference. You do not need to redraw the circuit.',
+'If A is 1 mA clockwise and B is 3 mA clockwise, what is the signed downward R2 current?','mA',-2,'A − B is −2 mA: the actual conventional current goes up. This is a sign exercise, not the present board.'],
+['Solve both meshes','Mesh analysis · elimination','No measured voltages this time. Write one voltage walk for each window. Use the right-hand equation to express A in terms of B, then substitute into the left.',
+['Keep the four 1 kΩ parts. Cover the readings and write each equation from the circuit. Label the shared resistor with the direction you traverse it in each loop.',
+'Solve on paper. Turn each answer into a physical branch current. Predict X and Y before enabling the output.',
+'Measure both nodes. Compare with lab 05, then try 2 kΩ for RL. If your answer differs, check the sign of the shared drop before changing the wiring.'],
+'Nodal analysis conserves charge at junctions. Mesh analysis balances voltage changes around loops. Both describe the same fields, currents and heat. Only the chosen unknowns have changed.',
+'Suppose 2A − B = 5 and A = 4B in kΩ and mA. Solve for B to two decimals.','mA',5/7,'Replace A with 4B. That leaves 8B − B = 5, so B = 5/7 mA.'],
+['Rebuild and verify','Capstone · power balance','Put a second 1 kΩ across R3. Treat that pair as one 0.5 kΩ link. Predict Y on paper before revealing the solution, then audit every milliwatt.',
+['Use five 1 kΩ parts. Keep R1, R2 and RL as before. The two link resistors must each span X and Y. Keep the supply off until you have predicted Y.',
+'Enable. Measure IN, X and Y. Each physical link carries (X − Y) divided by 1 kΩ. Add these currents before comparing with RL.',
+'For each physical resistor multiply voltage drop by current. Include both links. Compare the total with measured IN times the current through R1. Disable output when finished.'],
+'When two parts share both endpoints, combine them before writing the two mesh equations. If you keep both physical paths separate, the drawing has a third small mesh. A power balance is a useful check, not proof that every label is right.',
+'With the two 1 kΩ links in parallel, what is Y?','V',1.25,'The 0.5 kΩ link and 1 kΩ load carry 1.25 mA. The load therefore sees 1.25 V.'],
+['Design backwards from the load','Design brief · 5 V in, 2.5 V out','Analysis asks what the parts will do. Design asks which parts will do the job. Start with a 1 kΩ load that needs 2.5 V at X. Keep R2 for the first design. The worked steps keep this brief fixed while you test alternatives.',
+['Start fresh, not with the ladder. Output off. Wire 1 kΩ from IN to X and 1 kΩ from X to 0 V. Add the 1 kΩ load from X to 0 V. Enable, measure X, then disable. Record why the original fails.',
+'With output off, put another 1 kΩ across the top resistor, not across the load. Both top resistors run from IN to X. Together they form the 500 Ω feed labelled R1. Enable and measure X. Compare with the 500 Ω build above.',
+'Disable output and unplug only the load. Predict X, then enable and measure. Switch off again. Refit the load, remove R2 and remove the extra top resistor. The load is now the lower arm. Measure again with power on.',
+'Disable output. Log your readings. Only use resistors here: the unloaded output can reach 5 V. Use the virtual selector for the other loads.'],
+'Keep the simpler two-resistor solution if the load really is fixed and the unloaded voltage is acceptable. If the load varies and X must stay within tight limits, specify its full current range and use a suitable regulated output or buffer. Check the extremes again.',
+'New brief: 5 V in, 2 V at X. Keep R2 and the load at 1 kΩ each. What feed resistance do you need?','Ω',750,'Each lower branch draws 2 mA. Drop 3 V at 4 mA: 3 ÷ 0.004 = 750 Ω.'],
+['Ohm’s law and parallel paths','Physics · conductance','Why does adding a resistor sometimes reduce resistance? This time the supply holds the voltage across both branches directly. There is no feed resistor. Disconnect the second path on screen, then reconnect it and watch the first branch.',
+['Clear the board. Use the isolated supply directly, set to 2.5 V with a 10 mA limit. Output off. Connect one 1 kΩ resistor across the rails. Enable and measure its voltage. Infer the current or read the supply display if it resolves mA.',
+'Disable output. Put another 1 kΩ across the same two rails. Predict the voltage on R1 before enabling. Compare total supply current with the one-resistor case.',
+'Try 1 V, then 2.5 V. Does doubling voltage from 2.5 V to 5 V double current in the simulator? Two 1 kΩ branches at 5 V reach the 10 mA limit, so keep that comparison virtual.',
+'Disconnect both supply leads and all instruments. Verify zero volts before switching to Ω. Measure across the pair: about 500 Ω. Lift one resistor leg: about 1 kΩ. Return to DC volts before reconnecting.'],
+'In series each coulomb crosses both resistors, so the energy drops add. In parallel, each branch spans the same potential difference, so the rates of charge flow add. In the earlier divider the voltage changed because a feed resistor stood between the supply and the branches.',
+'At 3 V the first branch draws 3 mA and the second draws 2 mA. What single resistance draws the same total?','Ω',600,'The total is 5 mA. Divide 3 V by 0.005 A. Two unequal paths of 1 kΩ and 1.5 kΩ behave like 600 Ω.']
+];
+let state={lab:1,notes:{},done:{},answers:{}},n,shown,electrons=false,paused=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const warn=()=>$('#notice').textContent='Local storage unavailable. Export before closing.';
+try{Object.assign(state,JSON.parse(localStorage.getItem(key)||'{}'))}catch{warn()}
+function save(){try{localStorage.setItem(key,JSON.stringify(state))}catch{warn()}$('#progress').textContent=Object.values(state.done).filter(Boolean).length+' / '+labs.length+' complete'}
+function model(){
+ if(n===10){
+  const v=+$('#volts').value,l=$('#second').value==='open'?Infinity:+$('#second').value;
+  const i1=v/1,i2=v/l,total=i1+i2;
+  return {v,l,i1,i2,total,ohms:1000*v/total};
+ }
+ if(n===9){
+  const feed=$('#build').value==='pair'?0.5:1,keep=$('#build').value!=='omit';
+  const l=$('#testLoad').value==='open'?Infinity:+$('#testLoad').value;
+  const x=5/(1+feed*(Number(keep)+1/l)),b=x/l;
+  return {l,feed,keep,x,b,a:(5-x)/feed};
+ }
+ const l=+$('#load').value,r=n===8?.5:n>=5?1:0,t=r+l;
+ const b=n<3?0:5/(2*t+1),a=n<3?2.5:(t+1)*b,x=5-a,y=b*l;
+ return {l,r,t,a,b,x,y};
+}
+function ohmSteps(s,{v,l,i1,i2,total,ohms}){
+ const one=l===Infinity;
+ return [
+ s('What moves?','Voltage is energy transferred per unit charge. Current counts charge per second. A field in the conductor biases the random motion of electrons. Their net drift is opposite to conventional current.',`${v} V means ${v} joules per coulomb.<br>1 mA means 1 millicoulomb per second.`),
+ s('Why is current proportional to voltage?','In an ohmic material at roughly fixed temperature, doubling the field roughly doubles drift speed. Carriers scatter and transfer energy to the material as heat. The charge is not used up.','I = V ÷ R &nbsp; · &nbsp; V = I × R<br>R1: '+v+' V ÷ 1 kΩ = '+F(i1)+' mA'),
+ s('What sets resistance?','For a uniform conductor, a longer path needs more voltage for the same current. Twice the cross-sectional area gives twice as many parallel paths. Resistivity ρ depends on material and temperature.','R = ρ × length ÷ area<br>Ω = (Ω·m) × m ÷ m²'),
+ s('Add a path, not a voltage','The supply holds both endpoints fixed. R1 still has the same voltage. The extra branch takes its own current; the supply provides the sum.',one?'R2 is open. Reconnect it to test the prediction.':`R2: ${v} V ÷ ${l} kΩ = ${F(i2)} mA<br>Total = ${F(i1)} + ${F(i2)} = ${F(total)} mA`),
+ s('Replace both paths with one','Equivalent means the same total current at the same terminal voltage. For two equal paths the current doubles, so the equivalent resistance halves.',`Rₑq = V ÷ I_total<br>${v} V ÷ ${F(total)} mA ≈ ${F(ohms)} Ω`),
+ s('Why reciprocals?','Picture the supply rising by one volt. Each 1 kΩ path takes another 1 mA. Together they take 2 mA more per volt. That response is conductance G, measured in siemens (S).','One path: 1 mA/V = 1 mS<br>Two equal paths: 2 mS → 1 ÷ 0.002 S = 500 Ω'),
+ s('Write that for any two resistors','Call the voltage across the pair V. Write current as voltage divided by resistance. The replacement must draw the sum of the two currents. Divide every term by the same non-zero V.','V/Rₑq = V/R1 + V/R2<br>1/Rₑq = 1/R1 + 1/R2'),
+ s('Where does the product come from?','For two connected branches, put the fractions over the same denominator. Multiply the first by R2/R2 and the second by R1/R1. Both multipliers equal one.','1/Rₑq = R2/(R1 × R2) + R1/(R1 × R2)<br>1/Rₑq = (R1 + R2) ÷ (R1 × R2)'),
+ s('Flip both sides','The left side is still one divided by resistance. Take the reciprocal of both sides. For three or more branches add all the conductances, then invert once.','Rₑq = (R1 × R2) ÷ (R1 + R2)<br>1 kΩ and 2 kΩ → 2/3 kΩ ≈ 667 Ω'),
+ s('Where does the extra energy come from?','The supply moves more charge each second. Each coulomb still gives up the same energy. At 2.5 V, adding a second 1 kΩ doubles the power from 6.25 to 12.5 mW. In your divider X fell instead: the extra current increased the drop across the feed.','Source power = V × I_total<br>'+F(v*total)+' mW ≈ '+F(v*i1)+' + '+F(v*i2)+' mW (rounded)'),
+ s('Check the limits','Adding any finite positive parallel resistance increases current at fixed voltage. The equivalent must be smaller than the smallest branch. Opening a path removes its conductance. As resistance approaches zero, an ideal model demands unbounded current. Never short the supply.','Open R2 → I2 = 0 → Rₑq = R1'),
+ s('Contrast with series','Imagine moving the second 1 kΩ into the only path, with no tap. Now the same current flows through both. At 2.5 V, 1.25 mA flows and each drops 1.25 V. Add the drops, then divide by current.','I × Rₑq = I × R1 + I × R2<br>Rₑq = R1 + R2 = 2 kΩ')];
+}
+function steps(data){
+ const s=(title,text,eq)=>[title,text,eq];
+ if(n===9)return designSteps(s);
+ if(n===10)return ohmSteps(s,data);
+ const {l,r,t,a,b,x,y}=data;
+ const left=s('Walk A clockwise','Rise through the supply. Drop through R1, then down R2. Both are 1 kΩ. Use mA for A and B.','+5 − A − (A − B) = 0  →  2A − B = 5');
+ const right=s('Walk B clockwise','Go up R2, then through the link and load. The shared drop in this direction uses B − A.',`(B − A) + ${r}B + ${l}B = 0  →  A = ${t+1}B`);
+ const solve=s('Replace A in the left equation','Multiply out the bracket, collect the B terms and divide by their coefficient.',`2 × ${t+1}B − B = 5<br>${2*t+1}B = 5  →  B = ${F(b)} mA`);
+ const back=s('Recover A and the shared current','R1 carries A. The link and load carry B. Down R2 the contributions oppose.',`A = ${t+1} × B = ${F(a)} mA<br>A − B = ${F(a)} − ${F(b)} = ${F(x)} mA`);
+ const nodes=s('Turn currents into voltages','R2 and RL both end at 0 V. Their top voltages are current times resistance.',`X = (A − B) × 1 = ${F(x)} V<br>Y = B × ${l} = ${F(y)} V`);
+ function designSteps(s){return [
+ s('Write the requirement on the drawing','Name both load terminals: X and 0 V. Write the desired voltage at X before choosing a resistor.','IN = 5 V · target X = 2.5 V · RL = 1 kΩ'),
+ s('Ask what the load needs','Imagine the design already works. Divide the target voltage by the load resistance.','Load: 2.5 V ÷ 1 kΩ = 2.5 mA'),
+ s('Count every path leaving X','R2 still connects X to ground. It needs the same current as the load. By KCL the feed must supply both.','R2: 2.5 V ÷ 1 kΩ = 2.5 mA<br>Feed: 2.5 + 2.5 = 5 mA'),
+ s('Find the voltage left for the feed','Walk from the supply to X. The feed must drop the difference.','5 V − 2.5 V = 2.5 V'),
+ s('Choose the part','Divide the feed drop by the total incoming current. This is a physical design choice, not the original divider’s Thévenin resistance.','R1 = 2.5 V ÷ 0.005 A = 500 Ω<br>Two 1 kΩ resistors in parallel make 500 Ω.'),
+ s('Check the design forwards','Choose the 500 Ω feed and 1 kΩ test load. R2 and the load together are 500 Ω. Check the supply limit and part ratings.','5 V ÷ (500 Ω + 500 Ω) = 5 mA<br>X = 5 mA × 500 Ω = 2.5 V<br>Each 1 kΩ part dissipates 6.25 mW.'),
+ s('Try to break it','Disconnect the virtual load. R2 alone remains below X. Now try removing R2 instead, with a single 1 kΩ feed. What happens when you unplug the load there?','500 Ω feed with R2: unloaded X = 3.333 V<br>1 kΩ feed without R2: unloaded X = 5 V')];}
+ switch(n){
+ case 1:return [s('Find the reference','Call the negative rail zero. A node is all the points joined by uninterrupted ideal wire.','0 V → supply → IN = 5 V'),s('Follow the only route','There is no fork at X yet. Add the series resistances.','1 kΩ + 1 kΩ = 2 kΩ'),s('Find the current','Divide the source voltage by the whole chain.','5 V ÷ 2 kΩ = 2.5 mA'),s('Find X from below','R2 returns to ground. Its voltage drop is the height of X above ground.','2.5 mA × 1 kΩ = 2.5 V')];
+ case 2:return [s('Choose a direction','Start at 0 V and walk clockwise. A rise counts positive.','0 + 5 = 5 V at IN'),s('Cross R1 with the current','The drop is current times resistance. Subtract it.','5 − (2.5 × 1) = 2.5 V at X'),s('Cross R2','The second drop brings you back to the starting potential.','2.5 − 2.5 = 0 V'),s('Reverse the walk','Every sign changes. The balance still closes.','+2.5 + 2.5 − 5 = 0 V')];
+ case 3:return [s('Test the old voltage','Suppose X stayed at 2.5 V. R1 would deliver 2.5 mA. R2 already needs all of it.',`Extra current demanded = 2.5 ÷ ${l} = ${F(2.5/l)} mA`),s('Combine the two paths','Both connect X to 0 V. Multiply their resistances and divide by the sum.',`Rbottom = (1 × ${l}) ÷ (1 + ${l}) = ${F(l/(1+l))} kΩ`),s('Calculate the new operating point','Divide 5 V by the total resistance, then subtract the R1 drop from 5 V.',`I₁ = 5 ÷ (1 + Rbottom) = ${F(a)} mA<br>X = 5 − I₁ × 1 = ${F(x)} V`),s('Check the split','Current entering equals the sum leaving. Only the rounded figures are shown.',`${F(a)} mA ≈ ${F(x)} mA + ${F(b)} mA`)];
+ case 4:return [s('Name the unknown','Let X be the node voltage. Drop across R1 is 5 − X. Both lower branches see X.','I₁ = I₂ + IL'),s('Replace each current with V ÷ R','Use kΩ throughout. Each term is now in mA.',`(5 − X) ÷ 1 = X ÷ 1 + X ÷ ${l}`),s('Clear the denominator',`Multiply every term by ${l}. Move all X terms to the right.`,`${5*l} − ${l}X = ${l}X + X<br>${5*l} = ${2*l+1}X  →  X = ${F(x)} V`),s('Check with Thévenin','With RL removed the divider gives 2.5 V. In the paper model only, replace the ideal source by a wire. R1 and R2 now appear in parallel from X: 0.5 kΩ. Never short the real supply.',`X = 2.5 × ${l} ÷ (0.5 + ${l}) = ${F(x)} V`)];
+ case 5:return [s('Balance X','Current from IN splits between R2 and the link. The link sees X minus Y.',`(5 − X) ÷ 1 = X ÷ 1 + (X − Y) ÷ 1<br>5 = 3X − Y`),s('Balance Y','Whatever enters through R3 leaves through the load.',`X − Y = Y ÷ ${l}<br>${l}X = ${l+1}Y`),s('Eliminate Y',`Multiply the X equation by ${l+1}. Replace ${l+1}Y with ${l}X.`,`${5*(l+1)} = 3 × ${l+1}X − ${l}X<br>${5*(l+1)} = ${2*l+3}X → X = ${F(x)} V`),s('Substitute back','Use the Y balance. Check that the link current equals the load current.',`Y = ${l}X ÷ ${l+1} = ${F(y)} V<br>(X − Y) ÷ 1 = Y ÷ ${l} = ${F(b)} mA`)];
+ case 6:return [s('Trace A','A goes through the source and R1. No other mesh uses R1, so its measured current gives A.',`A = (5 − X) ÷ 1 = ${F(a)} mA`),s('Trace B','B crosses R3 and the load. Only B uses these two parts.',`B = Y ÷ ${l} = ${F(b)} mA`),s('Look down R2','A points down, B points up. Choose down as positive. The dots show only the resulting current.',`I₂ = A − B = ${F(x)} mA`),s('Check at X','The current through R1 must equal the currents through R2 and R3 together.',`A = (A − B) + B<br>${F(a)} ≈ ${F(x)} + ${F(b)} mA`)];
+ case 7:return [left,right,solve,back,nodes];
+ case 8:return [s('Reduce the link','Two 1 kΩ parts span X and Y. Use the single equivalent shown. Write both equations before revealing the next step.','R3 equivalent = (1 × 1) ÷ (1 + 1) = 0.5 kΩ'),left,right,solve,back,nodes,s('Account for the heat','R1 and R2 each dissipate current squared times 1 kΩ. Each link carries half of B. Include the load once.',`R1: ${F(a*a)} mW · R2: ${F(x*x)} mW<br>Links: 2 × ${F((b/2)**2)} mW · RL: ${F(b*b)} mW<br>Total = ${F(a*a+x*x+b*b*1.5)} mW<br>Supply = 5 × ${F(a)} = ${F(5*a)} mW`)];
+ }}
+function diagram({l,r,a,b,x,y,feed=1,keep=true,v,i1,i2,total,ohms}){
+ const load=n>=3,link=n>=5&&n<=8,mesh=link&&n>=6,hide=n===8&&shown<6;
+ const line=d=>`<path class="wire" d="${d}"/>`,txt=(u,v,t)=>`<text x="${u}" y="${v}" text-anchor="middle" class="accent">${t}</text>`;
+ const run=(d,i)=>line(d)+(hide||!i?'':`<path d="${d}" class="moving" style="--speed:${.64/i}s"/>`);
+ const box=(u,v,w,h)=>`<rect class="device" x="${u}" y="${v}" width="${w}" height="${h}"/>`;
+ const node=(u,v)=>`<circle cx="${u}" cy="${v}" r="5" class="dot"/>`;
+ if(n===10){
+  const path=(u,name,value,current)=>run(`M${u} 66V133M${u} 209V294`,current)+box(u-11,133,22,76)+txt(u-39,114,name)+txt(u-60,238,value+' kΩ');
+  const art=run('M280 294H65V201M65 139V66H280',total)+'<circle class="device" cx="65" cy="170" r="31"/>'+txt(65,164,'+')+txt(65,190,'−')+txt(131,172,v+' V')+txt(175,43,F(total)+' mA')+
+   path(280,'R1',1,i1)+node(280,66)+node(280,294)+txt(280,325,'0 V')+
+   run('M280 66H530M530 294H280',i2)+(l===Infinity?line('M530 66V135M530 205V294')+node(530,135)+node(530,205)+txt(517,175,'Open'):path(530,'R2',l,i2));
+  $('#map').className=(electrons?'reverse ':'')+(paused?'still':'');
+  $('#map').innerHTML=`<svg viewBox="0 0 610 340" role="img" aria-label="Parallel paths across ${v} V">${art}</svg>`;
+  $('#values').innerHTML=`<span>R1 ↓ ${F(i1)} mA</span><span>R2 ↓ ${F(i2)} mA</span><span>Total ${F(total)} mA</span><span>Rₑq ${+F(ohms)} Ω</span>`;
+  $('#observed').textContent=`${F(total/v)} mS conductance · ${F(v*total)} mW of heat`;
+  $('#legend').textContent=(electrons?'Electron drift':'Conventional current')+' in the wires. Reading arrows use conventional current.';
+  $('#flow').textContent=electrons?'Show current':'Show electrons';$('#pause').textContent=paused?'Play':'Pause';return;
+ }
+ const mid=load?290:490;
+ let g=run(`M${mid} 294H55V201M55 139V66H128M204 66H${mid}`,a)+box(128,55,76,22)+txt(166,39,feed===1?'R1 · 1 kΩ':'R1 · 500 Ω')+
+ '<circle class="device" cx="55" cy="170" r="31"/>'+txt(55,164,'+')+txt(55,190,'−')+txt(88,112,'5 V')+txt(55,39,'IN')+
+ (keep?run(`M${mid} 66V133M${mid} 209V294`,x)+box(mid-11,133,22,76)+txt(mid-30,110,'R2')+txt(mid-38,253,'1 kΩ'):txt(mid,175,'R2 removed'))+
+ node(mid,66)+txt(mid,39,'X')+node(mid,294)+line(`M${mid} 294v12m-18 0h36m-28 7h20m-14 7h8`)+txt(mid+59,321,'0 V');
+ if(l===Infinity)g+=line('M290 66H555V132M555 216V294H290')+node(555,132)+node(555,216)+txt(520,177,'RL open');
+ else if(load)g+=run(`M290 66${link?'H371M449 66':''}H555V133M555 209V294H290`,b)+box(544,133,22,76)+txt(525,110,'RL')+txt(508,253,l+' kΩ')+(link?box(371,55,78,22)+txt(410,39,`R3 · ${r} kΩ`)+node(555,66)+txt(555,39,'Y'):txt(555,39,'X'));
+ const loop=(cx,id)=>`<g transform="translate(${cx} 179)"><path d="M-36 38A53 53 0 1 1 36 38l17 -3m-17 3v-17" stroke="#69bfff" stroke-width="2.8" fill="none"/>${txt(0,6,id)}</g>`;
+ const which=$('#overlay').value;
+ if(mesh&&which!=='none'){if(which!=='B')g+=loop(171,'A');if(which!=='A')g+=loop(421,'B')}
+ $('#map').className=(electrons?'reverse ':'')+(paused?'still':'');
+ $('#map').innerHTML=`<svg viewBox="0 0 610 340" role="img" aria-label="${labs[n-1][3][0]}">${g}</svg>`;
+ const values=[['X',x,'V'],...(link?[['Y',y,'V']]:[]),['R1 →',a,'mA'],['R2 ↓',keep?x:0,'mA'],...(load?[[link?'R3 →':'RL ↓',b,'mA']]:[])];
+ if(n===9)$('#verdict').textContent=x===2.5?'On target · 2.500 V at X':`${F(Math.abs(x-2.5))} V ${x>2.5?'above':'below'} the 2.5 V target`;
+ $('#values').innerHTML=hide?'Predict Y before revealing the result.':values.map(([k,v,u])=>`<span><b>${k}</b> ${F(v)} ${u}</span>`).join('');
+ $('#legend').textContent=(hide?'Drift hidden until the solution. ':electrons?'Electron drift in copper. ':'Conventional current in wires. ')+(mesh?'A and B are clockwise calculation arrows, not particle paths. ':'')+'Reading arrows use conventional current.'+(n===8?' R3 represents the parallel pair.':'');
+ $('#flow').textContent=electrons?'Show current':'Show electrons';$('#pause').textContent=paused?'Play':'Pause';
+}
+function render(){
+ const m=model(),rows=steps(m);diagram(m);
+ $('#limits').hidden=n!==3&&n!==4;
+ const floor=+$('#floor').value,limit=5-2*floor;
+ $('#budget').innerHTML=`<span class="eq">At the limit: ${F(5-floor)} mA in − ${F(floor)} mA through R2<br>Maximum load current: ${F(limit)} mA</span>${limit?`RL must be at least ${+(floor/limit).toFixed(3)} kΩ.`:'Only an open load holds exactly 2.5 V.'} ${m.x>=floor?'Your load meets this target.':'Your load pulls X too low.'}`;
+ $('#work').innerHTML=rows.slice(0,shown).map(([h,t,e])=>`<div class="step"><strong>${h}</strong>${t}<span class="eq">${e}</span></div>`).join('');
+ $('#count').textContent=`${shown} / ${rows.length}`;$('#step').disabled=$('#all').disabled=shown===rows.length;
+}
+function check(){
+ const q=labs[n-1],ok=Math.abs(+$('#guess').value-q[7])<.0051;
+ $('#feedback').textContent=ok?'Correct. '+q[8]:'Try again. Check the direction, units and which branches share a node.';
+ state.answers[n]=$('#guess').value;save()
+}
+function open(nr){
+ n=state.lab=nr;shown=1;const [name,method,intro,bench,point,prompt,unit]=labs[n-1];
+ $('#num').textContent=`Course 06 · Lab ${String(n).padStart(2,'0')}`;$('#title').textContent=name;$('#jump').value=n;$('#intro').textContent=intro;$('#method').textContent=method;
+ $('#task').textContent=['Find X','Close the loop','Where does the current go?','Write the balance','Solve X and Y','Why subtract?','Two equations, two unknowns','Predict Y, then prove it','What should R1 be?','Why multiply, then divide?'][n-1];
+ $('#bench').innerHTML=bench.map(s=>`<li>${s}</li>`).join('');$('#point').textContent=point;$('#prompt').textContent=prompt;$('#unit').textContent=unit;
+ $('#design').hidden=n!==9;$('#build').value='original';$('#testLoad').value='1';
+ $('#physics').hidden=n!==10;$('#second').value='1';$('#volts').value='2.5';
+ document.querySelectorAll('.benchV').forEach(el=>el.textContent=n===10?'2.5 V':'5 V');
+ $('#loadBox').hidden=n<3||n>=8;$('#meshBox').hidden=n<6||n>=9;$('#load').value='1';$('#overlay').value='both';$('#floor').value='2.5';
+ $('#memo').value=state.notes[n]||'';$('#done').checked=!!state.done[n];$('#guess').value=state.answers[n]??'';$('#feedback').textContent='';
+ if($('#guess').value!=='')check();
+ $('#prev').disabled=n===1;$('#next').disabled=n===labs.length;render();save();scrollTo(0,0);
+}
+labs.forEach(([t],i)=>$('#jump').add(new Option(`${String(i+1).padStart(2,'0')} · ${t}`,i+1)));
+$('#jump').onchange=e=>open(+e.target.value);$('#prev').onclick=()=>open(n-1);$('#next').onclick=()=>open(n+1);
+$('#floor').onchange=$('#load').onchange=$('#overlay').onchange=render;$('#step').onclick=()=>{shown++;render()};$('#all').onclick=()=>{shown=steps(model()).length;render()};$('#reset').onclick=()=>{shown=1;render()};
+$('#flow').onclick=()=>{electrons=!electrons;render()};$('#pause').onclick=()=>{paused=!paused;render()};
+$('#quiz').onsubmit=e=>{e.preventDefault();check()};$('#guess').oninput=()=>$('#feedback').textContent='';
+$('#memo').oninput=e=>{state.notes[n]=e.target.value;save()};$('#done').onchange=e=>{state.done[n]=e.target.checked;save()};
+$('#export').onclick=()=>{const a=document.createElement('a');a.download='Circuit analysis.txt';a.href=URL.createObjectURL(new Blob([labs.map(([title],i)=>`${i+1}. ${title} ${state.done[i+1]?'[done]':''}\n${state.notes[i+1]||''}`).join('\n\n')],{type:'text/plain;charset=utf-8'}));a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)};
+$('#build').onchange=$('#testLoad').onchange=render;
+$('#volts').onchange=$('#second').onchange=render;
+function navigate(){const t=/^#lab-([1-9]|10)$/.exec(location.hash);if(t)history.replaceState(null,'',location.href.split('#')[0]);open(t?+t[1]:state.lab)}
+window.onhashchange=navigate;navigate();
+</script><style>
+#equations{font:14px var(--mono);color:#8dd4ff;border-color:#326288;background:#0a2032}
+#eqDrawer{position:fixed;inset:0 0 0 auto;margin:0;width:min(100%,470px);max-width:100%;height:100dvh;max-height:100dvh;border:0;border-left:1px solid #32506a;border-radius:0;padding:0 20px 30px;background:#060a12;color:var(--fg);overflow:auto;overscroll-behavior:contain}
+#eqDrawer::backdrop{background:#01010788}
+#eqDrawer[open]{animation:eqslide .18s ease-out}@keyframes eqslide{from{transform:translateX(100%)}}
+@media(prefers-reduced-motion:reduce){#eqDrawer[open]{animation:none}}
+#eqDrawer .eqHead{position:sticky;top:0;background:#060a12;z-index:2;padding:18px 0 12px;border-bottom:1px solid #2b3848}
+#eqDrawer h2{margin:0;font-size:24px}#eqDrawer input,#eqDrawer select{display:block;width:100%;min-width:0;font:15px var(--mono);color:#d9ecfa;background:#0a1420;border:1px solid #32475b;border-radius:6px;padding:10px}
+#eqDrawer #eqSearch{margin:14px 0 0}#eqDrawer .eqCalc{margin:16px 0;padding:15px;background:#0b141f;border:1px solid #24384c;border-radius:10px}
+#eqDrawer .eqFields{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:10px 0}
+#eqDrawer label{font-size:13px;min-width:0;color:#a5bfce}#eqDrawer output{font-size:18px;display:block;color:#88d0ff;overflow-wrap:anywhere}
+#eqDrawer details{border:0;border-bottom:1px solid #263344;background:none;border-radius:0;padding:0;margin:0}
+#eqDrawer summary{padding:14px 0;color:#deedf7;font-weight:600;cursor:pointer}
+#eqDrawer summary span{display:block;font:14px/1.6 var(--mono);color:#78caff;margin-top:5px}
+#eqDrawer p{margin:0 0 12px;font-size:15px}#eqDrawer a{display:block;margin:18px 0}#eqDrawer small{color:#a6bdcf}
+#eqList > details{border:1px solid #26384b;border-radius:9px;background:#0b121d;margin:10px 0;padding:0 14px}
+#eqList > details > summary{list-style:none;display:grid;grid-template-columns:1fr auto auto;align-items:center;gap:10px;font-size:16px;line-height:1.4}
+#eqList > details > summary::after{content:'+';color:#79ccff;font:20px var(--mono)}
+#eqList > details[open] > summary::after{content:'−'}
+#eqList > details[open]{border-color:#326288}
+#eqList > details > summary small{font:13px var(--mono);color:#8dd4ff}
+#eqList > details > summary em{grid-column:1/-1;grid-row:2;font:13px/1.4 "Segoe UI",sans-serif;color:#9cb4c6}
+#eqList details details{border:0;border-top:1px solid #233145}
+#eqList details details summary{font-size:14px}
+#eqList details details summary span{overflow-wrap:anywhere}
+#eqList [hidden]{display:none}
+</style>
+<dialog id="eqDrawer" aria-labelledby="eqTitle">
+<div class="eqHead"><div class="row"><h2 id="eqTitle">Bench equations</h2><button id="eqClose">Close ×</button></div>
+<input type="search" id="eqSearch" aria-label="Find an equation" placeholder="Search: parallel, power, RC…" autofocus></div>
+<div class="eqCalc"><select id="eqMode" aria-label="Calculation"></select>
+<div class="eqFields"><label><span id="eqLabelA"></span><input id="eqA" type="number" step="any"></label><label><span id="eqLabelB"></span><input id="eqB" type="number" step="any"></label></div>
+<output id="eqOut" aria-live="polite"></output></div>
+<small id="eqCount"></small><div id="eqList"></div>
+<a id="eqLesson" href="circuit-analysis.html#lab-10">Explore Ohm’s law and parallel paths →</a>
+</dialog>
+<script>
+(()=>{
+const el=id=>document.getElementById(id),drawer=el('eqDrawer');
+const entries=[
+['Parallel resistance','Rₑq = (R1 × R2) ÷ (R1 + R2)','Both paths see the same voltage. Their currents add, so V/Rₑq = V/R1 + V/R2. Cancel V. Put the fractions over R1 × R2 and invert. The shortcut is for two resistors only.','1 kΩ and 2 kΩ in parallel give 667 Ω, less than either branch.'],
+['Ohm’s law · voltage, current, resistance','V = I × R   ·   I = V/R   ·   R = V/I','For an ohmic part at constant temperature, a stronger electric field produces proportionally more net drift. V is the drop in volts, I is conventional current in amps and R is resistance in ohms. A diode does not have a fixed R.','2.5 V ÷ 1,000 Ω = 0.0025 A = 2.5 mA.'],
+['Conductance · multiple paths','G = 1/R   ·   G_total = G1 + G2 + …','Conductance in siemens (S) is how much current flows per volt. Add it for any number of parallel resistors. Invert once at the end.','Three 1 kΩ paths give 3 mS together, or 333.3 Ω.'],
+['Series resistance','Rₑq = R1 + R2 + …','The same current crosses every part. The voltage drops add: I × R1 + I × R2 = I × (R1 + R2). A branch at the junction can break this condition.','1 kΩ followed by 2 kΩ gives 3 kΩ.'],
+['Charge and current','I_avg = ΔQ/Δt','Charge Q is measured in coulombs. Current is the rate of charge crossing a section of wire, not the speed of one electron.','2 mC crossing in 1 s means 2 mA on average.'],
+['Voltage and energy','V = W/Q','Voltage measures energy transferred per unit charge. W here is energy in joules, Q is charge in coulombs.','A 5 V drop transfers 5 J per coulomb.'],
+['Power and heating','P = VI = I²R = V²/R','Energy per charge times charge per second gives joules per second, or watts. The last two forms use Ohm’s law for a resistor.','5 V across 1 kΩ gives 25 mW. At fixed R, twice the voltage gives four times the heat per second.'],
+['Resistivity and geometry','R = ρL/A','For a uniform wire, resistivity ρ is in Ω·m, length L in m and cross-section A in m². A longer path raises R. More area gives more conducting paths.','At fixed material and temperature, double the diameter and resistance falls to a quarter.'],
+['Kirchhoff · KCL and KVL','Σ I entering = Σ I leaving   ·   Σ ΔV = 0','Charge balance at a node includes capacitor branch currents. Around a lumped circuit loop, count rises as positive and drops as negative.','3 mA in splits into 2 and 1 mA. A +5 V rise balances −3 V and −2 V.'],
+['Voltage divider · loading','X = Vs × Rbottom/(Rtop + Rbottom)','The same series current flows through the top and equivalent bottom resistances. With a load from X to ground use Rbottom = R2 in parallel with RL.','5 V with two 1 kΩ parts gives 2.5 V open. Add a 1 kΩ load and X falls to 1.667 V.'],
+['Thévenin · output resistance','Vout = Voc − Iload × Rth','A linear source can be described by its open voltage Voc and the drop per amp drawn, Rth. For a divider on an ideal source Rth is the two divider resistors in parallel.','2.5 V open and 500 Ω output resistance gives 2 V at 1 mA.'],
+['Capacitance · electric field','Q = CV   ·   I = C × dV/dt   ·   E = ½CV²','C is capacitance in farads. Moving charge onto a plate changes the voltage. The electric field stores energy. Use current entering the positive terminal and constant C.','100 nF at 5 V stores 500 nC of plate charge magnitude and 1.25 µJ.'],
+['Inductance · magnetic field','V = L × dI/dt   ·   E = ½LI²','For a linear inductor L in henries, changing current changes the magnetic field. Faster changes need more voltage. Use the voltage drop in the direction of current.','A 10 mH coil changing by 1 A in 1 ms has a 10 V average inductive drop.'],
+['RC and RL transients','τ = RC or L/R   ·   fraction left = e^(−t/τ)','Use the resistance seen by the storage element in the relevant switch position. A first-order step covers 63.2% of its change in one time constant.','1 kΩ × 100 nF = 100 µs. At 500 µs only 0.67% of the original gap remains.'],
+['AC · frequency and phase','f = 1/T   ·   lag = 360° × delay/T','T is one cycle in seconds. Compare matching slopes of same-frequency sinusoids. A positive delay here denotes a lag.','1 ms means 1 kHz. A 125 µs delay at 1 kHz is 45° of lag.'],
+['Reactance and filter corner','|XC| = 1/(2πfC)   ·   XL = 2πfL','Reactance is the opposition to sinusoidal current in Ω for ideal C or L. At the simple unloaded RC corner, |XC| = R, so fc = 1/(2πRC).','1 kΩ and 100 nF give a corner near 1.59 kHz.'],
+['Sine amplitude · RMS','Vrms = Vpp/(2√2)','For a zero-offset sine only. RMS is the DC voltage that produces the same average heating in a resistor.','2 V peak-to-peak means 1 V peak and 0.707 V RMS.'],
+['Impedance · series RLC resonance','|Z| = √(R² + (XL − |XC|)²) · f₀ = 1/(2π√(LC))','For sinusoidal steady state, inductive and capacitive voltage drops oppose each other in phase. At resonance they cancel in the sum. Total series resistance sets the remaining current limit. Use henries and farads for Hz.','10 mH and 100 nF resonate near 5.03 kHz. With 100 Ω total resistance, 1 V RMS drives 10 mA RMS at resonance.'],
+['Linear regulator · power loss','P_loss ≈ (Vin − Vout) × Iload','A linear regulator drops excess voltage while passing nearly the load current. The difference becomes heat. This estimate neglects quiescent current and does not apply to a switching converter.','9 V to 5 V at 100 mA dissipates about 0.4 W in the regulator.']
+];
+const calc={
+ parallel:['Parallel · two resistors','R1 (Ω)','R2 (Ω)',1000,1000,(a,b)=>a*b/(a+b),'Ω'],
+ series:['Series · two resistors','R1 (Ω)','R2 (Ω)',1000,1000,(a,b)=>a+b,'Ω'],
+ current:['Ohm · find current','Voltage (V)','R (Ω)',2.5,1000,(a,b)=>1000*a/b,'mA'],
+ voltage:['Ohm · find voltage','Current (mA)','R (Ω)',2.5,1000,(a,b)=>a*b/1000,'V'],
+ resistance:['Ohm · find resistance','Voltage (V)','Current (mA)',2.5,5,(a,b)=>1000*a/b,'Ω'],
+ power:['Resistor · heat','Voltage (V)','R (Ω)',5,1000,(a,b)=>1000*a*a/b,'mW'],
+ rc:['RC · time constant','R (kΩ)','C (nF)',1,100,(a,b)=>a*b,'µs'],
+ corner:['RC · corner frequency','R (kΩ)','C (nF)',1,100,(a,b)=>1e6/(2*Math.PI*a*b),'Hz']
+};
+const mode=el('eqMode'),a=el('eqA'),b=el('eqB'),search=el('eqSearch');
+for(const [id,item] of Object.entries(calc))mode.add(new Option(item[0],id));
+function compute(){
+ const x=a.valueAsNumber,y=b.valueAsNumber,item=calc[mode.value],answer=item[5](x,y);
+ const zeroOK=['current','voltage','power'].includes(mode.value);
+ el('eqOut').textContent=!(x>0||zeroOK&&x===0)||!(y>0)?'Use positive values in the units shown.':!Number.isFinite(answer)?'Outside calculator range':`${Number(answer.toPrecision(7))} ${item[6]}`;
+}
+function setup(){
+ const [,la,lb,x,y]=calc[mode.value];el('eqLabelA').textContent=la;el('eqLabelB').textContent=lb;a.value=x;b.value=y;compute()
+}
+const topics=[
+ ['Electrical basics','Charge, voltage, Ohm’s law and power',[4,5,1,6]],
+ ['Resistance','Series, parallel, conductance and geometry',[3,0,2,7]],
+ ['DC circuits & supplies','Kirchhoff, dividers, Thévenin and regulators',[8,9,10,18]],
+ ['Energy storage','Capacitors, inductors and transients',[11,12,13]],
+ ['AC & filters','Frequency, phase, RMS, reactance and resonance',[14,16,15,17]]
+];
+const norm=t=>t.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f’']/g,'');
+const groups=topics.map(([name,hint,ids])=>{
+ const group=document.createElement('details');
+ group.innerHTML=`<summary>${name}<small></small><em>${hint}</em></summary>`+ids.map(id=>{
+  const [h,f,why,example]=entries[id];
+  return `<details><summary>${h}<span>${f}</span></summary><p>${why}</p><p><b>Example</b> · ${example}</p></details>`;
+ }).join('');
+ el('eqList').append(group);
+ const rows=[...group.querySelectorAll('details')].map((row,i)=>[row,norm(name+' '+entries[ids[i]].join(' '))]);
+ return {group,rows,wasOpen:false};
+});
+let filtering=false;
+function list(){
+ const query=norm(search.value.trim()),terms=query.split(/\s+/);
+ let count=0;
+ for(const item of groups){
+  const {group,rows}=item;
+  if(!filtering)item.wasOpen=group.open;
+  let hits=0;
+  for(const [row,text] of rows){
+   row.hidden=!terms.every(t=>text.includes(t));
+   if(!row.hidden)hits++;
+  }
+  group.hidden=!hits;
+  group.open=query?hits>0:item.wasOpen;
+  group.querySelector('small').textContent=hits;
+  group.querySelector('em').hidden=!!query;
+  count+=hits;
+ }
+ filtering=!!query;
+ el('eqCount').textContent=query?(count?`${count} matching ${count===1?'reference':'references'}`:'No match. Try current, voltage or RC.'):`${count} references · ${groups.length} topics`;
+}
+search.oninput=list;mode.onchange=setup;a.oninput=b.oninput=compute;setup();list();
+el('equations').onclick=()=>{drawer.showModal();drawer.scrollTop=0};
+el('eqClose').onclick=()=>drawer.close();
+el('eqLesson').onclick=()=>drawer.close();
+drawer.onclick=e=>{if(e.target===drawer&&e.clientX<drawer.getBoundingClientRect().left)drawer.close()};
+})();
+</script>
+</body></html>

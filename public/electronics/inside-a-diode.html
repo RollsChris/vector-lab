@@ -1,0 +1,562 @@
+<!doctype html>
+<html lang="en-GB"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Inside a diode · Electronics lab</title>
+<style>
+:root{color-scheme:dark;--bg:#010107;--panel:#12141d;--fg:#becfda;--dim:#8fa6b7;--blue:#49ace9;--line:#25303d;--mono:"JetBrains Mono",Consolas,monospace}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.62 Inter,"Segoe UI",sans-serif}
+button,input,textarea,select{font:inherit;color:inherit;accent-color:var(--blue)}button,select{background:#101722;border:1px solid #304154;border-radius:6px;cursor:pointer;padding:7px 12px;font-size:13px}
+button:hover,button[aria-pressed=true],button.active{color:#bde8ff;background:#10293d;border-color:var(--blue)}button:disabled{opacity:.35;cursor:default}button:focus-visible,summary:focus-visible{outline:2px solid var(--blue)}a,summary{color:var(--blue)}summary{cursor:pointer}
+h1,h2,h3,p{margin:0}h1,h2,h3,.brand{font-family:"Space Grotesk","Segoe UI",sans-serif;color:#e8f4fc;line-height:1.18;font-weight:600;letter-spacing:-.035em}
+h1{font-size:clamp(29px,3.1vw,46px);margin:8px 0 10px}h2{font-size:24px;margin-bottom:15px}h3{font-size:18px}
+.tag,small,.num,output,.read,.tiny{font:12px/1.5 var(--mono);font-variant-numeric:tabular-nums}
+.tag{letter-spacing:.13em;text-transform:uppercase;font-size:11px;color:var(--blue)}small,.tiny{color:var(--dim)}.row,header,.tools,.foot{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.row,header,.foot{justify-content:space-between}
+header{min-height:66px;padding:12px 3%;border-bottom:1px solid var(--line);background:#080b12}.brand{font-size:20px;display:flex;align-items:center;gap:13px}.brand svg{width:41px}.brand span{color:var(--blue)}
+.wrap{display:grid;grid-template-columns:225px minmax(0,1fr);max-width:1600px;margin:auto}aside{border-right:1px solid var(--line);padding:26px 14px;position:sticky;top:0;align-self:start;max-height:100vh;overflow:auto}
+progress{display:block;width:100%;height:5px;border:0;margin:10px 0 22px}progress::-webkit-progress-bar{background:var(--line)}progress::-webkit-progress-value{background:var(--blue)}
+nav button{display:flex;text-align:left;gap:10px;align-items:baseline;width:100%;padding:8px;background:none;border-color:transparent;line-height:1.4}nav .tag{margin:17px 7px 6px;color:var(--dim)}.num{color:var(--blue)}
+main{padding:30px clamp(16px,3vw,50px) 60px;min-width:0}.lead{max-width:76ch;font-size:16px;margin-bottom:22px}
+.deck{display:grid;grid-template-columns:minmax(0,1fr) 265px;border:1px solid var(--line);border-radius:12px;overflow:hidden;background:#080d16}
+.stage{min-width:0}.toolbar,.transport,.pane,.scopehead{padding:14px 18px}.toolbar,.scopehead{border-bottom:1px solid var(--line)}.transport{border-top:1px solid var(--line);flex-wrap:nowrap}.transport input{flex:1;min-width:50px}
+#board{background:radial-gradient(#233144 0.8px,transparent 1px) center/18px 18px,#080d16}svg{display:block;width:100%}#board svg{max-height:370px}
+.wire{fill:none;stroke:#85b5d2;stroke-width:2;stroke-linejoin:round;stroke-linecap:round}.device{fill:#101b28;stroke:#c2dceb;stroke-width:2}.dot{fill:#6dc7ff}.charge{stroke:#8ed8ff;stroke-width:5;stroke-linecap:round;fill:none}
+svg text{font:14px var(--mono);fill:var(--fg)}svg .accent{fill:#78caff;font-weight:bold}svg .light{fill:#edf7ff}svg .fine{font-size:12px;fill:#94acbe}
+.pane{background:var(--panel);border-left:1px solid var(--line)}.pane label{display:block;margin:14px 0;font-size:13px}.pane output{color:#a3daff}.pane input{width:100%;margin:7px 0 0}.pane button{width:100%;margin-top:6px}
+#meters{border-top:1px solid #2c3847;margin-top:16px;padding-top:8px}.read{display:flex;justify-content:space-between;align-items:center;gap:5px;padding:6px 0;color:var(--dim)}.read b{color:#e0f4ff;font-size:16px;font-weight:500}
+#insight{margin:14px 0 4px;font-size:14px;line-height:1.55}.scopehead{border-top:1px solid var(--line);padding:10px 18px}.scopehead small{font-size:11px}#trace{background:#060b12}#trace svg{max-height:208px}
+.stripe{border-left:2px solid var(--blue);margin:20px 0 28px;padding:3px 16px;color:var(--dim);font-size:14px}.stripe b,strong{color:#deeffa}
+.grid{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:26px;align-items:start}.card,dialog{background:#0c1019;border:1px solid var(--line);border-radius:10px;padding:22px}.card+.card{margin-top:16px}
+article p,dialog p,.card p{margin:10px 0}article ol,dialog ol{padding-left:24px}li{padding-left:5px;margin:9px 0}li::marker{color:var(--blue)}article{max-width:78ch}
+.reveal{border:1px solid #254158;padding:13px 16px;border-radius:7px;margin:20px 0}.reveal summary:before{content:"Show reasoning · "}.reveal[open] summary:before{content:"Hide · "}
+textarea{background:var(--bg);border:1px solid #324456;border-radius:6px;width:100%;padding:12px;resize:vertical;margin:10px 0;font-size:14px;min-height:112px}
+.foot{margin-top:28px;padding-top:20px;border-top:1px solid var(--line)}.primary{background:var(--blue);color:#010107;border-color:var(--blue);font-weight:600}
+dialog{max-width:min(750px,95vw);color:var(--fg);max-height:90vh}dialog::backdrop{background:#010107db}table{border-collapse:collapse;width:100%}th,td{border-bottom:1px solid var(--line);padding:8px;text-align:left;vertical-align:top}
+#jump{display:none}#warning{color:#e9c349}.check button{margin:6px 4px 0 0}.check p{font-size:14px}.lens{margin-bottom:24px;border-bottom:1px solid var(--line);padding-bottom:14px}.lens summary{font-size:15px}.lens p{max-width:82ch;margin:10px 0}
+@media(max-width:1180px){.wrap{grid-template-columns:1fr}aside{display:none}#jump{display:block;max-width:100%}}
+@media(max-width:880px){.deck,.grid{grid-template-columns:1fr}.pane{border:0;border-top:1px solid var(--line)}#controls,#meters{display:grid;grid-template-columns:1fr 1fr;column-gap:20px}.pane label{margin:6px 0}.pane button{align-self:center}.read{flex-wrap:wrap}.read b{font-size:14px}main{padding-top:20px}}
+@media(max-width:540px){header{padding:13px 16px}header .tools{width:100%}header button{padding:6px 9px}#jump{width:100%}.toolbar,.transport,.pane,.scopehead{padding:10px}.toolbar button,.transport button{font-size:12px;padding:6px 8px}.transport{gap:6px}.transport .tiny{font-size:10px}.card{padding:16px}#board{overflow-x:auto}#board svg{min-width:500px}#trace svg{min-height:124px}.tag{font-size:10px}#meters{column-gap:10px}.read{display:grid}.lead{font-size:15px}}
+@media print{body,article,.card{color:#111;background:white}header,aside,.deck,.foot,.tools,.check,button{display:none}.grid,.wrap{display:block}h1,h2,h3,strong{color:black}}
+@media(max-width:540px){#board svg{min-width:0}#board svg text{font-size:16px}#board svg .fine{font-size:13px}#trace svg{min-height:0}#trace svg .fine{font-size:15px}.toolbar{gap:6px}.toolbar .tools{gap:6px}}
+.edge:empty{display:none}.edge{padding:10px 14px;display:flex;flex-wrap:wrap;gap:6px;border-top:1px solid var(--line)}.edge button{font:12px var(--mono);padding:5px 9px}
+#micro{margin-top:18px;border-top:1px solid var(--line);padding-top:14px}#micro p{font-size:13px;line-height:1.5;margin-top:7px}#micro svg{margin:8px auto 0;max-width:305px}.lens[open]{padding:18px;background:#0c1019;border:1px solid var(--line);border-radius:9px}
+
+main{max-width:1340px;margin:auto;padding-top:22px}.dual{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.surface{min-width:0;overflow:hidden;border:1px solid var(--line);border-radius:11px;background:#080d16}
+.cap{padding:13px 17px;border-bottom:1px solid var(--line)}
+#board svg{max-height:237px;min-width:0}#scope svg{max-height:265px}
+#meters{display:grid;grid-template-columns:1fr 1fr;gap:7px 16px;padding:12px 17px;margin:0;background:#0e1521}
+.meter{display:flex;align-items:baseline;justify-content:space-between;gap:8px}.meter b{font:16px var(--mono);color:#ddf4ff}
+.tune{padding:14px 18px}.tune label{display:block;font-size:14px}.tune input{width:100%}.tune label+label{margin-top:10px}
+#microscope{margin:18px 0;padding:20px}.lensGrid{display:grid;grid-template-columns:1fr 1.05fr;gap:25px;align-items:center}
+.lensGrid p{margin-top:10px}.faint{font-size:13px;color:#92abba}.wireFlow{stroke:#83d3ff;stroke-width:5;stroke-linecap:round;stroke-dasharray:.1 18;fill:none}
+#phase{flex:1;min-width:95px}#pred button{margin:5px 5px 0 0}
+.grid>*{min-width:0}#plotter{margin-bottom:20px}#plotter input{min-width:0;width:105px;background:#0b1220;border:1px solid #35465b;padding:6px}
+.values{max-height:220px;overflow:auto}#points td{font:12px var(--mono);padding:6px}#points th{font-size:12px}
+[hidden]{display:none!important}#feedback{color:#a4d9ff}
+@media(max-width:900px){.dual,.lensGrid{grid-template-columns:1fr}.meter{flex-wrap:wrap}}
+.key{padding:12px 18px;border-top:1px solid var(--line);font-size:13px}#keyList{list-style:none;padding:0;margin:4px 0 8px;display:grid;grid-template-columns:1fr 1fr;gap:4px 16px}#keyList li{margin:0;padding:0;display:flex;gap:8px;align-items:center}#keyList li::marker{content:''}#keyList svg{width:30px;flex:none}
+#readNow{margin:6px 0;padding:9px 12px;background:#091b2a;border-left:2px solid var(--blue);font-size:14px}.key details{margin-top:6px}#howTo li{margin:6px 0 6px 4px}
+#part table td,#part table th{font-size:13.5px}#part td:first-child{white-space:nowrap;color:#e0f4ff}#part,#worked{margin:20px 0}
+#worked .fields{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:12px 0}#worked input{width:100%;background:#0b1220;border:1px solid #35465b;padding:6px;border-radius:5px}
+#weSteps li{margin:10px 0}#weSteps code{font:13px var(--mono);color:#86d3ff}
+@media(max-width:700px){#keyList,#worked .fields{grid-template-columns:1fr}#part td:first-child{white-space:normal}}
+@media(max-width:520px){#meters{gap:12px}.meter b{font-size:14px}.meter{flex-direction:column}#board text,#scope text,#junctionView text{font-size:17px}.cap{padding:10px}#microscope{padding:12px}.brand{font-size:18px}}
+/* attach a load: picture, circuit and adding-up table */
+#worked .ex{margin-top:18px;align-items:start}#worked h3{margin:0 0 8px}#worked .own+h3,#worked>h3{margin-top:22px}#worked .tools{gap:8px;margin:8px 0}#worked ol,#worked ul{padding-left:22px;margin:10px 0}#worked .own{display:block;font-size:13px}#worked .fields label{font-size:13px;display:flex;flex-direction:column;justify-content:flex-end}#worked .fields br{display:none}#worked input{margin-top:5px;padding:8px}
+#weSteps code{display:block;margin:3px 0;font-size:14.5px}#weSteps b,#weCheck b{color:#e0f4ff}
+#worked figure{margin:0}#weLoop{margin-bottom:12px!important}#worked figcaption{padding:10px 17px;border-top:1px solid var(--line);font-size:13px;color:#92abba}#worked .cap .tools{margin:0}
+#worked figure text{font:500 calc(var(--k,1)*13px) Inter,"Segoe UI",sans-serif;fill:#dcebf5}#worked figure .mono{font-family:var(--mono)}#worked figure .dim{fill:#9cb4c6}#worked figure .big{font-size:calc(var(--k,1)*18px)}
+.moving{stroke:#a6e4ff;stroke-width:calc(var(--k,1)*3.6px);stroke-linecap:round;fill:none;stroke-dasharray:.1 14.9;animation:drift var(--speed) linear infinite}@keyframes drift{to{stroke-dashoffset:-15}}.paused .moving{animation-play-state:paused}
+#weTable td{font:13px var(--mono);vertical-align:middle}#weTable th{font-size:13px}#weTable td:first-child{font-family:inherit;color:#e0f4ff}#weTable tfoot td{border-top:1px solid #4a6b86;color:#e0f4ff}#weTable .bar{display:block;position:relative;height:7px;margin-top:5px;border-radius:4px;background:#142131;overflow:hidden}#weTable .bar i{position:absolute;top:0;bottom:0;border-radius:4px;background:var(--c)}
+#weNow{margin:16px 0 0;padding:10px 14px;background:#091b2a;border-left:2px solid var(--blue);font-size:14px}#weNow.warn{border-color:#e9c349;background:#1d1a0c}
+@media(max-width:520px){#weTable td,#weTable th{padding:8px 5px;font-size:12px}}
+#worked .fields.two{grid-template-columns:repeat(2,minmax(0,1fr))}#worked .fields+h3{margin-top:20px}@media(max-width:520px){#part table{table-layout:fixed}#part td,#part th{overflow-wrap:anywhere;hyphens:auto;font-size:12px!important;padding-left:3px;padding-right:3px}#part td:first-child{white-space:normal}}
+</style></head><body><script src="/site-bar.js"></script>
+<header><div class="brand"><svg viewBox="0 0 44 32"><path d="M0 16H11M11 4L31 16L11 28ZM31 4V28M31 16H44" fill="none" stroke="#49ace9" stroke-width="2.4"/></svg>Inside <span>a diode</span></div>
+<div class="tools"><a id="hub" href="index.html">← Electronics</a><button id="setup">Bench setup</button><button id="export">Export lab book ↓</button></div><button id="equations" aria-haspopup="dialog">ƒx · Equations</button></header>
+<main><div id="warning" role="status"></div><div class="row"><span class="tag" id="number"></span><select id="lesson" aria-label="Experiment"><option value="1">01 · The junction</option><option value="2">02 · Trace a diode</option><option value="3">03 · Rectification</option><option value="4">04 · Clipping</option></select><small id="progress"></small></div>
+<h1 id="title"></h1><p class="lead" id="intro"></p>
+<div class="dual"><section class="surface"><div class="cap row"><span class="tag">Bench circuit</span><div class="tools"><button id="flip">Reverse D1</button><button id="direction">Electron drift</button></div></div>
+<div id="board"></div><div id="meters"></div></section>
+<section class="surface"><div class="cap row"><span class="tag" id="graph"></span><small id="labels"></small></div><div id="scope"></div>
+<div class="key"><ul id="keyList"></ul><p id="readNow" aria-live="polite"></p><details><summary>How to read this chart</summary><ul id="howTo"></ul></details></div>
+<div class="tune"><label><span class="row"><span id="drive"></span><output id="vLabel"></output></span><input type="range" id="voltage" step=".01" min="0" max="5" aria-label="Drive voltage"></label>
+<label><span class="row">Series loop resistance R <output id="rLabel"></output></span><input type="range" id="resistance" min="500" max="5000" step="100" value="1000"></label>
+<div class="tools" id="ac"><button id="play">Play</button><input type="range" id="phase" aria-label="Phase" min="0" max="1000"><button id="positive">+ peak</button><button id="negative">− peak</button></div>
+</div></section></div>
+<section class="surface" id="microscope"><div class="lensGrid"><div><span class="tag">D1 · Inside silicon</span><div id="junctionView"></div><p class="tiny">Hollow: mobile holes · solid: mobile electrons · shaded strip: depletion region · fixed ions marked − and +</p></div>
+<div><h2 id="bias"></h2><p id="mechanism"></p><p class="faint">The cross-section always shows P on the left, even when D1 is reversed. The width and carrier motion are qualitative. They are not a microscopic simulation or a speed scale.</p></div></div></section>
+<section id="part" class="card"><span class="tag">Know the part</span><h2>Diode properties at a glance</h2>
+<p class="faint">The numbers on a small-signal diode datasheet. Typical values are for a 1N4148, the diode used in these labs. Check your own maker’s sheet before relying on a limit.</p>
+<table><tr><th>Property</th><th>What it means</th><th>Typical 1N4148</th><th>What you use it for</th></tr>
+<tr><td>Forward voltage · V<sub>f</sub></td><td>Voltage across the diode while it conducts, at a stated current. It creeps up slowly as current rises.</td><td>About 0.6–0.7 V at 1–5 mA · up to 1 V at 10 mA</td><td>Working out the current: the resistor drops supply − V<sub>f</sub>. The “0.7 V rule”.</td></tr>
+<tr><td>Forward current · I<sub>f</sub></td><td>Steady current it can carry without overheating.</td><td>Roughly 150–300 mA, depending on maker</td><td>Signal and logic jobs. Bigger currents need a rectifier diode such as a 1N4001.</td></tr>
+<tr><td>Surge current · I<sub>FSM</sub></td><td>A one-off pulse it can survive, for a very short time.</td><td>About 1–2 A for 1 µs</td><td>Coping with the inrush when a capacitor first charges.</td></tr>
+<tr><td>Reverse voltage · V<sub>RRM</sub></td><td>Most voltage it can block when reversed, before it breaks down.</td><td>About 75–100 V</td><td>Choosing a diode that won’t break down in your circuit. Zener diodes use breakdown on purpose.</td></tr>
+<tr><td>Reverse leakage · I<sub>R</sub></td><td>The tiny current that still flows when reversed.</td><td>Nanoamps at room temperature · roughly doubles every 10 °C</td><td>Why “off” is not perfectly off, which matters for sample-and-hold circuits and long-life batteries.</td></tr>
+<tr><td>Reverse recovery · t<sub>rr</sub></td><td>How long it keeps conducting backwards after being switched off.</td><td>About 4 ns: very fast</td><td>Fast switching and high-frequency rectifying. A 1N4001 takes microseconds.</td></tr>
+<tr><td>Junction capacitance · C<sub>j</sub></td><td>The junction acts like a small capacitor.</td><td>About 2–4 pF</td><td>Matters at radio frequencies. Varactor diodes use it as a tuning capacitor.</td></tr>
+<tr><td>Power dissipation · P<sub>d</sub></td><td>Heat the package can get rid of. Worked out as V<sub>f</sub> × I<sub>f</sub>.</td><td>About 500 mW</td><td>Check V<sub>f</sub> × I<sub>f</sub> stays well under it.</td></tr>
+<tr><td>V<sub>f</sub> temperature drift</td><td>V<sub>f</sub> falls as the diode warms, at a fixed current.</td><td>About −2 mV per °C</td><td>Simple temperature sensors, and why diodes in parallel don’t share current evenly.</td></tr>
+<tr><td>Polarity</td><td>Anode (+) and cathode (−). Conventional current flows anode to cathode.</td><td>Black band is the cathode</td><td>Fitting it the right way round. The bar in the symbol is the band.</td></tr></table></section>
+<section id="worked" class="card"><span class="tag">Worked example</span><h2>Attach a load through a diode and work out the circuit</h2>
+<p style="font-size:17px;max-width:74ch">A diode’s everyday job: sit between the supply and your circuit, and block the current if someone connects the supply backwards. Set it up, attach a load, then work out every volt, amp and watt.</p>
+<div class="dual ex"><div><h3>1 · Set it up</h3>
+<div class="tools" role="group" aria-label="Supply"><button data-we="S:3.3">3.3 V rail</button><button data-we="S:5">5 V rail</button><button data-we="S:9">9 V battery</button><button data-we="S:12">12 V</button></div>
+<div class="tools" role="group" aria-label="Diode"><button data-we="D:1N4148">1N4148 · small</button><button data-we="D:1N4001">1N4001 · up to 1 A</button><button data-we="D:1N5819">1N5819 · loses less</button></div>
+<div class="fields two"><label>Supply (V)<br><input type="number" id="weS" step="any"></label><label><span>Diode voltage V<sub>f</sub> (V)</span><br><input type="number" id="weV" step="any"></label></div>
+<h3>2 · Attach a load</h3>
+<div class="tools" role="group" aria-label="Load"><button data-we="L:r">Resistor</button><button data-we="L:led">LED + resistor</button><button data-we="L:x">Something else</button></div>
+<div class="fields two"><label data-for="r led">Resistor (Ω)<br><input type="number" id="weR" min="1" step="any"></label><label data-for="led">LED voltage (V)<br><input type="number" id="weF" step="any"></label><label data-for="x">Current it takes (mA)<br><input type="number" id="weI" step="any"></label></div>
+<ol id="weAttach"></ol></div>
+<figure class="surface" id="weBench"><div class="cap row"><span class="tag">On your breadboard</span><div class="tools"><button data-we="on"></button><button data-we="flip"></button><button data-we="still"></button></div></div><div class="pic"></div><figcaption>Dots show conventional current, from + round to −. Electrons drift the other way.</figcaption></figure></div>
+<p id="weNow" aria-live="polite"></p>
+<div class="dual ex"><div><h3>3 · Work it out</h3><ol id="weSteps"></ol></div>
+<div><figure class="surface" id="weLoop"><div class="cap"><span class="tag">The same thing as a circuit</span></div><div class="pic"></div></figure>
+<table id="weTable"><thead><tr><th>Part</th><th>Volts it uses</th><th>Current</th><th>Power</th></tr></thead><tbody></tbody><tfoot></tfoot></table>
+<p class="faint">Volts add up to the supply’s. Current is the same all the way round. Power adds up too.</p></div></div>
+<h3>4 · Switch on and check it</h3><ul id="weCheck"></ul>
+<details><summary>Predict: swap the supply’s two wires over. How many volts does the load get?</summary><p>None. The diode blocks, so no current flows, and a resistor with no current has no volts across it. The whole supply voltage sits across the diode instead. Press “Supply: right way” to swap the wires and see it.</p></details></section>
+<div class="grid"><article><h2 id="heading"></h2><p id="physics"></p><h2>At the bench</h2>
+<p class="faint">Read Bench setup first. Always keep the series resistor. Use either the isolated bench source or the generator, never both. All ground clips go to 0 V only.</p>
+<ol id="steps"></ol><p id="exit"></p>
+<details class="reveal"><summary>How the virtual diode works</summary>
+<p>The supply voltage is shared between a resistor and a diode. The series current must satisfy both parts simultaneously. The graph’s load line shows the current the resistor permits at each diode voltage. Its intersection with the curved diode characteristic is the operating point.</p>
+<p>The model solves the Shockley equation at room temperature. Illustrative saturation current: 2 nA. Ideality factor: 1.8. Thermal voltage: 25.85 mV. Current equals 2 nA times [exp(diode voltage divided by 46.53 mV) minus one]. These are teaching parameters, not guaranteed values for a particular 1N4148.</p>
+<p>In the two-diode circuit the opposing branch currents subtract. For the AC examples the generator contributes 50 Ω in series. This model omits capacitance, stored minority charge, reverse recovery, breakdown, temperature drift, probe loading and lead inductance. The inset shows net injection, not thermal motion.</p></details></article>
+<div><section id="plotter" class="card"><h3>Plot a measured point</h3><p class="faint">Forward bias only. Enter the actual voltage across the diode, supply and resistance. The plot uses your measured current calculated from R, not the model current.</p>
+<div class="tools"><label>IN (V)<br><input type="number" step="any" id="actual" value="5"></label><label>R (Ω)<br><input type="number" step="any" id="actualR" value="1000"></label><label>D1 (V)<br><input id="measured" type="number" step="any" placeholder="0.625"></label></div>
+<div class="tools" style="margin-top:10px"><button id="add">Plot point</button><button id="undo">Undo last</button><button id="csv">Export CSV ↓</button></div>
+<p id="feedback" role="status"></p><div class="values"><table id="points"></table></div></section>
+<section class="card"><span class="tag">Predict → test</span><p id="question"></p><div id="pred"></div><p id="answer"></p></section>
+<section class="card"><h3>Bench log</h3><textarea id="notes" aria-label="Notes" placeholder="Predicted …&#10;Measured …&#10;What changed when I reversed the diode …"></textarea><small id="saved"></small></section></div></div>
+<div class="foot"><button id="prev">← Previous</button><button id="done"></button><button id="next" class="primary">Next experiment →</button></div></main>
+<dialog id="guide"><div class="row"><h2>Set up the diode board</h2><button id="close">Close</button></div>
+<p>Two 1N4148 small signal silicon diodes, 1 kΩ and 2.2 kΩ ¼ W resistors, breadboard, jumpers, scope and meter. The black band marks the cathode on the <a href="https://www.vishay.com/docs/81857/1n4148.pdf" target="_blank" rel="noopener">Vishay 1N4148</a>. The line in the diode symbol is that band. Confirm your own part before fitting.</p>
+<ol><li>Power off before rewiring. Build on an unused breadboard section. No other modules attached. Never connect a diode directly across the supply. Only use the specified small-signal diode here, not an LED.</li>
+<li>DC labs: isolated bench source, 0–5 V, 10 mA limit. Supply negative is 0 V. Read voltages in COM and V/Ω. Measure R out of circuit unpowered. If current limiting persists, switch off and check wiring.</li>
+<li>AC labs: disconnect both supply leads. Use the signal generator alone with its low terminal at 0 V. Set High Z display, 1 kHz sine, 4 V peak-to-peak, zero offset. Verify ±2 V unloaded first. Use 10× probes, matching scope setting, high impedance, DC coupling, around 1 V/div and 200 µs/div. Trigger on CH1 rising through zero.</li>
+<li>All scope grounds go only to 0 V. The physical CH1 tip measures IN after the generator’s internal 50 Ω, not the inaccessible internal voltage. CH2 measures X. To see the voltage between the tips use CH1 minus CH2. Never float a scope or connect a ground clip to X.</li></ol>
+<p class="faint">No external services. The data sheet link is optional. Export your notes and point set before moving the file or clearing browser storage.</p></dialog>
+<script>
+'use strict';
+const $=s=>document.querySelector(s),fmt=(x,d=3)=>Number(x.toFixed(d)).toFixed(d),V=v=>fmt(v)+' V',I=i=>Math.abs(i)<1e-6?fmt(i*1e9,1)+' nA':fmt(i*1e3)+' mA';
+const lessons=[
+['What stops the current?','Flip the diode. The same copper and resistor remain in the loop. Almost all the voltage now appears across a sliver of silicon.',
+'A hole is a vacancy, not a positive electron','Silicon bonds share electrons. In P-type silicon a missing bond electron can be filled by a neighbour, leaving the vacancy one bond further along. The vacancy acts like a mobile positive charge. N-type material has mobile electrons. Both regions are electrically neutral away from the junction. At the join, diffusion and recombination uncover fixed ions. Their field points from N to P and opposes further majority-carrier diffusion.',
+['With power off wire IN → 1 kΩ → X → diode anode. Put the banded cathode at 0 V. Start at 1 V and raise to 5 V with a 10 mA limit. Measure IN and X. The drop across R is IN minus X.',
+'Power down and reverse only D1. Predict X. Reapply the same DC voltage and repeat. A meter from X to 0 V can draw much more current than reverse leakage; do not infer nanoamps from its last digit.',
+'In the model slide the drive to zero. The fixed ions and internal electric field remain even with no net external current. Reverse D1 again and compare at the same drive.'],
+'Explain how a junction can have an internal field at equilibrium without acting as a free battery.',
+['At zero applied voltage, which disappears?','The fixed ions|Net external current|All carrier motion',1,'Thermal motion continues. Drift and diffusion contributions balance, leaving no net terminal current.']],
+['Find your diode’s curve','There is no magic 0.7 V switch. Move the supply slider and watch the operating point slide along a steep curve.',
+'Two parts have to agree on one current','Forward bias lowers the junction barrier. Many more electrons can diffuse from N into P, and holes from P into N. Far enough forward, nearly equal increases in junction voltage multiply the current by similar factors. R limits that current. The supply does not set the junction voltage independently.',
+['Restore the forward orientation and measure the loose resistor. Refit it. Use DC at 0.3, 0.5, 0.7, 1, 2, 3 and 5 V. Read actual IN and X at each setting. Do not measure current by putting a meter across the diode.',
+'Enter IN, R and X under Plot a measured point. Hollow markers are yours. At very low current, two almost equal readings give a noisy difference. Record the meter resolution instead of inventing precision.',
+'Replace 1 kΩ with 2.2 kΩ, power off first. Repeat at 5 V. Compare both measured points with the model and change R on screen. Export the points as CSV.'],
+'Identify which changes more in percentage terms when R goes from 1 kΩ to 2.2 kΩ: current or diode voltage. Explain the load line intersection.',
+['Near the knee, a small rise in diode voltage can…','Multiply current|Fix current at zero|Remove the need for R',0,'Forward current rises approximately exponentially over part of the curve. A series resistor is still essential.']],
+['Keep one half of a sine wave','Move the resistor below the diode. X now reports current as a voltage, so your scope can see when the junction conducts.',
+'Rectification is a change of path','A positive input makes the anode more positive than the cathode. Current through R makes X positive. On the negative half-cycle the junction is reverse biased. Almost no current flows and R holds X near 0 V. There is no reservoir here to hold the peaks between cycles.',
+['Disconnect the DC source entirely. With generator off, wire IN → D1 anode, banded end → X, then 1 kΩ from X to 0 V. Use the generator settings in Bench setup. CH1 at IN, CH2 at X.',
+'Pause at each peak. Predict the signs of X and IN minus X. Capture one full cycle. Divide X by 1 kΩ to estimate current. Zoom in near the zero crossing to see the gradual knee.',
+'Power down and reverse D1. Verify the output pulses now point down. Compare peak magnitude with the unloaded 2 V peak. Calculate the share dropped inside the generator. Restore D1.'],
+'Explain why a half-wave rectifier produces pulses rather than a smooth DC supply.',
+['With the band at X and a negative input, where is X?','Near 0 V|Near the negative peak|Exactly +0.7 V',0,'The path from IN is nearly blocked. The resistor ties the output to 0 V.']],
+['Shape both peaks','Move R back to the input and add a second diode pointing the other way. Watch the two junctions take turns.',
+'The output depends on where you look','One diode conducts strongly at a positive peak and the other at a negative peak. The conducting diode takes a slowly changing voltage while most additional input is dropped across R. Near zero, neither conducts strongly, so X follows IN. The recovered small-signal shape and rounded peaks are both consequences of the same curve.',
+['With all outputs off, wire IN → 1 kΩ → X. Fit D1 from X to 0 V with its band at 0 V. Fit D2 across the same two rows, band at X. Never omit R.',
+'Use generator only, 1 kHz sine, zero offset. Start at 0.4 V peak-to-peak and increase to 4 V peak-to-peak. Compare IN and X. Use CH1 minus CH2 divided by R to infer signed current.',
+'Switch off, lift one end of D2 and try again. Predict which peak will recover. Restore it and save both captures. This is a low-current signal experiment, not a protection circuit for a real input.'],
+'Explain why the output is clipped here but rectified in the previous experiment.',
+['Remove D2, whose band is at X. Which peak returns?','Positive|Negative|Neither',1,'D2 conducted on negative peaks. Without that path D1 is reverse biased there and X follows IN.']]
+];
+const key='ink.diode.v1',state={n:1,notes:{},points:[],answers:{},done:{},electron:true};
+let writable=true;
+function warn(){writable=false;$('#warning').textContent='Storage unavailable. Export notes and measured points before closing.'}
+try{Object.assign(state,JSON.parse(localStorage.getItem(key)))}catch{warn()}
+function save(){if(writable)try{localStorage.setItem(key,JSON.stringify(state))}catch{warn()}
+ $('#saved').textContent=writable?'Saved locally in this browser':'Use Export lab book'}
+let n,flip=false,phase=.25,playing=false,drive=5,r=1000,graph,last=0,travel=0;
+const diode=v=>2e-9*Math.expm1(v/.04653);
+function solve(u){
+ const series=r+(n>=3?50:0),sign=flip?-1:1;
+ const current=v=>n===4?diode(v)-diode(-v):sign*diode(sign*v);
+ let lo=Math.min(u,0),hi=Math.max(u,0);
+ for(let i=0;i<55;i++){
+  const mid=(lo+hi)/2;
+  if(current(mid)>(u-mid)/series)hi=mid;else lo=mid;
+ }
+ const v=(lo+hi)/2,i=(u-v)/series;
+ return {u,v,i,d:sign*v,x:n===3?i*r:v,input:u-(n>=3?50:0)*i};
+}
+const text=(x,y,s,c='',a='middle')=>`<text x="${x}" y="${y}" class="${c}" text-anchor="${a}">${s}</text>`;
+const path=(d,c='wire')=>`<path d="${d}" class="${c}"/>`;
+const tube=(x,y,angle)=>`<g transform="translate(${x} ${y}) rotate(${angle})">${path('M-17 -19L15 0L-17 19ZM17 -20V20','device')}</g>`;
+const wire=(d,id='series')=>path(d)+`<path class="wireFlow" data-branch="${id}" d="${d}"/>`;
+function draw(){
+ const xx=n===4?397:491;
+ let svg=`<circle class="device" cx="65" cy="119" r="24"/>`+wire('M65 202V143M65 95V48H147')+text(140,29,'IN','accent')+
+ (n>=3?path('M49 119q8 -20 16 0t16 0'):text(65,116,'+')+text(65,134,'−'))+text(104,124,n>=3?'1 kHz':fmt(drive,2)+' V','accent','start')+
+ path('M65 202V214m-14 0h28m-22 6h16m-12 6h8')+text(113,223,'0 V','fine');
+ if(n===3){
+  svg+=wire('M147 48H254M288 48H491V88M491 150V202H65')+tube(271,48,flip?180:0)+text(271,88,'D1')+`<rect x="481" y="88" width="20" height="62" class="device"/>`+text(515,124,r+'Ω','','start');
+ }else{
+  svg+=wire(`M147 48H237M307 48H${xx}M${xx} 202H65`)+`<rect x="237" y="38" width="70" height="20" class="device"/>`+text(272,27,r+'Ω');
+  svg+=wire(`M${xx} 48V102M${xx} 136V202`,'D1')+tube(xx,119,flip?-90:90)+text(xx+31,124,'D1','','start');
+  if(n===4)svg+=wire('M397 48H542V102M542 136V202H397','D2')+tube(542,119,-90)+text(574,124,'D2','','start')+'<circle cx="397" cy="202" r="4" class="dot"/>';
+ }
+ svg+=`<circle cx="${xx}" cy="48" r="4" class="dot"/>`+text(xx,30,'X','accent')+`<text x="270" y="166" id="live" text-anchor="middle" class="accent"></text>`;
+ $('#board').innerHTML=`<svg viewBox="0 0 640 240" role="img" aria-label="1N4148 test circuit">${svg}</svg>`;
+}
+function plot(){
+ const ac=n>=3,forward=!flip,pts=state.points;
+ const xMax=ac?1:forward?pts.reduce((a,s)=>Math.max(a,s.v*1.06),.85):Math.max(.1,drive);
+ const top=ac?Math.max(.25,drive*1.12):forward?pts.reduce((a,s)=>Math.max(a,s.i*1.12),Math.max(1,drive/r*1100)):2.5;
+ const low=ac?-top:0;
+ const X=v=>62+541*v/xMax,Y=i=>208-175*(i-low)/(top-low);
+ let g='';
+ for(let j=0;j<=4;j++){
+  const i=low+j*(top-low)/4,v=xMax*j/4;
+  g+=path(`M62 ${Y(i)}H603M${X(v)} 29V208`,'gridline')+text(55,Y(i)+4,fmt(i,1),'fine','end')+text(X(v),231,fmt(ac?v*1000:v,ac?0:2),'fine');
+ }
+ if(ac)g+=`<path d="M62 ${Y(0)}H603" stroke="#5e7688"/>`;
+ const series=(fn,alt=false)=>{
+  const d=Array.from({length:501},(_,j)=>{const v=j*xMax/500;return (j?'L':'M')+fmt(X(v),2)+' '+fmt(Y(Math.max(low-2,Math.min(top+2,fn(v)))),2)}).join('');
+  return `<path clip-path="url(#plotarea)" d="${d}" stroke="${alt?'#d4e3eb':'#49ace9'}" stroke-width="2.5" stroke-dasharray="${alt?'7 5':'none'}" fill="none"/>`;
+ };
+ if(ac){
+  const at=p=>solve(drive*Math.sin(Math.PI*2*p));
+  g+=series(p=>at(p).input,true)+series(p=>at(p).x);
+ }else{
+  g+=series(v=>forward?diode(v)*1000:-diode(-v)*1e9);
+  if(forward){
+   g+=series(v=>(drive-v)*1000/r,true);
+   for(const s of pts)g+=`<circle cx="${X(s.v)}" cy="${Y(s.i)}" r="5" stroke="#eaf6ff" stroke-width="2" fill="#070b12"/>`;
+  }
+ }
+ g+=text(332,257,ac?'Time through one cycle · µs':forward?'Voltage across D1 · V':'Reverse voltage across D1 · V','fine')+`<text transform="rotate(-90)" x="-118" y="14" class="fine" text-anchor="middle">${ac?'Voltage · V':forward?'Current · mA':'Leakage · nA'}</text>`;
+ keyFor(ac,forward);
+ $('#graph').textContent=ac?'Chart · voltage over one cycle':forward?'Chart · current against voltage':'Chart · reverse leakage';
+ $('#labels').textContent=ac?'X solid / IN dashed · µs':forward?'D1 solid / R dashed · V':'Magnitudes · reverse volts';
+ $('#scope').innerHTML=`<svg viewBox="0 0 640 264" role="img" aria-label="Operating point"><defs><clipPath id="plotarea"><rect x="62" y="29" width="541" height="179"/></clipPath></defs><style>.gridline{stroke:#243241;fill:none}</style>${g}<path id="cursor" stroke="#81c4f1" opacity=".65" d="M0 26V208"/><circle id="marker" r="5" fill="#8cd9ff" stroke="#010107"/></svg>`;
+ graph={X,Y};
+}
+const sw={solid:'<svg viewBox="0 0 30 10"><path d="M0 5H30" stroke="#49ace9" stroke-width="3"/></svg>',dash:'<svg viewBox="0 0 30 10"><path d="M0 5H30" stroke="#d4e3eb" stroke-width="2" stroke-dasharray="6 4"/></svg>',dot:'<svg viewBox="0 0 30 12"><circle cx="15" cy="6" r="5" fill="#8cd9ff"/></svg>',hollow:'<svg viewBox="0 0 30 12"><circle cx="15" cy="6" r="4.5" fill="#070b12" stroke="#eaf6ff" stroke-width="2"/></svg>',cursor:'<svg viewBox="0 0 30 14"><path d="M15 0V14" stroke="#81c4f1"/><circle cx="15" cy="7" r="4" fill="#8cd9ff"/></svg>'};
+function keyFor(ac,forward){
+ const k=ac?[['solid','<b>Solid line</b> · X, the voltage at the output node'],['dash','<b>Dashed line</b> · IN, the voltage the generator puts in'],['cursor','<b>Line and dot</b> · the moment shown on the circuit. Drag Phase or press Play.']]
+  :forward?[['solid','<b>Solid curve</b> · D1: the current for each voltage across it'],['dash','<b>Dashed line</b> · R: the current the resistor allows for each D1 voltage'],['dot','<b>Filled dot</b> · where they agree: the current that actually flows'],['hollow','<b>Hollow circles</b> · your measured points (lab 02)']]
+  :[['solid','<b>Solid curve</b> · D1 reversed: the leakage for each reverse voltage'],['dot','<b>Filled dot</b> · where the circuit sits now']];
+ $('#keyList').innerHTML=k.map(([s,t])=>`<li>${sw[s]}<span>${t}</span></li>`).join('');
+ const how=ac?['Along the bottom is time through one 1 kHz cycle, in microseconds. Up the side is voltage.','The dashed line is what goes in. The solid line is what comes out at X.',
+  n===3?'Where the solid line sits on zero, the diode is blocking and R holds X at 0 V. Where it follows the dashed line about 0.6 V lower, the diode is conducting.':'Where the solid line flattens at about ±0.6 V, one of the diodes is conducting and holding X there. In between, neither conducts much and X follows IN.',
+  'The vertical line is “now”. The circuit and meters show that moment.']
+  :forward?['Along the bottom is the voltage across the diode. Up the side is the current through it, in milliamps.','The solid curve is nearly flat until about 0.5 V, then bends up steeply. There is no sudden switch at 0.7 V: it is a smooth but very steep rise.','The dashed line belongs to the resistor. It starts on the bottom axis at the supply voltage, where nothing is left for R, and meets the side axis at supply ÷ R.','The filled dot is where both agree. Raise the supply or lower R and it climbs the steep part: the current rises a lot while the diode voltage barely moves.','That barely moving voltage is why “about 0.7 V” works as a design rule.']
+  :['Along the bottom is how hard the diode is reversed. Up the side is the leakage current in nanoamps: millionths of a milliamp.','The curve levels off almost at once at a few nanoamps, however hard you reverse it. Breakdown, far beyond 5 V, is not modelled.','Compare the scales: the same diode passes millions of times more current one way than the other.'];
+ $('#howTo').innerHTML=how.map(t=>`<li>${t}</li>`).join('');
+}
+function reading(s){
+ const on=Math.abs(s.i)>1e-5;
+ if(n>=3){
+  const head=`At this moment IN is ${V(s.input)} and X is ${V(s.x)}. `;
+  if(n===3)return head+(on?`D1 is conducting: X follows IN, about ${fmt(Math.abs(s.input-s.x),2)} V lower.`:'D1 is blocking, so R holds X near 0 V.');
+  return head+(!on?'Neither diode conducts much, so X follows IN.':s.i>0?`D1 is conducting and holds X near ${V(s.x)}.`:`D2 is conducting and holds X near ${V(s.x)}.`);
+ }
+ if(s.d<-.001)return `Reversed: ${V(-s.d)} of the ${fmt(drive,2)} V supply sits across D1, and only ${I(Math.abs(s.i))} leaks through.`;
+ if(Math.abs(s.i)<1e-6)return `Below the bend: D1 sits at ${V(s.d)} and passes only ${I(s.i)}. Almost nothing flows.`;
+ return `D1 sits at ${V(s.d)} with ${I(s.i)} flowing. R drops the other ${V(drive-s.d)}. The dot is where the solid curve and the dashed line cross.`;
+}
+function inset(){
+ let art=`<rect x="10" y="31" width="534" height="116" rx="9" class="device"/><rect id="zone" y="32" height="114" fill="#244664"/>`+text(73,20,'P · anode','accent')+text(474,20,'N · cathode','accent')+text(277,171,'Built-in field ←','fine');
+ for(let i=0;i<12;i++){
+  const x=33+i%4*43,y=52+Math.floor(i/4)*35;
+  art+=`<circle cx="${x}" cy="${y}" r="5.5" fill="none" stroke="#88c7ed" stroke-width="2"/><circle cx="${554-x}" cy="${y}" r="5" class="dot"/>`;
+ }
+ art+='<g id="ions"></g><g id="carriers"></g>';
+ $('#junctionView').innerHTML=`<svg viewBox="0 0 554 180" role="img" aria-label="Qualitative PN junction with mobile carriers and fixed ions">${art}</svg>`;
+}
+function display(dt=0){
+ const s=solve(n>=3?drive*Math.sin(phase*2*Math.PI):drive);
+ const reverse=s.d<-.001,forward=s.d>.001;
+ const rows=[['IN',V(s.input)],['X',V(s.x)],['D1 · A−K',V(s.d)],['Loop I',I(s.i)]];
+ if(!$('#meters b'))$('#meters').innerHTML=rows.map(([label])=>`<div class="meter"><small>${label}</small><b></b></div>`).join('');
+ document.querySelectorAll('#meters b').forEach((e,i)=>e.textContent=rows[i][1]);
+ $('#readNow').textContent=reading(s);
+ $('#live').textContent=n===4?(Math.abs(s.i)<.000001?'Both weak':s.i>0?'D1 dominates':'D2 dominates'):reverse?'Reverse bias':forward?'Forward bias':'Equilibrium';
+ $('#phase').value=phase*1000;$('#play').textContent=playing?'Pause':'Play';$('#direction').textContent=state.electron?'Electron drift':'Conventional current';
+ const cx=graph.X(n>=3?phase:Math.abs(s.d)),cy=graph.Y(n>=3?s.x:Math.abs(s.i)*(flip?1e9:1e3));
+ $('#cursor').setAttribute('transform',`translate(${cx} 0)`);$('#marker').setAttribute('cx',cx);$('#marker').setAttribute('cy',cy);
+ for(const e of document.querySelectorAll('[data-branch]')){
+  const i=n!==4||e.dataset.branch==='series'?s.i:e.dataset.branch==='D1'?diode(s.d):-diode(-s.d);
+  e.dist=((e.dist||0)+dt*(state.electron?1:-1)*i*22)%18;e.style.strokeDashoffset=e.dist;e.style.opacity=Math.abs(i)<1e-7?.12:1;
+ }
+ const w=Math.round(90*Math.sqrt(Math.max(.08,1-s.d/.8))**.62);
+ $('#zone').setAttribute('width',w);$('#zone').setAttribute('x',277-w/2);
+ $('#ions').innerHTML=[60,90,120].map(y=>text(277-w*.24,y,'−','light')+text(277+w*.24,y,'+','light')).join('');
+ travel=(travel+dt*Math.max(0,diode(s.d))*.12)%1;
+ $('#carriers').innerHTML=s.d>.24?Array.from({length:3},(_,j)=>{
+  const f=(travel+j/3)%1;
+  return `<circle cx="${180+f*194}" cy="70" r="6" fill="none" stroke="#9ddaff" stroke-width="2"/><circle cx="${374-f*194}" cy="106" r="5" class="dot"/>`;
+ }).join(''):'';
+ $('#bias').textContent=reverse?'Reverse bias · wider barrier':forward?'Forward bias · lower barrier':'Equilibrium · no net current';
+ $('#mechanism').textContent=reverse?'The applied field reinforces the built-in field. Majority carriers are pulled away from the junction. A small minority-carrier leakage remains. The dim wire dots do not mean the diode is a perfect open circuit.':forward?'Electrons diffuse from N towards P and holes from P towards N. Opposite charges moving in opposite directions contribute to conventional current in the same direction. Their rates rise steeply as the barrier falls.':'Diffusion tends to spread carriers. Drift in the junction field opposes that spread. No net current does not mean nothing is moving.';
+}
+function refresh(){
+ drive=+$('#voltage').value;r=+$('#resistance').value;$('#vLabel').textContent=fmt(drive,2)+' V';$('#rLabel').textContent=r+' Ω';
+ $('#flip').textContent=flip?'Restore D1':'Reverse D1';draw();plot();display();
+}
+function renderPoints(){
+ $('#points').innerHTML='<tr><th>IN · V</th><th>R · Ω</th><th>D1 · V</th><th>I · mA</th></tr>'+state.points.map(p=>`<tr>${[p.u,p.r,p.v,fmt(p.i)].map(v=>'<td>'+v+'</td>').join('')}</tr>`).join('');
+ $('#undo').disabled=$('#csv').disabled=!state.points.length;
+}
+function quiz(){
+ const [q,choices,correct,why]=lessons[n-1][6],given=state.answers[n];$('#question').textContent=q;
+ $('#pred').innerHTML=choices.split('|').map((s,i)=>`<button aria-pressed="${i===given}" onclick="state.answers[n]=${i};quiz();save()">${s}</button>`).join('');
+ $('#answer').textContent=given===undefined?'':(given===correct?'Exactly. ':'Try another setting. ')+why;
+}
+function progress(){
+ $('#progress').textContent=Object.values(state.done).filter(Boolean).length+' / 4 complete';
+ $('#done').textContent=state.done[n]?'✓ Complete':'Mark complete';$('#done').setAttribute('aria-pressed',!!state.done[n]);
+}
+function lab(i){
+ n=state.n=i;flip=false;playing=false;phase=.25;$('#lesson').value=i;
+ const [title,intro,heading,physics,steps,exit]=lessons[i-1];
+ $('#number').textContent='Course 04 · Lab 0'+i;$('#title').textContent=title;$('#intro').textContent=intro;$('#heading').textContent=heading;$('#physics').textContent=physics;
+ $('#steps').innerHTML=steps.map(s=>`<li>${s}</li>`).join('');$('#exit').textContent='Exit test · '+exit;
+ $('#notes').value=state.notes[n]||'';$('#voltage').max=i>=3?2:5;$('#voltage').value=i>=3?2:5;$('#resistance').value=1000;
+ $('#drive').textContent=i>=3?'Unloaded sine peak':'DC input';$('#ac').hidden=i<3;$('#flip').hidden=i!==1&&i!==3;$('#plotter').hidden=i!==2;
+ $('#prev').disabled=i===1;$('#next').disabled=i===4;
+ refresh();renderPoints();quiz();progress();save();scrollTo(0,0);
+}
+$('#setup').onclick=()=>$('#guide').showModal();$('#close').onclick=()=>$('#guide').close();
+$('#voltage').oninput=$('#resistance').oninput=refresh;
+$('#flip').onclick=()=>{flip=!flip;refresh()};
+$('#direction').onclick=()=>{state.electron=!state.electron;save();display()};
+$('#play').onclick=()=>{playing=!playing;display()};
+function move(p){phase=p;playing=false;display()}
+$('#phase').oninput=e=>move(+e.target.value/1000);$('#positive').onclick=()=>move(.25);$('#negative').onclick=()=>move(.75);
+$('#add').onclick=()=>{
+ const [u,r,v]=['#actual','#actualR','#measured'].map(s=>$(s).valueAsNumber);
+ if(!(u>0&&u<=5.1&&r>=450&&r<=5500&&v>=0&&v<=u&&v<=1.2)){$('#feedback').textContent='Check values: 0 < IN ≤ 5.1 V, 450–5500 Ω, 0 ≤ D1 ≤ IN and D1 ≤ 1.2 V.';return}
+ const i=(u-v)*1000/r;state.points.push({u,r,v,i});save();renderPoints();refresh();
+ $('#feedback').textContent=`Point ${state.points.length}: ${fmt(i)} mA · hollow marker`;
+};
+$('#undo').onclick=()=>{state.points.pop();save();renderPoints();refresh();$('#feedback').textContent='Last point removed.'};
+function download(name,body){
+ const link=document.createElement('a');link.href=URL.createObjectURL(new Blob([body],{type:'text/plain;charset=utf-8'}));link.download=name;link.click();setTimeout(()=>URL.revokeObjectURL(link.href),1000);
+}
+const csv=()=>['IN_V,R_ohm,D1_V,I_mA',...state.points.map(p=>[p.u,p.r,p.v,p.i].join(','))].join('\n');
+$('#csv').onclick=()=>download('Diode readings.csv',csv());
+$('#export').onclick=()=>download('Inside a diode - lab book.md',lessons.map((l,i)=>`## ${i+1} · ${l[0]} ${state.done[i+1]?'✓':''}\n\n${state.notes[i+1]||'—'}`).join('\n\n')+'\n\n```csv\n'+csv()+'\n```');
+$('#lesson').onchange=e=>lab(+e.target.value);$('#prev').onclick=()=>lab(n-1);$('#next').onclick=()=>lab(n+1);
+$('#notes').oninput=e=>{state.notes[n]=e.target.value;save()};$('#done').onclick=()=>{state.done[n]=!state.done[n];save();progress()};
+// ---- worked example: supply, diode, load, and the whole loop worked out
+const DIODES={'1N4148':{v:.7,max:.15,back:75,big:.05,body:'#c9793f',band:'#15181d'},'1N4001':{v:.7,max:1,back:50,big:.3,body:'#2b323b',band:'#d5dce2'},'1N5819':{v:.3,max:1,back:40,big:.3,body:'#2b323b',band:'#d5dce2'}};
+const we=Object.assign({S:5,D:'1N4148',V:.7,L:'r',R:1000,F:2,I:100,on:true,flip:false,still:matchMedia('(prefers-reduced-motion:reduce)').matches},state.ex);if(!DIODES[we.D])we.D='1N4148';
+const sig=v=>String(+v.toPrecision(3)),volts=v=>String(+v.toFixed(2)),milli=i=>String(+(i*1000).toPrecision(3))+' mA',watts=w=>w>=1?sig(w)+' W':String(+(w*1000).toFixed(1))+' mW',ohm=R=>R>=1000?sig(R/1000)+' kΩ':sig(R)+' Ω';
+const BANDS={black:'#15181d',brown:'#7a4a26',red:'#c4372f',orange:'#e07b24',yellow:'#e3c62e',green:'#3f9a4e',blue:'#3a6fd0',violet:'#8a52b8',grey:'#8c959d',white:'#eef2f5',gold:'#b9973a',silver:'#b9c2c9'},bandNames=Object.keys(BANDS);
+function bandsOf(R){let e=Math.floor(Math.log10(R))-1,d=Math.round(R/10**e);if(d===100){d=10;e++}return[bandNames[Math.floor(d/10)],bandNames[d%10],e===-1?'gold':e===-2?'silver':bandNames[e]??'white']}
+const li=list=>list.map(t=>`<li>${t}</li>`).join('');
+function worked(){
+ const {S,D,V:Vd,L,R,F,I:mA}=we,d=DIODES[D],isLed=L==='led',other=L==='x',valid=S>0&&Vd>0&&(other?mA>0:R>0)&&(!isLed||F>0),left=S-Vd-(isLed?F:0),ok=valid&&left>=.1-1e-9;
+ const i=!ok?0:other?mA/1000:left/R,a=sig(i),live=ok&&we.on&&!we.flip,back=ok&&we.on&&we.flip,cur=ok?live?milli(i):'0 mA':'?',lv=volts(left),glow='#ff6a5e';
+ state.ex=we;save();
+ document.querySelectorAll('#worked [data-we]').forEach(b=>{const [k,v]=b.dataset.we.split(':');if(k==='still')b.textContent=we.still?'Play':'Pause';else b.setAttribute('aria-pressed',v?String(we[k])===v:!!we[k]);if(k==='on')b.textContent=we.on?'Power: on':'Power: off';if(k==='flip')b.textContent=we.flip?'Supply: backwards':'Supply: right way'});
+ document.querySelectorAll('#worked [data-for]').forEach(e=>e.hidden=!e.dataset.for.split(' ').includes(L));
+ // every part in the loop after the supply, in order: name, volts, colour
+ const loop=!ok?[]:[[D+' diode',Vd,'#c58bf0'],...(other?[['Your load',left,'#e0a35a']]:[[ohm(R)+' resistor',left,'#e0a35a']]),...(isLed?[['LED',F,glow]]:[])];
+ const res=R>0?`<b>${ohm(R)}</b> resistor${R>=.1?` (${bandsOf(R).join(', ')})`:''}`:'resistor';
+ $('#weAttach').innerHTML=li(['Power off. Run the supply’s <code>+</code> to the <code>+</code> strip and its <code>−</code> to the <code>−</code> strip.',
+  `Take a wire from the <code>+</code> strip to an empty row. Fit the ${D} from that row to a spare row, with the <b>band</b> pointing away from <code>+</code>.`,
+  other?'Connect your load’s <code>+</code> to the band’s row and its <code>−</code> to the <code>−</code> strip.':isLed?`Fit the ${res} from the band’s row to another row, then the LED to a fourth row, <b>long leg</b> on the resistor’s side. Wire that last row to the <code>−</code> strip.`:`Fit the ${res} from the band’s row to a third row. Wire that row to the <code>−</code> strip.`]);
+ let steps,now,warn=true;
+ if(!valid)steps=['Fill in every box with a number above 0.'],now=steps[0];
+ else if(!ok)steps=[`<b>Not enough volts.</b> The diode${isLed?' and LED need':' needs'} about ${volts(S-left)} V before much current flows, and the supply is ${volts(S)} V. Use a higher supply${Vd>.5?' or a diode that loses less':''}.`],now=steps[0];
+ else{
+  const P=S*i,parts=loop.map(([,v])=>v*i),plain=parts.every(w=>w<1)&&P<1,part=left*i*2,heavy=part<=.25?'An ordinary ¼ W resistor is fine.':part<=.5?'Use a ½ W resistor.':part<=1?'Use a 1 W resistor.':part<=2?'Use a 2 W resistor.':'That’s a lot of heat. Use a bigger resistance or a proper power resistor.';
+  steps=[`<b>The diode’s share.</b> While it conducts, ${D==='1N5819'?'a Schottky diode like this one':'a silicon diode'} keeps about ${volts(Vd)} V for itself.`,
+   isLed?`<b>Volts left for the resistor.</b> Take off the diode’s share and the LED’s. <code>${volts(S)} − ${volts(Vd)} − ${volts(F)} = ${lv} V</code>`:`<b>Volts left for the load.</b> The load gets the rest. <code>${volts(S)} − ${volts(Vd)} = ${lv} V</code>`,
+   other?`<b>Current.</b> Your load decides this one. ${sig(mA)} mA is ${a} A. There’s only one way round, so the diode carries all of it.`:`<b>Current.</b> The volts on the resistor, divided by the resistor. <code>${lv} ÷ ${+R.toFixed(2)} = ${a} A</code>Times 1000, that’s <b>${milli(i)}</b>. There’s only one way round, so the diode${isLed?' and LED get':' gets'} the same.`];
+  if(D==='1N4148'&&!other&&i<=.05){const vm=.04653*Math.log1p(i/2e-9),i2=(S-(isLed?F:0)-vm)/R;if(i2>0)steps.push(`<b>Was ${volts(Vd)} V a fair guess?</b> The curve in lab 02 puts the diode at ${fmt(vm)} V for that current. Using that instead gives <code>${milli(i2)}</code>${Math.abs(i2/i-1)<.05?'Hardly any different, so the quick rule is good enough.':'That’s a noticeable change. With so few volts to spare, use the curve or measure it.'}`)}
+  steps.push(`<b>Heat in the diode.</b> Watts are volts times amps. <code>${volts(Vd)} × ${a} = ${watts(Vd*i)}</code>`,
+   other?`<b>Power your load gets.</b> <code>${lv} × ${a} = ${watts(left*i)}</code>`:`<b>Heat in the resistor.</b> <code>${lv} × ${a} = ${watts(left*i)}</code>${heavy}`);
+  if(isLed)steps.push(`<b>Power in the LED.</b> <code>${volts(F)} × ${a} = ${watts(F*i)}</code>`);
+  const shown=plain?parts.map(w=>watts(w).slice(0,-3)):parts.map(watts),sum=plain?shown.reduce((t,x)=>t+ +x,0):0,off=plain&&Math.abs(sum-+(P*1000).toFixed(1))>.01;
+  steps.push(`<b>Check it adds up.</b> In from the supply: <code>${volts(S)} × ${a} = ${watts(P)}</code>Out, every part added together: <code>${shown.join(' + ')} = ${plain?+sum.toFixed(1)+' mW':watts(P)}</code>${off?'The last digit is only rounding.':'They match, so the sums are right.'}`);
+  const over=i>d.max,bright=isLed&&i>.02,hot=!other&&part>4;
+  if(we.flip){warn=S>d.back;now=`<b>The supply is backwards,</b> and the diode is blocking it. The load gets 0 V, so it’s safe. The diode has the whole ${volts(S)} V across it. ${warn?`That’s over the ${d.back} V a ${D} is rated to block, so it could fail and let the current through.`:`A ${D} is rated to block ${d.back} V, so that’s fine.`}`}
+  else{warn=over||bright||hot;now=`<b>${we.on?'Right now':'Once you switch on'}:</b> ${milli(i)} flows and the ${isLed?'resistor and LED share':'load gets'} ${volts(S-Vd)} V. `+(over?`That’s too much for a ${D}, which should stay under ${d.max>=1?d.max+' A':d.max*1000+' mA'}. Use a bigger diode or a lighter load.`:bright?'That’s over 20 mA, too much for an ordinary LED. Use a bigger resistor.':hot?'The resistor would get very hot. Use a bigger resistance.':`The diode uses up ${Math.round(100*Vd/S)}% of the supply’s volts. That’s the price of the protection.`)+(i>d.big?` At this much current the diode also keeps more than its usual ${d.v} V, so check the curve on its datasheet.`:'')}
+ }
+ $('#weSteps').innerHTML=li(steps);$('#weNow').innerHTML=now;$('#weNow').classList.toggle('warn',warn);
+ const t=$('#weTable');t.hidden=!ok;
+ if(ok){let at=0;const row=(n,v,c,from)=>`<tr><td>${n}</td><td>${volts(v)} V<span class="bar"><i style="--c:${c};left:${100*from/S}%;width:${100*v/S}%"></i></span></td><td>${milli(i)}</td><td>${watts(v*i)}</td></tr>`;
+  t.tBodies[0].innerHTML=loop.map(([n,v,c])=>{const h=row(n,v,c,at);at+=v;return h}).join('');t.tFoot.innerHTML=row('Supply gives',S,'var(--blue)',0)}
+ $('#weCheck').innerHTML=li(!ok?['Sort out the numbers first.']:[`<b>Volts across the diode:</b> red probe on the plain end, black on the band end. Expect ${volts(Math.max(0,Vd-.1))} to ${volts(Vd+.1)} V.`,
+  `<b>Volts across the ${other?'load':'resistor'}:</b> about ${lv} V.${other?'':` Divide your reading by ${ohm(R)} to get the current without breaking the circuit. Expect about ${milli(i)}.`}`,
+  `<b>Add them up:</b> the diode${other?' and load':isLed?', resistor and LED':' and resistor'} readings should come to your supply’s ${volts(S)} V.`,
+  other?'<b>Test the protection</b> with a 1 kΩ resistor in place of your load. Power off, swap the supply’s wires, then switch on: the resistor should read 0 V.':'<b>Test the protection:</b> power off, swap the supply’s two wires, then switch on. The resistor should read 0 V.']);
+ // pictures
+ const T=(x,y,s,c='',an='start')=>`<text x="${x}" y="${y}" class="${c}" text-anchor="${an}">${s}</text>`,W=(d,c='#85b5d2',w=2.4)=>`<path d="${d}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linejoin="round" stroke-linecap="round"/>`,dots=p=>live?`<path class="moving" d="${p}" style="--speed:${Math.max(.18,2.4/Math.sqrt(i*1000)).toFixed(3)}s"/>`:'';
+ const at=v=>(live?volts(v):'0')+' V',vDiode=(live?volts(Vd):back?volts(S):'0')+' V',kinds=['d',other?'x':'r',...(isLed?['led']:[])],end=80+66*kinds.length,H=end+72,pc='#e88ac0',nc='#c9d6df',[c1,c2]=we.on?we.flip?[nc,pc]:[pc,nc]:['#3d5268','#3d5268'];
+ let g=`<rect x="14" y="40" width="372" height="${end+4}" rx="9" fill="#0e1724" stroke="#26374a"/>`;
+ for(let y=80;y<=end;y+=66)g+=`<rect x="100" y="${y-9}" width="118" height="18" rx="9" fill="#1c2f44"/>`;
+ for(let y=58;y<=end+22;y+=22)for(let k=0;k<5;k++)g+=`<circle cx="${113+k*23}" cy="${y}" r="3" fill="#2c4058"/>`;
+ g+=W(`M34 40V${end+34}`,c1,3)+W(`M62 40V${end+34}`,c2,3)+T(34,H-10,'+','mono','middle')+T(62,H-10,'−','mono','middle')+W('M34 40V24M62 40V24')+T(76,28,(S>0?volts(S):'?')+' V supply'+(we.flip?', wires swapped':''));
+ g+=W('M34 80H113',c1,4)+W(`M62 ${end}H113`,c2,4)+W(`M205 80V${end}`,'#b8c6d2')+dots(`M34 24V80H205V${end}H62V24`);
+ kinds.forEach((k,n)=>{const y=80+66*n+33;
+  if(k==='d')g+=`<rect x="197" y="${y-18}" width="16" height="36" rx="4" fill="${d.body}"/><rect x="197" y="${y+8}" width="16" height="5" fill="${d.band}"/>`+T(236,y-3,D)+T(236,y+15,vDiode,'mono dim')+T(188,y+15,'band','dim','end');
+  if(k==='r')g+=`<rect x="197" y="${y-20}" width="16" height="40" rx="5" fill="#c8b389"/>`+(R>0?bandsOf(R):[]).map((c,j)=>`<rect data-band="${c}" x="197" y="${y-13+j*7}" width="16" height="4" fill="${BANDS[c]}"/>`).join('')+`<rect x="197" y="${y+11}" width="16" height="4" fill="#b9973a"/>`+T(236,y-3,R>0?ohm(R):'? Ω')+T(236,y+15,at(left),'mono dim');
+  if(k==='x')g+=`<rect x="180" y="${y-18}" width="50" height="36" rx="6" fill="#16283b" stroke="#e0a35a" stroke-width="2"/>`+T(205,y+5,'load','','middle')+T(242,y+5,at(left),'mono dim');
+  if(k==='led')g+=(live?`<circle cx="205" cy="${y}" r="27" fill="${glow}" opacity="${Math.min(.35,.1+i*12).toFixed(2)}"/>`:'')+`<circle cx="205" cy="${y}" r="13" fill="${live?glow:'#3a2630'}" stroke="${glow}" stroke-width="2"/>`+T(240,y-3,'LED')+T(240,y+15,at(F),'mono dim')});
+ g+=T(376,150,cur,'mono big','end');
+ $('#weBench .pic').innerHTML=`<svg viewBox="0 0 400 ${H}" role="img" aria-label="Breadboard: ${D} diode, then ${other?'your load':isLed?'a resistor and LED':'a resistor'}. ${cur}${we.flip?', supply backwards':''}">${g}</svg>`;
+ g=W(`M50 118V54H112M144 54H${isLed?'212M282 54H350':'350'}V108M350 ${isLed?136:158}V206H50V130`)+dots('M50 118V54H350V206H50V130')+W(we.flip?'M40 118H60':'M30 118H70','#85b5d2',we.flip?5:2.4)+W(we.flip?'M30 130H70':'M40 130H60','#85b5d2',we.flip?2.4:5);
+ g+=`<path d="M112 38V70L142 54Z" fill="${live?'#c58bf0':'#101b28'}" stroke="#c2dceb" stroke-width="2.2"/>`+W('M144 38V70','#c2dceb')+T(128,26,D,'','middle')+T(128,90,ok?vDiode:'?','mono','middle');
+ if(isLed)g+=`<rect class="device" x="212" y="42" width="70" height="24" rx="3"/>`+T(247,26,R>0?ohm(R):'? Ω','','middle')+T(247,88,ok?at(left):'?','mono','middle')+`<path d="M334 108H366L350 136Z" fill="${live?glow:'#101b28'}" stroke="#c2dceb" stroke-width="2.2"/>`+W('M334 137H366','#c2dceb')+W('M374 112l12 -9m-7 0h7v7M376 126l12 -9m-7 0h7v7','#c2dceb',1.8)+T(324,118,'LED','dim','end')+T(324,138,ok?at(F):'?','mono','end');
+ else g+=`<rect class="device" x="338" y="108" width="24" height="50" rx="3"/>`+T(326,128,other?'load':R>0?ohm(R):'? Ω','','end')+T(326,148,ok?at(left):'?','mono','end');
+ g+=T(80,120,'supply','dim')+T(80,140,(S>0?volts(S):'?')+' V','mono')+T(200,176,cur,'mono big','middle')+T(200,194,'all the way round','dim','middle');
+ $('#weLoop .pic').innerHTML=`<svg viewBox="0 0 400 224" role="img" aria-label="Circuit: supply, diode and load in one loop">${g}</svg>`;
+ for(const e of document.querySelectorAll('#worked .pic'))e.classList.toggle('paused',we.still);
+}
+for(const k of 'SVRFI'){const e=$('#we'+k);e.value=we[k]??'';e.oninput=()=>{we[k]=Number.isFinite(e.valueAsNumber)?e.valueAsNumber:'';worked()}}
+$('#worked').addEventListener('click',e=>{const b=e.target.closest('[data-we]');if(!b)return;const [k,v]=b.dataset.we.split(':');we[k]=!v?!we[k]:k==='S'?+v:v;if(k==='S')$('#weS').value=v;if(k==='D')$('#weV').value=we.V=DIODES[v].v;if(k==='L'&&v==='led'&&we.R===1000)$('#weR').value=we.R=330;worked()});
+const fitWe=()=>{for(const e of document.querySelectorAll('#worked .pic'))if(e.clientWidth)e.style.setProperty('--k',400/e.clientWidth)};
+new ResizeObserver(()=>requestAnimationFrame(fitWe)).observe($('#worked'));
+worked();fitWe();
+const jump=/^#lab-([1-4])$/.exec(location.hash);
+inset();lab(jump?+jump[1]:state.n);
+if(jump)history.replaceState(null,'',location.href.split('#')[0]);
+if(location.hash==='#worked')$('#worked').scrollIntoView();
+const reduce=matchMedia('(prefers-reduced-motion: reduce)');
+function tick(now){
+ const dt=Math.min(66,now-last);
+ if(dt>=40){last=now;if(playing)phase=(phase+dt/8000)%1;if(playing||!reduce.matches)display(reduce.matches?0:dt)}
+ requestAnimationFrame(tick);
+}
+requestAnimationFrame(tick);
+</script><style>
+#equations{font:14px var(--mono);color:#8dd4ff;border-color:#326288;background:#0a2032}
+#eqDrawer{position:fixed;inset:0 0 0 auto;margin:0;width:min(100%,470px);max-width:100%;height:100dvh;max-height:100dvh;border:0;border-left:1px solid #32506a;border-radius:0;padding:0 20px 30px;background:#060a12;color:var(--fg);overflow:auto;overscroll-behavior:contain}
+#eqDrawer::backdrop{background:#01010788}
+#eqDrawer[open]{animation:eqslide .18s ease-out}@keyframes eqslide{from{transform:translateX(100%)}}
+@media(prefers-reduced-motion:reduce){#eqDrawer[open]{animation:none}}
+#eqDrawer .eqHead{position:sticky;top:0;background:#060a12;z-index:2;padding:18px 0 12px;border-bottom:1px solid #2b3848}
+#eqDrawer h2{margin:0;font-size:24px}#eqDrawer input,#eqDrawer select{display:block;width:100%;min-width:0;font:15px var(--mono);color:#d9ecfa;background:#0a1420;border:1px solid #32475b;border-radius:6px;padding:10px}
+#eqDrawer #eqSearch{margin:14px 0 0}#eqDrawer .eqCalc{margin:16px 0;padding:15px;background:#0b141f;border:1px solid #24384c;border-radius:10px}
+#eqDrawer .eqFields{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:10px 0}
+#eqDrawer label{font-size:13px;min-width:0;color:#a5bfce}#eqDrawer output{font-size:18px;display:block;color:#88d0ff;overflow-wrap:anywhere}
+#eqDrawer details{border:0;border-bottom:1px solid #263344;background:none;border-radius:0;padding:0;margin:0}
+#eqDrawer summary{padding:14px 0;color:#deedf7;font-weight:600;cursor:pointer}
+#eqDrawer summary span{display:block;font:14px/1.6 var(--mono);color:#78caff;margin-top:5px}
+#eqDrawer p{margin:0 0 12px;font-size:15px}#eqDrawer a{display:block;margin:18px 0}#eqDrawer small{color:#a6bdcf}
+#eqList > details{border:1px solid #26384b;border-radius:9px;background:#0b121d;margin:10px 0;padding:0 14px}
+#eqList > details > summary{list-style:none;display:grid;grid-template-columns:1fr auto auto;align-items:center;gap:10px;font-size:16px;line-height:1.4}
+#eqList > details > summary::after{content:'+';color:#79ccff;font:20px var(--mono)}
+#eqList > details[open] > summary::after{content:'−'}
+#eqList > details[open]{border-color:#326288}
+#eqList > details > summary small{font:13px var(--mono);color:#8dd4ff}
+#eqList > details > summary em{grid-column:1/-1;grid-row:2;font:13px/1.4 "Segoe UI",sans-serif;color:#9cb4c6}
+#eqList details details{border:0;border-top:1px solid #233145}
+#eqList details details summary{font-size:14px}
+#eqList details details summary span{overflow-wrap:anywhere}
+#eqList [hidden]{display:none}
+</style>
+<dialog id="eqDrawer" aria-labelledby="eqTitle">
+<div class="eqHead"><div class="row"><h2 id="eqTitle">Bench equations</h2><button id="eqClose">Close ×</button></div>
+<input type="search" id="eqSearch" aria-label="Find an equation" placeholder="Search: parallel, power, RC…" autofocus></div>
+<div class="eqCalc"><select id="eqMode" aria-label="Calculation"></select>
+<div class="eqFields"><label><span id="eqLabelA"></span><input id="eqA" type="number" step="any"></label><label><span id="eqLabelB"></span><input id="eqB" type="number" step="any"></label></div>
+<output id="eqOut" aria-live="polite"></output></div>
+<small id="eqCount"></small><div id="eqList"></div>
+<a id="eqLesson" href="circuit-analysis.html#lab-10">Explore Ohm’s law and parallel paths →</a>
+</dialog>
+<script>
+(()=>{
+const el=id=>document.getElementById(id),drawer=el('eqDrawer');
+const entries=[
+['Parallel resistance','Rₑq = (R1 × R2) ÷ (R1 + R2)','Both paths see the same voltage. Their currents add, so V/Rₑq = V/R1 + V/R2. Cancel V. Put the fractions over R1 × R2 and invert. The shortcut is for two resistors only.','1 kΩ and 2 kΩ in parallel give 667 Ω, less than either branch.'],
+['Ohm’s law · voltage, current, resistance','V = I × R   ·   I = V/R   ·   R = V/I','For an ohmic part at constant temperature, a stronger electric field produces proportionally more net drift. V is the drop in volts, I is conventional current in amps and R is resistance in ohms. A diode does not have a fixed R.','2.5 V ÷ 1,000 Ω = 0.0025 A = 2.5 mA.'],
+['Conductance · multiple paths','G = 1/R   ·   G_total = G1 + G2 + …','Conductance in siemens (S) is how much current flows per volt. Add it for any number of parallel resistors. Invert once at the end.','Three 1 kΩ paths give 3 mS together, or 333.3 Ω.'],
+['Series resistance','Rₑq = R1 + R2 + …','The same current crosses every part. The voltage drops add: I × R1 + I × R2 = I × (R1 + R2). A branch at the junction can break this condition.','1 kΩ followed by 2 kΩ gives 3 kΩ.'],
+['Charge and current','I_avg = ΔQ/Δt','Charge Q is measured in coulombs. Current is the rate of charge crossing a section of wire, not the speed of one electron.','2 mC crossing in 1 s means 2 mA on average.'],
+['Voltage and energy','V = W/Q','Voltage measures energy transferred per unit charge. W here is energy in joules, Q is charge in coulombs.','A 5 V drop transfers 5 J per coulomb.'],
+['Power and heating','P = VI = I²R = V²/R','Energy per charge times charge per second gives joules per second, or watts. The last two forms use Ohm’s law for a resistor.','5 V across 1 kΩ gives 25 mW. At fixed R, twice the voltage gives four times the heat per second.'],
+['Resistivity and geometry','R = ρL/A','For a uniform wire, resistivity ρ is in Ω·m, length L in m and cross-section A in m². A longer path raises R. More area gives more conducting paths.','At fixed material and temperature, double the diameter and resistance falls to a quarter.'],
+['Kirchhoff · KCL and KVL','Σ I entering = Σ I leaving   ·   Σ ΔV = 0','Charge balance at a node includes capacitor branch currents. Around a lumped circuit loop, count rises as positive and drops as negative.','3 mA in splits into 2 and 1 mA. A +5 V rise balances −3 V and −2 V.'],
+['Voltage divider · loading','X = Vs × Rbottom/(Rtop + Rbottom)','The same series current flows through the top and equivalent bottom resistances. With a load from X to ground use Rbottom = R2 in parallel with RL.','5 V with two 1 kΩ parts gives 2.5 V open. Add a 1 kΩ load and X falls to 1.667 V.'],
+['Thévenin · output resistance','Vout = Voc − Iload × Rth','A linear source can be described by its open voltage Voc and the drop per amp drawn, Rth. For a divider on an ideal source Rth is the two divider resistors in parallel.','2.5 V open and 500 Ω output resistance gives 2 V at 1 mA.'],
+['Capacitance · electric field','Q = CV   ·   I = C × dV/dt   ·   E = ½CV²','C is capacitance in farads. Moving charge onto a plate changes the voltage. The electric field stores energy. Use current entering the positive terminal and constant C.','100 nF at 5 V stores 500 nC of plate charge magnitude and 1.25 µJ.'],
+['Inductance · magnetic field','V = L × dI/dt   ·   E = ½LI²','For a linear inductor L in henries, changing current changes the magnetic field. Faster changes need more voltage. Use the voltage drop in the direction of current.','A 10 mH coil changing by 1 A in 1 ms has a 10 V average inductive drop.'],
+['RC and RL transients','τ = RC or L/R   ·   fraction left = e^(−t/τ)','Use the resistance seen by the storage element in the relevant switch position. A first-order step covers 63.2% of its change in one time constant.','1 kΩ × 100 nF = 100 µs. At 500 µs only 0.67% of the original gap remains.'],
+['AC · frequency and phase','f = 1/T   ·   lag = 360° × delay/T','T is one cycle in seconds. Compare matching slopes of same-frequency sinusoids. A positive delay here denotes a lag.','1 ms means 1 kHz. A 125 µs delay at 1 kHz is 45° of lag.'],
+['Reactance and filter corner','|XC| = 1/(2πfC)   ·   XL = 2πfL','Reactance is the opposition to sinusoidal current in Ω for ideal C or L. At the simple unloaded RC corner, |XC| = R, so fc = 1/(2πRC).','1 kΩ and 100 nF give a corner near 1.59 kHz.'],
+['Sine amplitude · RMS','Vrms = Vpp/(2√2)','For a zero-offset sine only. RMS is the DC voltage that produces the same average heating in a resistor.','2 V peak-to-peak means 1 V peak and 0.707 V RMS.'],
+['Impedance · series RLC resonance','|Z| = √(R² + (XL − |XC|)²) · f₀ = 1/(2π√(LC))','For sinusoidal steady state, inductive and capacitive voltage drops oppose each other in phase. At resonance they cancel in the sum. Total series resistance sets the remaining current limit. Use henries and farads for Hz.','10 mH and 100 nF resonate near 5.03 kHz. With 100 Ω total resistance, 1 V RMS drives 10 mA RMS at resonance.'],
+['Linear regulator · power loss','P_loss ≈ (Vin − Vout) × Iload','A linear regulator drops excess voltage while passing nearly the load current. The difference becomes heat. This estimate neglects quiescent current and does not apply to a switching converter.','9 V to 5 V at 100 mA dissipates about 0.4 W in the regulator.']
+];
+const calc={
+ parallel:['Parallel · two resistors','R1 (Ω)','R2 (Ω)',1000,1000,(a,b)=>a*b/(a+b),'Ω'],
+ series:['Series · two resistors','R1 (Ω)','R2 (Ω)',1000,1000,(a,b)=>a+b,'Ω'],
+ current:['Ohm · find current','Voltage (V)','R (Ω)',2.5,1000,(a,b)=>1000*a/b,'mA'],
+ voltage:['Ohm · find voltage','Current (mA)','R (Ω)',2.5,1000,(a,b)=>a*b/1000,'V'],
+ resistance:['Ohm · find resistance','Voltage (V)','Current (mA)',2.5,5,(a,b)=>1000*a/b,'Ω'],
+ power:['Resistor · heat','Voltage (V)','R (Ω)',5,1000,(a,b)=>1000*a*a/b,'mW'],
+ rc:['RC · time constant','R (kΩ)','C (nF)',1,100,(a,b)=>a*b,'µs'],
+ corner:['RC · corner frequency','R (kΩ)','C (nF)',1,100,(a,b)=>1e6/(2*Math.PI*a*b),'Hz']
+};
+const mode=el('eqMode'),a=el('eqA'),b=el('eqB'),search=el('eqSearch');
+for(const [id,item] of Object.entries(calc))mode.add(new Option(item[0],id));
+function compute(){
+ const x=a.valueAsNumber,y=b.valueAsNumber,item=calc[mode.value],answer=item[5](x,y);
+ const zeroOK=['current','voltage','power'].includes(mode.value);
+ el('eqOut').textContent=!(x>0||zeroOK&&x===0)||!(y>0)?'Use positive values in the units shown.':!Number.isFinite(answer)?'Outside calculator range':`${Number(answer.toPrecision(7))} ${item[6]}`;
+}
+function setup(){
+ const [,la,lb,x,y]=calc[mode.value];el('eqLabelA').textContent=la;el('eqLabelB').textContent=lb;a.value=x;b.value=y;compute()
+}
+const topics=[
+ ['Electrical basics','Charge, voltage, Ohm’s law and power',[4,5,1,6]],
+ ['Resistance','Series, parallel, conductance and geometry',[3,0,2,7]],
+ ['DC circuits & supplies','Kirchhoff, dividers, Thévenin and regulators',[8,9,10,18]],
+ ['Energy storage','Capacitors, inductors and transients',[11,12,13]],
+ ['AC & filters','Frequency, phase, RMS, reactance and resonance',[14,16,15,17]]
+];
+const norm=t=>t.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f’']/g,'');
+const groups=topics.map(([name,hint,ids])=>{
+ const group=document.createElement('details');
+ group.innerHTML=`<summary>${name}<small></small><em>${hint}</em></summary>`+ids.map(id=>{
+  const [h,f,why,example]=entries[id];
+  return `<details><summary>${h}<span>${f}</span></summary><p>${why}</p><p><b>Example</b> · ${example}</p></details>`;
+ }).join('');
+ el('eqList').append(group);
+ const rows=[...group.querySelectorAll('details')].map((row,i)=>[row,norm(name+' '+entries[ids[i]].join(' '))]);
+ return {group,rows,wasOpen:false};
+});
+let filtering=false;
+function list(){
+ const query=norm(search.value.trim()),terms=query.split(/\s+/);
+ let count=0;
+ for(const item of groups){
+  const {group,rows}=item;
+  if(!filtering)item.wasOpen=group.open;
+  let hits=0;
+  for(const [row,text] of rows){
+   row.hidden=!terms.every(t=>text.includes(t));
+   if(!row.hidden)hits++;
+  }
+  group.hidden=!hits;
+  group.open=query?hits>0:item.wasOpen;
+  group.querySelector('small').textContent=hits;
+  group.querySelector('em').hidden=!!query;
+  count+=hits;
+ }
+ filtering=!!query;
+ el('eqCount').textContent=query?(count?`${count} matching ${count===1?'reference':'references'}`:'No match. Try current, voltage or RC.'):`${count} references · ${groups.length} topics`;
+}
+search.oninput=list;mode.onchange=setup;a.oninput=b.oninput=compute;setup();list();
+el('equations').onclick=()=>{drawer.showModal();drawer.scrollTop=0};
+el('eqClose').onclick=()=>drawer.close();
+el('eqLesson').onclick=()=>drawer.close();
+drawer.onclick=e=>{if(e.target===drawer&&e.clientX<drawer.getBoundingClientRect().left)drawer.close()};
+})();
+</script>
+</body></html>

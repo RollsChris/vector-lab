@@ -1,7 +1,7 @@
 import { expect, test } from "@playwright/test";
 
 test("Pythagoras insight loop makes the right-angle condition discoverable", async ({ page }) => {
-  await page.goto("/#pythagoras");
+  await page.goto("/maths/#pythagoras");
 
   await expect(page.locator("#py-insight-loop")).toContainText("0 of 5 discoveries");
   await page.locator('[data-py="insight:predict:holds"]').click();
@@ -26,7 +26,7 @@ test("Pythagoras insight loop makes the right-angle condition discoverable", asy
 });
 
 test("leftover comparison is a separate control from the condition loop", async ({ page }) => {
-  await page.goto("/#pythagoras");
+  await page.goto("/maths/#pythagoras");
 
   await expect(page.locator("#py-rearrange")).toHaveText("▶ Show why the areas match");
   await page.locator("#py-rearrange").click();
@@ -35,7 +35,7 @@ test("leftover comparison is a separate control from the condition loop", async 
 });
 
 test("a preset restores visible values and restarts the insight loop", async ({ page }) => {
-  await page.goto("/#pythagoras");
+  await page.goto("/maths/#pythagoras");
 
   await page.locator('[data-py="insight:predict:holds"]').click();
   await expect(page.locator("#py-readout")).toContainText("hidden");

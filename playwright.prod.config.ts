@@ -9,6 +9,7 @@ export default defineConfig({
   use: {
     baseURL: "https://math-lab-delta.vercel.app",
     screenshot: "only-on-failure",
+    channel: process.env.PW_CHANNEL,
     launchOptions: {
       args: [
         "--no-sandbox",

@@ -1,0 +1,512 @@
+<!doctype html>
+<html lang="en-GB"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Inside an LED · Electronics lab</title>
+<style>
+:root{color-scheme:dark;--bg:#010107;--panel:#12141d;--fg:#becfda;--dim:#8fa6b7;--blue:#49ace9;--line:#25303d;--mono:"JetBrains Mono",Consolas,monospace}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.62 Inter,"Segoe UI",sans-serif}
+button,input,textarea,select{font:inherit;color:inherit;accent-color:var(--blue)}button,select{background:#101722;border:1px solid #304154;border-radius:6px;cursor:pointer;padding:7px 12px;font-size:13px}
+button:hover,button[aria-pressed=true],button.active{color:#bde8ff;background:#10293d;border-color:var(--blue)}button:disabled{opacity:.35;cursor:default}button:focus-visible,summary:focus-visible{outline:2px solid var(--blue)}a,summary{color:var(--blue)}summary{cursor:pointer}
+h1,h2,h3,p{margin:0}h1,h2,h3,.brand{font-family:"Space Grotesk","Segoe UI",sans-serif;color:#e8f4fc;line-height:1.18;font-weight:600;letter-spacing:-.035em}
+h1{font-size:clamp(29px,3.1vw,46px);margin:8px 0 10px}h2{font-size:24px;margin-bottom:15px}h3{font-size:18px}
+.tag,small,.num,output,.read,.tiny{font:12px/1.5 var(--mono);font-variant-numeric:tabular-nums}
+.tag{letter-spacing:.13em;text-transform:uppercase;font-size:11px;color:var(--blue)}small,.tiny{color:var(--dim)}.row,header,.tools,.foot{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.row,header,.foot{justify-content:space-between}
+header{min-height:66px;padding:12px 3%;border-bottom:1px solid var(--line);background:#080b12}.brand{font-size:20px;display:flex;align-items:center;gap:13px}.brand svg{width:41px}.brand span{color:var(--blue)}
+.wrap{display:grid;grid-template-columns:225px minmax(0,1fr);max-width:1600px;margin:auto}aside{border-right:1px solid var(--line);padding:26px 14px;position:sticky;top:0;align-self:start;max-height:100vh;overflow:auto}
+progress{display:block;width:100%;height:5px;border:0;margin:10px 0 22px}progress::-webkit-progress-bar{background:var(--line)}progress::-webkit-progress-value{background:var(--blue)}
+nav button{display:flex;text-align:left;gap:10px;align-items:baseline;width:100%;padding:8px;background:none;border-color:transparent;line-height:1.4}nav .tag{margin:17px 7px 6px;color:var(--dim)}.num{color:var(--blue)}
+main{padding:30px clamp(16px,3vw,50px) 60px;min-width:0}.lead{max-width:76ch;font-size:16px;margin-bottom:22px}
+.deck{display:grid;grid-template-columns:minmax(0,1fr) 265px;border:1px solid var(--line);border-radius:12px;overflow:hidden;background:#080d16}
+.stage{min-width:0}.toolbar,.transport,.pane,.scopehead{padding:14px 18px}.toolbar,.scopehead{border-bottom:1px solid var(--line)}.transport{border-top:1px solid var(--line);flex-wrap:nowrap}.transport input{flex:1;min-width:50px}
+#board{background:radial-gradient(#233144 0.8px,transparent 1px) center/18px 18px,#080d16}svg{display:block;width:100%}#board svg{max-height:370px}
+.wire{fill:none;stroke:#85b5d2;stroke-width:2;stroke-linejoin:round;stroke-linecap:round}.device{fill:#101b28;stroke:#c2dceb;stroke-width:2}.dot{fill:#6dc7ff}.charge{stroke:#8ed8ff;stroke-width:5;stroke-linecap:round;fill:none}
+svg text{font:14px var(--mono);fill:var(--fg)}svg .accent{fill:#78caff;font-weight:bold}svg .light{fill:#edf7ff}svg .fine{font-size:12px;fill:#94acbe}
+.pane{background:var(--panel);border-left:1px solid var(--line)}.pane label{display:block;margin:14px 0;font-size:13px}.pane output{color:#a3daff}.pane input{width:100%;margin:7px 0 0}.pane button{width:100%;margin-top:6px}
+#meters{border-top:1px solid #2c3847;margin-top:16px;padding-top:8px}.read{display:flex;justify-content:space-between;align-items:center;gap:5px;padding:6px 0;color:var(--dim)}.read b{color:#e0f4ff;font-size:16px;font-weight:500}
+#insight{margin:14px 0 4px;font-size:14px;line-height:1.55}.scopehead{border-top:1px solid var(--line);padding:10px 18px}.scopehead small{font-size:11px}#trace{background:#060b12}#trace svg{max-height:208px}
+.stripe{border-left:2px solid var(--blue);margin:20px 0 28px;padding:3px 16px;color:var(--dim);font-size:14px}.stripe b,strong{color:#deeffa}
+.grid{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:26px;align-items:start}.card,dialog{background:#0c1019;border:1px solid var(--line);border-radius:10px;padding:22px}.card+.card{margin-top:16px}
+article p,dialog p,.card p{margin:10px 0}article ol,dialog ol{padding-left:24px}li{padding-left:5px;margin:9px 0}li::marker{color:var(--blue)}article{max-width:78ch}
+.reveal{border:1px solid #254158;padding:13px 16px;border-radius:7px;margin:20px 0}.reveal summary:before{content:"Show reasoning · "}.reveal[open] summary:before{content:"Hide · "}
+textarea{background:var(--bg);border:1px solid #324456;border-radius:6px;width:100%;padding:12px;resize:vertical;margin:10px 0;font-size:14px;min-height:112px}
+.foot{margin-top:28px;padding-top:20px;border-top:1px solid var(--line)}.primary{background:var(--blue);color:#010107;border-color:var(--blue);font-weight:600}
+dialog{max-width:min(750px,95vw);color:var(--fg);max-height:90vh}dialog::backdrop{background:#010107db}table{border-collapse:collapse;width:100%}th,td{border-bottom:1px solid var(--line);padding:8px;text-align:left;vertical-align:top}
+#jump{display:none}#warning{color:#e9c349}.check button{margin:6px 4px 0 0}.check p{font-size:14px}.lens{margin-bottom:24px;border-bottom:1px solid var(--line);padding-bottom:14px}.lens summary{font-size:15px}.lens p{max-width:82ch;margin:10px 0}
+@media(max-width:1180px){.wrap{grid-template-columns:1fr}aside{display:none}#jump{display:block;max-width:100%}}
+@media(max-width:880px){.deck,.grid{grid-template-columns:1fr}.pane{border:0;border-top:1px solid var(--line)}#controls,#meters{display:grid;grid-template-columns:1fr 1fr;column-gap:20px}.pane label{margin:6px 0}.pane button{align-self:center}.read{flex-wrap:wrap}.read b{font-size:14px}main{padding-top:20px}}
+@media(max-width:540px){header{padding:13px 16px}header .tools{width:100%}header button{padding:6px 9px}#jump{width:100%}.toolbar,.transport,.pane,.scopehead{padding:10px}.toolbar button,.transport button{font-size:12px;padding:6px 8px}.transport{gap:6px}.transport .tiny{font-size:10px}.card{padding:16px}#board{overflow-x:auto}#board svg{min-width:500px}#trace svg{min-height:124px}.tag{font-size:10px}#meters{column-gap:10px}.read{display:grid}.lead{font-size:15px}}
+@media print{body,article,.card{color:#111;background:white}header,aside,.deck,.foot,.tools,.check,button{display:none}.grid,.wrap{display:block}h1,h2,h3,strong{color:black}}
+@media(max-width:540px){#board svg{min-width:0}#board svg text{font-size:16px}#board svg .fine{font-size:13px}#trace svg{min-height:0}#trace svg .fine{font-size:15px}.toolbar{gap:6px}.toolbar .tools{gap:6px}}
+.edge:empty{display:none}.edge{padding:10px 14px;display:flex;flex-wrap:wrap;gap:6px;border-top:1px solid var(--line)}.edge button{font:12px var(--mono);padding:5px 9px}
+#micro{margin-top:18px;border-top:1px solid var(--line);padding-top:14px}#micro p{font-size:13px;line-height:1.5;margin-top:7px}#micro svg{margin:8px auto 0;max-width:305px}.lens[open]{padding:18px;background:#0c1019;border:1px solid var(--line);border-radius:9px}
+
+main{max-width:1340px;margin:auto;padding-top:22px}.dual{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.surface{min-width:0;overflow:hidden;border:1px solid var(--line);border-radius:11px;background:#080d16}
+.cap{padding:13px 17px;border-bottom:1px solid var(--line)}
+#board svg{max-height:237px;min-width:0}#scope svg{max-height:265px}
+#meters{display:grid;grid-template-columns:1fr 1fr;gap:7px 16px;padding:12px 17px;margin:0;background:#0e1521}
+.meter{display:flex;align-items:baseline;justify-content:space-between;gap:8px}.meter b{font:16px var(--mono);color:#ddf4ff}
+.tune{padding:14px 18px}.tune label{display:block;font-size:14px}.tune input{width:100%}.tune label+label{margin-top:10px}
+#microscope{margin:18px 0;padding:20px}.lensGrid{display:grid;grid-template-columns:1fr 1.05fr;gap:25px;align-items:center}
+.lensGrid p{margin-top:10px}.faint{font-size:13px;color:#92abba}.wireFlow{stroke:#83d3ff;stroke-width:5;stroke-linecap:round;stroke-dasharray:.1 18;fill:none}
+#phase{flex:1;min-width:95px}#pred button{margin:5px 5px 0 0}
+.grid>*{min-width:0}#plotter{margin-bottom:20px}#plotter input{min-width:0;width:105px;background:#0b1220;border:1px solid #35465b;padding:6px}
+.values{max-height:220px;overflow:auto}#points td{font:12px var(--mono);padding:6px}#points th{font-size:12px}
+[hidden]{display:none!important}#feedback{color:#a4d9ff}
+@media(max-width:900px){.dual,.lensGrid{grid-template-columns:1fr}.meter{flex-wrap:wrap}}
+@media(max-width:520px){#meters{gap:12px}.meter b{font-size:14px}.meter{flex-direction:column}#board text,#scope text,#junctionView text{font-size:17px}.cap{padding:10px}#microscope{padding:12px}.brand{font-size:18px}}
+#glowStatus{font:13px var(--mono)}#tester input{width:100%;background:#0b1220;border:1px solid #35465b;padding:6px;border-radius:5px}
+#tester .fields{display:grid;grid-template-columns:1fr 1fr;gap:10px}#tester select{width:100%}
+#verdict{margin:12px 0;padding:12px 14px;border-left:2px solid var(--blue);background:#091b2a;font-size:14px}#verdict b{color:#e0f4ff}
+#drawer{list-style:none;padding:0;margin:8px 0}#drawer li{padding:10px 0;border-bottom:1px solid var(--line);margin:0;font-size:14px}#drawer li::marker{content:''}
+#drawer .row{gap:6px}#drawer button{padding:3px 8px;font-size:12px}#rules td,#rules th{font-size:13px}
+.key{padding:12px 18px;border-top:1px solid var(--line);font-size:13px}.key ul{list-style:none;padding:0;margin:4px 0 8px;display:grid;grid-template-columns:1fr 1fr;gap:4px 16px}.key li{margin:0;padding:0;display:flex;gap:8px;align-items:center}.key li::marker{content:''}.key svg{width:30px;flex:none}
+#readNow{margin:6px 0;padding:9px 12px;background:#091b2a;border-left:2px solid var(--blue);font-size:14px}.key details{margin-top:6px}.key details li{display:list-item;margin:6px 0 6px 18px}.key details ul{display:block;list-style:disc}
+#part table td,#part table th{font-size:13.5px}#part td:first-child{white-space:nowrap;color:#e0f4ff}#part,#worked{margin:20px 0}
+#worked .fields{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:12px 0}#worked input,#worked select{width:100%;background:#0b1220;border:1px solid #35465b;padding:6px;border-radius:5px}
+#weSteps li{margin:10px 0}#weSteps code{font:13px var(--mono);color:#86d3ff}
+@media(max-width:700px){.key ul,#worked .fields{grid-template-columns:1fr}#part td:first-child{white-space:normal}}
+.swatch{display:inline-block;width:11px;height:11px;border-radius:50%;margin-right:7px;vertical-align:-1px}
+/* attach an LED: picture, circuit and adding-up table */
+#worked .ex{margin-top:18px;align-items:start}#worked h3{margin:0 0 8px}#worked .own+h3,#worked>h3{margin-top:22px}#worked .tools{gap:8px;margin:8px 0}#worked ol,#worked ul{padding-left:22px;margin:10px 0}#worked .own{display:block;font-size:13px}#worked .fields label{font-size:13px;display:flex;flex-direction:column;justify-content:flex-end}#worked .fields br{display:none}#worked input{margin-top:5px;padding:8px}
+#weSteps code{display:block;margin:3px 0;font-size:14.5px}#weSteps b,#weCheck b{color:#e0f4ff}
+#worked figure{margin:0}#weLoop{margin-bottom:12px!important}#worked figcaption{padding:10px 17px;border-top:1px solid var(--line);font-size:13px;color:#92abba}#worked .cap .tools{margin:0}
+#worked figure text{font:500 calc(var(--k,1)*13px) Inter,"Segoe UI",sans-serif;fill:#dcebf5}#worked figure .mono{font-family:var(--mono)}#worked figure .dim{fill:#9cb4c6}#worked figure .big{font-size:calc(var(--k,1)*18px)}
+.moving{stroke:#a6e4ff;stroke-width:calc(var(--k,1)*3.6px);stroke-linecap:round;fill:none;stroke-dasharray:.1 14.9;animation:drift var(--speed) linear infinite}@keyframes drift{to{stroke-dashoffset:-15}}.paused .moving{animation-play-state:paused}
+#weTable td{font:13px var(--mono);vertical-align:middle}#weTable th{font-size:13px}#weTable td:first-child{font-family:inherit;color:#e0f4ff}#weTable tfoot td{border-top:1px solid #4a6b86;color:#e0f4ff}#weTable .bar{display:block;position:relative;height:7px;margin-top:5px;border-radius:4px;background:#142131;overflow:hidden}#weTable .bar i{position:absolute;top:0;bottom:0;border-radius:4px;background:var(--c)}
+#weNow{margin:16px 0 0;padding:10px 14px;background:#091b2a;border-left:2px solid var(--blue);font-size:14px}#weNow.warn{border-color:#e9c349;background:#1d1a0c}
+@media(max-width:520px){#weTable td,#weTable th{padding:8px 5px;font-size:12px}}
+</style></head><body><script src="/site-bar.js"></script>
+<header><div class="brand"><svg viewBox="0 0 44 32"><path d="M0 16H11M11 4L31 16L11 28ZM31 4V28M31 16H44M33 8l6 -6m-4 0h4v4M38 13l6 -6m-4 0h4v4" fill="none" stroke="#49ace9" stroke-width="2.4"/></svg>Inside <span>an LED</span></div>
+<div class="tools"><a id="hub" href="index.html">← Electronics</a><button id="setup">Bench setup</button><button id="export">Export lab book ↓</button></div><button id="equations" aria-haspopup="dialog">ƒx · Equations</button></header>
+<main><div id="warning" role="status"></div><div class="row"><span class="tag" id="number"></span><select id="lesson" aria-label="Experiment"><option value="1">01 · Why it glows</option><option value="2">02 · Choose the resistor</option><option value="3">03 · Set the current</option><option value="4">04 · The mystery LED</option></select><small id="progress"></small></div>
+<h1 id="title"></h1><p class="lead" id="intro"></p>
+<div class="dual"><section class="surface"><div class="cap row"><span class="tag">Bench circuit</span><small id="glowStatus" role="status"></small></div>
+<div id="board"></div><div id="meters"></div></section>
+<section class="surface"><div class="cap row"><span class="tag">Chart · current against voltage</span><small>see key below</small></div><div id="scope"></div>
+<div class="key"><ul>
+<li><svg viewBox="0 0 30 10"><path d="M0 5H30" stroke="#ff5a5a" stroke-width="3"/></svg><span><b>Solid line</b> · the LED: how much current flows for each voltage across it</span></li>
+<li><svg viewBox="0 0 30 10"><path d="M0 5H30" stroke="#d4e3eb" stroke-width="2" stroke-dasharray="6 4"/></svg><span><b>Dashed line</b> · what the resistor or current limit allows</span></li>
+<li><svg viewBox="0 0 30 12"><circle cx="15" cy="6" r="5" fill="#8cd9ff"/></svg><span><b>Filled dot</b> · where they agree: the current that actually flows</span></li>
+<li><svg viewBox="0 0 30 12"><circle cx="15" cy="6" r="4.5" fill="#070b12" stroke="#eaf6ff" stroke-width="2"/></svg><span><b>Hollow circles</b> · your own measurements (lab 04)</span></li></ul>
+<p id="readNow" aria-live="polite"></p>
+<details><summary>How to read this chart</summary><ul>
+<li>Across the bottom is the voltage across the LED. Up the side is the current through it, in milliamps.</li>
+<li>The solid line stays flat, then turns sharply upwards. The flat part means almost no current. The bend is where the LED starts to glow: about 1.7 V for red, 2.6 V for blue.</li>
+<li>Past the bend the line is nearly vertical. A tiny step to the right means a big step up in current. That is why you never set an LED’s voltage directly.</li>
+<li>The dashed line starts on the bottom axis at your supply voltage, where nothing would be left for the resistor. It meets the side axis at supply ÷ R, the current if the LED were a plain wire.</li>
+<li>Raise the supply and the dashed line slides right. Increase R and it gets flatter. Either way the filled dot moves along the LED’s line, and that dot is your circuit.</li>
+<li>With the current limit, the dashed line is flat at the limit: the supply allows up to that current and no more.</li></ul></details></div>
+<div class="tune"><div class="row"><label style="flex:1">LED colour<br><select id="colour"></select></label><label style="flex:1">Limit current with<br><select id="mode"><option value="r">Series resistor</option><option value="cc">Supply current limit</option></select></label></div>
+<label style="margin-top:10px"><span class="row">Supply voltage <output id="uLabel"></output></span><input type="range" id="supply" min="0" max="9" step="0.1"></label>
+<label id="rBox"><span class="row">Series resistor R <output id="rLabel"></output></span><input type="range" id="resistance" min="100" max="2200" step="10"></label>
+<label id="limBox"><span class="row">Supply current limit <output id="limLabel"></output></span><input type="range" id="limit" min="0.5" max="30" step="0.5"></label>
+</div></section></div>
+<section id="part" class="card"><span class="tag">Know the part</span><h2>LED properties at a glance</h2>
+<p class="faint">The numbers you’ll meet on a datasheet or packet. Typical values are for an ordinary 3 mm or 5 mm through-hole LED, not guarantees.</p>
+<table><tr><th>Property</th><th>What it means</th><th>Typical</th><th>What you use it for</th></tr>
+<tr><td>Forward voltage · V<sub>f</sub></td><td>Voltage across the LED when it’s lit, at a stated current. Set by the chip material, so by the colour. A silicon diode’s is about 0.7 V; LED materials need more.</td><td>Red 1.8–2.2 V · blue, white 2.8–3.4 V · IR 1.2–1.5 V</td><td>Working out the resistor: the resistor drops supply − V<sub>f</sub>.</td></tr>
+<tr><td>Forward current · I<sub>f</sub></td><td>Current flowing through it. Brightness rises roughly in step with it.</td><td>2–20 mA · datasheets usually test at 20 mA</td><td>You choose it, then pick R to get it.</td></tr>
+<tr><td>Maximum current · I<sub>f(max)</sub></td><td>Most steady current before it overheats or wears out fast.</td><td>20–30 mA</td><td>Your ceiling. Unknown LED: treat it as 20 mA.</td></tr>
+<tr><td>Peak pulse current</td><td>Higher current allowed in short, spaced-out pulses.</td><td>About 100 mA for 0.1 ms, 1 pulse in 10</td><td>Multiplexed displays and PWM dimming. Never for steady use.</td></tr>
+<tr><td>Reverse voltage · V<sub>r(max)</sub></td><td>Most voltage it survives connected backwards.</td><td>About 5 V</td><td>Why an LED on AC or a reversed supply may need a protection diode.</td></tr>
+<tr><td>Power dissipation · P<sub>d</sub></td><td>Heat the package can get rid of. Worked out as V<sub>f</sub> × I<sub>f</sub>.</td><td>60–100 mW</td><td>Check your V<sub>f</sub> × I<sub>f</sub> stays well under it.</td></tr>
+<tr><td>Wavelength · λ</td><td>The colour of the light, in nanometres (nm).</td><td>Red 620–630 · green 520–570 · blue 465–470 · IR 850 or 940</td><td>Choosing a colour; IR for remotes and sensors.</td></tr>
+<tr><td>Luminous intensity · I<sub>v</sub></td><td>Brightness straight ahead, in millicandela (mcd), at the test current.</td><td>20 to 20,000 mcd</td><td>Comparing brightness. High mcd means you can run it at less current.</td></tr>
+<tr><td>Viewing angle · 2θ½</td><td>Width of the beam where brightness falls to half.</td><td>15–60°</td><td>Narrow to be seen across a room, wide for a panel indicator.</td></tr>
+<tr><td>V<sub>f</sub> temperature drift</td><td>How V<sub>f</sub> changes as the chip warms.</td><td>About −2 mV per °C</td><td>Why a fixed voltage runs away and you need a resistor or current limit.</td></tr>
+<tr><td>Polarity</td><td>Anode (+) and cathode (−). Current only flows anode to cathode.</td><td>Long leg is the anode · flat on the rim is the cathode</td><td>Fitting it the right way round.</td></tr></table></section>
+<section id="worked" class="card"><span class="tag">Worked example</span><h2>Attach an LED and work out the circuit</h2>
+<p style="font-size:17px;max-width:74ch">One example, start to finish: choose a supply, wire up the LED and its resistor, then work out every voltage, current and watt. Change a value and everything recalculates.</p>
+<div class="dual ex"><div><h3>1 · Set it up</h3>
+<div class="tools" role="group" aria-label="Supply"><button data-we="S:3.3">3.3 V rail</button><button data-we="S:5">5 V rail</button><button data-we="S:9">9 V battery</button><button data-we="S:12">12 V</button></div>
+<div class="tools" role="group" aria-label="LED colour"><button data-we="V:2">Red, orange, yellow</button><button data-we="V:3">Blue, white, true green</button></div>
+<div class="fields"><label>Supply (V)<br><input type="number" id="weS" step="any" value="5"></label><label><span>LED voltage V<sub>f</sub> (V)</span><br><input type="number" id="weV" step="any" value="2"></label><label>Wanted current (mA)<br><input type="number" id="weI" step="any" value="10"></label></div>
+<label class="own">Resistor you have (Ω), or leave empty and I’ll pick one<br><input type="number" id="weR" min="1" step="any"></label>
+<h3>2 · Attach the LED</h3><ol id="weAttach"></ol></div>
+<figure class="surface" id="weBench"><div class="cap row"><span class="tag">On your breadboard</span><div class="tools"><button data-we="on"></button><button data-we="flip"></button><button data-we="still"></button></div></div><div class="pic"></div><figcaption>Dots show conventional current, from + round to −. Electrons drift the other way.</figcaption></figure></div>
+<div class="dual ex"><div><h3>3 · Work it out</h3><ol id="weSteps"></ol></div>
+<div><figure class="surface" id="weLoop"><div class="cap"><span class="tag">The same thing as a circuit</span></div><div class="pic"></div></figure>
+<table id="weTable"><thead><tr><th>Part</th><th>Volts it uses</th><th>Current</th><th>Power</th></tr></thead><tbody></tbody><tfoot></tfoot></table>
+<p class="faint">Volts add up to the supply’s. Current is the same all the way round. Power adds up too.</p></div></div>
+<p id="weNow" aria-live="polite"></p>
+<h3>4 · Switch on and check it</h3><ul id="weCheck"></ul>
+<details><summary>Predict: keep the 330 Ω resistor and red LED, but go from 5 V to 9 V. Does the current go up by a bit, or more than double?</summary><p>More than double: from 9.1 mA to 21.2 mA. The LED still keeps about 2 V, so all the extra goes to the resistor. It had 3 V and now has 7 V. That’s over the 20 mA limit for an ordinary LED. Type 330 in the resistor box and press “9 V battery” to see it.</p></details></section>
+<div class="grid"><article><h2 id="heading"></h2><p id="physics"></p>
+<div id="rules" class="card" style="margin:18px 0"><h3>No datasheet · rules of thumb</h3><p class="faint">Forward voltage measured at about 5 mA. These are typical ranges for ordinary 3 mm and 5 mm indicator LEDs, not guarantees.</p>
+<table><tr><th>Forward voltage</th><th>Most likely</th><th>Start at</th></tr>
+<tr><td>Below 1.6 V, nothing visible</td><td>Infrared</td><td>5–10 mA · check with a phone camera</td></tr>
+<tr><td>1.6–2.2 V</td><td>Red, orange, yellow or older yellow-green</td><td>5–10 mA</td></tr>
+<tr><td>2.2–2.6 V</td><td>Between families: re-measure at exactly 5 mA</td><td>2–5 mA</td></tr>
+<tr><td>2.6–3.6 V</td><td>Blue, true green, white, pink, violet</td><td>2–10 mA · don’t stare into violet or UV</td></tr>
+<tr><td>Above 3.6 V, or rising steadily with current</td><td>Built-in resistor, flashing chip or two chips in series</td><td>1–5 mA, with care</td></tr></table>
+<p class="faint">Never go past 20 mA on an unknown through-hole LED. Reverse voltage: most LEDs only tolerate about 5 V backwards.</p></div>
+<h2>At the bench</h2>
+<p class="faint">Read Bench setup first. Every LED gets either a series resistor or the supply’s current limit, never neither. Power off before rewiring.</p>
+<ol id="steps"></ol><p id="exit"></p>
+<details class="reveal"><summary>How the virtual LED works</summary>
+<p>The model treats the LED as an ideal junction plus a small internal resistance of 15 Ω. Its current rises exponentially with junction voltage, with a slope set by 52 mV per factor of e. Each colour is tuned so it sits at a typical forward voltage at 10 mA.</p>
+<p>With a series resistor the circuit finds the one current where the LED voltage plus the resistor voltage equals the supply. With the current limit, the supply holds the current at the limit whenever it has enough voltage to do so. The model ignores heating, light output efficiency, reverse breakdown and part-to-part spread. Real LEDs of the same colour can differ by a few tenths of a volt.</p></details></article>
+<div><section id="tester" class="card" style="margin-bottom:20px"><h3>LED tester</h3><p class="faint">Use the current-limit rig from lab 03. Enter the current the supply shows and the voltage across the LED. Start at 1 mA.</p>
+<div class="fields"><label>Current (mA)<br><input type="number" step="any" id="tI" placeholder="5"></label><label>LED voltage (V)<br><input type="number" step="any" id="tV" placeholder="2.05"></label></div>
+<div class="tools" style="margin-top:10px"><button id="add">Add point</button><button id="undo">Undo last</button><button id="fresh">New LED</button></div>
+<p id="feedback" role="status"></p><div class="values"><table id="points"></table></div>
+<div id="verdict"></div>
+<div class="fields"><label>Run it at<br><select id="target"><option value="2">2 mA · bright modern LEDs</option><option value="5" selected>5 mA · safe default</option><option value="10">10 mA · standard indicator</option><option value="15">15 mA · bright, still safe</option></select></label><label>Name<br><input id="ledName" placeholder="5 mm clear, drawer B"></label></div>
+<div class="tools" style="margin-top:10px"><button id="store" class="primary">Save to LED drawer</button></div>
+<h3 style="margin-top:20px">LED drawer</h3><ul id="drawer"></ul><div class="tools"><button id="drawerCsv">Export drawer CSV ↓</button></div></section>
+<section class="card"><span class="tag">Predict → test</span><p id="question"></p><div id="pred"></div><p id="answer"></p></section>
+<section class="card"><h3>Bench log</h3><textarea id="notes" aria-label="Notes" placeholder="Predicted …&#10;Measured …&#10;What surprised me …"></textarea><small id="saved"></small></section></div></div>
+<div class="foot"><button id="prev">← Previous</button><button id="done"></button><button id="next" class="primary">Next experiment →</button></div></main>
+<dialog id="guide"><div class="row"><h2>Set up the LED board</h2><button id="close">Close</button></div>
+<p>A handful of 5 mm LEDs in different colours, at least one you know nothing about, 330 Ω, 1 kΩ and 2.2 kΩ ¼ W resistors, breadboard, jumpers, the bench supply and a meter. A phone camera helps with infrared.</p>
+<ol><li>Power off before rewiring. Never connect an LED straight across a supply unless the supply’s current limit is already set low, as in labs 03 and 04.</li>
+<li>Supply: 0–9 V, current limit 20 mA for resistor labs and 1–2 mA to start the current-limit labs. Supply negative is 0 V.</li>
+<li>Current with a resistor: measure the voltage across the resistor and divide by its measured resistance. Current with the limit: read it from the supply once it shows CC.</li>
+<li>Do not stare into bright blue, white, violet or UV LEDs at full current. Look at them from the side or through paper.</li></ol>
+<p class="faint">No external services. Export your notes and LED drawer before moving the file or clearing browser storage.</p></dialog>
+<script>
+'use strict';
+const $=s=>document.querySelector(s),fmt=(x,d=3)=>Number(x).toFixed(d),esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const colours={red:['Red',1.95,'#ff5a5a'],orange:['Orange',2.0,'#ff9d42'],yellow:['Yellow',2.05,'#ffd84a'],lime:['Yellow-green',2.1,'#b8f04c'],green:['True green',3.0,'#3dff8c'],blue:['Blue',3.0,'#4aa8ff'],white:['White',3.05,'#f2f7ff'],ir:['Infrared',1.3,'#8d6bb3']};
+const RS=15,NVT=0.052;
+const ledV=(i,c)=>{if(i<=0)return 0;const is=0.01*Math.exp(-(colours[c][1]-0.01*RS)/NVT);return NVT*Math.log1p(i/is)+i*RS};
+const bisect=(f,hi)=>{let lo=0;for(let k=0;k<70;k++){const m=(lo+hi)/2;if(f(m)>0)hi=m;else lo=m}return (lo+hi)/2};
+const lessons=[
+['Why it glows','An LED is a diode that turns part of its current into light. Raise the supply slowly and find the voltage where it first lights.',
+'One electron, one flash of light','Inside the chip, electrons from the N side meet holes from the P side. When an electron drops into a hole it gives up a fixed lump of energy. In a silicon diode that lump becomes heat. In an LED the material is chosen so much of it leaves as light. The size of the step sets the colour: a small step gives red, a bigger one blue. It also sets the voltage, because each electron needs at least that much energy to make the trip. That is why red LEDs start near 1.7 V and blue ones near 2.6 V.',
+['Power off. Wire supply + → 1 kΩ → LED anode (the longer leg). Cathode (shorter leg, flat on the rim) to 0 V. Set a 10 mA limit and 0 V.','Enable and raise the supply in 0.2 V steps in a dim room. Note the supply voltage where you first see a glow, and the voltage across the LED at that moment.','Carry on to 5 V. Measure the voltage across the LED and across the 1 kΩ. Divide the resistor voltage by 1 kΩ for the current. Power off, reverse the LED and repeat up to 5 V only: it should stay dark.'],
+'Explain why the LED voltage barely moves while the supply goes from 3 V to 5 V.',
+['Why does a blue LED need more voltage than a red one?','Each electron must give up a bigger energy step|The blue plastic blocks more light|Blue LEDs have more resistance',0,'Blue light carries more energy per flash than red. Each electron must be lifted at least that far, so the forward voltage rises with it.']],
+['Choose the resistor','The resistor, not the LED, decides the current. Pick a target current, work out R, then check it on the bench.',
+'The resistor takes whatever is left over','The LED holds its voltage nearly steady, so treat it as a fixed drop. The resistor gets the rest: supply minus LED voltage. Ohm’s law turns that leftover voltage into a current. Turn it round to choose the part: R = (supply − LED voltage) ÷ wanted current. Round up to the next standard value, so the current comes out a little lower, never higher.',
+['Work it out first: 5 V supply, red LED at about 2 V, target 10 mA. (5 − 2) ÷ 0.010 = 300 Ω. The next standard value up is 330 Ω. Set the model to 330 Ω and check the current.','Power off. Fit 330 Ω in place of 1 kΩ. Enable at 5 V with a 20 mA limit. Measure the voltage across the 330 Ω and divide by 330 for the real current. Compare with your 10 mA target.','Power off and try 1 kΩ and 2.2 kΩ. Record the current and judge the brightness each time. Many modern LEDs are plenty bright at 2 mA.'],
+'Work out the resistor for a blue LED at 3 V from a 5 V rail at 5 mA, and say why it is bigger than for red at the same current.',
+['Same LED and 330 Ω, but the supply goes from 5 V to 9 V. The current…','More than doubles|Stays the same|Halves',0,'The leftover voltage goes from about 3 V to about 7 V. (9 − 2) ÷ 330 is about 21 mA, against 9 mA before.']],
+['Set the current, not the voltage','Take the resistor out and let the bench supply’s current limit do the job. Then see why a plain fixed voltage is the wrong way to drive an LED.',
+'A steep curve and a warming chip','Near its working point an LED’s current climbs steeply with voltage: a tenth of a volt more can double it. As the chip warms, the voltage it needs for the same current falls by roughly 2 mV per degree. On a fixed voltage, more current means more heat, which means less voltage needed, which means more current. A resistor or a current limit breaks that loop, because it decides the current directly. The supply’s constant-current (CC) mode is the bench version, and the best tool for testing an LED you know nothing about.',
+['Power off and remove the resistor. Set the supply to 5 V and its current limit to 2 mA before connecting anything. If your supply can preview the limit, check it reads 2 mA.','Connect the LED directly across the outputs, anode to +. Enable. The supply should switch to CC: the current reads 2 mA and the voltage display now shows the LED’s own forward voltage. Record it.','Raise the limit to 5, 10 and 15 mA. Record the voltage and judge the brightness each time. Set the model to “Supply current limit” and compare. Stop at 20 mA, power off and set the limit back to 2 mA.'],
+'Explain why two LEDs in parallel on one shared resistor often look different in brightness.',
+['Two LEDs in parallel share one resistor. Which is most likely?','The one with the lower forward voltage takes most of the current|They share it equally|Each gets the full current',0,'On a steep curve a few tens of millivolts difference makes a big current difference. Give each LED its own resistor.']],
+['The mystery LED','Found an LED with no markings and no datasheet? Work out which leg is which, its colour family, how much current it wants and which resistor to fit. Then save it to your LED drawer.',
+'What you can learn without a datasheet','Three measurements tell you most of what a datasheet would: which leg is the anode, the forward voltage at a few currents, and how that voltage changes as the current rises. The forward voltage points to the chip material, and so to the colour family. The shape of the curve shows hidden extras: a voltage that keeps climbing steadily means a built-in resistor, a flickering current means a flashing chip inside. The one thing you cannot find safely is the maximum current, so stay at or below 10 mA unless you have a reason to go higher.',
+['Find the legs. The longer leg is usually the anode. A flat on the rim marks the cathode. Inside a clear lens the larger metal piece is usually the cathode. Confirm with the meter on diode test, red probe on the anode: a reading or a faint glow means forward. Blue and white LEDs may show OL because the meter can’t push past about 3 V. That is a clue, not a fault.','Count the legs. Three or four legs mean a bicolour or RGB LED with a shared pin: test each colour on its own. Two legs that light both ways round are two chips back to back.','Build the safe rig from lab 03: supply at 5 V, current limit 1 mA, LED straight across the outputs. Never start higher. If it stays dark and the supply stays at 5 V instead of CC, it is probably the wrong way round.','Step the limit through 1, 2, 5 and 10 mA. At each step enter the current and the LED voltage in the LED tester. Watch for flashing, and for a colour shift: white LEDs can look bluish at low current.','Read the verdict: colour family, any built-in resistor, and the resistor to fit for 5 V and 9 V at your chosen current. Pick the lowest current that is bright enough.','If it stayed dark the whole time, point your phone camera at it while powered. An infrared LED shows on screen as a purple-white glow. Name it and save it to the drawer.'],
+'Characterise one unknown LED and write its card: legs, colour family, forward voltage at 5 mA, chosen current and resistor for 5 V.',
+['An unknown LED reads 2.9 V at 5 mA and glows blue-white. A safe way to run it from 5 V is…','5 mA through 470 Ω|30 mA with no resistor|Straight across a 3 V battery',0,'(5 − 2.9) ÷ 0.005 = 420 Ω, so round up to 470 Ω. Without a resistor or a current limit the current is left to chance.']]
+];
+const key='ink.led.v1',state={n:1,notes:{},answers:{},done:{},points:[],drawer:[],colour:'red'};
+let writable=true;
+function warn(){writable=false;$('#warning').textContent='Storage unavailable. Export your lab book and drawer before closing.'}
+try{Object.assign(state,JSON.parse(localStorage.getItem(key)))}catch{warn()}
+function save(){if(writable)try{localStorage.setItem(key,JSON.stringify(state))}catch{warn()}
+ $('#saved').textContent=writable?'Saved locally in this browser':'Use Export lab book'}
+let n,u=5,r=1000,lim=2,mode='r';
+for(const [id,[name]] of Object.entries(colours))$('#colour').add(new Option(name,id));
+function op(){
+ const c=state.colour;if(u<=0)return {i:0,v:0,cc:false};
+ if(mode==='cc'){const L=lim/1000;if(ledV(L,c)<=u)return {i:L,v:ledV(L,c),cc:true};const i=bisect(x=>ledV(x,c)-u,L);return {i,v:ledV(i,c),cc:false}}
+ const i=bisect(x=>ledV(x,c)+x*r-u,u/r);return {i,v:ledV(i,c),cc:false};
+}
+const text=(x,y,s,c='',a='middle')=>`<text x="${x}" y="${y}" class="${c}" text-anchor="${a}">${s}</text>`;
+const path=(d,c='wire')=>`<path d="${d}" class="${c}"/>`;
+function draw(s){
+ const [,,hex]=colours[state.colour],ir=state.colour==='ir',glow=ir?.12:Math.min(1,Math.sqrt(s.i/0.02));
+ let svg=`<defs><radialGradient id="g"><stop offset="0" stop-color="${hex}" stop-opacity="${fmt(glow,2)}"/><stop offset="1" stop-color="${hex}" stop-opacity="0"/></radialGradient></defs>`;
+ svg+=`<circle class="device" cx="65" cy="119" r="24"/>`+path('M65 202V143M65 95V48H147')+text(65,116,'+')+text(65,134,'−')+text(104,124,mode==='cc'?'CC '+fmt(lim,1)+' mA':fmt(u,1)+' V','accent','start');
+ svg+=path('M65 202V214m-14 0h28m-22 6h16m-12 6h8')+text(113,223,'0 V','fine');
+ svg+=mode==='r'?path('M147 48H237M307 48H491')+`<rect x="237" y="38" width="70" height="20" class="device"/>`+text(272,27,r+' Ω'):path('M147 48H491')+text(300,34,'no resistor · supply limits current','fine');
+ svg+=`<circle cx="491" cy="119" r="${30+40*glow}" fill="url(#g)"/>`;
+ svg+=path('M491 48V100M491 138V202H65')+`<path d="M473 100H509L491 136Z" class="device" style="fill:${s.i>5e-5&&!ir?hex:'#101b28'};fill-opacity:${fmt(.25+.75*glow,2)}"/>`+path('M471 138H511');
+ svg+=path('M518 104l18 -14m-8 0h8v8M522 122l18 -14m-8 0h8v8')+text(548,96,'A','fine','start')+text(548,150,'K','fine','start')+text(430,124,colours[state.colour][0],'accent','end');
+ $('#board').innerHTML=`<svg viewBox="0 0 640 240" role="img" aria-label="LED test circuit">${svg}</svg>`;
+}
+function plot(s){
+ const c=state.colour,top=Math.max(25,...state.points.map(p=>p.i*1.12)),X=v=>62+541*v/4,Y=i=>208-175*i/top;
+ let g='';
+ for(let j=0;j<=4;j++)g+=path(`M62 ${Y(top*j/4)}H603M${X(j)} 29V208`,'gridline')+text(55,Y(top*j/4)+4,fmt(top*j/4,0),'fine','end')+text(X(j),231,j+'.0','fine');
+ const curve=Array.from({length:301},(_,j)=>{const i=top*j/300;return (j?'L':'M')+fmt(X(Math.min(4.2,ledV(i/1000,c))),2)+' '+fmt(Y(i),2)}).join('');
+ g+=`<path clip-path="url(#plotarea)" d="${curve}" stroke="${colours[c][2]}" stroke-width="2.5" fill="none"/>`;
+ g+=mode==='r'?`<path clip-path="url(#plotarea)" d="M${X(0)} ${Y(u/r*1000)}L${X(u)} ${Y(0)}" stroke="#d4e3eb" stroke-width="2" stroke-dasharray="7 5" fill="none"/>`
+  :`<path clip-path="url(#plotarea)" d="M${X(0)} ${Y(lim)}H${X(Math.min(4.2,u))}V${Y(0)}" stroke="#d4e3eb" stroke-width="2" stroke-dasharray="7 5" fill="none"/>`;
+ g+=text(332,257,'Voltage across the LED · V','fine')+`<text transform="rotate(-90)" x="-118" y="14" class="fine" text-anchor="middle">Current · mA</text>`;
+ for(const p of state.points)g+=`<circle cx="${X(p.v)}" cy="${Y(p.i)}" r="5" stroke="#eaf6ff" stroke-width="2" fill="#070b12"/>`;
+ g+=`<circle cx="${X(Math.min(4.2,s.v))}" cy="${Y(s.i*1000)}" r="6" fill="#8cd9ff" stroke="#010107"/>`;
+ $('#scope').innerHTML=`<svg viewBox="0 0 640 264" role="img" aria-label="LED current against voltage"><defs><clipPath id="plotarea"><rect x="62" y="29" width="541" height="179"/></clipPath></defs><style>.gridline{stroke:#243241;fill:none}</style>${g}</svg>`;
+}
+function display(){
+ const s=op(),mA=s.i*1000,rows=[['Supply',fmt(u,2)+' V'],['LED',fmt(s.v,3)+' V'],['Current',fmt(mA,2)+' mA'],['LED heat + light',fmt(s.v*mA,1)+' mW'],[mode==='r'?'Resistor heat':'Supply mode',mode==='r'?fmt(s.i*s.i*r*1000,1)+' mW':s.cc?'CC · limiting':'CV · not limiting']];
+ $('#meters').innerHTML=rows.map(([l,v])=>`<div class="meter"><small>${l}</small><b>${v}</b></div>`).join('');
+ $('#glowStatus').textContent=mA>30?'Over 30 mA · likely damage':mA>20?'Over 20 mA · too much for an unknown LED':mA<0.05?'Dark':mA<1?'Faint glow':state.colour==='ir'?'On · invisible to you, try a phone camera':`Glowing · ${fmt(mA/20*100,0)}% of 20 mA`;
+ $('#glowStatus').style.color=mA>20?'#e9c349':'';
+ const cname=colours[state.colour][0].toLowerCase();
+ $('#readNow').textContent=mA<0.05?`Below the bend: at ${fmt(u,1)} V the ${cname} LED gets almost no current, so it stays dark.`
+  :mode==='r'?`Right now: the ${cname} LED settles at ${fmt(s.v,2)} V and ${fmt(mA,1)} mA. The resistor drops the other ${fmt(u-s.v,2)} V. That is where the solid and dashed lines cross.`
+  :s.cc?`Right now: the supply holds ${fmt(lim,1)} mA. The ${cname} LED needs ${fmt(s.v,2)} V at that current, so the supply’s output sits at ${fmt(s.v,2)} V, not the ${fmt(u,1)} V you set.`
+  :`Right now: ${fmt(u,1)} V is not enough to push ${fmt(lim,1)} mA through the ${cname} LED, so only ${fmt(mA,2)} mA flows and the supply stays in CV.`;
+ draw(s);plot(s);
+}
+function refresh(){
+ u=+$('#supply').value;r=+$('#resistance').value;lim=+$('#limit').value;mode=$('#mode').value;state.colour=$('#colour').value;
+ $('#uLabel').textContent=fmt(u,1)+' V';$('#rLabel').textContent=r+' Ω';$('#limLabel').textContent=fmt(lim,1)+' mA';
+ $('#rBox').hidden=mode!=='r';$('#limBox').hidden=mode!=='cc';display();save();
+}
+const E12=[10,12,15,18,22,27,33,39,47,56,68,82];
+function roundUp(R){const d=10**Math.floor(Math.log10(R));for(const e of [...E12.map(x=>x*d/10),100*d/10])if(e>=R*0.999)return e;return 10*d}
+function vAt(pts,i){
+ const p=[...pts].sort((a,b)=>a.i-b.i);if(!p.length)return null;
+ if(i<=p[0].i)return {v:p[0].v,guess:i<p[0].i};if(i>=p.at(-1).i)return {v:p.at(-1).v,guess:i>p.at(-1).i};
+ for(let k=1;k<p.length;k++)if(i<=p[k].i){const a=p[k-1],b=p[k];return {v:a.v+(b.v-a.v)*(i-a.i)/(b.i-a.i),guess:false}}
+}
+function family(v){return v<1.6?'Infrared (check with a phone camera)':v<2.2?'Red, orange, yellow or yellow-green':v<2.6?'Between families: re-measure at exactly 5 mA':v<=3.6?'Blue, true green, white, pink or violet':'Built-in resistor, flashing chip or two chips in series'}
+function judge(){
+ const pts=state.points,T=+$('#target').value;
+ if(!pts.length){$('#verdict').innerHTML='Add at least one point, ideally at 1, 2, 5 and 10 mA.';return null}
+ const at5=vAt(pts,5),atT=vAt(pts,T),p=[...pts].sort((a,b)=>a.i-b.i),span=p.at(-1).i-p[0].i;
+ const reff=span>=3?(p.at(-1).v-p[0].v)/(span/1000):null,builtIn=reff!==null&&reff>60;
+ const res=vs=>{const left=vs-atT.v;if(left<0.3)return {txt:`not enough headroom at ${vs} V`};const R=roundUp(left/(T/1000)),i=left/R;return {R,txt:`${R>=1000?fmt(R/1000,R%1000?1:0)+' kΩ':R+' Ω'} → ${fmt(i*1000,1)} mA, ${fmt(i*i*R*1000,0)} mW in R`}};
+ const r5=res(5),r9=res(9);
+ $('#verdict').innerHTML=`<b>Forward voltage at 5 mA:</b> ${fmt(at5.v,2)} V${at5.guess?' (outside your points: measure at 5 mA)':''}<br><b>Most likely:</b> ${builtIn?'Built-in resistor or driver chip':family(at5.v)}<br>`+
+ (reff!==null?`<b>Curve:</b> voltage rises ${fmt(reff,0)} V per amp ${builtIn?'· far steeper than a bare chip (about 10–50). Treat it as a “5 V” or “12 V” LED; it may need no external resistor on its rated supply.':'· normal for a bare LED chip.'}<br>`:'<b>Curve:</b> add points at least 3 mA apart to check for a built-in resistor.<br>')+
+ `<b>At ${T} mA:</b> 5 V supply · ${r5.txt}<br>9 V supply · ${r9.txt}${atT.guess?'<br><small>Your points do not reach '+T+' mA, so this uses the nearest reading.</small>':''}`;
+ return {v5:at5.v,fam:builtIn?'Built-in resistor or driver':family(at5.v),T,r5:r5.R||'',r9:r9.R||''};
+}
+function renderPoints(){
+ $('#points').innerHTML=state.points.length?'<tr><th>I · mA</th><th>LED · V</th></tr>'+state.points.map(p=>`<tr><td>${p.i}</td><td>${p.v}</td></tr>`).join(''):'';
+ $('#undo').disabled=!state.points.length;judge();
+}
+function renderDrawer(){
+ $('#drawer').innerHTML=state.drawer.length?state.drawer.map((d,k)=>`<li><div class="row"><b>${esc(d.name)}</b><button data-k="${k}">Remove</button></div><small>${esc(d.fam)} · ${fmt(d.v5,2)} V at 5 mA · run at ${d.T} mA · 5 V: ${d.r5?d.r5+' Ω':'n/a'} · 9 V: ${d.r9?d.r9+' Ω':'n/a'} · ${d.date}</small></li>`).join(''):'<li><small>Empty. Characterise an LED, then save it here.</small></li>';
+ $('#drawerCsv').disabled=!state.drawer.length;
+}
+function quiz(){
+ const [q,choices,correct,why]=lessons[n-1][6],given=state.answers[n];$('#question').textContent=q;
+ $('#pred').innerHTML=choices.split('|').map((s,i)=>`<button data-i="${i}" aria-pressed="${i===given}">${s}</button>`).join('');
+ $('#answer').textContent=given===undefined?'':(given===correct?'Exactly. ':'Not quite. ')+why;
+}
+function progress(){
+ $('#progress').textContent=Object.values(state.done).filter(Boolean).length+' / 4 complete';
+ $('#done').textContent=state.done[n]?'✓ Complete':'Mark complete';$('#done').setAttribute('aria-pressed',!!state.done[n]);
+}
+function lab(i){
+ n=state.n=i;$('#lesson').value=i;
+ const [title,intro,heading,physics,steps,exit]=lessons[i-1];
+ $('#number').textContent='Course 07 · Lab 0'+i;$('#title').textContent=title;$('#intro').textContent=intro;$('#heading').textContent=heading;$('#physics').textContent=physics;
+ $('#steps').innerHTML=steps.map(s=>`<li>${s}</li>`).join('');$('#exit').textContent='Exit test · '+exit;$('#notes').value=state.notes[n]||'';
+ $('#mode').value=i>=3?'cc':'r';$('#supply').value=5;$('#resistance').value=i===2?330:1000;$('#limit').value=i===4?1:2;$('#colour').value=state.colour;
+ $('#tester').hidden=$('#rules').hidden=i!==4;$('#prev').disabled=i===1;$('#next').disabled=i===4;
+ refresh();renderPoints();renderDrawer();quiz();progress();scrollTo(0,0);
+}
+$('#setup').onclick=()=>$('#guide').showModal();$('#close').onclick=()=>$('#guide').close();
+for(const id of ['#supply','#resistance','#limit','#mode','#colour'])$(id).oninput=refresh;
+$('#pred').onclick=e=>{const b=e.target.closest('button');if(!b)return;state.answers[n]=+b.dataset.i;save();quiz()};
+$('#add').onclick=()=>{
+ const i=$('#tI').valueAsNumber,v=$('#tV').valueAsNumber;
+ if(!(i>0&&i<=30&&v>=0.8&&v<=6)){$('#feedback').textContent='Check values: current 0–30 mA, LED voltage 0.8–6 V.';return}
+ state.points.push({i,v});save();renderPoints();display();$('#feedback').textContent=`Point ${state.points.length}: ${i} mA at ${v} V · hollow marker`;$('#tI').value='';$('#tV').value='';$('#tI').focus();
+};
+$('#undo').onclick=()=>{state.points.pop();save();renderPoints();display();$('#feedback').textContent='Last point removed.'};
+$('#fresh').onclick=()=>{if(state.points.length&&!confirm('Clear the points for this LED? Saved drawer cards stay.'))return;state.points=[];save();renderPoints();display();$('#feedback').textContent='Ready for the next LED.'};
+$('#target').onchange=judge;
+$('#store').onclick=()=>{
+ const v=judge();if(!v){$('#feedback').textContent='Add some points first.';return}
+ state.drawer.push({name:$('#ledName').value.trim()||'LED '+(state.drawer.length+1),...v,points:state.points.slice(),date:new Date().toISOString().slice(0,10)});
+ $('#ledName').value='';save();renderDrawer();$('#feedback').textContent='Saved to the LED drawer.';
+};
+$('#drawer').onclick=e=>{const b=e.target.closest('button');if(!b)return;state.drawer.splice(+b.dataset.k,1);save();renderDrawer()};
+function download(name,body){const link=document.createElement('a');link.href=URL.createObjectURL(new Blob([body],{type:'text/plain;charset=utf-8'}));link.download=name;link.click();setTimeout(()=>URL.revokeObjectURL(link.href),1000)}
+const csvCell=s=>'"'+String(s).replace(/"/g,'""')+'"';
+const drawerCsv=()=>['name,family,vf_at_5mA_V,run_at_mA,R_for_5V_ohm,R_for_9V_ohm,date',...state.drawer.map(d=>[csvCell(d.name),csvCell(d.fam),fmt(d.v5,3),d.T,d.r5,d.r9,d.date].join(','))].join('\n');
+$('#drawerCsv').onclick=()=>download('LED drawer.csv',drawerCsv());
+$('#export').onclick=()=>download('Inside an LED - lab book.md',lessons.map((l,i)=>`## ${i+1} · ${l[0]} ${state.done[i+1]?'✓':''}\n\n${state.notes[i+1]||'—'}`).join('\n\n')+'\n\n## LED drawer\n\n```csv\n'+drawerCsv()+'\n```\n');
+$('#lesson').onchange=e=>lab(+e.target.value);$('#prev').onclick=()=>lab(n-1);$('#next').onclick=()=>lab(n+1);
+$('#notes').oninput=e=>{state.notes[n]=e.target.value;save()};$('#done').onclick=()=>{state.done[n]=!state.done[n];save();progress()};
+const ohm=R=>R>=1000?String(+(R/1000).toPrecision(3))+' kΩ':+R.toPrecision(3)+' Ω';
+// ---- worked example: set it up, attach the LED, work out the whole loop
+const we=Object.assign({S:5,V:2,I:10,R:'',on:true,flip:false,still:matchMedia('(prefers-reduced-motion:reduce)').matches},state.we),sig=v=>String(+v.toPrecision(3)),volts=v=>String(+v.toFixed(2)),mW=w=>String(+(w*1000).toFixed(1))+' mW',milli=i=>String(+(i*1000).toPrecision(3))+' mA';
+const BANDS={black:'#15181d',brown:'#7a4a26',red:'#c4372f',orange:'#e07b24',yellow:'#e3c62e',green:'#3f9a4e',blue:'#3a6fd0',violet:'#8a52b8',grey:'#8c959d',white:'#eef2f5',gold:'#b9973a',silver:'#b9c2c9'},bandNames=Object.keys(BANDS);
+function bandsOf(R){let e=Math.floor(Math.log10(R))-1,d=Math.round(R/10**e);if(d===100){d=10;e++}return[bandNames[Math.floor(d/10)],bandNames[d%10],e===-1?'gold':e===-2?'silver':bandNames[e]??'white']}
+const li=list=>list.map(t=>`<li>${t}</li>`).join('');
+function worked(){
+ const {S,V,I}=we,own=we.R>0,valid=S>0&&V>0&&I>0&&I<=30,left=S-V,ok=valid&&left>=.3-1e-9,want=ok?left/(I/1000):0,R=own?we.R:ok?roundUp(want):0,i=ok?left/R:0,PR=left*i,PL=V*i,a=sig(i),live=ok&&we.on&&!we.flip,ir=V<1.6;
+ state.we=we;save();
+ document.querySelectorAll('#worked [data-we]').forEach(b=>{const [k,v]=b.dataset.we.split(':');if(k==='still')b.textContent=we.still?'Play':'Pause';else b.setAttribute('aria-pressed',v?we[k]===+v:!!we[k]);if(k==='on')b.textContent=we.on?'Power: on':'Power: off';if(k==='flip')b.textContent=we.flip?'LED: backwards':'LED: right way'});
+ $('#weAttach').innerHTML=li([`Power off. Run the supply’s <code>+</code> to the <code>+</code> strip and its <code>−</code> to the <code>−</code> strip.`,
+  `Take a wire from the <code>+</code> strip to an empty row. Fit the ${ok?`<b>${ohm(R)}</b>${R>=.1?` resistor (${bandsOf(R).join(', ')})`:' resistor'}`:'resistor'} from that row to a spare row. Either way round works.`,
+  'Fit the LED from the spare row to a third row, <b>long leg</b> on the resistor’s side. The short leg, by the flat on the rim, goes towards <code>−</code>.','Take a wire from the third row to the <code>−</code> strip. Do the sums below before you switch on.']);
+ let steps,now,warn=true;
+ if(!valid){steps=['Enter a supply and LED voltage above 0, and a current above 0 and up to 30 mA.'];now=steps[0]}
+ else if(!ok){steps=[`<b>Not enough volts.</b> The LED needs ${volts(V)} V and the supply is only ${volts(S)} V, so there’s nothing for the resistor to control. Use a higher supply or an LED that needs less.`];now=steps[0]}
+ else{
+  const w=sig(I/1000),L=volts(left),part=PR*2<=.25?'An ordinary ¼ W resistor is fine.':PR*2<=.5?'Use a ½ W resistor.':PR*2<=1?'Use a 1 W resistor.':PR*2<=2?'Use a 2 W resistor.':'That’s a lot of heat. Use a lower supply.';
+  steps=[`<b>Volts left for the resistor.</b> The LED keeps about ${volts(V)} V for itself. The resistor gets the rest. <code>${volts(S)} − ${volts(V)} = ${L} V</code>`];
+  if(own)steps.push(`<b>Your resistor.</b> You typed ${ohm(R)}. For ${sig(I)} mA the sum would ask for ${ohm(want)}, so yours gives ${R>want*1.001?'less':R<want*.999?'more':'exactly that much'} current.`);
+  else steps.push(`<b>Resistor value.</b> Divide those volts by the current you want, in amps. ${sig(I)} mA is ${w} A. <code>${L} ÷ ${w} = ${ohm(want)}</code>`,`<b>Pick a real part.</b> Round <i>up</i> to the next size you can buy, so you never get more current than you wanted. <code>${ohm(want)} → ${ohm(R)}</code>`);
+  steps.push(`<b>Actual current.</b> The volts on the resistor, divided by the resistor. <code>${L} ÷ ${+R.toFixed(2)} = ${a} A</code>Times 1000, that’s <b>${milli(i)}</b>. There’s only one way round, so the LED gets the same.`,
+   `<b>Heat in the resistor.</b> Watts are volts times amps. <code>${L} × ${a} = ${mW(PR)}</code>${part}`,
+   `<b>Power in the LED.</b> Some leaves as light, the rest is heat. <code>${volts(V)} × ${a} = ${mW(PL)}</code>${PL<.06?'Fine: most small LEDs are rated for 60 mW or more.':'That’s close to or over what a small LED can take. Lower the current.'}`,
+   `<b>Check it adds up.</b> In from the supply: <code>${volts(S)} × ${a} = ${mW(S*i)}</code>Out, resistor plus LED: <code>${mW(PR).slice(0,-3)} + ${mW(PL).slice(0,-3)} = ${+((+(PR*1000).toFixed(1))+(+(PL*1000).toFixed(1))).toFixed(1)} mW</code>They match${Math.abs(+(PR*1000).toFixed(1)+ +(PL*1000).toFixed(1)-+(S*i*1000).toFixed(1))>.01?'. The last digit is only rounding.':', so the sums are right.'}`);
+  if(S>=8.5&&S<=9.5)steps.push(`<b>Battery life.</b> A 9 V battery holds roughly 500 mAh. <code>500 ÷ ${sig(i*1000)} ≈ ${fmt(500/(i*1000),0)} hours</code>`);
+  warn=we.flip&&S>5||!we.flip&&(i>.02||left<1);
+  now=we.flip?`<b>The LED is backwards,</b> so it stays dark and no current flows. The LED now has the whole ${volts(S)} V across it. ${S>5?'Most only survive about 5 V that way round, so this can kill it.':'Most survive about 5 V that way round, so just turn it round.'}`:
+   `<b>${we.on?'Right now':'Once you switch on'}:</b> ${milli(i)} through the LED and ${ohm(R)}. ${i>.02?'That’s over 20 mA, too much for an ordinary LED. Use a bigger resistor.':left<1?`The resistor gets very little to work with, only ${L} V. A small change in the LED or supply changes the current a lot. A higher supply is steadier.`:`The LED gets ${mW(PL)} and the resistor makes ${mW(PR)} of heat. Both are fine.`}${ir?' It’s an infrared LED, so check it with a phone camera.':''}`;
+ }
+ $('#weSteps').innerHTML=li(steps);$('#weNow').innerHTML=now;$('#weNow').classList.toggle('warn',warn);
+ const glow=V<1.6?'#8d6bb3':V<2.5?'#ff6a5e':'#9fd0ff',t=$('#weTable');t.hidden=!ok;
+ if(ok){const row=(n,v,at,c)=>`<tr><td>${n}</td><td>${volts(v)} V<span class="bar"><i style="--c:${c};left:${100*at/S}%;width:${100*v/S}%"></i></span></td><td>${milli(i)}</td><td>${mW(v*i)}</td></tr>`;
+  t.tBodies[0].innerHTML=row(ohm(R)+' resistor',left,0,'#e0a35a')+row('LED',V,left,glow);t.tFoot.innerHTML=row('Supply gives',S,0,'var(--blue)')}
+ const lo=2,range=ok?[Math.max(0,left-.2)/(R*1.05),(left+.2)/(R*.95)].map(v=>String(+(v*1000).toPrecision(lo))):0;
+ $('#weCheck').innerHTML=li(!ok?['Sort out the volts first.']:[`<b>Volts across the resistor:</b> set the meter to DC volts and put one probe on each of its legs. Expect about ${volts(left)} V across the resistor.`,
+  `<b>Current, without breaking the circuit:</b> divide that reading by ${ohm(R)}. Anything from ${range[0]} to ${range[1]} mA is fine, because LEDs and resistors both vary a little.`,
+  `<b>Volts across the LED:</b> about ${volts(V)} V. The two readings should add up to your supply.`,`<b>Dark?</b> Turn the LED round first. If it’s still dark, check that each pair of legs shares a row.`]);
+ const T=(x,y,s,c='',an='start')=>`<text x="${x}" y="${y}" class="${c}" text-anchor="${an}">${s}</text>`,W=(d,c='#85b5d2',w=2.4)=>`<path d="${d}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linejoin="round" stroke-linecap="round"/>`,dots=d=>live?`<path class="moving" d="${d}" style="--speed:${(2.4/Math.sqrt(i*1000)).toFixed(3)}s"/>`:'',cur=ok?live?milli(i):'0 mA':'?',lens=live&&!ir?glow:'#3a2630';
+ // breadboard: + strip, − strip, three rows of five joined holes
+ const plus=we.on?'#e88ac0':'#3d5268',neg=we.on?'#c9d6df':'#3d5268';let g=`<rect x="14" y="40" width="372" height="216" rx="9" fill="#0e1724" stroke="#26374a"/>`;
+ for(const y of [80,146,212])g+=`<rect x="100" y="${y-9}" width="118" height="18" rx="9" fill="#1c2f44"/>`;
+ for(let y=58;y<=234;y+=22)for(let k=0;k<5;k++)g+=`<circle cx="${113+k*23}" cy="${y}" r="3" fill="#2c4058"/>`;
+ g+=W('M34 40V246',plus,3)+W('M62 40V246',neg,3)+T(34,270,'+','mono','middle')+T(62,270,'−','mono','middle')+W('M34 40V24M62 40V24','#85b5d2')+T(76,28,(valid?volts(S):'?')+' V supply');
+ g+=W('M34 80H113',plus,4)+W('M62 212H113',neg,4)+W('M205 80V146','#b8c6d2',2.4)+W('M205 146V212','#b8c6d2',2.4);
+ g+=`<rect x="197" y="93" width="16" height="40" rx="5" fill="#c8b389"/>`+(ok?bandsOf(R):[]).map((c,k)=>`<rect data-band="${c}" x="197" y="${100+k*7}" width="16" height="4" fill="${BANDS[c]}"/>`).join('')+(ok?'<rect x="197" y="124" width="16" height="4" fill="#b9973a"/>':'');
+ g+=(live&&!ir?`<circle cx="205" cy="179" r="30" fill="${glow}" opacity="${Math.min(.35,.1+i*12).toFixed(2)}"/>`:'')+dots('M34 24V80H205V212H62V24')+`<circle cx="205" cy="179" r="13" fill="${lens}" stroke="${glow}" stroke-width="2"/>`;
+ g+=T(236,108,ok?ohm(R):'? Ω')+T(236,126,(live?volts(left):'0')+' V','mono dim')+T(236,176,'LED')+T(236,194,(live?volts(V):we.on&&we.flip&&valid?volts(S):'0')+' V','mono dim')+T(226,we.flip?222:156,'long leg','dim')+T(300,146,cur,'mono big');
+ $('#weBench .pic').innerHTML=`<svg viewBox="0 0 400 284" role="img" aria-label="Breadboard with a resistor and an LED${we.flip?' fitted backwards':''}, ${cur}">${g}</svg>`;
+ g=W('M50 112V44H150M220 44H350V104M350 134V196H50V126')+dots('M50 112V44H350V196H50V124')+W('M30 112H70')+W('M40 126H60','#85b5d2',5)+`<rect class="device" x="150" y="32" width="70" height="24" rx="3"/>`+
+  `<path d="${we.flip?'M334 134H366L350 106Z':'M334 104H366L350 132Z'}" fill="${live&&!ir?glow:'#101b28'}" stroke="#c2dceb" stroke-width="2.2"/>`+W(we.flip?'M334 105H366':'M334 133H366','#c2dceb')+W('M374 108l12 -9m-7 0h7v7M376 122l12 -9m-7 0h7v7','#c2dceb',1.8);
+ g+=T(80,116,'supply','dim')+T(80,136,valid?volts(S)+' V':'?','mono')+T(185,20,ok?ohm(R):'? Ω','','middle')+T(185,78,ok?volts(live?left:0)+' V':'?','mono','middle')+T(324,112,'LED','dim','end')+T(324,132,valid?volts(live?V:we.on&&we.flip?S:0)+' V':'?','mono','end')+T(200,166,cur,'mono big','middle')+T(200,184,'all the way round','dim','middle');
+ $('#weLoop .pic').innerHTML=`<svg viewBox="0 0 400 214" role="img" aria-label="Circuit: supply, resistor and LED in one loop">${g}</svg>`;
+ for(const e of document.querySelectorAll('#worked .pic'))e.classList.toggle('paused',we.still);
+}
+for(const k of 'SVIR'){const e=$('#we'+k);e.value=we[k]??'';e.oninput=()=>{we[k]=Number.isFinite(e.valueAsNumber)?e.valueAsNumber:'';worked()}}
+$('#worked').addEventListener('click',e=>{const b=e.target.closest('[data-we]');if(!b)return;const [k,v]=b.dataset.we.split(':');we[k]=v?+v:!we[k];if(v)$('#we'+k).value=v;worked()});
+const fitWe=()=>{for(const e of document.querySelectorAll('#worked .pic'))if(e.clientWidth)e.style.setProperty('--k',400/e.clientWidth)};
+new ResizeObserver(()=>requestAnimationFrame(fitWe)).observe($('#worked'));
+worked();fitWe();
+const jump=/^#lab-([1-4])$/.exec(location.hash);
+lab(jump?+jump[1]:state.n);
+if(jump)history.replaceState(null,'',location.href.split('#')[0]);
+if(location.hash==='#worked')$('#worked').scrollIntoView();
+</script><style>
+#equations{font:14px var(--mono);color:#8dd4ff;border-color:#326288;background:#0a2032}
+#eqDrawer{position:fixed;inset:0 0 0 auto;margin:0;width:min(100%,470px);max-width:100%;height:100dvh;max-height:100dvh;border:0;border-left:1px solid #32506a;border-radius:0;padding:0 20px 30px;background:#060a12;color:var(--fg);overflow:auto;overscroll-behavior:contain}
+#eqDrawer::backdrop{background:#01010788}
+#eqDrawer[open]{animation:eqslide .18s ease-out}@keyframes eqslide{from{transform:translateX(100%)}}
+@media(prefers-reduced-motion:reduce){#eqDrawer[open]{animation:none}}
+#eqDrawer .eqHead{position:sticky;top:0;background:#060a12;z-index:2;padding:18px 0 12px;border-bottom:1px solid #2b3848}
+#eqDrawer h2{margin:0;font-size:24px}#eqDrawer input,#eqDrawer select{display:block;width:100%;min-width:0;font:15px var(--mono);color:#d9ecfa;background:#0a1420;border:1px solid #32475b;border-radius:6px;padding:10px}
+#eqDrawer #eqSearch{margin:14px 0 0}#eqDrawer .eqCalc{margin:16px 0;padding:15px;background:#0b141f;border:1px solid #24384c;border-radius:10px}
+#eqDrawer .eqFields{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:10px 0}
+#eqDrawer label{font-size:13px;min-width:0;color:#a5bfce}#eqDrawer output{font-size:18px;display:block;color:#88d0ff;overflow-wrap:anywhere}
+#eqDrawer details{border:0;border-bottom:1px solid #263344;background:none;border-radius:0;padding:0;margin:0}
+#eqDrawer summary{padding:14px 0;color:#deedf7;font-weight:600;cursor:pointer}
+#eqDrawer summary span{display:block;font:14px/1.6 var(--mono);color:#78caff;margin-top:5px}
+#eqDrawer p{margin:0 0 12px;font-size:15px}#eqDrawer a{display:block;margin:18px 0}#eqDrawer small{color:#a6bdcf}
+#eqList > details{border:1px solid #26384b;border-radius:9px;background:#0b121d;margin:10px 0;padding:0 14px}
+#eqList > details > summary{list-style:none;display:grid;grid-template-columns:1fr auto auto;align-items:center;gap:10px;font-size:16px;line-height:1.4}
+#eqList > details > summary::after{content:'+';color:#79ccff;font:20px var(--mono)}
+#eqList > details[open] > summary::after{content:'−'}
+#eqList > details[open]{border-color:#326288}
+#eqList > details > summary small{font:13px var(--mono);color:#8dd4ff}
+#eqList > details > summary em{grid-column:1/-1;grid-row:2;font:13px/1.4 "Segoe UI",sans-serif;color:#9cb4c6}
+#eqList details details{border:0;border-top:1px solid #233145}
+#eqList details details summary{font-size:14px}
+#eqList details details summary span{overflow-wrap:anywhere}
+#eqList [hidden]{display:none}
+</style>
+<dialog id="eqDrawer" aria-labelledby="eqTitle">
+<div class="eqHead"><div class="row"><h2 id="eqTitle">Bench equations</h2><button id="eqClose">Close ×</button></div>
+<input type="search" id="eqSearch" aria-label="Find an equation" placeholder="Search: parallel, power, RC…" autofocus></div>
+<div class="eqCalc"><select id="eqMode" aria-label="Calculation"></select>
+<div class="eqFields"><label><span id="eqLabelA"></span><input id="eqA" type="number" step="any"></label><label><span id="eqLabelB"></span><input id="eqB" type="number" step="any"></label></div>
+<output id="eqOut" aria-live="polite"></output></div>
+<small id="eqCount"></small><div id="eqList"></div>
+<a id="eqLesson" href="circuit-analysis.html#lab-10">Explore Ohm’s law and parallel paths →</a>
+</dialog>
+<script>
+(()=>{
+const el=id=>document.getElementById(id),drawer=el('eqDrawer');
+const entries=[
+['Parallel resistance','Rₑq = (R1 × R2) ÷ (R1 + R2)','Both paths see the same voltage. Their currents add, so V/Rₑq = V/R1 + V/R2. Cancel V. Put the fractions over R1 × R2 and invert. The shortcut is for two resistors only.','1 kΩ and 2 kΩ in parallel give 667 Ω, less than either branch.'],
+['Ohm’s law · voltage, current, resistance','V = I × R   ·   I = V/R   ·   R = V/I','For an ohmic part at constant temperature, a stronger electric field produces proportionally more net drift. V is the drop in volts, I is conventional current in amps and R is resistance in ohms. A diode does not have a fixed R.','2.5 V ÷ 1,000 Ω = 0.0025 A = 2.5 mA.'],
+['Conductance · multiple paths','G = 1/R   ·   G_total = G1 + G2 + …','Conductance in siemens (S) is how much current flows per volt. Add it for any number of parallel resistors. Invert once at the end.','Three 1 kΩ paths give 3 mS together, or 333.3 Ω.'],
+['Series resistance','Rₑq = R1 + R2 + …','The same current crosses every part. The voltage drops add: I × R1 + I × R2 = I × (R1 + R2). A branch at the junction can break this condition.','1 kΩ followed by 2 kΩ gives 3 kΩ.'],
+['Charge and current','I_avg = ΔQ/Δt','Charge Q is measured in coulombs. Current is the rate of charge crossing a section of wire, not the speed of one electron.','2 mC crossing in 1 s means 2 mA on average.'],
+['Voltage and energy','V = W/Q','Voltage measures energy transferred per unit charge. W here is energy in joules, Q is charge in coulombs.','A 5 V drop transfers 5 J per coulomb.'],
+['Power and heating','P = VI = I²R = V²/R','Energy per charge times charge per second gives joules per second, or watts. The last two forms use Ohm’s law for a resistor.','5 V across 1 kΩ gives 25 mW. At fixed R, twice the voltage gives four times the heat per second.'],
+['Resistivity and geometry','R = ρL/A','For a uniform wire, resistivity ρ is in Ω·m, length L in m and cross-section A in m². A longer path raises R. More area gives more conducting paths.','At fixed material and temperature, double the diameter and resistance falls to a quarter.'],
+['Kirchhoff · KCL and KVL','Σ I entering = Σ I leaving   ·   Σ ΔV = 0','Charge balance at a node includes capacitor branch currents. Around a lumped circuit loop, count rises as positive and drops as negative.','3 mA in splits into 2 and 1 mA. A +5 V rise balances −3 V and −2 V.'],
+['Voltage divider · loading','X = Vs × Rbottom/(Rtop + Rbottom)','The same series current flows through the top and equivalent bottom resistances. With a load from X to ground use Rbottom = R2 in parallel with RL.','5 V with two 1 kΩ parts gives 2.5 V open. Add a 1 kΩ load and X falls to 1.667 V.'],
+['Thévenin · output resistance','Vout = Voc − Iload × Rth','A linear source can be described by its open voltage Voc and the drop per amp drawn, Rth. For a divider on an ideal source Rth is the two divider resistors in parallel.','2.5 V open and 500 Ω output resistance gives 2 V at 1 mA.'],
+['Capacitance · electric field','Q = CV   ·   I = C × dV/dt   ·   E = ½CV²','C is capacitance in farads. Moving charge onto a plate changes the voltage. The electric field stores energy. Use current entering the positive terminal and constant C.','100 nF at 5 V stores 500 nC of plate charge magnitude and 1.25 µJ.'],
+['Inductance · magnetic field','V = L × dI/dt   ·   E = ½LI²','For a linear inductor L in henries, changing current changes the magnetic field. Faster changes need more voltage. Use the voltage drop in the direction of current.','A 10 mH coil changing by 1 A in 1 ms has a 10 V average inductive drop.'],
+['RC and RL transients','τ = RC or L/R   ·   fraction left = e^(−t/τ)','Use the resistance seen by the storage element in the relevant switch position. A first-order step covers 63.2% of its change in one time constant.','1 kΩ × 100 nF = 100 µs. At 500 µs only 0.67% of the original gap remains.'],
+['AC · frequency and phase','f = 1/T   ·   lag = 360° × delay/T','T is one cycle in seconds. Compare matching slopes of same-frequency sinusoids. A positive delay here denotes a lag.','1 ms means 1 kHz. A 125 µs delay at 1 kHz is 45° of lag.'],
+['Reactance and filter corner','|XC| = 1/(2πfC)   ·   XL = 2πfL','Reactance is the opposition to sinusoidal current in Ω for ideal C or L. At the simple unloaded RC corner, |XC| = R, so fc = 1/(2πRC).','1 kΩ and 100 nF give a corner near 1.59 kHz.'],
+['Sine amplitude · RMS','Vrms = Vpp/(2√2)','For a zero-offset sine only. RMS is the DC voltage that produces the same average heating in a resistor.','2 V peak-to-peak means 1 V peak and 0.707 V RMS.'],
+['Impedance · series RLC resonance','|Z| = √(R² + (XL − |XC|)²) · f₀ = 1/(2π√(LC))','For sinusoidal steady state, inductive and capacitive voltage drops oppose each other in phase. At resonance they cancel in the sum. Total series resistance sets the remaining current limit. Use henries and farads for Hz.','10 mH and 100 nF resonate near 5.03 kHz. With 100 Ω total resistance, 1 V RMS drives 10 mA RMS at resonance.'],
+['Linear regulator · power loss','P_loss ≈ (Vin − Vout) × Iload','A linear regulator drops excess voltage while passing nearly the load current. The difference becomes heat. This estimate neglects quiescent current and does not apply to a switching converter.','9 V to 5 V at 100 mA dissipates about 0.4 W in the regulator.']
+];
+const calc={
+ parallel:['Parallel · two resistors','R1 (Ω)','R2 (Ω)',1000,1000,(a,b)=>a*b/(a+b),'Ω'],
+ series:['Series · two resistors','R1 (Ω)','R2 (Ω)',1000,1000,(a,b)=>a+b,'Ω'],
+ current:['Ohm · find current','Voltage (V)','R (Ω)',2.5,1000,(a,b)=>1000*a/b,'mA'],
+ voltage:['Ohm · find voltage','Current (mA)','R (Ω)',2.5,1000,(a,b)=>a*b/1000,'V'],
+ resistance:['Ohm · find resistance','Voltage (V)','Current (mA)',2.5,5,(a,b)=>1000*a/b,'Ω'],
+ power:['Resistor · heat','Voltage (V)','R (Ω)',5,1000,(a,b)=>1000*a*a/b,'mW'],
+ rc:['RC · time constant','R (kΩ)','C (nF)',1,100,(a,b)=>a*b,'µs'],
+ corner:['RC · corner frequency','R (kΩ)','C (nF)',1,100,(a,b)=>1e6/(2*Math.PI*a*b),'Hz']
+};
+const mode=el('eqMode'),a=el('eqA'),b=el('eqB'),search=el('eqSearch');
+for(const [id,item] of Object.entries(calc))mode.add(new Option(item[0],id));
+function compute(){
+ const x=a.valueAsNumber,y=b.valueAsNumber,item=calc[mode.value],answer=item[5](x,y);
+ const zeroOK=['current','voltage','power'].includes(mode.value);
+ el('eqOut').textContent=!(x>0||zeroOK&&x===0)||!(y>0)?'Use positive values in the units shown.':!Number.isFinite(answer)?'Outside calculator range':`${Number(answer.toPrecision(7))} ${item[6]}`;
+}
+function setup(){
+ const [,la,lb,x,y]=calc[mode.value];el('eqLabelA').textContent=la;el('eqLabelB').textContent=lb;a.value=x;b.value=y;compute()
+}
+const topics=[
+ ['Electrical basics','Charge, voltage, Ohm’s law and power',[4,5,1,6]],
+ ['Resistance','Series, parallel, conductance and geometry',[3,0,2,7]],
+ ['DC circuits & supplies','Kirchhoff, dividers, Thévenin and regulators',[8,9,10,18]],
+ ['Energy storage','Capacitors, inductors and transients',[11,12,13]],
+ ['AC & filters','Frequency, phase, RMS, reactance and resonance',[14,16,15,17]]
+];
+const norm=t=>t.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f’']/g,'');
+const groups=topics.map(([name,hint,ids])=>{
+ const group=document.createElement('details');
+ group.innerHTML=`<summary>${name}<small></small><em>${hint}</em></summary>`+ids.map(id=>{
+  const [h,f,why,example]=entries[id];
+  return `<details><summary>${h}<span>${f}</span></summary><p>${why}</p><p><b>Example</b> · ${example}</p></details>`;
+ }).join('');
+ el('eqList').append(group);
+ const rows=[...group.querySelectorAll('details')].map((row,i)=>[row,norm(name+' '+entries[ids[i]].join(' '))]);
+ return {group,rows,wasOpen:false};
+});
+let filtering=false;
+function list(){
+ const query=norm(search.value.trim()),terms=query.split(/\s+/);
+ let count=0;
+ for(const item of groups){
+  const {group,rows}=item;
+  if(!filtering)item.wasOpen=group.open;
+  let hits=0;
+  for(const [row,text] of rows){
+   row.hidden=!terms.every(t=>text.includes(t));
+   if(!row.hidden)hits++;
+  }
+  group.hidden=!hits;
+  group.open=query?hits>0:item.wasOpen;
+  group.querySelector('small').textContent=hits;
+  group.querySelector('em').hidden=!!query;
+  count+=hits;
+ }
+ filtering=!!query;
+ el('eqCount').textContent=query?(count?`${count} matching ${count===1?'reference':'references'}`:'No match. Try current, voltage or RC.'):`${count} references · ${groups.length} topics`;
+}
+search.oninput=list;mode.onchange=setup;a.oninput=b.oninput=compute;setup();list();
+el('equations').onclick=()=>{drawer.showModal();drawer.scrollTop=0};
+el('eqClose').onclick=()=>drawer.close();
+el('eqLesson').onclick=()=>drawer.close();
+drawer.onclick=e=>{if(e.target===drawer&&e.clientX<drawer.getBoundingClientRect().left)drawer.close()};
+})();
+</script>
+</body></html>

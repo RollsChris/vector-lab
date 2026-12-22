@@ -1,0 +1,96 @@
+import { test, expect, type Page } from "@playwright/test";
+import fs from "node:fs";
+
+function trackErrors(page: Page): string[] {
+  const errors: string[] = [];
+  page.on("console", (m) => m.type() === "error" && errors.push(`console: ${m.text()}`));
+  page.on("pageerror", (e) => errors.push(`pageerror: ${e.message}`));
+  page.on("response", (r) => r.status() >= 400 && errors.push(`${r.status()} ${r.url()}`));
+  return errors;
+}
+
+test("home shows both subjects, and progress saved before it existed", async ({ page }) => {
+  const errors = trackErrors(page);
+  await page.addInitScript(() => {
+    localStorage.setItem("vector-lab:progress:v1", JSON.stringify({ completed: ["pythagoras"], last: "quadratics" }));
+    localStorage.setItem("ink.discovery.v1.summary", JSON.stringify({ done: 4, total: 36, next: { id: "push", name: "What a push does" } }));
+  });
+  await page.goto("/");
+  const maths = page.locator(".subject", { hasText: "Maths" });
+  await expect(maths).toContainText("1 of 78 lessons");
+  await expect(maths.getByRole("link", { name: /^Continue/ })).toHaveAttribute("href", "/maths/index.html#quadratics");
+  const electronics = page.locator(".subject", { hasText: "Electronics" });
+  await expect(electronics).toContainText("4 of 36 discoveries");
+  await expect(electronics.getByRole("link", { name: /^Continue/ })).toHaveAttribute("href", "/electronics/discovery.html#push");
+  await expect(page.locator(".bridge")).toHaveCount(7);
+  expect(errors).toEqual([]);
+});
+
+test("one search covers both subjects and opens the page", async ({ page }) => {
+  await page.goto("/");
+  await expect(page.locator(".bridge").first()).toBeVisible();
+  await page.getByLabel("Search everything").fill("wave");
+  await expect(page.locator(".hit", { hasText: "Maths" }).first()).toBeVisible();
+  await expect(page.locator(".hit", { hasText: "Electronics" }).first()).toBeVisible();
+  await page.getByLabel("Search everything").fill("zzzz");
+  await expect(page.locator("#matches")).toContainText("Nothing found");
+  await page.getByLabel("Search everything").fill("pythagoras");
+  await page.locator(".hit").first().click();
+  await expect(page).toHaveURL(/\/maths\/index\.html#pythagoras$/);
+  await expect(page.locator("#info h2")).toContainText(/Pythagoras/i);
+});
+
+test("old maths links still open their lesson", async ({ page }) => {
+  await page.goto("/#pythagoras");
+  await expect(page).toHaveURL(/\/maths\/index\.html#pythagoras$/);
+  await expect(page.locator("#info h2")).toContainText(/Pythagoras/i);
+});
+
+test("the bar moves between subjects and marks where you are", async ({ page }) => {
+  await page.goto("/");
+  await page.locator(".site-bar").getByRole("link", { name: "Maths" }).click();
+  await expect(page.locator("#sidebar .site-bar [aria-current]")).toHaveText("Maths");
+  await page.locator(".site-bar").getByRole("link", { name: "Electronics" }).click();
+  await expect(page.locator(".site-bar [aria-current]")).toHaveText("Electronics");
+  await page.locator(".site-bar").getByRole("link", { name: "Home" }).click();
+  await expect(page.locator("h1")).toHaveText("Learning Lab");
+});
+
+test("electronics search still works from its own front page", async ({ page }) => {
+  await page.goto("/electronics/index.html");
+  await page.locator("#find").fill("inductor");
+  await expect(page.locator("#results a").first()).toBeVisible();
+  await page.locator("#find").fill("battery life");
+  await expect(page.locator("#results a").first()).toHaveAttribute("href", "#look-battery");
+});
+
+const pages = fs.readdirSync("public/electronics").filter((name) => name.endsWith(".html"));
+for (const name of pages) {
+  test(`electronics/${name} runs cleanly and fits a phone`, async ({ page }) => {
+    const errors = trackErrors(page);
+    await page.goto(`/electronics/${name}`);
+    await expect(page.locator(".site-bar")).toBeVisible();
+    await expect(page.locator("h1").first()).not.toBeEmpty();
+    await page.setViewportSize({ width: 390, height: 844 });
+    expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
+    expect(errors).toEqual([]);
+  });
+}
+
+const labs = (JSON.parse(fs.readFileSync("public/electronics/catalogue.json", "utf8")) as { href: string }[])
+  .map((entry) => entry.href)
+  .filter((href) => href.includes("#lab-"));
+test("every lab link opens its own lab", async ({ page }) => {
+  test.setTimeout(120_000);
+  const seen = new Set<string>();
+  for (const href of new Set(labs)) {
+    await page.goto("about:blank");
+    await page.goto(`/electronics/${href}`);
+    const [file, lab] = href.split("#");
+    // The power module is one long page; every other course shows one lab at a time.
+    if (file.startsWith("breadboard")) await expect(page.locator(`#${lab}`)).toBeVisible();
+    const heading = file.startsWith("breadboard") ? lab : await page.locator("h1").innerText();
+    seen.add(`${file} ${heading}`);
+  }
+  expect(seen.size).toBe(new Set(labs).size);
+});

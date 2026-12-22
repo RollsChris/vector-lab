@@ -125,7 +125,7 @@ function trackErrors(page: Page): string[] {
 
 test("app boots with a live WebGL canvas and no errors", async ({ page }) => {
   const errors = trackErrors(page);
-  await page.goto("/");
+  await page.goto("/maths/");
   await expect(page.locator("#stage canvas")).toBeVisible();
   // Confirm the WebGL context actually initialised (not a blank fallback).
   const hasGL = await page.evaluate(() => {
@@ -139,7 +139,7 @@ test("app boots with a live WebGL canvas and no errors", async ({ page }) => {
 test("every lesson mounts, shows its info, and renders without errors", async ({ page }) => {
   test.setTimeout(120_000);
   const errors = trackErrors(page);
-  await page.goto("/");
+  await page.goto("/maths/");
   const mountState = () =>
     page.evaluate(() => {
       const lab = (window as any).__lab;
@@ -167,7 +167,7 @@ test("every lesson mounts, shows its info, and renders without errors", async ({
 
 test("astronomy course maps the sky and explains planetary retrograde motion", async ({ page }) => {
   const errors = trackErrors(page);
-  await page.goto("/#astronomy");
+  await page.goto("/maths/#astronomy");
 
   await expect(page.locator("#info h2")).toHaveText("Astronomy: Zero to Hero");
   await expect(page.locator("#astronomy-lesson")).toContainText("Earth rotates eastward");
@@ -190,7 +190,7 @@ test("astronomy course maps the sky and explains planetary retrograde motion", a
 
 test("app shell supports deep links, lesson search, and keyboard lesson navigation", async ({ page }) => {
   const errors = trackErrors(page);
-  await page.goto("/#geometry");
+  await page.goto("/maths/#geometry");
   await expect(page.locator("#info h2")).toHaveText("Geometry");
   await expect(page.locator(".nav-item.active .nav-title")).toHaveText("24 · Geometry");
   await expect(page).toHaveTitle("Geometry — Vector Lab");
@@ -222,7 +222,7 @@ test("app shell supports deep links, lesson search, and keyboard lesson navigati
 
 test("app shell falls back safely for an unknown lesson hash", async ({ page }) => {
   const errors = trackErrors(page);
-  await page.goto("/#not-a-real-lesson");
+  await page.goto("/maths/#not-a-real-lesson");
   await expect(page.locator("#info h2")).toHaveText("Foundation topics");
   await expect(page).toHaveURL(/#foundations$/);
   expect(errors, errors.join("\n")).toEqual([]);
@@ -230,7 +230,7 @@ test("app shell falls back safely for an unknown lesson hash", async ({ page }) 
 
 test("sacred geometry traces the circle construction and inspects every Platonic solid", async ({ page }) => {
   const errors = trackErrors(page);
-  await page.goto("/#sacred-geometry");
+  await page.goto("/maths/#sacred-geometry");
 
   await expect(page.locator("[data-sacred-circle-count]")).toHaveText("1");
   for (const [step, count] of [["vesica", "2"], ["seed", "7"], ["flower", "19"]] as const) {
@@ -331,7 +331,7 @@ const collapseState = () => {
 
 test("sacred geometry walks one solid through every visibly different construction phase", async ({ page }) => {
   const errors = trackErrors(page);
-  await page.goto("/#sacred-geometry");
+  await page.goto("/maths/#sacred-geometry");
   await page.locator('[data-sacred-view="solids"]').click();
   await page.locator('[data-sacred-solid="tetrahedron"]').click();
 
@@ -434,7 +434,7 @@ test("sacred geometry walks one solid through every visibly different constructi
 
 test("sacred geometry offers every phase for every solid and says which faces the lattice supplies", async ({ page }) => {
   const errors = trackErrors(page);
-  await page.goto("/#sacred-geometry");
+  await page.goto("/maths/#sacred-geometry");
   await page.locator('[data-sacred-view="solids"]').click();
 
   const solids = [
@@ -471,7 +471,7 @@ test("sacred geometry offers every phase for every solid and says which faces th
 
 test("sacred geometry projects each solid onto the Flower and reports how much of it lands there", async ({ page }) => {
   const errors = trackErrors(page);
-  await page.goto("/#sacred-geometry");
+  await page.goto("/maths/#sacred-geometry");
   await page.locator('[data-sacred-view="solids"]').click();
 
   const near = ["axis-vertex-near"];
@@ -556,7 +556,7 @@ test("sacred geometry projects each solid onto the Flower and reports how much o
 
 test("sacred geometry scrubs the cube from solid to Metatron's Cube and back", async ({ page }) => {
   const errors = trackErrors(page);
-  await page.goto("/#sacred-geometry");
+  await page.goto("/maths/#sacred-geometry");
   await page.locator('[data-sacred-view="solids"]').click();
   await page.locator('[data-sacred-solid="cube"]').click();
   await page.locator('[data-sacred-phase="projection"]').click();
@@ -629,7 +629,7 @@ test("sacred geometry scrubs the cube from solid to Metatron's Cube and back", a
 
 test("circle glossary labels core terms with distinct diagrams", async ({ page }) => {
   const errors = trackErrors(page);
-  await page.goto("/#circle-glossary");
+  await page.goto("/maths/#circle-glossary");
 
   await expect(page.locator("#info h2")).toHaveText("Circle Glossary");
   await expect(page.locator("#info")).toContainText("Centre, radius, diameter");
@@ -655,7 +655,7 @@ test("circle glossary labels core terms with distinct diagrams", async ({ page }
 
 test("miter saw planner recalculates flat and compound cuts", async ({ page }) => {
   const errors = trackErrors(page);
-  await page.goto("/#miter-saw-cuts");
+  await page.goto("/maths/#miter-saw-cuts");
 
   await expect(page.locator("#info h2")).toHaveText("Mitre Saw Cut Planner");
   await page.locator('[data-miter-input="width"]').fill("100");
@@ -711,7 +711,7 @@ test("miter saw planner recalculates flat and compound cuts", async ({ page }) =
 
 test("circle calculations derives arcs, chords, and line intersection cases", async ({ page }) => {
   const errors = trackErrors(page);
-  await page.goto("/#circle-calculations");
+  await page.goto("/maths/#circle-calculations");
 
   await expect(page.locator("#info h2")).toHaveText("Circle Geometry & Calculations");
   await page.locator('[data-circle-input="radius"]').fill("10");
@@ -766,7 +766,7 @@ test("circle calculations derives arcs, chords, and line intersection cases", as
 
 test("circle theorems shows the common tangents between two circles", async ({ page }) => {
   const errors = trackErrors(page);
-  await page.goto("/#circle-theorems");
+  await page.goto("/maths/#circle-theorems");
 
   await expect(page.locator("#info h2")).toHaveText("Circle Theorems");
   await page.locator('[data-circle="bitangents"]').click();
@@ -829,7 +829,7 @@ test("circle theorems shows the common tangents between two circles", async ({ p
 
 test("circle theorems groups modes and verifies the centre-angle check", async ({ page }) => {
   const errors = trackErrors(page);
-  await page.goto("/#circle-theorems");
+  await page.goto("/maths/#circle-theorems");
 
   await expect(page.locator(".circle-mode-label").first()).toHaveText("Angles");
   await expect(page.locator("#info .theorem-check.ok")).toContainText("centre = 2 × edge");
@@ -855,7 +855,7 @@ test("circle theorems groups modes and verifies the centre-angle check", async (
 
 test("circle theorems power family covers chords, two secants and tangent–secant", async ({ page }) => {
   const errors = trackErrors(page);
-  await page.goto("/#circle-theorems");
+  await page.goto("/maths/#circle-theorems");
 
   await expect(page.locator(".circle-mode-label")).toContainText(["Angles", "Tangents", "Secants & power", "Chords"]);
 
@@ -892,7 +892,7 @@ test("circle theorems power family covers chords, two secants and tangent–seca
 
 test("circle calculations lets you drag control points to change the diagram", async ({ page }) => {
   const errors = trackErrors(page);
-  await page.goto("/#circle-calculations");
+  await page.goto("/maths/#circle-calculations");
 
   await page.getByRole("button", { name: "4 · Chords" }).click();
   await page.locator('[data-circle-input="radius"]').fill("5");
@@ -978,7 +978,7 @@ test("circle calculations lets you drag control points to change the diagram", a
 
 test("volume lesson calculates many solids and opens authored derivations", async ({ page }) => {
   const errors = trackErrors(page);
-  await page.goto("/#volume");
+  await page.goto("/maths/#volume");
 
   await expect(page.locator("#info h2")).toHaveText("Volume of Solids");
   await expect(page.locator("#info")).toContainText("Cubic units and the scaling law");
@@ -1025,7 +1025,7 @@ test("volume lesson calculates many solids and opens authored derivations", asyn
 
 test("volume lesson lets a real 3D radius handle update the calculation", async ({ page }) => {
   const errors = trackErrors(page);
-  await page.goto("/#volume");
+  await page.goto("/maths/#volume");
   await page.getByRole("button", { name: "2 · Prisms" }).click();
   await page.getByRole("button", { name: "Cylinder", exact: true }).click();
 
@@ -1059,7 +1059,7 @@ test("volume lesson lets a real 3D radius handle update the calculation", async 
 
 test("algebraic laws separates term operations from index laws", async ({ page }) => {
   const errors = trackErrors(page);
-  await page.goto("/#algebraic-laws");
+  await page.goto("/maths/#algebraic-laws");
 
   await expect(page.locator("#info h2")).toHaveText("Algebraic Laws & Index Rules");
   await expect(page.locator("#info")).toContainText("x² + x³ stays x² + x³");
@@ -1079,7 +1079,7 @@ test("algebraic laws separates term operations from index laws", async ({ page }
 
 test("times tables lesson teaches strategies and gives practice feedback", async ({ page }) => {
   const errors = trackErrors(page);
-  await page.goto("/#times-tables");
+  await page.goto("/maths/#times-tables");
 
   await expect(page.locator("#info h2")).toHaveText("Times Tables & Multiplication Strategies");
   await expect(page.locator("#info")).toContainText("Why do traditional tables go to ×12?");
@@ -1130,7 +1130,7 @@ test("times tables lesson teaches strategies and gives practice feedback", async
 
 test("rearranging equations provides worked examples and error-prevention tips", async ({ page }) => {
   const errors = trackErrors(page);
-  await page.goto("/#rearranging-equations");
+  await page.goto("/maths/#rearranging-equations");
 
   await expect(page.locator("#info h2")).toHaveText("Rearranging Equations");
   await expect(page.locator("#info")).toContainText("Unknown on both sides");
@@ -1146,7 +1146,7 @@ test("rearranging equations provides worked examples and error-prevention tips",
 
 test("every Foundations lesson states its learning journey, discovery, and application", async ({ page }) => {
   const errors = trackErrors(page);
-  await page.goto("/");
+  await page.goto("/maths/");
 
   for (const id of FOUNDATION_LESSON_IDS) {
     await page.evaluate((lessonId) => (window as any).__lab.manager.selectById(lessonId), id);
@@ -1163,7 +1163,7 @@ test("every Foundations lesson states its learning journey, discovery, and appli
 
 test("the sidebar presents the whole curriculum in teaching order", async ({ page }) => {
   const errors = trackErrors(page);
-  await page.goto("/");
+  await page.goto("/maths/");
 
   await expect(page.locator(".nav-section-title").evaluateAll((titles) =>
     titles.map((title) => title.textContent?.trim()),
@@ -1255,7 +1255,7 @@ test("the sidebar presents the whole curriculum in teaching order", async ({ pag
 
 test("number sense locates fractions and relates them to decimals", async ({ page }) => {
   const errors = trackErrors(page);
-  await page.goto("/#number-sense-fractions");
+  await page.goto("/maths/#number-sense-fractions");
 
   await expect(page.locator("#info h2")).toHaveText("Number Sense & Fractions");
   await expect(page.locator("#info")).toContainText("a/b");
@@ -1309,7 +1309,7 @@ test("number sense locates fractions and relates them to decimals", async ({ pag
 
 test("arithmetic operations lab visualizes operations, inverses, rules, and factorials", async ({ page }) => {
   const errors = trackErrors(page);
-  await page.goto("/#arithmetic-operations");
+  await page.goto("/maths/#arithmetic-operations");
 
   await expect(page.locator("#info h2")).toHaveText("Arithmetic Operations Lab");
   await expect(page.locator("[data-arithmetic-operation]")).toHaveCount(5);
@@ -1353,7 +1353,7 @@ test("arithmetic operations lab visualizes operations, inverses, rules, and fact
 
 test("Markov lesson connects transition matrices to forecasts and absorbing states", async ({ page }) => {
   const errors = trackErrors(page);
-  await page.goto("/#markov-chains");
+  await page.goto("/maths/#markov-chains");
 
   await expect(page.locator("#info h2")).toHaveText("Markov Chains");
   await expect(page.locator("#info")).toContainText("pₙ = p₀Pⁿ");
@@ -1371,7 +1371,7 @@ test("Markov lesson connects transition matrices to forecasts and absorbing stat
 
 test("probability course progresses from sample spaces to Bayes and the CLT", async ({ page }) => {
   const errors = trackErrors(page);
-  await page.goto("/#probability");
+  await page.goto("/maths/#probability");
 
   await expect(page.locator("#info h2")).toHaveText("Probability & Distributions");
   await expect(page.locator("[data-probability-chapter]")).toHaveCount(8);
@@ -1395,7 +1395,7 @@ test("probability course progresses from sample spaces to Bayes and the CLT", as
 
 test("stochastic-process course connects sample paths, arrivals, stationarity and diffusion", async ({ page }) => {
   const errors = trackErrors(page);
-  await page.goto("/#stochastic-processes");
+  await page.goto("/maths/#stochastic-processes");
 
   await expect(page.locator("#info h2")).toHaveText("Stochastic Processes");
   await expect(page.locator("[data-stochastic-chapter]")).toHaveCount(8);
@@ -1422,7 +1422,7 @@ test("stochastic-process course connects sample paths, arrivals, stationarity an
 
 test("multiplication and division lesson shows written methods and inverse checks", async ({ page }) => {
   const errors = trackErrors(page);
-  await page.goto("/#multiplication-division");
+  await page.goto("/maths/#multiplication-division");
   await expect(page.locator("#info h2")).toHaveText("Multiplication & Division");
   await expect(page.locator(".arith-working")).toContainText("9022");
   await expect(page.locator("#info")).toContainText("347 × 20 = 6,940");
@@ -1445,7 +1445,7 @@ test("multiplication and division lesson shows written methods and inverse check
 
 test("binomials progress from distribution through powers to probability", async ({ page }) => {
   const errors = trackErrors(page);
-  await page.goto("/#binomials");
+  await page.goto("/maths/#binomials");
   await expect(page.locator("#info h2")).toHaveText("Binomials");
   await expect(page.locator("[data-binomial-product-result]")).toContainText("x² + 5x + 6");
 
@@ -1469,7 +1469,7 @@ test("binomials progress from distribution through powers to probability", async
 
 test("trigonometric functions story steps through the six functions", async ({ page }) => {
   const errors = trackErrors(page);
-  await page.goto("/#trig-functions");
+  await page.goto("/maths/#trig-functions");
   await expect(page.locator("#info h2")).toHaveText("Trigonometric Functions");
   await expect(page.locator("#info")).toContainText("One circle, radius 1");
 
@@ -1507,7 +1507,7 @@ test("trigonometric functions story steps through the six functions", async ({ p
 
 test("trigonometry builds one clear construction at a time", async ({ page }) => {
   const errors = trackErrors(page);
-  await page.goto("/#trig-functions-explorer");
+  await page.goto("/maths/#trig-functions-explorer");
   await expect(page.locator("#info h2")).toHaveText("Trig Functions Explorer");
 
   const initialFocus = await page.evaluate(() => {
@@ -2273,7 +2273,7 @@ test("trigonometry builds one clear construction at a time", async ({ page }) =>
 
 test("trigonometry retains finite limiting comparisons at quadrant axes", async ({ page }) => {
   const errors = trackErrors(page);
-  await page.goto("/#trig-functions-explorer");
+  await page.goto("/maths/#trig-functions-explorer");
 
   await page.locator("[data-trig-function='sec']").click();
   await page.locator("[data-trig-panel-tab='construction']").click();
@@ -2336,7 +2336,7 @@ test("trigonometry retains finite limiting comparisons at quadrant axes", async 
 
 test("trigonometry keeps reciprocal-triangle tabs and calculations in place", async ({ page }) => {
   const errors = trackErrors(page);
-  await page.goto("/#trig-functions-explorer");
+  await page.goto("/maths/#trig-functions-explorer");
 
   await page.locator("[data-trig-function='sec']").click();
   await page.locator("[data-trig-panel-tab='construction']").click();
@@ -2398,7 +2398,7 @@ test("trigonometry keeps reciprocal-triangle tabs and calculations in place", as
 
 test("prime lesson teaches the frontier and inspects integer structure", async ({ page }) => {
   const errors = trackErrors(page);
-  await page.goto("/#prime-numbers");
+  await page.goto("/maths/#prime-numbers");
   await expect(page.locator("#info h2")).toHaveText("Prime Numbers — Complete Guide");
 
   await page.locator("[data-prime-ch='11']").click();
@@ -2488,7 +2488,7 @@ test("prime lesson teaches the frontier and inspects integer structure", async (
 
 test("Pascal triangle connects binomial coefficients to probability", async ({ page }) => {
   const errors = trackErrors(page);
-  await page.goto("/#pascal-triangle");
+  await page.goto("/maths/#pascal-triangle");
   await expect(page.locator("#info h2")).toHaveText("Pascal's Triangle");
 
   await page.evaluate(() => {
@@ -2507,7 +2507,7 @@ test("Pascal triangle connects binomial coefficients to probability", async ({ p
 });
 
 test("vector-field particle speed scales with field magnitude (shear)", async ({ page }) => {
-  await page.goto("/");
+  await page.goto("/maths/");
   await page.evaluate(() => (window as any).__lab.manager.selectById("vector-field"));
 
   // Shear field F = (y, 0, 0): the x-force equals y, so particle speed should grow
@@ -2553,7 +2553,7 @@ test("vector-field particle speed scales with field magnitude (shear)", async ({
 
 test("pendulum: conserves energy undamped and runs slower at large amplitude", async ({ page }) => {
   const errors = trackErrors(page);
-  await page.goto("/");
+  await page.goto("/maths/");
   await page.evaluate(() => (window as any).__lab.manager.selectById("pendulum"));
   await expect(page.locator("#info h2")).toHaveText("The Pendulum");
 
@@ -2616,7 +2616,7 @@ test("pendulum: conserves energy undamped and runs slower at large amplitude", a
 
 test("pendulum: swing counter increments and the measured period matches the prediction", async ({ page }) => {
   const errors = trackErrors(page);
-  await page.goto("/");
+  await page.goto("/maths/");
   await page.evaluate(() => (window as any).__lab.manager.selectById("pendulum"));
   await expect(page.locator("#info h2")).toHaveText("The Pendulum");
 
@@ -2646,7 +2646,7 @@ test("pendulum: swing counter increments and the measured period matches the pre
 
 test("pendulum: stopwatch auto-stops after N swings at t ≈ N·T", async ({ page }) => {
   const errors = trackErrors(page);
-  await page.goto("/");
+  await page.goto("/maths/");
   await page.evaluate(() => (window as any).__lab.manager.selectById("pendulum"));
   await expect(page.locator("#info h2")).toHaveText("The Pendulum");
 
@@ -2683,7 +2683,7 @@ test("pendulum: stopwatch auto-stops after N swings at t ≈ N·T", async ({ pag
 
 test("logarithms: log_b(x) undoes exponentiation", async ({ page }) => {
   const errors = trackErrors(page);
-  await page.goto("/");
+  await page.goto("/maths/");
   await page.evaluate(() => (window as any).__lab.manager.selectById("logarithms"));
   await expect(page.locator("#info h2")).toHaveText("Logarithms");
 
@@ -2711,7 +2711,7 @@ test("logarithms: log_b(x) undoes exponentiation", async ({ page }) => {
 
 test("foundation topics: guided chapters, classifier, quick checks, and visuals", async ({ page }) => {
   const errors = trackErrors(page);
-  await page.goto("/");
+  await page.goto("/maths/");
   await page.evaluate(() => (window as any).__lab.manager.selectById("foundations"));
   await expect(page.locator("#info h2")).toHaveText("Foundation topics");
   await expect(page.locator("#foundation-chapters")).toContainText("F.13 Integration");
@@ -2774,7 +2774,7 @@ test("foundation topics: guided chapters, classifier, quick checks, and visuals"
 
 test("complex numbers: intuition-first course teaches i, plotting, multiplication, powers, and roots", async ({ page }) => {
   const errors = trackErrors(page);
-  await page.goto("/");
+  await page.goto("/maths/");
   await page.evaluate(() => (window as any).__lab.manager.selectById("complex-numbers"));
 
   await expect(page.locator("#info h2")).toHaveText("Complex Numbers");
@@ -2818,7 +2818,7 @@ test("complex numbers: intuition-first course teaches i, plotting, multiplicatio
 
 test("fourier series: reconstructs periodic waves from selectable harmonics", async ({ page }) => {
   const errors = trackErrors(page);
-  await page.goto("/");
+  await page.goto("/maths/");
   await page.evaluate(() => (window as any).__lab.manager.selectById("fourier-series"));
 
   await expect(page.locator("#info h2")).toHaveText("Fourier Series");
@@ -2857,7 +2857,7 @@ test("fourier series: reconstructs periodic waves from selectable harmonics", as
 
 test("projectile motion: guided course connects components, apex, range, and gravity", async ({ page }) => {
   const errors = trackErrors(page);
-  await page.goto("/");
+  await page.goto("/maths/");
   await page.evaluate(() => (window as any).__lab.manager.selectById("projectile-motion"));
 
   await expect(page.locator("#info h2")).toHaveText("Projectile Motion");
@@ -2923,7 +2923,7 @@ test("projectile motion: guided course connects components, apex, range, and gra
 
 test("momentum and impulse: force-time area changes momentum and internal impulses conserve it", async ({ page }) => {
   const errors = trackErrors(page);
-  await page.goto("/");
+  await page.goto("/maths/");
   await page.evaluate(() => (window as any).__lab.manager.selectById("momentum-impulse"));
 
   await expect(page.locator("#info h2")).toHaveText("Momentum & Impulse");
@@ -2961,7 +2961,7 @@ test("momentum and impulse: force-time area changes momentum and internal impuls
 
 test("newton: guided laws keep force diagrams, equations, and navigation in sync", async ({ page }) => {
   const errors = trackErrors(page);
-  await page.goto("/");
+  await page.goto("/maths/");
   await page.evaluate(() => (window as any).__lab.manager.selectById("newtons-laws"));
 
   await expect(page.locator("#info h2")).toHaveText("Newton's Laws of Motion");
@@ -3025,7 +3025,7 @@ test("newton: guided laws keep force diagrams, equations, and navigation in sync
 });
 
 test("vector-field 'Z push' drives particles along the z-axis", async ({ page }) => {
-  await page.goto("/");
+  await page.goto("/maths/");
   await page.evaluate(() => (window as any).__lab.manager.selectById("vector-field"));
 
   // With only a constant Z push, particles should move almost purely in +z.
@@ -3073,7 +3073,7 @@ test("vector-field 'Z push' drives particles along the z-axis", async ({ page })
 });
 
 test("vector-field particles freeze when P=Q=R=Z are all zero", async ({ page }) => {
-  await page.goto("/");
+  await page.goto("/maths/");
   await page.evaluate(() => (window as any).__lab.manager.selectById("vector-field"));
 
   const maxMove = await page.evaluate(async () => {
@@ -3106,7 +3106,7 @@ test("vector-field particles freeze when P=Q=R=Z are all zero", async ({ page })
 });
 
 test("vector-field z-input: a height-dependent field reads z and fills a 3D arrow volume", async ({ page }) => {
-  await page.goto("/");
+  await page.goto("/maths/");
   await page.evaluate(() => (window as any).__lab.manager.selectById("vector-field"));
 
   const result = await page.evaluate(() => {
@@ -3142,7 +3142,7 @@ test("vector-field z-input: a height-dependent field reads z and fills a 3D arro
 });
 
 test("differentiation tangent slope matches the function derivative", async ({ page }) => {
-  await page.goto("/");
+  await page.goto("/maths/");
   const result = await page.evaluate(() => {
     const lab = (window as any).__lab;
     lab.manager.selectById("differentiation");
@@ -3161,7 +3161,7 @@ test("differentiation tangent slope matches the function derivative", async ({ p
 
 test("differentiation: every Zero→Hero chapter loads and computes a finite slope", async ({ page }) => {
   const errors = trackErrors(page);
-  await page.goto("/");
+  await page.goto("/maths/");
   const result = await page.evaluate(() => {
     const lab = (window as any).__lab;
     lab.manager.selectById("differentiation");
@@ -3184,7 +3184,7 @@ test("differentiation: every Zero→Hero chapter loads and computes a finite slo
 });
 
 test("differentiation: secant slope converges to f′ as the gap h shrinks (the limit)", async ({ page }) => {
-  await page.goto("/");
+  await page.goto("/maths/");
   const result = await page.evaluate(() => {
     const lab = (window as any).__lab;
     lab.manager.selectById("differentiation");
@@ -3210,7 +3210,7 @@ test("differentiation: secant slope converges to f′ as the gap h shrinks (the 
 });
 
 test("differentiation: 'build your own line' sliders set y = m·x + c with matching slope", async ({ page }) => {
-  await page.goto("/");
+  await page.goto("/maths/");
   const result = await page.evaluate(() => {
     const lab = (window as any).__lab;
     lab.manager.selectById("differentiation");
@@ -3240,7 +3240,7 @@ test("differentiation: 'build your own line' sliders set y = m·x + c with match
 });
 
 test("differentiation: reference table 'try' button loads that f(x) with f′ shown", async ({ page }) => {
-  await page.goto("/");
+  await page.goto("/maths/");
   await page.evaluate(() => (window as any).__lab.manager.selectById("differentiation"));
   // Open the collapsible reference card, then click the sin(x) "try" button.
   await page.locator("#diff-reference > summary").click();
@@ -3254,7 +3254,7 @@ test("differentiation: reference table 'try' button loads that f(x) with f′ sh
 });
 
 test("newton: acceleration obeys a = F/m and mass halves it", async ({ page }) => {
-  await page.goto("/");
+  await page.goto("/maths/");
   const r = await page.evaluate(async () => {
     const lab = (window as any).__lab;
     lab.manager.selectById("newtons-laws");
@@ -3278,7 +3278,7 @@ test("newton: acceleration obeys a = F/m and mass halves it", async ({ page }) =
 });
 
 test("newton: block freezes with no force and no friction is reversible (1st law)", async ({ page }) => {
-  await page.goto("/");
+  await page.goto("/maths/");
   const r = await page.evaluate(async () => {
     const lab = (window as any).__lab;
     lab.manager.selectById("newtons-laws");
@@ -3303,7 +3303,7 @@ test("newton: block freezes with no force and no friction is reversible (1st law
 });
 
 test("universal gravitation: force follows inverse-square distance", async ({ page }) => {
-  await page.goto("/");
+  await page.goto("/maths/");
   const r = await page.evaluate(() => {
     const lab = (window as any).__lab;
     lab.manager.selectById("universal-gravitation");
@@ -3323,7 +3323,7 @@ test("universal gravitation: force follows inverse-square distance", async ({ pa
 });
 
 test("universal gravitation: guided steps update the scene and reading panel", async ({ page }) => {
-  await page.goto("/");
+  await page.goto("/maths/");
   await page.evaluate(() => (window as any).__lab.manager.selectById("universal-gravitation"));
   await expect(page.locator("#gravity-progress")).toHaveText("1 / 5");
   await expect(page.locator("#gravity-lesson")).toContainText("The apple clue");
@@ -3335,7 +3335,7 @@ test("universal gravitation: guided steps update the scene and reading panel", a
 });
 
 test("shadows: measured shadow angle scales city distance to Earth size", async ({ page }) => {
-  await page.goto("/");
+  await page.goto("/maths/");
   const r = await page.evaluate(() => {
     const lab = (window as any).__lab;
     lab.manager.selectById("shadows-earth-size");
@@ -3351,7 +3351,7 @@ test("shadows: measured shadow angle scales city distance to Earth size", async 
 });
 
 test("shadows: guided steps explain shadows, angle measurement, and Eratosthenes", async ({ page }) => {
-  await page.goto("/");
+  await page.goto("/maths/");
   await page.evaluate(() => (window as any).__lab.manager.selectById("shadows-earth-size"));
   await expect(page.locator("#shadow-progress")).toHaveText("1 / 6");
   await expect(page.locator("#shadow-lesson")).toContainText("Light travels in straight lines");
@@ -3368,7 +3368,7 @@ test("shadows: guided steps explain shadows, angle measurement, and Eratosthenes
 });
 
 test("stress-strain: Hooke's law σ = E·ε and ΔL = ε·L0 hold", async ({ page }) => {
-  await page.goto("/");
+  await page.goto("/maths/");
   const r = await page.evaluate(async () => {
     const lab = (window as any).__lab;
     lab.manager.selectById("stress-strain");
@@ -3397,7 +3397,7 @@ test("stress-strain: Hooke's law σ = E·ε and ΔL = ε·L0 hold", async ({ pag
 });
 
 test("pulleys: F = W/n, velocity ratio = n, and work is conserved (ideal)", async ({ page }) => {
-  await page.goto("/");
+  await page.goto("/maths/");
   const r = await page.evaluate(() => {
     const lab = (window as any).__lab;
     lab.manager.selectById("pulleys");
@@ -3429,7 +3429,7 @@ test("pulleys: F = W/n, velocity ratio = n, and work is conserved (ideal)", asyn
 });
 
 test("pulleys: friction makes effort exceed the ideal and wastes work", async ({ page }) => {
-  await page.goto("/");
+  await page.goto("/maths/");
   const r = await page.evaluate(() => {
     const lab = (window as any).__lab;
     lab.manager.selectById("pulleys");
@@ -3449,7 +3449,7 @@ test("pulleys: friction makes effort exceed the ideal and wastes work", async ({
 
 test("Atwood machine: weight difference sets acceleration and rope tension", async ({ page }) => {
   const errors = trackErrors(page);
-  await page.goto("/#atwood-machine");
+  await page.goto("/maths/#atwood-machine");
   await expect(page.locator("#info h2")).toHaveText("Atwood Machine");
 
   await page.evaluate(() => {
@@ -3475,7 +3475,7 @@ test("Atwood machine: weight difference sets acceleration and rope tension", asy
 });
 
 test("load-paths: knot equilibrium balances and reactions sum to the weight", async ({ page }) => {
-  await page.goto("/");
+  await page.goto("/maths/");
   const r = await page.evaluate(() => {
     const lab = (window as any).__lab;
     lab.manager.selectById("load-paths");
@@ -3505,7 +3505,7 @@ test("load-paths: knot equilibrium balances and reactions sum to the weight", as
 });
 
 test("load-paths: flatter cables (less sag) means much higher tension", async ({ page }) => {
-  await page.goto("/");
+  await page.goto("/maths/");
   const r = await page.evaluate(() => {
     const lab = (window as any).__lab;
     lab.manager.selectById("load-paths");
@@ -3530,7 +3530,7 @@ test("load-paths: flatter cables (less sag) means much higher tension", async ({
 });
 
 test("shaders: u_time advances, bad GLSL reports an error, good GLSL recovers", async ({ page }) => {
-  await page.goto("/");
+  await page.goto("/maths/");
   await page.evaluate(() => (window as any).__lab.manager.selectById("shaders"));
 
   // u_time should climb as frames tick.
@@ -3559,7 +3559,7 @@ test("shaders: u_time advances, bad GLSL reports an error, good GLSL recovers", 
 });
 
 test("shaders: every Zero→Hero course chapter compiles cleanly", async ({ page }) => {
-  await page.goto("/");
+  await page.goto("/maths/");
   await page.evaluate(() => (window as any).__lab.manager.selectById("shaders"));
 
   const count = await page.locator(".glsl-chapter").count();
@@ -3582,7 +3582,7 @@ test("shaders: every Zero→Hero course chapter compiles cleanly", async ({ page
 
 test("unit converter: 1000 m = 1 km with working shown, and ⇅ swaps", async ({ page }) => {
   const errors = trackErrors(page);
-  await page.goto("/");
+  await page.goto("/maths/");
   await page.evaluate(() => (window as any).__lab.manager.selectById("unit-conversions"));
 
   // Default category is Length, from = metre, to = kilometre.
@@ -3611,7 +3611,7 @@ test("unit converter: 1000 m = 1 km with working shown, and ⇅ swaps", async ({
 
 test("geometry calculator: circles and volumes update live", async ({ page }) => {
   const errors = trackErrors(page);
-  await page.goto("/");
+  await page.goto("/maths/");
   await page.evaluate(() => (window as any).__lab.manager.selectById("geometry"));
 
   await page.fill("#geom-input-radius", "3");
@@ -3643,7 +3643,7 @@ test("geometry calculator: circles and volumes update live", async ({ page }) =>
 
 test("unit converter: SI prefixes and centre-stage visual update", async ({ page }) => {
   const errors = trackErrors(page);
-  await page.goto("/");
+  await page.goto("/maths/");
   await page.evaluate(() => (window as any).__lab.manager.selectById("unit-conversions"));
 
   await page.selectOption("#conv-cat", "si-prefix");
@@ -3667,7 +3667,7 @@ test("unit converter: SI prefixes and centre-stage visual update", async ({ page
 
 test("every lesson is framed by a brief, a worked example, mistakes and self-checks", async ({ page }) => {
   const errors = trackErrors(page);
-  await page.goto("/");
+  await page.goto("/maths/");
 
   const brief = page.locator("#lesson-brief");
   const practice = page.locator("#lesson-practice");
@@ -3694,7 +3694,7 @@ test("every lesson is framed by a brief, a worked example, mistakes and self-che
 
 test("self-check answers stay hidden until revealed", async ({ page }) => {
   const errors = trackErrors(page);
-  await page.goto("/#foundations");
+  await page.goto("/maths/#foundations");
   await page.locator("#page-practice").click();
 
   const first = page.locator(".check-item").first();
@@ -3707,7 +3707,7 @@ test("self-check answers stay hidden until revealed", async ({ page }) => {
 
 test("completing a lesson records progress, ticks the sidebar, and advances the path", async ({ page }) => {
   const errors = trackErrors(page);
-  await page.goto("/#foundations");
+  await page.goto("/maths/#foundations");
 
   await expect(page.locator("#path-progress")).toContainText("0 of 78 lessons (0%)");
 
@@ -3725,7 +3725,7 @@ test("completing a lesson records progress, ticks the sidebar, and advances the 
   await expect(page.getByTestId("next-lesson")).toContainText("Arithmetic Operations Lab");
 
   // Progress survives a reload and the learner resumes where they left off.
-  await page.goto("/");
+  await page.goto("/maths/");
   await expect(page.locator("#path-progress")).toContainText("1 of 78 lessons (1%)");
   await expect(page.locator("#info h2")).toHaveText("Number Sense & Fractions");
 
@@ -3734,7 +3734,7 @@ test("completing a lesson records progress, ticks the sidebar, and advances the 
 
 test("topic workspace splits lesson pages from animation controls", async ({ page }) => {
   const errors = trackErrors(page);
-  await page.goto("/#foundations");
+  await page.goto("/maths/#foundations");
 
   await expect(page.locator("#panel-tab-lesson")).toHaveAttribute("aria-selected", "true");
   await expect(page.locator("#info h2")).toBeVisible();
@@ -3755,7 +3755,7 @@ test("topic workspace splits lesson pages from animation controls", async ({ pag
 
 test("searching hides stages that have no matching lessons", async ({ page }) => {
   const errors = trackErrors(page);
-  await page.goto("/");
+  await page.goto("/maths/");
 
   await expect(page.locator(".nav-section:visible")).toHaveCount(12);
   await page.fill("#lesson-search", "shader");
@@ -3770,7 +3770,7 @@ test("searching hides stages that have no matching lessons", async ({ page }) =>
 
 test("journey planner turns a distance and a speed into a travel time", async ({ page }) => {
   const errors = trackErrors(page);
-  await page.goto("/#unit-conversions");
+  await page.goto("/maths/#unit-conversions");
 
   // Opens on the everyday example: 10 miles at 30 mph.
   await expect(page.locator("#journey-distance")).toHaveValue("10");
@@ -3809,7 +3809,7 @@ test("journey planner turns a distance and a speed into a travel time", async ({
 
 test("conversion factor lookup searches, filters and loads rows into the converter", async ({ page }) => {
   const errors = trackErrors(page);
-  await page.goto("/#unit-conversions");
+  await page.goto("/maths/#unit-conversions");
 
   const rows = page.locator("#lookup-rows li[data-category]");
   const total = await rows.count();
@@ -3861,7 +3861,7 @@ test("conversion factor lookup searches, filters and loads rows into the convert
 
 test("parallel lines modes, converse hypothesis, and predict/reveal", async ({ page }) => {
   const errors = trackErrors(page);
-  await page.goto("/#parallel-lines");
+  await page.goto("/maths/#parallel-lines");
   await expect(page.locator("#info h2")).toHaveText("Parallel Lines");
 
   // Default figure is parallel with corresponding angles equal.
@@ -3932,7 +3932,7 @@ test("parallel lines modes, converse hypothesis, and predict/reveal", async ({ p
 
 test("parallel lines line-2 drag keeps the intersection pivot", async ({ page }) => {
   const errors = trackErrors(page);
-  await page.goto("/#parallel-lines");
+  await page.goto("/maths/#parallel-lines");
   await expect(page.locator("#info h2")).toHaveText("Parallel Lines");
 
   const reading = await page.evaluate(() => {
@@ -3992,7 +3992,7 @@ test("parallel lines line-2 drag keeps the intersection pivot", async ({ page })
 
 test("triangle theorems animates each centre construction step by step", async ({ page }) => {
   const errors = trackErrors(page);
-  await page.goto("/#triangle-theorems");
+  await page.goto("/maths/#triangle-theorems");
   await expect(page.locator("#info h2")).toHaveText("Triangle Theorems");
 
   // The nine-point circle readout is live and self-checking.
@@ -4115,7 +4115,7 @@ test("triangle theorems animates each centre construction step by step", async (
 
 test("triangle theorems construction plays through by itself and follows a dragged vertex", async ({ page }) => {
   const errors = trackErrors(page);
-  await page.goto("/#triangle-theorems");
+  await page.goto("/maths/#triangle-theorems");
 
   const state = () =>
     page.evaluate(() => {
@@ -4160,7 +4160,7 @@ test("triangle theorems construction plays through by itself and follows a dragg
 
 test("triangle transformations animate and distinguish rigid motion from enlargement", async ({ page }) => {
   const errors = trackErrors(page);
-  await page.goto("/#triangle-transformations");
+  await page.goto("/maths/#triangle-transformations");
 
   await expect(page.locator("#xf-rule")).toContainText("translate by (3, 1.5)");
   await page.getByRole("button", { name: "Rotation" }).click();
@@ -4185,7 +4185,7 @@ test("triangle transformations animate and distinguish rigid motion from enlarge
 
 test("trigonometry grows the grey triangle into the reciprocal triangles", async ({ page }) => {
   const errors = trackErrors(page);
-  await page.goto("/#trig-functions-explorer");
+  await page.goto("/maths/#trig-functions-explorer");
   await page.evaluate(() => {
     const lesson = (window as any).__lab.manager.activeLesson;
     lesson.params.angleDeg = 30;
