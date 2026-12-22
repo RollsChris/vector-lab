@@ -1,4 +1,4 @@
-// One entry per sensor: what it is, how it works, and how to test it with nothing else attached.
+// One entry per part: what it is, how it works, and how to test it with nothing else attached.
 window.sensorPages=[
 {id:'hcsr04',name:'HC-SR04 distance sensor',project:'parking',projectName:'Parking sensor',also:['radar','Sweeping radar'],picture:'scope-echo.svg',alt:'Trig gets a 10 microsecond pulse. Later, Echo goes high for 1160 microseconds. Divided by 58, that is 20 centimetres.',
 lead:'It measures distance with sound too high for you to hear. It shouts, listens for the echo, and tells the Uno how long that took.',
@@ -90,4 +90,31 @@ void loop() {
   Serial.print(d[2]); Serial.print("."); Serial.print(d[3] & 0x7F); Serial.print(" C   ");
   Serial.print(d[0]); Serial.println(" %");
 }
-`}];
+`},
+{id:'capacitor',name:'Electrolytic capacitor',project:'radar',projectName:'Sweeping radar',picture:'capacitor-legs.svg',alt:'A can-shaped capacitor. A stripe with minus signs marks the minus side. The shorter leg is minus and goes to 0 V. The longer leg is plus and goes to 5 V.',
+lead:'A small store of charge. Put one beside something that grabs current in gulps, such as a servo, and it stops the supply voltage dipping.',
+inside:[['Fill','Two rolled-up metal foils sit very close together without touching. Connect 5 V and charge piles up on them.'],['Hold','Take the supply away and the charge stays for a while.'],['Give','If the voltage starts to drop, the charge flows back out at once and holds it up.'],['One way round','The layer between the foils is only safe with plus on the plus leg. Backwards, it breaks down, heats up and can burst.']],
+pinHead:['Leg','Goes to','How to spot it'],pinTag:'Before you connect it',pinTitle:'Which leg goes where',
+pins:[['Minus','0 V','The striped side. On a new one, the shorter leg'],['Plus','+5 V','The side with no stripe. On a new one, the longer leg']],
+wireNote:'Switch the supply off first. A charged one can spark if you short its legs, so empty it through a 1 kΩ resistor for 25 seconds.',
+specs:[['Value','How much charge it stores for each volt','4700 µF. Anything from 470 µF will help one small servo'],['Voltage','The most it can take','10 V on this one. For a 5 V supply use 10 V or more, not 6.3 V'],['Tolerance','How far off the value may be','often 20 % either way'],['Type','How it is made','Electrolytic: a can with a stripe, and it only works one way round']],
+link:['https://www.adafruit.com/product/1589','The maker’s page for this one: Adafruit 1589, 4700 µF 10 V'],
+deeper:{title:'Why it only works one way round',picture:'capacitor-polarity.svg',alt:'Right way round, a thin insulating skin on the plus foil blocks the current. Backwards, the skin leaks, so current flows and makes heat and gas.',
+intro:'The two sides look the same from outside, but inside they are not. Only one foil has the insulating layer that makes it a capacitor.',
+points:[
+['What is inside','Two long strips of aluminium foil with paper between them, rolled up. The paper is soaked in a liquid that conducts electricity.'],
+['The skin','The plus foil has a very thin skin of aluminium oxide, grown on it at the factory. Oxide doesn’t conduct. That skin is all that separates the two sides, because the liquid joins up with the minus foil.'],
+['Why it is so thin','The closer the two sides are, the more charge they hold for each volt. The skin is only tens of millionths of a millimetre thick. That is how 4700 µF fits in a small can.'],
+['Right way round','Plus on the skin’s foil keeps the skin whole. If there is a tiny flaw, the voltage and the liquid grow the oxide back. Only a trickle of current gets through.'],
+['Backwards','The skin stops blocking. Even a volt or two the wrong way lets real current through. The liquid heats up and gives off gas, and the pressure builds inside a sealed can.'],
+['Why it bursts','Larger cans have grooves pressed into the top. They are a weak spot, made to split and let the pressure out. A smaller can may just pop. Either way hot liquid can come out, so keep your face clear the first time you switch on.'],
+['What the stripe tells you','The stripe marks the minus side: the foil without the working skin. On a new part the plus leg is also longer. Trust the stripe, because legs get cut.'],
+['What the 10 V means','A thicker skin blocks more voltage. This one is made for up to 10 V. Go over that and the skin can break through, even the right way round. That is why 6.3 V is too close to a 5 V supply that may jump about.'],
+['If you ever get it wrong','Supply off, and leave it alone until it is cool. Then throw it away, even if it looks fine. The skin may be damaged.'],
+['Do all capacitors have a stripe?','No. The little ceramic ones have a solid insulator instead of a skin, so they work either way round.']]},
+tests:[
+['Read the can','Find the value in µF and the voltage. Then find the stripe. If you can’t read the voltage, don’t use it.'],
+['Fill it','Supply off, set to 5.0 V with a 100 mA limit. Stripe to 0 V, other leg to +5 V. Turn it on. The current jumps for a moment, then falls to almost nothing. If it stays high or the can gets warm, turn it off.'],
+['Watch it hold','Meter on 20 V DC across the legs. Turn the supply off and take its wires away. The reading should stay near 5 V and only creep down.'],
+['Time it emptying','With the meter still on, put a 1 kΩ resistor across the legs. 1,000 Ω × 0.0047 F = 4.7 seconds. After that long, expect about 1.8 V: 37 % of where it started. A bit faster or slower is normal.'],
+['See it do its job','On the finished radar, put a scope probe on the servo’s red wire and its ground clip on 0 V. Watch the 5 V as the servo starts to move. Supply off, take the capacitor out, and look again. The dips should be deeper without it.']]}];

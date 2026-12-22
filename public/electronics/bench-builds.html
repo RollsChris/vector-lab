@@ -145,7 +145,7 @@ ${b.sensor?`<p id="sensorLink"><a href="sensors.html#${b.sensor[0]}">${esc(b.sen
 <div class="notice">Low-voltage DC only. Unplug the power before you move a wire, and check + and − before you plug it back in.</div>
 ${b.fitting?`<div class="module" id="fitting"><div class="tag">Before you wire anything</div><h2>${esc(b.fitting.title)}</h2><p>${esc(b.fitting.intro)}</p>
 <div class="pair"><div><a href="${b.fitting.picture}"><img class="wiring" src="${b.fitting.picture}" alt="${esc(b.fitting.alt)}"></a><small>Select the picture to see it full size</small></div>
-<div><div class="notice">${esc(b.fitting.check)}</div><ol>${b.fitting.steps.map(s=>`<li>${esc(s)}</li>`).join('')}</ol><p>${esc(b.fitting.note)}</p></div></div></div>`:''}
+<div><div class="notice">${esc(b.fitting.check)}</div><ol>${b.fitting.steps.map(s=>`<li>${esc(s)}</li>`).join('')}</ol><p>${esc(b.fitting.note)}</p>${b.fitting.link?`<p><a href="${b.fitting.link[0]}">${esc(b.fitting.link[1])} →</a></p>`:''}</div></div></div>`:''}
 <div class="pair"><div>${b.picture?`<a href="${b.picture}" title="Open full size"><img class="wiring" src="${b.picture}" alt="${esc(b.name)} wiring picture"></a>`:''}${drawing(b)}<p style="margin-top:12px">${esc(b.caption)}</p></div>
 <div class="module"><div class="tag">${esc(b.topic)}</div><h2>Why it works</h2><p>${esc(b.why)}</p>
 <label for="vary">${esc(control)} · <b id="setting"></b></label><input type="range" id="vary" min="${min}" max="${max}" step="${step}" value="${value}"><output id="prediction"></output><small>Calculated estimate · not a measurement</small></div></div>

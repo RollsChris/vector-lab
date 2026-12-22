@@ -145,9 +145,27 @@ test("a build opens straight from the electronics home page and goes back to the
   await expect(page).toHaveURL(/projects\.html$/);
 });
 
+test("the radar explains its capacitor and links to a page about it", async ({ page }) => {
+  const errors = trackErrors(page);
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/electronics/bench-builds.html#radar");
+  await expect(page.locator("#fitting")).toContainText("Striped side to the supply’s 0 V");
+  await page.locator("#fitting").getByRole("link", { name: /only works one way round/ }).click();
+  await expect(page.locator("h1")).toHaveText("Electrolytic capacitor");
+  await expect(page.locator("#tests .check")).toHaveCount(5);
+  await expect(page.locator("#deeper")).toContainText("aluminium oxide");
+  // 0.5 A for 1 ms out of 4700 uF is 0.11 V; out of 100 uF it would be 5 V, so it is empty.
+  await expect(page.locator("#says")).toContainText("0.11 V");
+  await page.locator("#b").fill("0");
+  await expect(page.locator("#says")).toContainText("empty");
+  await expect(page.getByRole("link", { name: /Adafruit 1589/ })).toHaveAttribute("href", "https://www.adafruit.com/product/1589");
+  expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
+  expect(errors).toEqual([]);
+});
+
 test("the radar shows its wiring picture and keeps the two supplies apart", async ({ page }) => {
   await page.goto("/electronics/bench-builds.html#radar");
-  await expect.poll(() => page.locator("#guide img.wiring").evaluate((img: HTMLImageElement) => img.naturalWidth)).toBeGreaterThan(0);
+  await expect.poll(() => page.locator('#guide img[src="wiring-radar.svg"]').evaluate((img: HTMLImageElement) => img.naturalWidth)).toBeGreaterThan(0);
   await expect(page.locator("#guide")).toContainText("Never join bench +5 V to Uno 5V");
 });
 

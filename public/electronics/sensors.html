@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="en-GB"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Sensors, one at a time · Electronics lab</title>
+<title>Parts, one at a time · Electronics lab</title>
 <style>
 :root{color-scheme:dark;--bg:#010107;--fg:#becfda;--dim:#8fa6b7;--blue:#49ace9;--line:#25303d;--mono:"JetBrains Mono",Consolas,monospace}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.62 Inter,"Segoe UI",sans-serif}a{color:var(--blue)}
@@ -20,7 +20,7 @@ pre{margin:14px 0 0;padding:16px;background:#040912;border:1px solid #213040;bor
 img{display:block;width:100%;border:1px solid #26384c;border-radius:12px;margin:12px 0}ol{padding-left:22px}li{margin-bottom:8px}:focus-visible{outline:2px solid var(--blue)}
 @media(max-width:760px){.pair,.stages{grid-template-columns:minmax(0,1fr)}main{padding-top:22px}.stages{gap:12px}}
 </style></head><body><script src="/site-bar.js"></script>
-<header><a href="index.html">← Electronics</a><span>Sensors, one at a time</span><a href="parts.html">Parts list</a></header>
+<header><a href="index.html">← Electronics</a><span>Parts, one at a time</span><a href="parts.html">Parts list</a></header>
 <main></main>
 <script src="sensors.js"></script>
 <script>
@@ -65,26 +65,44 @@ dht11:{
   get('chart').innerHTML=`<svg viewBox="0 0 1600 230" style="min-width:1350px" role="img" aria-label="The 40 bits: ${bits.join(' ')}">${path(blue,'stroke="#49ace9" stroke-width="2.5"')}${ones}${labels}${bands}${[0,1,2,3,4].filter(m=>m*1000<total).map(m=>`<path d="M${30+m*1000*k} 184v8" stroke="#9cb4c6"/><text x="${30+m*1000*k}" y="208" text-anchor="middle">${m}</text>`).join('')}<text x="1550" y="222" text-anchor="end">Time, ms</text></svg>`;
  }}};
 
+worked.capacitor={
+ html:`<h2>Worked example: how far does the 5 V dip?</h2><p>A servo starts and grabs a gulp of current. For a moment the capacitor supplies all of it, so its voltage falls. Current × time ÷ capacitance tells you how far.</p>
+<div class="pair"><div>${dial('a','Gulp of current',100,800,50,500)}${dial('b','Capacitor',0,5,1,5)}<output id="says" role="status"></output></div><ol id="sums"></ol></div>
+<h3>The supply voltage during the gulp</h3><div class="chart" id="chart"></div><div class="key"><span><i style="border-color:#49ace9"></i>Your capacitor</span><span><i style="border-color:#9cb4c6;border-top-style:dashed"></i>4700 µF, to compare</span><span><i style="border-color:#ffd84d"></i>1 ms in</span></div>
+<p style="margin-top:12px">The bigger the capacitor, the flatter the line. This is a worst case: it pretends the supply doesn’t help at all. A real supply joins in, so the real dip is smaller.</p>`,
+ run(mA,n){
+  const values=[100,220,470,1000,2200,4700],C=values[n],dip=mA/C,volts=(ms,c)=>Math.max(0,5-mA*ms/c),x=v=>70+v*128,y=v=>270-v*44,line=c=>{const end=Math.min(5,5*c/mA);return [[x(0),y(5)],[x(end),y(volts(end,c))],...(end<5?[[x(5),y(0)]]:[])]};
+  get('aNow').textContent=mA+' mA';get('bNow').textContent=C+' µF';
+  get('sums').innerHTML=[`The gulp is ${mA} mA, which is ${mA/1000} A.`,`Say it lasts 1 ms before the supply catches up: 0.001 s.`,`Charge used = ${mA/1000} × 0.001 = ${(mA/1e6).toFixed(5)} coulombs.`,`Dip = charge ÷ capacitance = ${(mA/1e6).toFixed(5)} ÷ ${(C/1e6).toFixed(6)} = ${dip.toFixed(2)} V.`].map(s=>`<li>${s}</li>`).join('');
+  get('says').textContent=dip>=5?'The capacitor is empty before 1 ms is up.':`After 1 ms the 5 V has dipped by ${dip.toFixed(2)} V, to ${(5-dip).toFixed(2)} V. `+(dip<=.5?'The servo won’t notice.':dip<=1?'That is a noticeable dip.':'Too far. Use a bigger one.');
+  get('chart').innerHTML=`<svg viewBox="0 0 740 330" style="min-width:520px" role="img" aria-label="With ${C} microfarads the voltage falls by ${Math.min(5,dip).toFixed(2)} volts in 1 millisecond.">${[0,1,2,3,4,5].map(v=>path([[70,y(v)],[710,y(v)]],'stroke="#1b2735"')+`<text x="60" y="${y(v)+5}" text-anchor="end">${v}</text><text x="${x(v)}" y="292" text-anchor="middle">${v}</text>`).join('')}<text x="390" y="320" text-anchor="middle">Time since the servo started, ms</text><text x="70" y="24">Supply, volts</text>
+${path(line(4700),'stroke="#9cb4c6" stroke-width="2" stroke-dasharray="7 6"')}${path(line(C),'stroke="#49ace9" stroke-width="3"')}${path([[x(1),y(0)],[x(1),y(volts(1,C))]],'stroke="#ffd84d" stroke-width="2"')}<circle cx="${x(1)}" cy="${y(volts(1,C))}" r="6" fill="#ffd84d"/></svg>`;
+ }};
+
 function index(){
- document.title='Sensors, one at a time · Electronics lab';
- main.innerHTML=`<div class="tag">Components</div><h1>Sensors, one at a time.</h1><p>What each sensor does inside, and how to test it with nothing else attached.</p><div class="pair">${all.map(s=>`<a class="card" href="#${s.id}"><h2>${esc(s.name)}</h2><p>${esc(s.lead)}</p><b>Open breakdown →</b></a>`).join('')}</div>`;
+ document.title='Parts, one at a time · Electronics lab';
+ main.innerHTML=`<div class="tag">Components</div><h1>Parts, one at a time.</h1><p>What each part does inside, and how to test it with nothing else attached.</p><div class="pair">${all.map(s=>`<a class="card" href="#${s.id}"><h2>${esc(s.name)}</h2><p>${esc(s.lead)}</p><b>Open breakdown →</b></a>`).join('')}</div>`;
 }
 function show(s){
  const key='ink.sensor.'+s.id+'.v1',w=worked[s.id],build='bench-builds.html#'+s.project;
  document.title=s.name+' · Electronics lab';
- main.innerHTML=`<nav><a href="#">← All sensors</a><a href="${build}">Used in: ${esc(s.projectName)} →</a></nav><h1>${esc(s.name)}</h1><p>${esc(s.lead)}</p>
+ main.innerHTML=`<nav><a href="#">← All parts</a><a href="${build}">Used in: ${esc(s.projectName)} →</a></nav><h1>${esc(s.name)}</h1><p>${esc(s.lead)}</p>
 <section class="card"><div class="tag">What happens inside</div><h2>How it works</h2><div class="stages">${s.inside.map(([t,x],i)=>`<div><b>${i+1} · ${esc(t)}</b><p>${esc(x)}</p></div>`).join('')}</div>
 <a href="${s.picture}"><img src="${s.picture}" alt="${esc(s.alt)}"></a><small>Select the picture to see it full size</small></section>
-<div class="pair"><section class="card"><div class="tag">Nothing else attached</div><h2>Wire it by itself</h2><table id="pins"><thead><tr><th scope="col">Sensor</th><th scope="col">Goes to</th><th scope="col">Job</th></tr></thead><tbody>${rows(s.pins)}</tbody></table>${s.pinNote?`<div class="notice">${esc(s.pinNote)}</div>`:''}<div class="notice">Unplug USB before you move a wire. Check VCC and GND twice: swapped, they can kill the sensor.</div></section>
-<section class="card"><div class="tag">Properties</div><h2>What it can do</h2><table><thead><tr><th scope="col">Property</th><th scope="col">What it means</th><th scope="col">Typical</th></tr></thead><tbody>${rows(s.specs)}</tbody></table><small>From the makers’ datasheets, which don’t all agree. Not measured on this one.</small></section></div>
+<div class="pair"><section class="card"><div class="tag">${esc(s.pinTag||'Nothing else attached')}</div><h2>${esc(s.pinTitle||'Wire it by itself')}</h2><table id="pins"><thead><tr>${(s.pinHead||['Sensor','Goes to','Job']).map(h=>`<th scope="col">${h}</th>`).join('')}</tr></thead><tbody>${rows(s.pins)}</tbody></table>${s.pinNote?`<div class="notice">${esc(s.pinNote)}</div>`:''}<div class="notice">${esc(s.wireNote||'Unplug USB before you move a wire. Check VCC and GND twice: swapped, they can kill the sensor.')}</div></section>
+<section class="card"><div class="tag">Properties</div><h2>What it can do</h2><table><thead><tr><th scope="col">Property</th><th scope="col">What it means</th><th scope="col">Typical</th></tr></thead><tbody>${rows(s.specs)}</tbody></table><small>From the makers’ datasheets, which don’t all agree. Not measured on this one.</small>${s.link?`<p style="margin:12px 0 0"><a href="${s.link[0]}">${esc(s.link[1])} →</a></p>`:''}</section></div>
+${s.deeper?`<section class="card" id="deeper"><div class="tag">In more depth</div><h2>${esc(s.deeper.title)}</h2><p>${esc(s.deeper.intro)}</p><a href="${s.deeper.picture}"><img src="${s.deeper.picture}" alt="${esc(s.deeper.alt)}"></a><small>Select the picture to see it full size</small>
+<div class="stages" style="grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr))">${s.deeper.points.map(([t,x])=>`<div><b>${esc(t)}</b><p>${esc(x)}</p></div>`).join('')}</div></section>`:''}
 <section class="card" id="worked"><div class="tag">Move the sliders</div>${w.html}</section>
-<section class="card" id="tests"><div class="tag" id="progress" role="status"></div><h2>Test it on its own</h2>${s.tests.map(([t,x],i)=>`<label class="check"><input id="test${i}" type="checkbox"><span><b>${i+1} · ${esc(t)}</b>${esc(x)}</span></label>`).join('')}<p style="margin:14px 0 0"><a href="${build}">Full scope steps, on the project page →</a></p></section>
+<section class="card" id="tests"><div class="tag" id="progress" role="status"></div><h2>Test it on its own</h2>${s.tests.map(([t,x],i)=>`<label class="check"><input id="test${i}" type="checkbox"><span><b>${i+1} · ${esc(t)}</b>${esc(x)}</span></label>`).join('')}${s.code?`<p style="margin:14px 0 0"><a href="${build}">Full scope steps, on the project page →</a></p>`:''}</section>
 ${s.seen?`<section class="card" id="seen"><div class="tag">Seen on the bench</div><h2>${esc(s.seen.title)}</h2><p>${esc(s.seen.intro)}</p>${s.seen.picture?`<a href="${s.seen.picture}"><img src="${s.seen.picture}" alt="${esc(s.seen.alt)}"></a><small>Select the picture to see it full size</small>`:''}
 <div class="pair" style="margin-top:14px"><div><h3>How to read it</h3><ol>${s.seen.steps.map(x=>`<li>${esc(x)}</li>`).join('')}</ol></div><div><h3>What was measured</h3><table><tbody>${rows(s.seen.results)}</tbody></table></div></div></section>`:''}
-<section class="card"><nav><h2>Test code</h2><button id="copy">Copy</button></nav><p>Just the sensor and the Serial Monitor. It replaces whatever is on the Uno, so upload the project’s code again afterwards.</p><pre tabindex="0" aria-label="Test code"></pre></section>
+${s.code?`<section class="card"><nav><h2>Test code</h2><button id="copy">Copy</button></nav><p>Just the sensor and the Serial Monitor. It replaces whatever is on the Uno, so upload the project’s code again afterwards.</p><pre tabindex="0" aria-label="Test code"></pre></section>`:''}
 <section class="card"><div class="tag">Use it for real</div><h2>Build something with it</h2><p><a href="${build}">${esc(s.projectName)} →</a>${s.also?` &nbsp; <a href="bench-builds.html#${s.also[0]}">${esc(s.also[1])} →</a>`:''}</p></section>`;
+ if(s.code){
  main.querySelector('pre').textContent=s.code;
  get('copy').onclick=async()=>{try{await navigator.clipboard.writeText(s.code);get('copy').textContent='Copied'}catch{get('copy').textContent='Select it and press Ctrl+C'}};
+ }
  const fields=[...main.querySelectorAll('input')],update=()=>{w.run(+get('a').value,+get('b').value);get('progress').textContent=`${main.querySelectorAll('#tests :checked').length} / ${s.tests.length} tests done`};
  try{const saved=JSON.parse(localStorage.getItem(key)||'{}');for(const f of fields)if(f.id in saved)f[f.type==='checkbox'?'checked':'value']=saved[f.id]}catch{}
  main.oninput=()=>{update();try{localStorage.setItem(key,JSON.stringify(Object.fromEntries(fields.map(f=>[f.id,f.type==='checkbox'?f.checked:f.value]))))}catch{}};
