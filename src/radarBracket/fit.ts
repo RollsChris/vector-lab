@@ -1,11 +1,13 @@
 /**
  * Sizes for the sensor-on-servo assembly, in mm. The servo's shaft is the line x = 0, y = 0,
  * x points forward, and z = 0 is the underside of the bracket's foot.
- * The bracket's numbers come from its print file. The servo's are typical for a small blue one.
+ * The bracket's numbers come from its print file. The servo’s body is a measured 23.5 x 12.5; the rest is typical for a small blue one.
  */
 export const BRACKET = { footTop: 3, grooveDepth: 0.8, slotFrom: 6.5, slotTo: 13 };
 export const ARM = { thickness: 1.6, width: 5, half: 16, hub: 3.5 };
-export const SERVO = { armTopAboveCase: 8.3, bossHeight: 4, bossRadius: 5.9, bumpTo: 8.6, bumpRadius: 2.9, front: 5.9, back: 16.9, halfWidth: 6.1 };
+export const SERVO = { armTopAboveCase: 8.3, bossHeight: 4, bossRadius: 5.9, bumpTo: 8.6, bumpRadius: 2.9, front: 6.1, back: 17.4, halfWidth: 6.25 };
+/** How far the bottom of the servo sits above the table in the printed stand. */
+export const POCKET_FLOOR = 24;
 export const SCREW_RADIUS = 1;
 export const SWEEP = { from: 20, to: 160, step: 4 };
 

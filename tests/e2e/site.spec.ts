@@ -187,7 +187,7 @@ test("the radar bracket goes together in 3D and warns about long screws", async 
   await page.goto("/electronics/bench-builds.html#radar");
   await page.locator("#mount").getByRole("link", { name: /step by step in 3D/ }).click();
   await expect(page.locator("#view[data-ready]")).toBeVisible();
-  await expect(page.locator("#title")).toHaveText("Put the servo in the middle");
+  await expect(page.locator("#title")).toHaveText("Drop the servo into the stand");
   for (let i = 0; i < 3; i++) await page.locator("#next").click();
   await expect(page.locator("#title")).toHaveText("Screw the bracket to the arm");
   await expect(page.locator("#says")).toContainText("misses the servo by 2.5 mm");
@@ -202,7 +202,8 @@ test("the radar bracket goes together in 3D and warns about long screws", async 
   await expect(page.locator("#title")).toHaveText("Watch it sweep");
   await page.setViewportSize({ width: 390, height: 844 });
   expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
-  expect((await page.request.head("/electronics/radar-bracket-fit-test.stl")).ok()).toBe(true);
+  for (const link of await page.locator("a[download]").all()) expect((await page.request.head((await link.getAttribute("href"))!)).ok()).toBe(true);
+  await expect(page.locator("a[download]")).toHaveCount(4);
   expect(errors).toEqual([]);
 });
 

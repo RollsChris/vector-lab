@@ -2,17 +2,17 @@ import * as THREE from "three";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
 import { STLLoader } from "three/addons/loaders/STLLoader.js";
-import { ARM, BRACKET, SCREW_RADIUS, SERVO, SWEEP, caseTop, screwFit } from "./fit";
+import { ARM, BRACKET, POCKET_FLOOR, SCREW_RADIUS, SERVO, SWEEP, caseTop, screwFit } from "./fit";
 
 type V = [number, number, number];
 interface Stage { name: string; title: string; text: string[]; eye: V; look: V; labels: [string, V][]; ghost?: boolean }
 
 const KEY = "ink.radar3d.v1";
 const STAGES: Stage[] = [
-  { name: "Servo", title: "Put the servo in the middle", eye: [70, -80, 55], look: [-4, 0, -18],
-    text: ["Do this before the arm goes on, so the sensor ends up facing forward.", "Tape the servo to something heavy, with its shaft pointing up. Then turn the supply off and unplug the USB."],
-    labels: [["Shaft", [0, 0, -1]], ["Servo", [-10, -6, -20]], ["Heavy base", [14, -20, -31]]] },
-  { name: "Arm", title: "Push the arm on and screw it down", eye: [62, -62, 60], look: [0, 0, -10],
+  { name: "Servo", title: "Drop the servo into the stand", eye: [150, -150, 66], look: [0, 0, -30],
+    text: ["Set the servo to its middle position first, so the sensor ends up facing forward. Then turn the supply off and unplug the USB.", "Feed the servo’s plug down through the pocket and out of the little window. Then lower the servo in until its two ears rest on top.", "Fill the tray with coins or nuts. The weight stops it tipping or walking about."],
+    labels: [["Shaft", [0, 0, -1]], ["Ears rest on the stand", [-19, -6, -12]], ["Plug comes out here", [12, 0, -26]], ["Weights go in the tray", [18, -30, -50]]] },
+  { name: "Arm", title: "Push the arm on and screw it down", eye: [78, -78, 66], look: [0, 0, -10],
     text: ["Use the flat, two-ended arm. Push it straight down onto the shaft, running front to back.", "The smallest screw goes through the middle, into the shaft."],
     labels: [["Middle screw", [0, 0, 3]], ["Flat arm", [13, 0, 1]]] },
   { name: "Bracket", title: "Sit the bracket on the arm", eye: [-98, -90, 66], look: [2, 0, 4],
@@ -21,11 +21,11 @@ const STAGES: Stage[] = [
   { name: "Two screws", title: "Screw the bracket to the arm", eye: [-58, -70, 44], look: [0, 0, 1], ghost: true,
     text: ["This is what holds it on. Two small pointed screws go down through the slots and bite into the holes in the arm.", "Use the outermost holes you can see. Stop when each screw is snug: the arm is soft plastic.", "Do both before the sensor goes in, because it gets in the way of the front one."],
     labels: [["Front screw", [12, 0, 5]], ["Back screw", [-12, 0, 5]]] },
-  { name: "Sensor", title: "Push the sensor in from behind", eye: [-140, -108, 92], look: [0, 0, 14],
+  { name: "Sensor", title: "Push the sensor in from behind", eye: [-178, -138, 104], look: [0, 0, 2],
     text: ["The two silver cans go through the two holes and grip there. No screws or glue.", "Keep the pins at the top, so the wires stay clear of the foot. Push on the edges of the board, not on the parts."],
     labels: [["Pins at the top", [12, 0, 41]], ["Cans go through the plate", [23, 13, 30]]] },
-  { name: "Sweep", title: "Watch it sweep", eye: [150, -120, 104], look: [0, 0, 8],
-    text: ["Everything above the shaft turns together. The servo and the base stay still.", "The wires need enough slack to reach both ends. The blue cone is roughly what the sensor can see."],
+  { name: "Sweep", title: "Watch it sweep", eye: [196, -158, 122], look: [0, 0, -4],
+    text: ["Everything above the shaft turns together. The servo and the stand stay still.", "The wires need enough slack to reach both ends. The blue cone is roughly what the sensor can see."],
     labels: [] },
 ];
 
@@ -49,7 +49,7 @@ controls.enableDamping = true;
 controls.enablePan = false;
 renderer.domElement.style.touchAction = "pan-y"; // a finger moving up or down still scrolls the page
 controls.minDistance = 45;
-controls.maxDistance = 320;
+controls.maxDistance = 420;
 // The page still scrolls over the model: only Ctrl + wheel (which is also a trackpad pinch) zooms.
 view.addEventListener("wheel", (e) => { if (!e.ctrlKey) e.stopPropagation(); }, { capture: true });
 const sun = new THREE.DirectionalLight("#ffffff", 2.4);
@@ -58,7 +58,7 @@ sun.castShadow = true;
 sun.shadow.mapSize.set(2048, 2048);
 sun.shadow.normalBias = 0.35;
 sun.shadow.bias = -0.0004;
-Object.assign(sun.shadow.camera, { left: -80, right: 80, top: 80, bottom: -80 });
+Object.assign(sun.shadow.camera, { left: -110, right: 110, top: 110, bottom: -110 });
 scene.add(sun);
 
 const paint = (color: string, more: THREE.MeshStandardMaterialParameters = {}) => new THREE.MeshStandardMaterial({ color, roughness: 0.55, ...more });
@@ -82,10 +82,14 @@ const box = (p: THREE.Object3D, x: [number, number], y: [number, number], z: [nu
 const post = (p: THREE.Object3D, x: number, y: number, r: number, z0: number, z1: number, m: THREE.Material, tip = r) =>
   add(p, new THREE.CylinderGeometry(r, tip, z1 - z0, 40).rotateX(Math.PI / 2), m, [x, y, (z0 + z1) / 2]);
 
-// --- What stays still: the base and the servo -------------------------------
+// --- What stays still: the stand and the servo -------------------------------
 const bottom = caseTop - 22.7;
-box(scene, [-34, 26], [-24, 24], [bottom - 9, bottom - 1], paint("#2b3644", { roughness: 0.9 }));
-box(scene, [-16, 5], [-6, 6], [bottom - 1, bottom], paint("#ffd84d"));
+const table = bottom - POCKET_FLOOR;
+const coin = [paint("#b8793e", { metalness: 0.7, roughness: 0.4 }), paint("#c4c8cc", { metalness: 0.8, roughness: 0.35 })];
+for (const [i, [x, y]] of ([[-36, -26], [-14, -25], [9, -26], [32, -25], [36, -3], [33, 22], [10, 26], [-13, 25], [-36, 24], [-36, 0]] as [number, number][]).entries()) {
+  post(scene, x, y, 9.5, table + 3.05, table + 5, coin[i % 2]);
+  post(scene, x + (i % 3) - 1, y + (i % 2), 9.5, table + 5.05, table + 7, coin[(i + 1) % 2]);
+}
 const servo = new THREE.Group();
 scene.add(servo);
 const back = -SERVO.back, front = SERVO.front, half = SERVO.halfWidth, bossTop = caseTop + SERVO.bossHeight;
@@ -96,20 +100,20 @@ box(servo, [-12, 1], [-half - 0.1, half + 0.1], [bottom + 6.5, bottom + 14], pai
 post(servo, 0, 0, SERVO.bossRadius, caseTop, bossTop, blue);
 post(servo, -(SERVO.bumpTo - SERVO.bumpRadius), 0, SERVO.bumpRadius, caseTop, bossTop, blue);
 post(servo, 0, 0, 2.4, bossTop, bossTop + 3.2, white);
-const cable = new THREE.CatmullRomCurve3([[front, 0, bottom + 3], [14, 3, bottom + 1], [24, 12, bottom + 0.5], [40, 20, bottom - 4]].map((p) => new THREE.Vector3(...(p as V))));
-["#6b3f22", "#d83a3a", "#f08a24"].forEach((c, i) => add(scene, new THREE.TubeGeometry(cable, 30, 0.6, 8), paint(c), [0, (i - 1) * 1.25, 0]));
+const cable = new THREE.CatmullRomCurve3([[front, 0, bottom + 3], [15, 0, bottom + 2.5], [24, 3, bottom - 8], [36, 9, table + 14], [51, 14, table + 13], [64, 17, table + 2]].map((p) => new THREE.Vector3(...(p as V))));
+["#6b3f22", "#d83a3a", "#f08a24"].forEach((c, i) => add(servo, new THREE.TubeGeometry(cable, 30, 0.6, 8), paint(c), [0, (i - 1) * 1.25, 0]));
 
 // --- What turns ------------------------------------------------------------
 const turn = new THREE.Group();
 scene.add(turn);
 /** A part that arrives in one stage, sliding in from an offset. */
 const parts: { group: THREE.Group; stage: number; from: V; t: number }[] = [];
-function part(stage: number, from: V) {
-  const group = new THREE.Group();
-  turn.add(group);
+function part(stage: number, from: V, parent: THREE.Object3D = turn, group = new THREE.Group()) {
+  parent.add(group);
   parts.push({ group, stage, from, t: 0 });
   return group;
 }
+part(0, [0, 0, 48], scene, servo);
 const armTop = BRACKET.grooveDepth, armUnder = armTop - ARM.thickness;
 const HOLES = [6, 8, 10, 12, 14];
 const arm = part(1, [0, 0, 26]);
@@ -128,7 +132,9 @@ box(middle, [-1.3, 1.3], [-0.25, 0.25], [armTop + 1.15, armTop + 1.25], black);
 box(middle, [-0.25, 0.25], [-1.3, 1.3], [armTop + 1.15, armTop + 1.25], black);
 
 const bracket = part(2, [0, 0, 34]);
-const ready = new STLLoader().loadAsync("/electronics/radar-bracket.stl").then((g) => {
+const loader = new STLLoader();
+const stand = loader.loadAsync("/electronics/radar-stand.stl").then((g) => add(scene, g, paint("#4b6a8a"), [0, 0, table]));
+const ready = loader.loadAsync("/electronics/radar-bracket.stl").then((g) => {
   // The file lies on its front face for printing. Stand it back up: x = 21 - z, y = y, z = x.
   g.applyMatrix4(new THREE.Matrix4().set(0, 0, -1, 21, 0, 1, 0, 0, 1, 0, 0, 0, 0, 0, 0, 1));
   add(bracket, g, orange, [0, 0, 0]);
@@ -250,7 +256,7 @@ function drawWires(slide: number) {
   wires.forEach((w, i) => {
     const at = (x: number, y: number, z: number) => turn.localToWorld(wireAt.set(x, y, z)).clone();
     const y = PINS[i];
-    const curve = new THREE.CatmullRomCurve3([at(10.6, y, 47), at(9, y, 58), at(-8, y * 1.1, 64), new THREE.Vector3(-38, y * 1.3 + 3, 34), new THREE.Vector3(-46, y * 1.3 + 4, -6), new THREE.Vector3(-42, y * 1.3 + 4, bottom - 4), new THREE.Vector3(-33, y * 1.3 + 4, bottom - 0.4)]);
+    const curve = new THREE.CatmullRomCurve3([at(10.6, y, 47), at(9, y, 58), at(-8, y * 1.1, 64), new THREE.Vector3(-38, y * 1.3 + 3, 34), new THREE.Vector3(-46, y * 1.3 + 2, -8), new THREE.Vector3(-48.5, y * 1.3, table + 13.2), new THREE.Vector3(-58, y * 1.3, table + 4), new THREE.Vector3(-70, y * 1.3, table + 1)]);
     w.geometry.dispose();
     w.geometry = new THREE.TubeGeometry(curve, 48, 0.75, 8);
   });
@@ -309,5 +315,5 @@ resize();
 drawScrews();
 showPlay();
 go(stage, true);
-void ready.then(() => { view.dataset.ready = "true"; });
+void Promise.all([ready, stand]).then(() => { view.dataset.ready = "true"; });
 requestAnimationFrame(frame);

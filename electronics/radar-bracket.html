@@ -27,7 +27,7 @@ input[type=checkbox]{accent-color:var(--blue);width:16px;height:16px;vertical-al
 <h1>How the sensor goes on the servo</h1>
 <p>Drag to turn it round. Step through to see each part go on, then let it sweep.</p>
 <div class="bench">
-<div><div id="view" role="img" aria-label="3D model of the servo, its arm, the bracket and the sensor"><div id="labels"></div><div id="hint">Drag to turn · Ctrl + scroll to zoom</div></div>
+<div><div id="view" role="img" aria-label="3D model of the stand, the servo, its arm, the bracket and the sensor"><div id="labels"></div><div id="hint">Drag to turn · Ctrl + scroll to zoom</div></div>
 <div class="row"><button id="back">← Back</button><button id="next">Next →</button><label><input type="checkbox" id="ghost">See through the bracket</label></div></div>
 <div class="card"><div class="tag" id="count"></div><h2 id="title"></h2><div id="text"></div><ol id="steps"></ol>
 <div id="sweeping" hidden><label class="dial" for="angle">Servo angle · <b id="angleNow"></b></label><input type="range" id="angle" min="20" max="160" value="90"><div class="row"><button id="play">Pause</button></div></div></div>
@@ -39,9 +39,11 @@ input[type=checkbox]{accent-color:var(--blue);width:16px;height:16px;vertical-al
 <label class="dial" for="out">How far the hole is from the middle · <b id="outNow"></b></label><input type="range" id="out" min="7.5" max="12" step="0.5" value="12">
 <output id="says" role="status"></output></section>
 <section class="card"><div class="tag">Good to know</div><h2>What this is based on</h2>
-<p>The bracket is the real print file. The sensor uses 16 mm cans, 26 mm apart, and the servo’s arm is 5 mm wide.</p>
-<p>The rest of the servo uses typical sizes for a small blue one, and yours may differ a little. The bracket hasn’t been test printed yet. Turn the arm slowly through its first sweep and listen for scraping.</p>
+<p>The bracket and the stand are the real print files. The sensor uses 16 mm cans, 26 mm apart. The servo’s arm is 5 mm wide and its body is 23.5 × 12.5 mm.</p>
+<p>The rest of the servo uses typical sizes for a small blue one, and yours may differ a little. Neither print has been tested yet. Turn the arm slowly through its first sweep and listen for scraping.</p>
 <p><b>No screws that fit?</b> Clean the arm and the groove, then use a thin layer of hot glue or foam tape. Keep glue away from the servo’s shaft.</p>
-<p class="notice"><a href="/electronics/radar-bracket-fit-test.stl" download>Fit test, STL</a> · print this small one first<br><a href="/electronics/radar-bracket.stl" download>Bracket, STL</a> · lies the right way up, no supports</p></section>
+<p><b>Servo loose in the stand?</b> Wrap a turn of tape round it. If you have two spare small screws, they go down through its ears into the stand.</p>
+<p class="notice">Print these two small ones first:<br><a href="/electronics/radar-bracket-fit-test.stl" download>Sensor and arm fit test, STL</a><br><a href="/electronics/radar-stand-fit-test.stl" download>Servo fit test, STL</a></p>
+<p class="notice">Then these. They lie the right way up and need no supports:<br><a href="/electronics/radar-bracket.stl" download>Bracket, STL</a><br><a href="/electronics/radar-stand.stl" download>Stand, STL</a> · 100 × 80 × 40 mm</p></section>
 </div></main>
 <script type="module" src="/src/radarBracket/main.ts"></script></body></html>
