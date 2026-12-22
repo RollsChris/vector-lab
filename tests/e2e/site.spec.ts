@@ -182,6 +182,30 @@ test("the radar shows how to fix the sensor to the servo", async ({ page }) => {
   await expect(page.locator("#mount")).toHaveCount(0);
 });
 
+test("the radar bracket goes together in 3D and warns about long screws", async ({ page }) => {
+  const errors = trackErrors(page);
+  await page.goto("/electronics/bench-builds.html#radar");
+  await page.locator("#mount").getByRole("link", { name: /step by step in 3D/ }).click();
+  await expect(page.locator("#view[data-ready]")).toBeVisible();
+  await expect(page.locator("#title")).toHaveText("Put the servo in the middle");
+  for (let i = 0; i < 3; i++) await page.locator("#next").click();
+  await expect(page.locator("#title")).toHaveText("Screw the bracket to the arm");
+  await expect(page.locator("#says")).toContainText("misses the servo by 2.5 mm");
+  await page.locator("#length").fill("12");
+  await expect(page.locator("#says")).toContainText("Too long");
+  await page.locator("#steps button").last().click();
+  const before = await page.locator("#angleNow").textContent();
+  await expect(page.locator("#angleNow")).not.toHaveText(before!);
+  await page.locator("#angle").fill("20");
+  await expect(page.locator("#play")).toHaveText("Play");
+  await page.reload();
+  await expect(page.locator("#title")).toHaveText("Watch it sweep");
+  await page.setViewportSize({ width: 390, height: 844 });
+  expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
+  expect((await page.request.head("/electronics/radar-bracket-fit-test.stl")).ok()).toBe(true);
+  expect(errors).toEqual([]);
+});
+
 test("the capacitor lesson picks a part for a job", async ({ page }) => {
   const errors = trackErrors(page);
   await page.setViewportSize({ width: 390, height: 844 });

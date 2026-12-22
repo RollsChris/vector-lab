@@ -43,8 +43,10 @@ describe("subjects", () => {
       expect(fs.existsSync(path.join(base, subject.href)), subject.href).toBe(true);
       for (const entry of catalogueOf(subject)) {
         for (const key of ["kind", "name", "words", "href"] as const) expect(typeof entry[key], entry.name).toBe("string");
-        const file = path.join(base, absolute(subject, entry.href).split("#")[0]);
-        expect(fs.existsSync(file), entry.href).toBe(true);
+        const file = absolute(subject, entry.href).split("#")[0].replace(/^\//, "");
+        // A page is either static (public/) or built, and a built one has to be named in the Vite config.
+        const built = fs.existsSync(path.join(ROOT, file)) && fs.readFileSync(path.join(ROOT, "vite.config.ts"), "utf8").includes(`"${file}"`);
+        expect(built || fs.existsSync(path.join(ROOT, "public", file)), entry.href).toBe(true);
       }
     }
   });

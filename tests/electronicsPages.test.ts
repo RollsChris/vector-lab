@@ -113,7 +113,8 @@ describe("electronics catalogue", () => {
   });
 
   it("points every entry at a real page", () => {
-    const missing = catalogue.filter((entry) => !pages.includes(entry.href.split("#")[0]));
+    const built = fs.readdirSync(path.resolve(__dirname, "../electronics"));
+    const missing = catalogue.filter((entry) => ![...pages, ...built].includes(entry.href.split("#")[0]));
     expect(missing).toEqual([]);
   });
 

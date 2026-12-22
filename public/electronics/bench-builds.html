@@ -155,7 +155,7 @@ ${b.fitting?`<div class="module" id="fitting"><div class="tag">Before you wire a
 ${b.tryFirst?`<div class="module" id="tryFirst"><div class="tag">Before the main code</div><h2>${esc(b.tryFirst.title)}</h2><p>${esc(b.tryFirst.intro)}</p><ol style="margin:14px 0;padding-left:24px;line-height:1.7">${b.tryFirst.steps.map(s=>`<li>${esc(s)}</li>`).join('')}</ol><pre tabindex="0" aria-label="Test code">${esc(b.tryFirst.code)}</pre></div>`:''}
 ${b.mount?`<div class="module" id="mount"><div class="tag">Putting it together</div><h2>${esc(b.mount.title)}</h2><p>${esc(b.mount.intro)}</p>
 <div class="pair"><div><a href="${b.mount.picture}"><img class="wiring" src="${b.mount.picture}" alt="${esc(b.mount.alt)}"></a><small>Select the picture to see it full size</small></div>
-<div><div class="notice">${esc(b.mount.check)}</div><ol>${b.mount.steps.map(s=>`<li>${esc(s)}</li>`).join('')}</ol><p>${esc(b.mount.note)}</p></div></div></div>`:''}
+<div><div class="notice">${esc(b.mount.check)}</div><ol>${b.mount.steps.map(s=>`<li>${esc(s)}</li>`).join('')}</ol><p>${esc(b.mount.note)}</p>${b.mount.link?`<p class="notice"><a href="${b.mount.link[0]}">${esc(b.mount.link[1])} →</a></p>`:''}</div></div></div>`:''}
 <div class="module" id="mainCode"><div class="row" style="margin:0"><h2>The code</h2><button id="copy">Copy</button></div><pre tabindex="0" aria-label="Code"></pre></div>
 <div class="pair"><div class="module"><h2>What you should see</h2><p>${esc(b.test)}</p></div><div class="module"><h2>If it looks wrong</h2><p>${esc(b.fault)}</p></div></div>
 ${b.circuit?circuit(b.circuit):''}
