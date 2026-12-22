@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 340" font-family="Segoe UI,Arial,sans-serif"><rect width="960" height="340" fill="#05070d"/>
+<text x="30" y="50" font-size="18" fill="#9cb4c6" text-anchor="start" font-weight="400">Trig, pin 9</text>
+<path d="M30 130H190V70H210V130H930" fill="none" stroke="#ffd84d" stroke-width="3" stroke-linejoin="round"/>
+<text x="225" y="92" font-size="17" fill="#ffd84d" text-anchor="start" font-weight="400">Uno asks: 10 µs</text>
+<text x="30" y="190" font-size="18" fill="#9cb4c6" text-anchor="start" font-weight="400">Echo, pin 10</text>
+<rect x="330" y="200" width="420" height="80" fill="#49ace9" opacity=".16"/>
+<path d="M30 280H330V200H750V280H930" fill="none" stroke="#49ace9" stroke-width="3" stroke-linejoin="round"/>
+<text x="540" y="235" font-size="26" fill="#eaf6ff" text-anchor="middle" font-weight="700">1160 µs</text>
+<text x="540" y="264" font-size="20" fill="#d6eefe" text-anchor="middle" font-weight="400">÷ 58 = 20 cm</text>
+<text x="480" y="322" font-size="18" fill="#9cb4c6" text-anchor="middle" font-weight="400">The echo pulse gets wider as the book moves away. Not to scale.</text>
+</svg>

@@ -115,9 +115,9 @@ test("the weather station shows how the shield fits the Uno", async ({ page }) =
   await expect.poll(() => page.locator("#fitting img").evaluate((img: HTMLImageElement) => img.naturalWidth)).toBeGreaterThan(0);
 });
 
-test("the weather station explains how to see its signal on a scope", async ({ page }) => {
-  await page.goto("/electronics/bench-builds.html#weather");
-  await expect(page.locator("#scope li")).toHaveCount(6);
+for (const [build, steps] of [["weather", 8], ["parking", 6]] as const) test(`the ${build} bench build explains how to see its signal on a scope`, async ({ page }) => {
+  await page.goto(`/electronics/bench-builds.html#${build}`);
+  await expect(page.locator("#scope li")).toHaveCount(steps);
   await expect(page.locator("#scope")).toContainText("Clip it to GND only");
   await expect.poll(() => page.locator("#scope img").evaluate((img: HTMLImageElement) => img.naturalWidth)).toBeGreaterThan(0);
 });

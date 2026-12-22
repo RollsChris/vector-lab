@@ -17,11 +17,11 @@ steps:['Unplug the USB. Put the Uno down with its USB socket on your left.','Hol
 note:'Spare sockets are normal. An older shield leaves two empty at the left of the top edge and two at the left of the bottom edge. If it won’t go in, don’t force it: it is probably one hole out, or a pin is bent.'},
 caption:'The screen shield plugs straight onto the Uno and uses pins 4 to 10 and A0. The sensor uses A1.',
 scope:{
-picture:'scope-dht11.svg',alt:'The sensor’s signal: a low and a high of 80 microseconds, then eight bits. Short high pulses are 0 and long ones are 1. 00101000 is 40.',
+picture:'scope-dht11.svg',alt:'The sensor’s signal: a low and a high of 80 microseconds, then eight bits. Short high pulses are 0 and long ones are 1. 00101000 is 40. Below, the whole exchange: resting high, held low by the Uno for 20 milliseconds, then the message.',
 intro:'The signal is digital: the wire is only ever about 5 V or about 0 V. The 1s and 0s are in how long each high pulse lasts. Every two seconds the Uno holds the wire low for 20 ms, then the sensor sends 40 bits. Each bit is about 50 µs low, then high for about 27 µs for a 0 or 70 µs for a 1.',
-warning:'The scope’s ground clip is joined to mains earth. Clip it to GND only. On 5V it would short the supply.',
-settings:[['Probe','10×, on the probe and in the scope'],['Vertical','1 V/div, DC coupling'],['Timebase','500 µs/div'],['Trigger','Rising edge, about 2.5 V, Single'],['Trigger position','Near the left of the screen']],
-steps:['Unplug the USB. Pull the A1 wire’s pin 2 or 3 mm out of the shield, so a little metal shows but it still connects. Hook the probe on there.','Put a spare jumper in the shield’s other GND socket and clip the probe’s ground to it.','Plug the USB back in. Check the screen still shows readings.','Set the scope as in the table, press Single and wait two seconds. The whole message is 4 to 5 ms long.','Zoom in to 50 µs/div and find the short and long pulses. After the 80 µs answer, the first eight bits are the humidity in binary.','Compare your number with the screen. They should match.']},
+warning:'The scope’s ground clip is joined to mains earth. Clip it to GND only. On 5V it would short the supply. If the tops of the pulses slope, the probe needs adjusting on the scope’s Cal terminal.',
+settings:[['Probe','10×, on the probe and in the scope'],['Vertical','2 V/div, DC coupling, zero line in the middle'],['Timebase','500 µs/div'],['Trigger','Rising edge, about 2.5 V, Single'],['Trigger position','Near the left of the screen']],
+steps:['Unplug the USB. Pull the A1 wire’s pin 2 or 3 mm out of the shield, so a little metal shows but it still connects. Hook the probe on there.','Put a spare jumper in the shield’s other GND socket and clip the probe’s ground to it.','Plug the USB back in. Check the screen still shows readings.','Set the scope as in the table, press Single and wait two seconds. The whole message is 4 to 5 ms long.','Go to 200 µs/div and press Single again. After the wide 80 µs answer, the first eight pulses are the humidity in binary: thin is 0, wide is 1.','Read the screen as soon as the scope stops, before the next reading two seconds later. The numbers should match.','Time the pulses. Press Cursors, choose the time cursors, and put one on each edge. Expect about 50 µs for a gap, 27 µs for a 0 and 70 µs for a 1. A few µs either way is normal.','See the start signal. Set 5 ms/div, change the trigger to a falling edge, move the trigger point one square from the left and press Single. The wire rests high, drops for four squares, then sends the whole message in about one square.']},
 steps:[
 ['Stack the shield','USB unplugged. Follow “Fitting the screen shield” above. Make sure nothing metal underneath touches the USB socket.'],
 ['Find + and −','Many boards only print the S, and swapping + and − can kill the sensor. With nothing connected, set a meter to the setting that beeps. Hold the sensor blue side towards you, pins down. The right-hand long pin should beep with the right-hand silver leg of the blue part: that is −. The middle long pin should beep with the left-hand silver leg: that is +. If either stays silent, stop: your board has a different order.'],
@@ -100,6 +100,12 @@ why:'The sensor sends a burst of sound too high to hear and times the echo. Soun
 needs:[{part:'uno-elegoo',qty:1},{part:'hcsr04',qty:1},{part:'buz-a',qty:1},{part:'pn2222',qty:1},{part:'res-box',qty:1,name:'1 kΩ resistor',value:true,note:'Anything from 470 Ω to 2.2 kΩ works.'},{part:'bb-elegoo',qty:1},{part:'jumpers',qty:10},{part:'usb',qty:1}],
 wires:[['Uno 5V','HC-SR04 VCC'],['Uno GND','HC-SR04 GND'],['Uno 9','HC-SR04 Trig'],['Uno 10','HC-SR04 Echo'],['Uno 6','Transistor base','1 kΩ'],['Uno GND','Transistor emitter'],['Uno 5V','Buzzer +'],['Transistor collector','Buzzer −']],
 caption:'Use the active buzzer, the one that came with a white sticker. It beeps by itself when it gets power.',
+scope:{
+picture:'scope-echo.svg',alt:'Trig gets a 10 microsecond pulse. Echo then goes high for 1160 microseconds. Divided by 58, that is 20 centimetres.',
+intro:'Echo sends one pulse for each measurement, and its width is the distance. Divide the width in µs by 58 to get centimetres.',
+warning:'The scope’s ground clip is joined to mains earth. Clip it to GND only. On 5V it would short the supply.',
+settings:[['Probe','10×, on the probe and in the scope'],['Vertical','2 V/div, DC coupling, zero line in the middle'],['Timebase','500 µs/div'],['Trigger','Rising edge, about 2.5 V, Normal'],['Trigger position','Near the left of the screen']],
+steps:['Unplug the USB. Put a spare jumper in the same breadboard row as Echo and hook the probe to its free end.','Put another spare jumper in a GND row and clip the probe’s ground to it. Keep the two loose ends apart.','Plug the USB back in and hold a book flat, 20 cm from the sensor.','Set the scope as in the table. You should see one wide pulse.','Press Cursors, choose the time cursors, and put one on each edge of the pulse. At 20 cm expect about 1160 µs.','Move the book to 10 cm. The pulse should halve, to about 580 µs.']},
 steps:[
 ['Find the transistor’s legs','Meter on diode test. The base is the leg that reads about 0.6 to 0.7 V to both of the others with the red probe on it. The emitter side reads very slightly higher than the collector side. Check that against the maker’s datasheet.'],
 ['Wire the sensor','USB unplugged. VCC to 5V, GND to GND, Trig to 9, Echo to 10. Face the two round eyes away from the breadboard.'],
@@ -138,7 +144,7 @@ void loop() {
     delay(100);
   }
 }`,
-test:'At 20 cm the echo pulse is about 1.16 ms. Put the scope on Echo and you can measure it yourself: 1× ground clip on GND, 500 µs/div, trigger on the rising edge.',
+test:'At 20 cm the echo pulse is about 1.16 ms. You can measure it yourself in “See it on an oscilloscope” below.',
 fault:'Always 999: Trig and Echo are swapped, or there is no 5 V. Jumpy numbers: soft or angled things such as curtains scatter the sound, so test with something flat. Silent buzzer: swap its two legs, then recheck the transistor.',
 vary:['Distance · cm',5,200,5,50,x=>`Echo lasts ${(x*58/1000).toFixed(2)} ms · ${x<10?'solid tone':x<100?`${(x*6)} ms between beeps`:'silent'}`]
 },
