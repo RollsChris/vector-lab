@@ -1,6 +1,8 @@
 import { describe, expect, it } from "vitest";
 import fs from "node:fs";
 import path from "node:path";
+import vm from "node:vm";
+import { publicParts } from "../scripts/sync-parts.mjs";
 import type { CatalogueEntry } from "../src/home/types";
 
 /** Integrity of the static electronics pages: every link lands, and nothing private ships. */
@@ -10,8 +12,8 @@ const read = (name: string) => fs.readFileSync(path.join(DIR, name), "utf8");
 const catalogue = JSON.parse(read("catalogue.json")) as CatalogueEntry[];
 
 describe("electronics pages", () => {
-  it("has all 19 public pages", () => {
-    expect(pages).toHaveLength(19);
+  it("has all 21 public pages", () => {
+    expect(pages).toHaveLength(21);
   });
 
   it.each(pages)("%s only links to files that exist", (page) => {
@@ -27,6 +29,63 @@ describe("electronics pages", () => {
   it("keeps Chris's own bench out of the public site", () => {
     for (const file of fs.readdirSync(DIR)) expect(file).not.toMatch(/my.?bench/i);
     for (const page of pages) expect(read(page), page).not.toMatch(/my(%20|[ -])bench|window\.bench/i);
+  });
+});
+
+interface Part { id: string; name: string; type: string; qty: number | null; seen: boolean; note?: string }
+interface Need { part?: string; qty: number; name?: string; value?: boolean }
+interface Guide { id: string; name: string; needs: Need[]; wires: string[][]; vary: [string, number, number, number, number, (x: number) => string] }
+interface KitCheck { builds: Record<string, Need[]>; state(need: Need): [string, string] }
+
+/** Runs the real data and kit-check scripts against a stub page. */
+function loadKit() {
+  const window = {} as { partsList: Part[]; buildGuides: Guide[]; kitCheck: KitCheck };
+  const document = { createElement: () => ({}), head: { append() {} }, getElementById: () => null, querySelectorAll: () => [] };
+  const context = vm.createContext({ window, document, location: { pathname: "/electronics/parts.html" } });
+  for (const file of ["parts-data.js", "bench-builds.js", "kit-check.js"]) vm.runInContext(read(file), context);
+  return window;
+}
+
+describe("parts list and build guides", () => {
+  const { partsList, buildGuides, kitCheck } = loadKit();
+
+  it("publishes only what a build needs", () => {
+    const [part] = publicParts({
+      parts: [
+        { id: "a", name: "A", type: "Boards", qty: 1, where: "Loft", sure: 80, check: "count them", note: "Runs on 5 V. Set aside for the Hermes desk robot.", link: "x" },
+        { id: "b", name: "B", type: "Unidentified", qty: 1 },
+      ],
+    });
+    expect(part).toEqual({ id: "a", name: "A", type: "Boards", qty: 1, seen: true, note: "Runs on 5 V." });
+    const allowed = ["id", "name", "type", "qty", "seen", "note", "words"];
+    for (const p of partsList) {
+      expect(Object.keys(p).filter((key) => !allowed.includes(key)), p.id).toEqual([]);
+      expect(JSON.stringify(p)).not.toMatch(/chris|hermes/i);
+    }
+    expect(partsList.some((p) => p.type === "Unidentified")).toBe(false);
+  });
+
+  it("only asks for parts the list knows", () => {
+    const ids = new Set(partsList.map((p) => p.id));
+    expect(ids.size).toBe(partsList.length);
+    for (const [id, needs] of Object.entries(kitCheck.builds))
+      for (const need of needs) expect(need.part ? ids.has(need.part) : !!need.name, `${id}: ${need.part ?? need.name}`).toBe(true);
+  });
+
+  it("says have, check or get honestly", () => {
+    expect(kitCheck.state({ part: "dht11", qty: 1 })[0]).toBe("have");
+    expect(kitCheck.state({ part: "pn2222", qty: 3 })).toEqual(["get", "Get 1 more"]);
+    expect(kitCheck.state({ part: "nrf24", qty: 2 })[0]).toBe("check");
+    expect(kitCheck.state({ part: "res-box", qty: 1, value: true })[0]).toBe("check");
+    expect(kitCheck.state({ qty: 1, name: "LM386" })[0]).toBe("get");
+  });
+
+  it("lists every build guide in the search, and each slider gives an answer", () => {
+    for (const guide of buildGuides) {
+      expect(catalogue.find((entry) => entry.href === `bench-builds.html#${guide.id}`)?.name).toBe(guide.name);
+      const [, min, max, , start, answer] = guide.vary;
+      for (const x of [min, start, max]) expect(answer(x)).not.toMatch(/NaN|undefined|Infinity/);
+    }
   });
 });
 

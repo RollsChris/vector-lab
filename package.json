@@ -6,6 +6,7 @@
   "scripts": {
     "dev": "vite",
     "add": "node scripts/add.mjs",
+    "parts": "node scripts/sync-parts.mjs",
     "build": "tsc && vite build",
     "preview": "vite preview",
     "typecheck": "tsc --noEmit",

@@ -91,6 +91,38 @@ for (const name of pages) {
   });
 }
 
+const guides = (JSON.parse(fs.readFileSync("public/electronics/catalogue.json", "utf8")) as { name: string; href: string }[])
+  .filter((entry) => entry.href.startsWith("bench-builds.html#"));
+test("every bench build opens, fits a phone and keeps its ticks", async ({ page }) => {
+  const errors = trackErrors(page);
+  await page.setViewportSize({ width: 390, height: 844 });
+  for (const guide of guides) {
+    await page.goto(`/electronics/${guide.href}`);
+    await expect(page.locator("h1")).toHaveText(guide.name);
+    await expect(page.locator("#kit li").first()).toBeVisible();
+    expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth), guide.name).toBeLessThanOrEqual(0);
+  }
+  await page.locator("#step0").check();
+  await page.reload();
+  await expect(page.locator("#step0")).toBeChecked();
+  expect(errors).toEqual([]);
+});
+
+test("the parts list searches, filters and links to the builds that use a part", async ({ page }) => {
+  await page.goto("/electronics/parts.html");
+  await page.locator("#find").fill("hc-sr04");
+  await expect(page.locator("#rows tr")).toHaveCount(1);
+  await page.locator("#rows").getByRole("link", { name: "Parking sensor" }).click();
+  await expect(page.locator("h1")).toHaveText("Parking sensor");
+});
+
+test("existing projects show which parts are here", async ({ page }) => {
+  await page.goto("/electronics/projects.html");
+  await expect(page.locator("#builds .kit")).toHaveCount(6);
+  await page.goto("/electronics/transistor-buffer.html");
+  await expect(page.locator("#kit")).toContainText("Stands in for the 2N3904");
+});
+
 const labs = (JSON.parse(fs.readFileSync("public/electronics/catalogue.json", "utf8")) as { href: string }[])
   .map((entry) => entry.href)
   .filter((href) => href.includes("#lab-"));

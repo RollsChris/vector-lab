@@ -62,6 +62,7 @@ main nav{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px;marg
 </style></head><body><script src="/site-bar.js"></script>
 <header><a id="backHub" href="index.html">← Electronics</a><div class="brand">Audio <span>workshop</span></div><button id="equations" aria-haspopup="dialog">ƒx · Equations</button></header>
 <main></main>
+<script src="bench-builds.js"></script>
 <script>
 (()=>{
 const n=0;
@@ -184,6 +185,9 @@ if(!n){
  <div class="row"><label>Level &nbsp;<select id="difficulty"><option>All</option><option>Starter</option><option>Intermediate</option><option>Advanced</option></select></label><small>Signal path · 01 → 03 → 04 → 05 → 06 &nbsp; / &nbsp; Power · 02</small></div>
  <div id="builds">${builds.map((b,i)=>`<a href="${href(i)}" data-level="${tier(i)}">${art(i)}<div class="pad"><div class="tag">${number(i)} · ${tier(i)} · ${b.time}</div><h2>${b.name}</h2><p>${b.goal}</p><b>Open build guide →</b></div></a>`).join('')}</div>
  <a class="module" href="breadboard-power-module.html#lab-4"><div class="tag">Next · once 01 and 03 to 06 work</div><h2>Run it from your power board</h2><p>Swap the bench supply and the 5 V regulator for one wall plug.</p><b>Open build guide →</b></a>
+ <div class="tag" style="margin-top:42px">Bench builds · made for the parts here</div><h2>Use what’s already on the bench</h2>
+ <p>Arduino and Raspberry Pi builds, each checked against the <a href="parts.html">parts list</a>.</p>
+ <div class="pair" style="gap:0 18px">${window.buildGuides.map(b=>`<a class="module" data-build="${b.id}" href="bench-builds.html#${b.id}"><div class="tag">${b.level} · ${b.time} · ${b.board}</div><h2>${b.name}</h2><p>${b.goal}</p><b>Open build guide →</b></a>`).join('')}</div>
  <div class="tag" style="margin-top:42px">Side builds · standalone, any order</div><h2>Quick experiments</h2>
  <p>One-evening circuits that stand on their own. Each one makes a single idea visible.</p>
  <a class="module" href="ghost-finder.html"><div class="tag">Starter · 30 min · Current gain, stacked</div><h2>Ghost finder</h2><p>Three transistors in a chain light an LED from the charge on a bare wire. Hunt down mains cables, catch static and prove the “ghost” is 50 Hz.</p><b>Open build guide →</b></a>`;
@@ -352,4 +356,5 @@ el('eqLesson').onclick=()=>drawer.close();
 drawer.onclick=e=>{if(e.target===drawer&&e.clientX<drawer.getBoundingClientRect().left)drawer.close()};
 })();
 </script>
+<script src="parts-data.js"></script><script src="kit-check.js"></script>
 </body></html>

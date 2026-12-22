@@ -9,8 +9,9 @@ the same idea two ways.
 | Maths (Vector Lab) | `/maths/` | `maths/index.html` and `src/` |
 | Electronics | `/electronics/` | `public/electronics/`, plain HTML pages |
 
-This repo is the master copy of the electronics pages. The parts list and project log ("My bench")
-stay in the private vault: this repo and the site are public.
+This repo is the master copy of the electronics pages. The full bench record ("My bench")
+stays in the private vault: this repo and the site are public. `npm run parts -- "<vault>"` copies a
+trimmed parts list (name, type, count, technical note) into `public/electronics/parts-data.js`.
 
 ## Adding to the site
 
