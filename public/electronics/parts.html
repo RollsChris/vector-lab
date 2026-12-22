@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="en-GB"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Parts list · Electronics lab</title>
+<style>
+:root{color-scheme:dark;--bg:#010107;--panel:#12141d;--fg:#becfda;--dim:#8fa6b7;--blue:#49ace9;--line:#25303d;--mono:"JetBrains Mono",Consolas,monospace}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.62 Inter,"Segoe UI",sans-serif}
+button,input,textarea,select{font:inherit;color:inherit;accent-color:var(--blue)}button,select{background:#101722;border:1px solid #304154;border-radius:6px;cursor:pointer;padding:7px 12px;font-size:13px}
+button:hover,button[aria-pressed=true],button.active{color:#bde8ff;background:#10293d;border-color:var(--blue)}button:disabled{opacity:.35;cursor:default}button:focus-visible,summary:focus-visible{outline:2px solid var(--blue)}a,summary{color:var(--blue)}summary{cursor:pointer}
+h1,h2,h3,p{margin:0}h1,h2,h3,.brand{font-family:"Space Grotesk","Segoe UI",sans-serif;color:#e8f4fc;line-height:1.18;font-weight:600;letter-spacing:-.035em}
+h1{font-size:clamp(29px,3.1vw,46px);margin:8px 0 10px}h2{font-size:24px;margin-bottom:15px}h3{font-size:18px}
+.tag,small,.num,output,.read,.tiny{font:12px/1.5 var(--mono);font-variant-numeric:tabular-nums}
+.tag{letter-spacing:.13em;text-transform:uppercase;font-size:11px;color:var(--blue)}small,.tiny{color:var(--dim)}.row,header,.tools,.foot{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.row,header,.foot{justify-content:space-between}
+header{min-height:66px;padding:12px 3%;border-bottom:1px solid var(--line);background:#080b12}.brand{font-size:20px;display:flex;align-items:center;gap:13px}.brand svg{width:41px}.brand span{color:var(--blue)}
+.wrap{display:grid;grid-template-columns:225px minmax(0,1fr);max-width:1600px;margin:auto}aside{border-right:1px solid var(--line);padding:26px 14px;position:sticky;top:0;align-self:start;max-height:100vh;overflow:auto}
+progress{display:block;width:100%;height:5px;border:0;margin:10px 0 22px}progress::-webkit-progress-bar{background:var(--line)}progress::-webkit-progress-value{background:var(--blue)}
+nav button{display:flex;text-align:left;gap:10px;align-items:baseline;width:100%;padding:8px;background:none;border-color:transparent;line-height:1.4}nav .tag{margin:17px 7px 6px;color:var(--dim)}.num{color:var(--blue)}
+main{padding:30px clamp(16px,3vw,50px) 60px;min-width:0}.lead{max-width:76ch;font-size:16px;margin-bottom:22px}
+.deck{display:grid;grid-template-columns:minmax(0,1fr) 265px;border:1px solid var(--line);border-radius:12px;overflow:hidden;background:#080d16}
+.stage{min-width:0}.toolbar,.transport,.pane,.scopehead{padding:14px 18px}.toolbar,.scopehead{border-bottom:1px solid var(--line)}.transport{border-top:1px solid var(--line);flex-wrap:nowrap}.transport input{flex:1;min-width:50px}
+#board{background:radial-gradient(#233144 0.8px,transparent 1px) center/18px 18px,#080d16}svg{display:block;width:100%}#board svg{max-height:370px}
+.wire{fill:none;stroke:#85b5d2;stroke-width:2;stroke-linejoin:round;stroke-linecap:round}.device{fill:#101b28;stroke:#c2dceb;stroke-width:2}.dot{fill:#6dc7ff}.charge{stroke:#8ed8ff;stroke-width:5;stroke-linecap:round;fill:none}
+svg text{font:14px var(--mono);fill:var(--fg)}svg .accent{fill:#78caff;font-weight:bold}svg .light{fill:#edf7ff}svg .fine{font-size:12px;fill:#94acbe}
+.pane{background:var(--panel);border-left:1px solid var(--line)}.pane label{display:block;margin:14px 0;font-size:13px}.pane output{color:#a3daff}.pane input{width:100%;margin:7px 0 0}.pane button{width:100%;margin-top:6px}
+#meters{border-top:1px solid #2c3847;margin-top:16px;padding-top:8px}.read{display:flex;justify-content:space-between;align-items:center;gap:5px;padding:6px 0;color:var(--dim)}.read b{color:#e0f4ff;font-size:16px;font-weight:500}
+#insight{margin:14px 0 4px;font-size:14px;line-height:1.55}.scopehead{border-top:1px solid var(--line);padding:10px 18px}.scopehead small{font-size:11px}#trace{background:#060b12}#trace svg{max-height:208px}
+.stripe{border-left:2px solid var(--blue);margin:20px 0 28px;padding:3px 16px;color:var(--dim);font-size:14px}.stripe b,strong{color:#deeffa}
+.grid{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:26px;align-items:start}.card,dialog{background:#0c1019;border:1px solid var(--line);border-radius:10px;padding:22px}.card+.card{margin-top:16px}
+article p,dialog p,.card p{margin:10px 0}article ol,dialog ol{padding-left:24px}li{padding-left:5px;margin:9px 0}li::marker{color:var(--blue)}article{max-width:78ch}
+.reveal{border:1px solid #254158;padding:13px 16px;border-radius:7px;margin:20px 0}.reveal summary:before{content:"Show reasoning · "}.reveal[open] summary:before{content:"Hide · "}
+textarea{background:var(--bg);border:1px solid #324456;border-radius:6px;width:100%;padding:12px;resize:vertical;margin:10px 0;font-size:14px;min-height:112px}
+.foot{margin-top:28px;padding-top:20px;border-top:1px solid var(--line)}.primary{background:var(--blue);color:#010107;border-color:var(--blue);font-weight:600}
+dialog{max-width:min(750px,95vw);color:var(--fg);max-height:90vh}dialog::backdrop{background:#010107db}table{border-collapse:collapse;width:100%}th,td{border-bottom:1px solid var(--line);padding:8px;text-align:left;vertical-align:top}
+#jump{display:none}#warning{color:#e9c349}.check button{margin:6px 4px 0 0}.check p{font-size:14px}.lens{margin-bottom:24px;border-bottom:1px solid var(--line);padding-bottom:14px}.lens summary{font-size:15px}.lens p{max-width:82ch;margin:10px 0}
+@media(max-width:1180px){.wrap{grid-template-columns:1fr}aside{display:none}#jump{display:block;max-width:100%}}
+@media(max-width:880px){.deck,.grid{grid-template-columns:1fr}.pane{border:0;border-top:1px solid var(--line)}#controls,#meters{display:grid;grid-template-columns:1fr 1fr;column-gap:20px}.pane label{margin:6px 0}.pane button{align-self:center}.read{flex-wrap:wrap}.read b{font-size:14px}main{padding-top:20px}}
+@media(max-width:540px){header{padding:13px 16px}header .tools{width:100%}header button{padding:6px 9px}#jump{width:100%}.toolbar,.transport,.pane,.scopehead{padding:10px}.toolbar button,.transport button{font-size:12px;padding:6px 8px}.transport{gap:6px}.transport .tiny{font-size:10px}.card{padding:16px}#board{overflow-x:auto}#board svg{min-width:500px}#trace svg{min-height:124px}.tag{font-size:10px}#meters{column-gap:10px}.read{display:grid}.lead{font-size:15px}}
+@media print{body,article,.card{color:#111;background:white}header,aside,.deck,.foot,.tools,.check,button{display:none}.grid,.wrap{display:block}h1,h2,h3,strong{color:black}}
+@media(max-width:540px){#board svg{min-width:0}#board svg text{font-size:16px}#board svg .fine{font-size:13px}#trace svg{min-height:0}#trace svg .fine{font-size:15px}.toolbar{gap:6px}.toolbar .tools{gap:6px}}
+.edge:empty{display:none}.edge{padding:10px 14px;display:flex;flex-wrap:wrap;gap:6px;border-top:1px solid var(--line)}.edge button{font:12px var(--mono);padding:5px 9px}
+#micro{margin-top:18px;border-top:1px solid var(--line);padding-top:14px}#micro p{font-size:13px;line-height:1.5;margin-top:7px}#micro svg{margin:8px auto 0;max-width:305px}.lens[open]{padding:18px;background:#0c1019;border:1px solid var(--line);border-radius:9px}
+
+main{max-width:1180px;margin:auto;padding:36px 5% 80px}
+header{flex-wrap:wrap;gap:12px}main h1{font-size:clamp(36px,5vw,64px);margin:12px 0 16px}
+main p{max-width:72ch;margin-bottom:16px}main b,main small{color:#8dd4ff}
+main .row{margin:22px 0;gap:12px}#builds,.pair{display:grid;gap:18px;grid-template-columns:repeat(2,minmax(0,1fr))}
+#builds a,.module{display:block;text-decoration:none;color:var(--fg);border:1px solid #26384c;background:#090e18;border-radius:13px;overflow:hidden}
+#builds a:hover,#builds a:focus-visible{border-color:#49ace9;background:#0c1927}
+.pad,.module{padding:clamp(16px,2vw,24px)}.module{margin:10px 0}
+main h2{margin:8px 0 10px}main .tag{color:#72c7ff}
+.drawing{background:radial-gradient(#1a2c3f .8px,transparent 1px) center/16px 16px,#050b13;border-bottom:1px solid #25303d;overflow:auto}
+.drawing svg{margin:auto;max-height:330px}.drawing path,.drawing rect,.drawing circle{stroke:#88cdf6;stroke-width:2.3;fill:#091422;stroke-linejoin:round}
+.drawing path{fill:none}.drawing text{font:16px var(--mono);fill:#d6eefe;text-anchor:middle}
+#builds .drawing svg{height:145px}.drawing .junction{fill:#77caff}
+.pair>*{min-width:0}#builds a[hidden]{display:none}#guide .drawing{border:1px solid #294258;border-radius:10px}
+.notice{margin:18px 0;padding:13px 16px;border-left:2px solid #49ace9;background:#091b2a}
+.check{display:grid;grid-template-columns:20px 1fr;align-items:start;gap:11px;padding:13px 0;border-bottom:1px solid #213040;cursor:pointer}
+.check input{width:17px;height:17px;margin:4px 0}.check:has(:checked){color:#95adc0}
+#steps b{display:block;margin-bottom:4px}main textarea{width:100%;min-height:110px;background:#040912;border:1px solid #304559;padding:12px;border-radius:6px}
+main output{display:block;color:#86d3ff;font:16px/1.7 var(--mono);margin:10px 0}main input[type=range]{width:100%}
+main nav{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px;margin-top:24px}
+@media(max-width:760px){#builds,.pair{grid-template-columns:1fr}.pair{gap:0}#builds .drawing svg{height:auto}main{padding-top:22px}}
+main .filters{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0}main input[type=search]{background:#080e19;border:1px solid #2c4257;padding:10px 12px;border-radius:7px;width:min(100%,340px)}
+.scroll{overflow-x:auto;border:1px solid #26384c;border-radius:12px;background:#090e18}td,th{padding:11px 16px}th{font:11px var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--dim)}td small{display:block;font:13.5px/1.5 Inter,"Segoe UI",sans-serif}td.q{font:15px/1.6 var(--mono);color:#88d0ff;white-space:nowrap}td a{white-space:nowrap}
+@media(max-width:540px){td,th{padding:10px}}
+</style></head><body><script src="/site-bar.js"></script>
+<header><a id="backHub" href="index.html">← Electronics</a><div class="brand">Parts <span>list</span></div><small id="updated"></small></header>
+<main><div class="tag">Inventory</div><h1>Parts list.</h1><p>Everything on the bench that a build can use. Search it, or pick a type.</p>
+<div class="filters"><input type="search" id="find" placeholder="Search: sensor, arduino, relay…" aria-label="Search the parts list"></div>
+<div class="filters" id="types" role="group" aria-label="Type of part"></div>
+<p><small id="count" role="status"></small></p>
+<div class="scroll" id="table"><table><thead><tr><th scope="col">Part</th><th scope="col">How many</th><th scope="col">Used in</th></tr></thead><tbody id="rows"></tbody></table></div>
+<p id="none" hidden>Nothing matches. Clear the search or choose All.</p></main>
+<script src="parts-data.js"></script><script src="bench-builds.js"></script><script src="kit-check.js"></script>
+<script>
+(()=>{
+const el=id=>document.getElementById(id),parts=window.partsList,key='ink.parts.v1';
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>`&#${c.charCodeAt(0)};`);
+const types=[...new Set(parts.map(p=>p.type))].sort();
+const names={'5-v-supply':'5 V supply','op-amp-preamp':'Op-amp preamp',...Object.fromEntries(window.buildGuides.map(b=>[b.id,b.name]))};
+const own=new Set(window.buildGuides.map(b=>b.id));
+const used=p=>Object.entries(kitCheck.builds).filter(([,needs])=>needs.some(n=>n.part===p.id)).map(([id])=>`<a href="${own.has(id)?'bench-builds.html#'+id:id+'.html'}">${esc(names[id]??id[0].toUpperCase()+id.slice(1).replaceAll('-',' '))}</a>`);
+let view={type:'All',words:''};
+try{view={...view,...JSON.parse(localStorage.getItem(key))}}catch{}
+if(!types.includes(view.type))view.type='All';
+el('updated').textContent='Updated '+new Date(window.partsUpdated+'T12:00').toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'});
+el('find').value=view.words;
+el('types').innerHTML=['All',...types].map(t=>`<button data-type="${esc(t)}">${esc(t)} · ${t==='All'?parts.length:parts.filter(p=>p.type===t).length}</button>`).join('');
+function show(){
+ const words=view.words.toLowerCase().split(/\s+/).filter(Boolean);
+ const hits=parts.filter(p=>(view.type==='All'||p.type===view.type)&&words.every(w=>[p.name,p.type,p.note,p.words].join(' ').toLowerCase().includes(w)));
+ el('rows').innerHTML=hits.map(p=>`<tr><td><b>${esc(p.name)}</b>${p.seen?'':' <span class="kit check">to find</span>'}${p.note?`<small>${esc(p.note)}</small>`:''}</td><td class="q">${p.qty==null?'some':'× '+p.qty}</td><td>${used(p).join('<br>')||'<small>nothing yet</small>'}</td></tr>`).join('');
+ el('count').textContent=hits.length===parts.length?`${parts.length} parts`:`${hits.length} of ${parts.length} parts`;
+ el('table').hidden=!hits.length;el('none').hidden=!!hits.length;
+ el('types').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.type===view.type));
+ try{localStorage.setItem(key,JSON.stringify(view))}catch{}
+}
+el('find').oninput=e=>{view.words=e.target.value;show()};
+el('types').onclick=e=>{const b=e.target.closest('button');if(b){view.type=b.dataset.type;show()}};
+show();
+})();
+</script></body></html>

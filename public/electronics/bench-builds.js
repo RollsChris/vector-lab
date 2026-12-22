@@ -1,0 +1,325 @@
+// The builds made for parts already on the bench. Shown by bench-builds.html and projects.html.
+// needs: see kit-check.js. wires: [from, to, part in between]. code is copied as it stands.
+window.buildGuides = [
+{
+id:'weather',name:'Room weather station',time:'45 min',level:'Starter',board:'Uno',topic:'Reading a sensor',
+goal:'Show the room’s temperature and humidity on a screen, and hold a button to see the highest and lowest so far.',
+why:'The DHT11 measures, turns its reading into numbers, and sends them down one wire as long and short pulses. The library does the timing. The screen shield’s buttons share a single analogue pin: each one taps a different point on a chain of resistors, so each gives a different voltage.',
+needs:[{part:'uno-elegoo',qty:1},{part:'lcd-shield',qty:1},{part:'dht11',qty:1},{part:'dupont',qty:3},{part:'usb',qty:1}],
+wires:[['Shield 5V','DHT11 +'],['Shield GND','DHT11 −'],['Shield A1','DHT11 S']],
+caption:'The screen shield plugs straight onto the Uno and uses pins 4 to 10 and A0. The sensor uses A1.',
+steps:[
+['Stack the shield','USB unplugged. Line the shield’s pins up with the Uno’s sockets, check none hang over the edge, and press it down evenly. Make sure nothing metal underneath touches the USB socket.'],
+['Read the sensor’s labels','The three DHT11 pins are not in the same order on every board. Go by the printing: S or OUT is signal, + or VCC is power, − or GND is ground.'],
+['Wire three leads','Sensor + to 5V, − to GND, S to A1. Find those names printed on the shield’s own sockets.'],
+['Add the library','In the Arduino IDE open Library Manager, find “DHT sensor library” by Adafruit, and say yes to installing what it depends on.'],
+['Upload','Choose Arduino Uno and its port, paste the sketch, upload. The top line should show a temperature within a few seconds.'],
+['Fix a blank screen','A lit screen with no text usually needs its contrast set. Turn the small screw on the blue block slowly until letters appear.'],
+['Test it','Breathe gently on the sensor. Humidity should climb within a few readings. Hold any button except Reset to see the lowest and highest.']],
+code:`#include <LiquidCrystal.h>
+#include <DHT.h>
+
+LiquidCrystal lcd(8, 9, 4, 5, 6, 7);
+DHT dht(A1, DHT11);
+float low = 100, high = -100;
+unsigned long lastRead = 0;
+
+void setup() {
+  lcd.begin(16, 2);
+  dht.begin();
+  lcd.print("Starting...");
+}
+
+void loop() {
+  if (millis() - lastRead < 2000) return;   // the DHT11 is slow
+  lastRead = millis();
+
+  float t = dht.readTemperature();
+  float h = dht.readHumidity();
+  lcd.clear();
+  if (isnan(t) || isnan(h)) { lcd.print("No sensor"); return; }
+  if (t < low) low = t;
+  if (t > high) high = t;
+
+  if (analogRead(A0) < 900) {               // any button held
+    lcd.print("Low  "); lcd.print(low, 1); lcd.print(" C");
+    lcd.setCursor(0, 1);
+    lcd.print("High "); lcd.print(high, 1); lcd.print(" C");
+  } else {
+    lcd.print("Temp "); lcd.print(t, 1); lcd.print(" C");
+    lcd.setCursor(0, 1);
+    lcd.print("Hum  "); lcd.print(h, 0); lcd.print(" %");
+  }
+}`,
+test:'A normal room reads roughly 18 to 24 °C. The DHT11 is only good to about ±2 °C and ±5% humidity, so don’t expect it to match another thermometer exactly. The buttons can take up to two seconds to respond.',
+fault:'“No sensor” means the signal wire is on the wrong pin or two sensor leads are swapped. If the sensor feels hot, unplug the USB at once: + and − are reversed.',
+vary:['Humidity in a 20 °C room · %',20,95,5,50,h=>{const g=Math.log(h/100)+17.62*20/(243.12+20);return `Water starts to form on anything below ${(243.12*g/(17.62-g)).toFixed(1)} °C`}]
+},
+{
+id:'parking',name:'Parking sensor',time:'60 min',level:'Starter',board:'Uno',topic:'Timing an echo',
+goal:'Beep faster as something gets closer, the way a car does, and go solid when it is nearly touching.',
+why:'The sensor sends a burst of sound too high to hear and times the echo. Sound covers about 1 cm in 29 µs, and it has to go there and back, so every centimetre adds 58 µs. The buzzer wants more current than an Uno pin should give, so the pin only switches a transistor and the 5 V supply does the work.',
+needs:[{part:'uno-elegoo',qty:1},{part:'hcsr04',qty:1},{part:'buz-a',qty:1},{part:'pn2222',qty:1},{part:'res-box',qty:1,name:'1 kΩ resistor',value:true,note:'Anything from 470 Ω to 2.2 kΩ works.'},{part:'bb-elegoo',qty:1},{part:'jumpers',qty:10},{part:'usb',qty:1}],
+wires:[['Uno 5V','HC-SR04 VCC'],['Uno GND','HC-SR04 GND'],['Uno 9','HC-SR04 Trig'],['Uno 10','HC-SR04 Echo'],['Uno 6','Transistor base','1 kΩ'],['Uno GND','Transistor emitter'],['Uno 5V','Buzzer +'],['Transistor collector','Buzzer −']],
+caption:'Use the active buzzer, the one that came with a white sticker. It beeps by itself when it gets power.',
+steps:[
+['Find the transistor’s legs','Meter on diode test. The base is the leg that reads about 0.6 to 0.7 V to both of the others with the red probe on it. The emitter side reads very slightly higher than the collector side. Check that against the maker’s datasheet.'],
+['Wire the sensor','USB unplugged. VCC to 5V, GND to GND, Trig to 9, Echo to 10. Face the two round eyes away from the breadboard.'],
+['Wire the buzzer','Pin 6 through 1 kΩ to the base. Emitter to GND. Buzzer + to 5V, buzzer − to the collector.'],
+['Upload','Paste the sketch and upload. Open Serial Monitor at 9600.'],
+['Check the distance first','Hold a book flat at 20 cm by a ruler. The number should be within a centimetre or so.'],
+['Then the beeps','Move the book in. The gaps should shrink, and inside 10 cm it should be one solid tone.']],
+code:`const int TRIG = 9, ECHO = 10, BUZZER = 6;
+
+void setup() {
+  pinMode(TRIG, OUTPUT);
+  pinMode(ECHO, INPUT);
+  pinMode(BUZZER, OUTPUT);
+  Serial.begin(9600);
+}
+
+float distanceCm() {
+  digitalWrite(TRIG, LOW);  delayMicroseconds(2);
+  digitalWrite(TRIG, HIGH); delayMicroseconds(10);
+  digitalWrite(TRIG, LOW);
+  unsigned long echo = pulseIn(ECHO, HIGH, 30000);
+  return echo ? echo / 58.0 : 999;          // 999 means nothing came back
+}
+
+void loop() {
+  float cm = distanceCm();
+  Serial.println(cm);
+  if (cm < 10) {
+    digitalWrite(BUZZER, HIGH);
+    delay(60);
+  } else if (cm < 100) {
+    digitalWrite(BUZZER, HIGH); delay(40);
+    digitalWrite(BUZZER, LOW);  delay(cm * 6);
+  } else {
+    digitalWrite(BUZZER, LOW);
+    delay(100);
+  }
+}`,
+test:'At 20 cm the echo pulse is about 1.16 ms. Put the scope on Echo and you can measure it yourself: 1× ground clip on GND, 500 µs/div, trigger on the rising edge.',
+fault:'Always 999: Trig and Echo are swapped, or there is no 5 V. Jumpy numbers: soft or angled things such as curtains scatter the sound, so test with something flat. Silent buzzer: swap its two legs, then recheck the transistor.',
+vary:['Distance · cm',5,200,5,50,x=>`Echo lasts ${(x*58/1000).toFixed(2)} ms · ${x<10?'solid tone':x<100?`${(x*6)} ms between beeps`:'silent'}`]
+},
+{
+id:'radar',name:'Sweeping radar',time:'60 min',level:'Intermediate',board:'Uno',topic:'Moving and measuring',
+goal:'Put the distance sensor on a servo, sweep it across the room and plot what it sees.',
+why:'A servo listens to the width of a pulse sent 50 times a second. About 1.5 ms means the middle. Stepping the angle and measuring at each stop turns one distance sensor into a rough map.',
+needs:[{part:'uno-elegoo',qty:1},{part:'hcsr04',qty:1},{part:'servo',qty:1},{part:'bench-psu',qty:1,name:'Bench power supply, for the servo'},{part:'cap4700',qty:1,note:'Across the servo’s 5 V, striped leg to 0 V. Helps when it starts moving.'},{part:'bb-elegoo',qty:1},{part:'jumpers',qty:10},{part:'usb',qty:1}],
+wires:[['Uno 5V','HC-SR04 VCC'],['Uno GND','HC-SR04 GND'],['Uno 9','HC-SR04 Trig'],['Uno 10','HC-SR04 Echo'],['Uno 5','Servo orange'],['Bench +5 V','Servo red'],['Bench 0 V','Servo brown'],['Bench 0 V','Uno GND']],
+caption:'The servo gets its own 5 V. The two grounds must be joined, or the Uno’s signal means nothing to the servo. Never join bench +5 V to Uno 5V.',
+steps:[
+['Set the supply','Output off. Set 5.0 V and an 800 mA limit. Check 5 V with the meter before anything is connected, then turn it off again.'],
+['Wire the servo','Red to bench +5 V, brown to bench 0 V, orange to Uno pin 5. Put the 4700 µF capacitor across bench +5 V and 0 V, striped leg to 0 V. Run one wire from bench 0 V to Uno GND.'],
+['Wire the sensor','The same as the parking sensor: VCC to 5V, GND to GND, Trig 9, Echo 10. Leave enough slack for the sweep.'],
+['Test the sweep bare','Upload the sketch, then turn the supply on. The servo should sweep back and forth without buzzing at the ends.'],
+['Mount the sensor','Supply off. Fix the sensor to the servo horn with tape or a printed bracket, facing forward when the servo is centred.'],
+['Watch it','Open Serial Plotter at 9600. Stand a box in front of the sweep and look for the dip.']],
+code:`#include <Servo.h>
+
+const int TRIG = 9, ECHO = 10;
+Servo head;
+
+float distanceCm() {
+  digitalWrite(TRIG, LOW);  delayMicroseconds(2);
+  digitalWrite(TRIG, HIGH); delayMicroseconds(10);
+  digitalWrite(TRIG, LOW);
+  unsigned long echo = pulseIn(ECHO, HIGH, 15000);
+  return echo ? echo / 58.0 : 250;          // nothing within about 2.5 m
+}
+
+void look(int angle) {
+  head.write(angle);
+  delay(60);                                // let it stop moving
+  Serial.print("angle:");  Serial.print(angle);
+  Serial.print(",cm:");    Serial.println(distanceCm());
+}
+
+void setup() {
+  pinMode(TRIG, OUTPUT);
+  pinMode(ECHO, INPUT);
+  head.attach(5);
+  Serial.begin(9600);
+}
+
+void loop() {
+  for (int a = 20; a <= 160; a += 4) look(a);
+  for (int a = 160; a >= 20; a -= 4) look(a);
+}`,
+test:'You should see the angle rise and fall as a triangle, with the distance dipping at the same angle on each pass. The sensor sees a cone about 15° wide, so edges look blurred.',
+fault:'The servo twitches or the Uno restarts: the grounds aren’t joined, or the servo is taking its power from the Uno. If the supply hits its limit and stays there, turn it off and look for a jammed horn.',
+vary:['Step size · degrees',1,20,1,4,x=>`${Math.floor(140/x)+1} readings a sweep · at least ${((Math.floor(140/x)+1)*0.06).toFixed(1)} s each way`]
+},
+{
+id:'door-alarm',name:'Door alarm',time:'50 min',level:'Starter',board:'Uno',topic:'A magnetic switch',
+goal:'Sound a buzzer when a door or lid opens, and silence it with a button.',
+why:'Inside a reed switch are two thin metal strips that a magnet pulls together. The magnet sits on the door and the switch on the frame, so opening the door lets the strips spring apart. Nothing touches, so nothing wears.',
+needs:[{part:'uno-elegoo',qty:1},{part:'linker-mag',qty:1},{qty:1,name:'Small magnet',note:'A fridge magnet will do for a test.'},{part:'buz-a',qty:1},{part:'pn2222',qty:1},{part:'buttons',qty:1},{part:'res-box',qty:1,name:'1 kΩ resistor',value:true},{part:'bb-elegoo',qty:1},{part:'jumpers',qty:10},{part:'usb',qty:1}],
+wires:[['Uno 5V','Switch board V'],['Uno GND','Switch board G'],['Uno 2','Switch board S'],['Uno 7','Button'],['Uno GND','Button, other side'],['Uno 6','Transistor base','1 kΩ'],['Uno GND','Transistor emitter'],['Uno 5V','Buzzer +'],['Transistor collector','Buzzer −']],
+caption:'Go by the letters printed on the switch board. NC there means not connected. Keep this one on the 5 V Uno, not a Raspberry Pi.',
+steps:[
+['Wire the switch board','USB unplugged. V to 5V, G to GND, S to pin 2.'],
+['Find out which way it works','With only that connected, upload the sketch and open Serial Monitor at 9600. Bring the magnet close and note whether “switch” goes to 1 or 0. If it goes to 0, change MAGNET_NEAR to LOW.'],
+['Add the button','One side to pin 7, the other to GND. Use two legs that sit diagonally opposite.'],
+['Add the buzzer','The same transistor circuit as the parking sensor: pin 6, 1 kΩ, base; emitter to GND; buzzer between 5V and the collector.'],
+['Try it','Magnet close: quiet. Pull it away: the alarm starts and stays on, even if the magnet comes back. Press the button with the magnet in place to reset it.'],
+['Fit it','Tape the board to the frame and the magnet to the door, close together when shut. Check it still reads the magnet every time.']],
+code:`const int SWITCH = 2, BUTTON = 7, BUZZER = 6;
+const int MAGNET_NEAR = HIGH;               // change to LOW if step 2 says so
+bool alarm = false;
+
+void setup() {
+  pinMode(SWITCH, INPUT);
+  pinMode(BUTTON, INPUT_PULLUP);
+  pinMode(BUZZER, OUTPUT);
+  Serial.begin(9600);
+}
+
+void loop() {
+  int reading = digitalRead(SWITCH);
+  Serial.print("switch "); Serial.println(reading);
+  if (reading != MAGNET_NEAR) alarm = true;
+  else if (digitalRead(BUTTON) == LOW) alarm = false;
+  digitalWrite(BUZZER, alarm && (millis() / 150) % 2);
+  delay(20);
+}`,
+test:'Slide the magnet in slowly and mark where the switch closes, then slide it out and mark where it opens. The two places are different. That gap stops it chattering.',
+fault:'Never changes: turn the magnet a quarter turn, as reed switches care about direction. Alarm on from the start: the magnet is too far away, or MAGNET_NEAR needs swapping.',
+vary:['Base resistor · kΩ',0.47,10,0.01,1,x=>`${(4.3/x).toFixed(1)} mA from the pin · enough to switch about ${(43/x).toFixed(0)} mA with plenty in hand`]
+},
+{
+id:'bare-chip',name:'Arduino on a breadboard',time:'90 min',level:'Intermediate',board:'Uno + ATmega328P',topic:'What the Uno does for you',
+goal:'Run an ATmega328P with no Arduino board round it, using your Uno only to load the program.',
+why:'The Uno is mostly this one chip plus USB, a power supply and a clock. The chip has its own 8 MHz clock inside, so for blinking an LED it needs only power, one resistor to hold reset high, and two small capacitors.',
+needs:[{part:'atmega328p',qty:1},{part:'uno-elegoo',qty:1},{part:'res-box',qty:1,name:'10 kΩ resistor',value:true},{part:'res-box',qty:1,name:'1 kΩ resistor',value:true},{part:'capset',qty:2,name:'100 nF capacitors',note:'From the Velleman set.'},{part:'leds',qty:1,name:'LED, any colour'},{part:'bb-elegoo',qty:1},{part:'jumpers',qty:12},{part:'usb',qty:1}],
+wires:[['Uno 5V','Chip 7 and 20'],['Uno GND','Chip 8 and 22'],['Uno 5V','Chip 1','10 kΩ'],['Uno 10','Chip 1'],['Uno 11','Chip 17'],['Uno 12','Chip 18'],['Uno 13','Chip 19'],['Chip 19','LED + (− to GND)','1 kΩ']],
+caption:'Notch at the top: pin 1 is top left, count down the left side to 14, then up the right side to 28. Put 100 nF across 7 and 8, and another across 20 and 22.',
+steps:[
+['Turn the Uno into a programmer','Nothing on the breadboard yet. In the Arduino IDE open File, Examples, ArduinoISP and upload it to the Uno.'],
+['Seat the chip','USB unplugged. Touch something earthed first. Straighten the legs gently and press the chip in across the centre gap.'],
+['Power and reset','Pins 7 and 20 to 5 V, 8 and 22 to GND, 10 kΩ from pin 1 to 5 V, and the two capacitors. Check 5 V to GND isn’t shorted with the meter.'],
+['Programming wires','Uno 10 to chip 1, 11 to 17, 12 to 18, 13 to 19. LED through 1 kΩ from chip 19 to GND.'],
+['Tell the IDE about it','Install the MiniCore boards package by MCUdude. Choose ATmega328, variant 328P, clock Internal 8 MHz, and programmer Arduino as ISP.'],
+['Burn the bootloader once','Tools, Burn Bootloader. This sets the chip’s own clock. Read the choices twice before pressing: the wrong clock leaves the chip waiting for a crystal.'],
+['Load the blink','Sketch, Upload Using Programmer. The LED blinks once a second.'],
+['Set it free','Unplug the USB. Remove the four programming wires. Give the chip 5 V from the bench supply with a 50 mA limit, and it runs on its own.']],
+code:`void setup() {
+  pinMode(13, OUTPUT);                      // Arduino pin 13 is chip pin 19
+}
+
+void loop() {
+  digitalWrite(13, HIGH);
+  delay(500);
+  digitalWrite(13, LOW);
+  delay(500);
+}`,
+test:'Time twenty blinks. If they take about 20 seconds the clock setting is right. If they take 160 seconds the chip is still dividing its clock by eight, so burn the bootloader again.',
+fault:'“Invalid device signature” is nearly always a wire: check 1, 17, 18 and 19 against the notch. If the wiring is right, the chip may have been set for a crystal before. It then needs a 16 MHz crystal across pins 9 and 10 with two 22 pF capacitors to answer.',
+vary:['LED resistor · kΩ',0.33,4.7,0.01,1,x=>`${(3/x).toFixed(1)} mA through a 2 V LED · pins should stay under 20 mA`]
+},
+{
+id:'wireless',name:'Wireless joystick',time:'90 min',level:'Advanced',board:'Two Unos',topic:'Radio',
+goal:'Move a servo from across the room with a joystick and a pair of 2.4 GHz radios.',
+why:'The joystick is two potentiometers. One Uno reads a position, the radio sends it as a small packet about 50 times a second, and the other Uno turns it back into a servo angle. If packets stop, the receiver centres the servo instead of carrying on.',
+needs:[{part:'uno-elegoo',qty:1},{part:'uno-arduino',qty:1},{part:'nrf24',qty:2},{part:'joystick',qty:1},{part:'servo',qty:1},{part:'bench-psu',qty:1,name:'Bench power supply, for the servo'},{qty:2,name:'10 µF electrolytic capacitor',note:'One across each radio’s power pins. It cures most dropouts.'},{part:'dupont',qty:20},{part:'usb',qty:2}],
+wires:[['Uno 3.3V','Radio VCC'],['Uno GND','Radio GND'],['Uno 7','Radio CE'],['Uno 8','Radio CSN'],['Uno 13','Radio SCK'],['Uno 11','Radio MOSI'],['Uno 12','Radio MISO'],['Sender A0','Joystick VRx'],['Receiver 5','Servo orange']],
+caption:'Both radios are wired the same. The radio’s power is 3.3 V only: 5 V on VCC kills it. Joystick + goes to 5V. The servo uses bench 5 V with the grounds joined, as in the radar.',
+steps:[
+['Wire both radios','USB unplugged. Follow the table for each Uno. Check VCC goes to 3.3V, then check it again. Fit 10 µF across VCC and GND, stripe to GND.'],
+['Add the library','Library Manager, “RF24” by TMRh20.'],
+['Wire the joystick','On the sender: + to 5V, GND to GND, VRx to A0.'],
+['Upload to each Uno','Set SENDER to true for the joystick Uno and false for the other. Label them. Open Serial Monitor on each: both should say “radio ok”.'],
+['Watch the numbers','On the receiver, Serial Monitor should follow the stick from 0 to 180. Keep the radios a metre apart at first.'],
+['Add the servo','Supply off. Red to bench +5 V, brown to 0 V, orange to receiver pin 5, bench 0 V to receiver GND. Set 5 V, 800 mA, then turn it on.'],
+['Test the failsafe','Unplug the sender. The servo should return to the middle within half a second.']],
+code:`#include <SPI.h>
+#include <RF24.h>
+#include <Servo.h>
+
+const bool SENDER = true;                   // false for the servo end
+RF24 radio(7, 8);
+const byte address[6] = "BENCH";
+Servo servo;
+unsigned long lastHeard = 0;
+
+void setup() {
+  Serial.begin(9600);
+  if (!radio.begin()) { Serial.println("no radio: check the wiring"); while (true) {} }
+  Serial.println("radio ok");
+  radio.setPALevel(RF24_PA_LOW);
+  if (SENDER) {
+    radio.openWritingPipe(address);
+    radio.stopListening();
+  } else {
+    radio.openReadingPipe(1, address);
+    radio.startListening();
+    servo.attach(5);
+  }
+}
+
+void loop() {
+  byte angle = 90;
+  if (SENDER) {
+    angle = map(analogRead(A0), 0, 1023, 0, 180);
+    radio.write(&angle, sizeof(angle));
+    delay(20);
+    return;
+  }
+  if (radio.available()) {
+    radio.read(&angle, sizeof(angle));
+    servo.write(angle);
+    Serial.println(angle);
+    lastHeard = millis();
+  } else if (millis() - lastHeard > 500) {
+    servo.write(90);                        // lost the signal
+  }
+}`,
+test:'Walk the sender away until it starts to stutter and note the distance. Then try RF24_PA_HIGH on both ends and measure again.',
+fault:'“no radio” is wiring: CE and CSN are the usual swap. Both say ok but nothing arrives: the two ends need the same address, and the capacitors matter more than they look.',
+vary:['Joystick reading',0,1023,1,512,x=>`Servo goes to ${Math.floor(x*180/1023)}°`]
+},
+{
+id:'doorbell-camera',name:'Doorbell camera',time:'75 min',level:'Intermediate',board:'Raspberry Pi 3',topic:'A Pi with eyes',
+goal:'Press a button and the Pi takes a photo, named with the date and time.',
+why:'The button joins a pin to ground. The Pi holds that pin at 3.3 V through a resistor inside the chip, so a press reads as low. No extra parts are needed. The camera has its own fast connection, so its ribbon does not use the pin header.',
+needs:[{part:'pi3',qty:1},{part:'pi-camera',qty:1},{part:'buttons',qty:1},{part:'dupont',qty:2},{qty:1,name:'microSD card, 16 GB or more',note:'Check the SanDisk one first.'},{part:'pi-psu',qty:1}],
+wires:[['Pi pin 11 (GPIO17)','Button'],['Pi pin 9 (GND)','Button, other side']],
+caption:'Two wires in all. Pi pins are 3.3 V only: never connect 5 V to a GPIO pin.',
+steps:[
+['Prepare the card','Use Raspberry Pi Imager to write Raspberry Pi OS. Set your own username, password and Wi-Fi in its settings screen. This wipes the card, so check what’s on it first.'],
+['Fit the camera','Pi unplugged. Lift the catch on the CAMERA socket, not the DISPLAY one. Slide the ribbon in with its metal contacts facing the HDMI socket, and press the catch down.'],
+['Test the camera alone','Power up, open a terminal and run rpicam-hello. A preview should appear for five seconds.'],
+['Wire the button','Shut down first. One side to pin 11, the other to pin 9. Use two legs that sit diagonally opposite.'],
+['Run the script','Save it as doorbell.py and run python3 doorbell.py. Press the button and look in the photos folder.'],
+['Make it last','Leave it running for an hour and press it now and then. Check every press left one photo.']],
+code:`from datetime import datetime
+from pathlib import Path
+from signal import pause
+
+from gpiozero import Button
+from picamera2 import Picamera2
+
+folder = Path.home() / "photos"
+folder.mkdir(exist_ok=True)
+
+camera = Picamera2()
+camera.configure(camera.create_still_configuration())
+camera.start()
+
+def ring():
+    name = folder / f"{datetime.now():%Y-%m-%d_%H-%M-%S}.jpg"
+    camera.capture_file(str(name))
+    print("Saved", name)
+
+button = Button(17, bounce_time=0.1)
+button.when_pressed = ring
+print("Ready. Press the button, or Ctrl+C to stop.")
+pause()`,
+test:'Time from press to “Saved”. It should be about a second or less. Try it in poor light too, where the picture gets grainy.',
+fault:'“No cameras available” is nearly always the ribbon: power off, take it out and check which way the contacts face. Photos with no press: the button is wired across two legs that are always joined, so turn it a quarter turn.',
+vary:['Presses a day',1,200,1,20,x=>`About ${(x*30*3/1000).toFixed(1)} GB a month at 3 MB a photo`]
+}
+];

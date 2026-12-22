@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="en-GB"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Bench builds · Electronics lab</title>
+<style>
+:root{color-scheme:dark;--bg:#010107;--panel:#12141d;--fg:#becfda;--dim:#8fa6b7;--blue:#49ace9;--line:#25303d;--mono:"JetBrains Mono",Consolas,monospace}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.62 Inter,"Segoe UI",sans-serif}
+button,input,textarea,select{font:inherit;color:inherit;accent-color:var(--blue)}button,select{background:#101722;border:1px solid #304154;border-radius:6px;cursor:pointer;padding:7px 12px;font-size:13px}
+button:hover,button[aria-pressed=true],button.active{color:#bde8ff;background:#10293d;border-color:var(--blue)}button:disabled{opacity:.35;cursor:default}button:focus-visible,summary:focus-visible{outline:2px solid var(--blue)}a,summary{color:var(--blue)}summary{cursor:pointer}
+h1,h2,h3,p{margin:0}h1,h2,h3,.brand{font-family:"Space Grotesk","Segoe UI",sans-serif;color:#e8f4fc;line-height:1.18;font-weight:600;letter-spacing:-.035em}
+h1{font-size:clamp(29px,3.1vw,46px);margin:8px 0 10px}h2{font-size:24px;margin-bottom:15px}h3{font-size:18px}
+.tag,small,.num,output,.read,.tiny{font:12px/1.5 var(--mono);font-variant-numeric:tabular-nums}
+.tag{letter-spacing:.13em;text-transform:uppercase;font-size:11px;color:var(--blue)}small,.tiny{color:var(--dim)}.row,header,.tools,.foot{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.row,header,.foot{justify-content:space-between}
+header{min-height:66px;padding:12px 3%;border-bottom:1px solid var(--line);background:#080b12}.brand{font-size:20px;display:flex;align-items:center;gap:13px}.brand svg{width:41px}.brand span{color:var(--blue)}
+.wrap{display:grid;grid-template-columns:225px minmax(0,1fr);max-width:1600px;margin:auto}aside{border-right:1px solid var(--line);padding:26px 14px;position:sticky;top:0;align-self:start;max-height:100vh;overflow:auto}
+progress{display:block;width:100%;height:5px;border:0;margin:10px 0 22px}progress::-webkit-progress-bar{background:var(--line)}progress::-webkit-progress-value{background:var(--blue)}
+nav button{display:flex;text-align:left;gap:10px;align-items:baseline;width:100%;padding:8px;background:none;border-color:transparent;line-height:1.4}nav .tag{margin:17px 7px 6px;color:var(--dim)}.num{color:var(--blue)}
+main{padding:30px clamp(16px,3vw,50px) 60px;min-width:0}.lead{max-width:76ch;font-size:16px;margin-bottom:22px}
+.deck{display:grid;grid-template-columns:minmax(0,1fr) 265px;border:1px solid var(--line);border-radius:12px;overflow:hidden;background:#080d16}
+.stage{min-width:0}.toolbar,.transport,.pane,.scopehead{padding:14px 18px}.toolbar,.scopehead{border-bottom:1px solid var(--line)}.transport{border-top:1px solid var(--line);flex-wrap:nowrap}.transport input{flex:1;min-width:50px}
+#board{background:radial-gradient(#233144 0.8px,transparent 1px) center/18px 18px,#080d16}svg{display:block;width:100%}#board svg{max-height:370px}
+.wire{fill:none;stroke:#85b5d2;stroke-width:2;stroke-linejoin:round;stroke-linecap:round}.device{fill:#101b28;stroke:#c2dceb;stroke-width:2}.dot{fill:#6dc7ff}.charge{stroke:#8ed8ff;stroke-width:5;stroke-linecap:round;fill:none}
+svg text{font:14px var(--mono);fill:var(--fg)}svg .accent{fill:#78caff;font-weight:bold}svg .light{fill:#edf7ff}svg .fine{font-size:12px;fill:#94acbe}
+.pane{background:var(--panel);border-left:1px solid var(--line)}.pane label{display:block;margin:14px 0;font-size:13px}.pane output{color:#a3daff}.pane input{width:100%;margin:7px 0 0}.pane button{width:100%;margin-top:6px}
+#meters{border-top:1px solid #2c3847;margin-top:16px;padding-top:8px}.read{display:flex;justify-content:space-between;align-items:center;gap:5px;padding:6px 0;color:var(--dim)}.read b{color:#e0f4ff;font-size:16px;font-weight:500}
+#insight{margin:14px 0 4px;font-size:14px;line-height:1.55}.scopehead{border-top:1px solid var(--line);padding:10px 18px}.scopehead small{font-size:11px}#trace{background:#060b12}#trace svg{max-height:208px}
+.stripe{border-left:2px solid var(--blue);margin:20px 0 28px;padding:3px 16px;color:var(--dim);font-size:14px}.stripe b,strong{color:#deeffa}
+.grid{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:26px;align-items:start}.card,dialog{background:#0c1019;border:1px solid var(--line);border-radius:10px;padding:22px}.card+.card{margin-top:16px}
+article p,dialog p,.card p{margin:10px 0}article ol,dialog ol{padding-left:24px}li{padding-left:5px;margin:9px 0}li::marker{color:var(--blue)}article{max-width:78ch}
+.reveal{border:1px solid #254158;padding:13px 16px;border-radius:7px;margin:20px 0}.reveal summary:before{content:"Show reasoning · "}.reveal[open] summary:before{content:"Hide · "}
+textarea{background:var(--bg);border:1px solid #324456;border-radius:6px;width:100%;padding:12px;resize:vertical;margin:10px 0;font-size:14px;min-height:112px}
+.foot{margin-top:28px;padding-top:20px;border-top:1px solid var(--line)}.primary{background:var(--blue);color:#010107;border-color:var(--blue);font-weight:600}
+dialog{max-width:min(750px,95vw);color:var(--fg);max-height:90vh}dialog::backdrop{background:#010107db}table{border-collapse:collapse;width:100%}th,td{border-bottom:1px solid var(--line);padding:8px;text-align:left;vertical-align:top}
+#jump{display:none}#warning{color:#e9c349}.check button{margin:6px 4px 0 0}.check p{font-size:14px}.lens{margin-bottom:24px;border-bottom:1px solid var(--line);padding-bottom:14px}.lens summary{font-size:15px}.lens p{max-width:82ch;margin:10px 0}
+@media(max-width:1180px){.wrap{grid-template-columns:1fr}aside{display:none}#jump{display:block;max-width:100%}}
+@media(max-width:880px){.deck,.grid{grid-template-columns:1fr}.pane{border:0;border-top:1px solid var(--line)}#controls,#meters{display:grid;grid-template-columns:1fr 1fr;column-gap:20px}.pane label{margin:6px 0}.pane button{align-self:center}.read{flex-wrap:wrap}.read b{font-size:14px}main{padding-top:20px}}
+@media(max-width:540px){header{padding:13px 16px}header .tools{width:100%}header button{padding:6px 9px}#jump{width:100%}.toolbar,.transport,.pane,.scopehead{padding:10px}.toolbar button,.transport button{font-size:12px;padding:6px 8px}.transport{gap:6px}.transport .tiny{font-size:10px}.card{padding:16px}#board{overflow-x:auto}#board svg{min-width:500px}#trace svg{min-height:124px}.tag{font-size:10px}#meters{column-gap:10px}.read{display:grid}.lead{font-size:15px}}
+@media print{body,article,.card{color:#111;background:white}header,aside,.deck,.foot,.tools,.check,button{display:none}.grid,.wrap{display:block}h1,h2,h3,strong{color:black}}
+@media(max-width:540px){#board svg{min-width:0}#board svg text{font-size:16px}#board svg .fine{font-size:13px}#trace svg{min-height:0}#trace svg .fine{font-size:15px}.toolbar{gap:6px}.toolbar .tools{gap:6px}}
+.edge:empty{display:none}.edge{padding:10px 14px;display:flex;flex-wrap:wrap;gap:6px;border-top:1px solid var(--line)}.edge button{font:12px var(--mono);padding:5px 9px}
+#micro{margin-top:18px;border-top:1px solid var(--line);padding-top:14px}#micro p{font-size:13px;line-height:1.5;margin-top:7px}#micro svg{margin:8px auto 0;max-width:305px}.lens[open]{padding:18px;background:#0c1019;border:1px solid var(--line);border-radius:9px}
+
+main{max-width:1180px;margin:auto;padding:36px 5% 80px}
+header{flex-wrap:wrap;gap:12px}main h1{font-size:clamp(36px,5vw,64px);margin:12px 0 16px}
+main p{max-width:72ch;margin-bottom:16px}main b,main small{color:#8dd4ff}
+main .row{margin:22px 0;gap:12px}#builds,.pair{display:grid;gap:18px;grid-template-columns:repeat(2,minmax(0,1fr))}
+#builds a,.module{display:block;text-decoration:none;color:var(--fg);border:1px solid #26384c;background:#090e18;border-radius:13px;overflow:hidden}
+#builds a:hover,#builds a:focus-visible{border-color:#49ace9;background:#0c1927}
+.pad,.module{padding:clamp(16px,2vw,24px)}.module{margin:10px 0}
+main h2{margin:8px 0 10px}main .tag{color:#72c7ff}
+.drawing{background:radial-gradient(#1a2c3f .8px,transparent 1px) center/16px 16px,#050b13;border-bottom:1px solid #25303d;overflow:auto}
+.drawing svg{margin:auto;max-height:330px}.drawing path,.drawing rect,.drawing circle{stroke:#88cdf6;stroke-width:2.3;fill:#091422;stroke-linejoin:round}
+.drawing path{fill:none}.drawing text{font:16px var(--mono);fill:#d6eefe;text-anchor:middle}
+#builds .drawing svg{height:145px}.drawing .junction{fill:#77caff}
+.pair>*{min-width:0}#builds a[hidden]{display:none}#guide .drawing{border:1px solid #294258;border-radius:10px}
+.notice{margin:18px 0;padding:13px 16px;border-left:2px solid #49ace9;background:#091b2a}
+.check{display:grid;grid-template-columns:20px 1fr;align-items:start;gap:11px;padding:13px 0;border-bottom:1px solid #213040;cursor:pointer}
+.check input{width:17px;height:17px;margin:4px 0}.check:has(:checked){color:#95adc0}
+#steps b{display:block;margin-bottom:4px}main textarea{width:100%;min-height:110px;background:#040912;border:1px solid #304559;padding:12px;border-radius:6px}
+main output{display:block;color:#86d3ff;font:16px/1.7 var(--mono);margin:10px 0}main input[type=range]{width:100%}
+main nav{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px;margin-top:24px}
+@media(max-width:760px){#builds,.pair{grid-template-columns:1fr}.pair{gap:0}#builds .drawing svg{height:auto}main{padding-top:22px}}
+#cards{display:grid;gap:18px;grid-template-columns:repeat(2,minmax(0,1fr))}#cards .module{margin:0}#cards .module:hover{border-color:#49ace9;background:#0c1927}
+.drawing text.l{text-anchor:end}.drawing text.r{text-anchor:start}.drawing text.m{font-size:13px;fill:#8dd4ff}
+pre{margin:14px 0 0;padding:16px;background:#040912;border:1px solid #213040;border-radius:8px;overflow:auto;max-height:560px;font:13px/1.6 var(--mono);color:#d6eefe;tab-size:2}
+@media(max-width:760px){#cards{grid-template-columns:1fr}}
+</style></head><body><script src="/site-bar.js"></script>
+<header><a id="backHub" href="projects.html">← Projects</a><div class="brand">Bench <span>builds</span></div><a href="parts.html">Parts list</a></header>
+<main></main>
+<script src="parts-data.js"></script><script src="bench-builds.js"></script><script src="kit-check.js"></script>
+<script>
+(()=>{
+const main=document.querySelector('main'),all=window.buildGuides,number=i=>String(i+1).padStart(2,'0');
+const esc=s=>String(s).replace(/[&<>"']/g,c=>`&#${c.charCodeAt(0)};`);
+// One line per wire, drawn from the same table the reader follows.
+function drawing(b){
+ const h=30+b.wires.length*34;
+ return `<div class="drawing"><svg viewBox="0 0 610 ${h}" role="img" aria-label="${esc(b.name)} wiring: ${esc(b.wires.map(w=>`${w[0]} to ${w[1]}${w[2]?' through '+w[2]:''}`).join('; '))}">${b.wires.map(([from,to,via],i)=>{
+  const y=32+i*34;
+  return `<text class="l" x="228" y="${y+5}">${esc(from)}</text><circle class="junction" cx="244" cy="${y}" r="4"/><path d="M244 ${y}H362"/>${via?`<rect x="272" y="${y-12}" width="62" height="24"/><text class="m" x="303" y="${y+5}">${esc(via)}</text>`:''}<circle class="junction" cx="362" cy="${y}" r="4"/><text class="r" x="378" y="${y+5}">${esc(to)}</text>`}).join('')}</svg></div>`;
+}
+function index(){
+ document.title='Bench builds · Electronics lab';main.id='';
+ main.innerHTML=`<div class="tag">Projects / made for the parts here</div><h1>Bench builds.</h1><p>${all.length} builds chosen around parts that are already on the bench. The badge shows what each one still needs.</p>
+ <div id="cards">${all.map(b=>`<a class="module" href="#${b.id}"><div class="tag">${esc(b.level)} · ${esc(b.time)} · ${esc(b.board)}</div><div style="margin:8px 0">${kitCheck.summary(b.id)}</div><h2>${esc(b.name)}</h2><p>${esc(b.goal)}</p><b>Open build guide →</b></a>`).join('')}</div>`;
+}
+function guide(b){
+ const i=all.indexOf(b),key='ink.bench-build.'+b.id+'.v1',[control,min,max,step,value,result]=b.vary;
+ document.title=b.name+' · Electronics lab';main.id='guide';
+ main.innerHTML=`<nav><a href="#">← All bench builds</a><small>${esc(b.level)} · ${esc(b.time)} · ${esc(b.board)}</small></nav>
+<h1>${esc(b.name)}</h1><p>${esc(b.goal)}</p>
+<div class="notice">Low-voltage DC only. Unplug the power before you move a wire, and check + and − before you plug it back in.</div>
+<div class="pair"><div>${drawing(b)}<p style="margin-top:12px">${esc(b.caption)}</p></div>
+<div class="module"><div class="tag">${esc(b.topic)}</div><h2>Why it works</h2><p>${esc(b.why)}</p>
+<label for="vary">${esc(control)} · <b id="setting"></b></label><input type="range" id="vary" min="${min}" max="${max}" step="${step}" value="${value}"><output id="prediction"></output><small>Calculated estimate · not a measurement</small></div></div>
+<div class="pair"><div><div class="module" id="kit"><div class="tag">Checked against the parts list</div><h2>What you need</h2>${kitCheck.list(b.id)}<p style="margin:14px 0 0"><a href="parts.html">See the parts list →</a></p></div>
+<div class="module"><div class="tag">Record the result</div><textarea id="notes" aria-label="Measurements" placeholder="What you predicted, what you got, what changed…"></textarea><small id="saved" role="status"></small></div></div>
+<div class="module" id="steps"><div class="tag" id="progress"></div><h2>Build & test</h2>${b.steps.map((s,j)=>`<label class="check"><input id="step${j}" type="checkbox"><span><b>${number(j)} · ${esc(s[0])}</b>${esc(s[1])}</span></label>`).join('')}</div></div>
+<div class="module"><div class="row" style="margin:0"><h2>The code</h2><button id="copy">Copy</button></div><pre tabindex="0" aria-label="Code"></pre></div>
+<div class="pair"><div class="module"><h2>What you should see</h2><p>${esc(b.test)}</p></div><div class="module"><h2>If it looks wrong</h2><p>${esc(b.fault)}</p></div></div>
+<nav><a href="#${i?all[i-1].id:''}">← ${i?esc(all[i-1].name):'All bench builds'}</a><a href="#${i<all.length-1?all[i+1].id:''}">${i<all.length-1?esc(all[i+1].name):'All bench builds'} →</a></nav>`;
+ const get=id=>document.getElementById(id),fields=[...main.querySelectorAll('input,textarea')];
+ main.querySelector('pre').textContent=b.code;
+ get('copy').onclick=async()=>{try{await navigator.clipboard.writeText(b.code);get('copy').textContent='Copied'}catch{get('copy').textContent='Select it and press Ctrl+C'}};
+ const update=()=>{const x=+get('vary').value;get('setting').textContent=x;get('prediction').textContent=result(x);
+  get('progress').textContent=`${main.querySelectorAll('#steps input:checked').length} / ${b.steps.length} steps checked`};
+ try{const saved=JSON.parse(localStorage.getItem(key)||'{}');for(const f of fields)if(f.id in saved)f[f.type==='checkbox'?'checked':'value']=saved[f.id];get('saved').textContent='Saved in this browser'}catch{get('saved').textContent='Could not read browser storage.'}
+ main.oninput=()=>{update();try{localStorage.setItem(key,JSON.stringify(Object.fromEntries(fields.map(f=>[f.id,f.type==='checkbox'?f.checked:f.value]))));get('saved').textContent='Saved in this browser'}catch{get('saved').textContent='Storage unavailable. Copy your readings before leaving.'}};
+ update();
+}
+function route(){main.oninput=null;const b=all.find(b=>b.id===location.hash.slice(1));b?guide(b):index();scrollTo(0,0)}
+addEventListener('hashchange',route);route();
+})();
+</script></body></html>
