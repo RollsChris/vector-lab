@@ -34,7 +34,7 @@ describe("electronics pages", () => {
 
 interface Part { id: string; name: string; type: string; qty: number | null; seen: boolean; note?: string }
 interface Need { part?: string; qty: number; name?: string; value?: boolean }
-interface Guide { id: string; name: string; picture?: string; needs: Need[]; wires: string[][]; vary: [string, number, number, number, number, (x: number) => string] }
+interface Guide { id: string; name: string; picture?: string; fitting?: { picture: string }; needs: Need[]; wires: string[][]; vary: [string, number, number, number, number, (x: number) => string] }
 interface KitCheck { builds: Record<string, Need[]>; state(need: Need): [string, string] }
 
 /** Runs the real data and kit-check scripts against a stub page. */
@@ -82,7 +82,7 @@ describe("parts list and build guides", () => {
 
   it("lists every build guide in the search, and each slider gives an answer", () => {
     for (const guide of buildGuides) {
-      if (guide.picture) expect(fs.existsSync(path.join(DIR, guide.picture)), guide.picture).toBe(true);
+      for (const picture of [guide.picture, guide.fitting?.picture]) if (picture) expect(fs.existsSync(path.join(DIR, picture)), picture).toBe(true);
       expect(catalogue.find((entry) => entry.href === `bench-builds.html#${guide.id}`)?.name).toBe(guide.name);
       const [, min, max, , start, answer] = guide.vary;
       for (const x of [min, start, max]) expect(answer(x)).not.toMatch(/NaN|undefined|Infinity/);

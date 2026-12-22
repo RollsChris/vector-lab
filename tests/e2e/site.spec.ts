@@ -108,6 +108,13 @@ test("every bench build opens, fits a phone and keeps its ticks", async ({ page 
   expect(errors).toEqual([]);
 });
 
+test("the weather station shows how the shield fits the Uno", async ({ page }) => {
+  await page.goto("/electronics/bench-builds.html#weather");
+  await expect(page.locator("#fitting li")).toHaveCount(5);
+  await expect(page.locator("#fitting")).toContainText("furthest from the USB");
+  await expect.poll(() => page.locator("#fitting img").evaluate((img: HTMLImageElement) => img.naturalWidth)).toBeGreaterThan(0);
+});
+
 test("the parts list searches, filters and links to the builds that use a part", async ({ page }) => {
   await page.goto("/electronics/parts.html");
   await page.locator("#find").fill("hc-sr04");

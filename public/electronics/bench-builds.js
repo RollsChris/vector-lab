@@ -8,9 +8,16 @@ why:'The DHT11 measures, turns its reading into numbers, and sends them down one
 needs:[{part:'uno-elegoo',qty:1},{part:'lcd-shield',qty:1},{part:'dht11',qty:1},{part:'dupont',qty:3},{part:'usb',qty:1}],
 wires:[['Shield 5V','DHT11 +'],['Shield GND','DHT11 −'],['Shield A1','DHT11 S']],
 picture:'wiring-weather.svg',
+fitting:{
+title:'Fitting the screen shield',picture:'fitting-lcd-shield.svg',
+alt:'The shield’s four rows of pins and the matching rows on the Uno. With the USB on the left, all four rows sit against the right-hand end. Two sockets at the left of the top edge and two at the left of the bottom edge stay empty.',
+intro:'You don’t connect the pins one by one. The whole board presses on in one go, like a big plug.',
+check:'Is it the right screen? The shield has push buttons and black sockets along two edges. A screen with no buttons and one row of 16 holes or pins is a different part and won’t plug on.',
+steps:['Unplug the USB. Put the Uno down with its USB socket on your left.','Hold the shield above it, screen facing up, with the buttons along the bottom edge, nearest you.','Look underneath. There are four rows of pins: two along the top edge and two along the bottom.','Line all four rows up with the right-hand end of the Uno’s sockets, the end furthest from the USB.','Check from the side that every pin is over a hole, then press down gently and evenly.'],
+note:'Spare sockets are normal. An older shield leaves two empty at the left of the top edge and two at the left of the bottom edge. If it won’t go in, don’t force it: it is probably one hole out, or a pin is bent.'},
 caption:'The screen shield plugs straight onto the Uno and uses pins 4 to 10 and A0. The sensor uses A1.',
 steps:[
-['Stack the shield','USB unplugged. Line the shield’s pins up with the Uno’s sockets, check none hang over the edge, and press it down evenly. Make sure nothing metal underneath touches the USB socket.'],
+['Stack the shield','USB unplugged. Follow “Fitting the screen shield” above. Make sure nothing metal underneath touches the USB socket.'],
 ['Read the sensor’s labels','The three DHT11 pins are not in the same order on every board. Go by the printing: S or OUT is signal, + or VCC is power, − or GND is ground.'],
 ['Wire three leads','Sensor + to 5V, − to GND, S to A1. Find those names printed on the shield’s own sockets.'],
 ['Add the library','In the Arduino IDE open Library Manager, find “DHT sensor library” by Adafruit, and say yes to installing what it depends on.'],

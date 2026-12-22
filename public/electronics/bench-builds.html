@@ -59,6 +59,7 @@ main h2{margin:8px 0 10px}main .tag{color:#72c7ff}
 main output{display:block;color:#86d3ff;font:16px/1.7 var(--mono);margin:10px 0}main input[type=range]{width:100%}
 main nav{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px;margin-top:24px}
 @media(max-width:760px){#builds,.pair{grid-template-columns:1fr}.pair{gap:0}#builds .drawing svg{height:auto}main{padding-top:22px}}
+#fitting ol{margin:16px 0;padding-left:24px;line-height:1.6}#fitting li{margin:0 0 12px;padding-left:4px}
 .wiring{display:block;width:100%;border:1px solid #26384c;border-radius:12px;margin:10px 0 14px}
 #cards{display:grid;gap:18px;grid-template-columns:repeat(2,minmax(0,1fr))}#cards .module{margin:0}#cards .module:hover{border-color:#49ace9;background:#0c1927}
 .drawing text.l{text-anchor:end}.drawing text.r{text-anchor:start}.drawing text.m{font-size:13px;fill:#8dd4ff}
@@ -90,6 +91,9 @@ function guide(b){
  main.innerHTML=`<nav><a href="#">← All bench builds</a><small>${esc(b.level)} · ${esc(b.time)} · ${esc(b.board)}</small></nav>
 <h1>${esc(b.name)}</h1><p>${esc(b.goal)}</p>
 <div class="notice">Low-voltage DC only. Unplug the power before you move a wire, and check + and − before you plug it back in.</div>
+${b.fitting?`<div class="module" id="fitting"><div class="tag">Before you wire anything</div><h2>${esc(b.fitting.title)}</h2><p>${esc(b.fitting.intro)}</p>
+<div class="pair"><div><a href="${b.fitting.picture}"><img class="wiring" src="${b.fitting.picture}" alt="${esc(b.fitting.alt)}"></a><small>Select the picture to see it full size</small></div>
+<div><div class="notice">${esc(b.fitting.check)}</div><ol>${b.fitting.steps.map(s=>`<li>${esc(s)}</li>`).join('')}</ol><p>${esc(b.fitting.note)}</p></div></div></div>`:''}
 <div class="pair"><div>${b.picture?`<a href="${b.picture}" title="Open full size"><img class="wiring" src="${b.picture}" alt="${esc(b.name)} wiring picture"></a>`:''}${drawing(b)}<p style="margin-top:12px">${esc(b.caption)}</p></div>
 <div class="module"><div class="tag">${esc(b.topic)}</div><h2>Why it works</h2><p>${esc(b.why)}</p>
 <label for="vary">${esc(control)} · <b id="setting"></b></label><input type="range" id="vary" min="${min}" max="${max}" step="${step}" value="${value}"><output id="prediction"></output><small>Calculated estimate · not a measurement</small></div></div>
