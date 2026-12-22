@@ -137,6 +137,16 @@ for (const [build, sensor, name] of [["weather", "dht11", "DHT11"], ["parking", 
   expect(errors).toEqual([]);
 });
 
+test("the sensor breakdowns show what was really measured", async ({ page }) => {
+  await page.goto("/electronics/bench-builds.html#parking");
+  await page.locator("#scope").getByRole("link", { name: /real results/ }).click();
+  await expect(page.locator("#seen")).toContainText("460 µs");
+  await expect(page.locator("#seen")).toContainText("1180 µs");
+  await expect.poll(() => page.locator("#seen img").evaluate((img: HTMLImageElement) => img.naturalWidth)).toBeGreaterThan(0);
+  await page.goto("/electronics/sensors.html#dht11");
+  await expect(page.locator("#seen")).toContainText("70 µs");
+});
+
 test("the sensor breakdowns work their examples out", async ({ page }) => {
   await page.goto("/electronics/sensors.html#hcsr04");
   // 40 cm there and back at 343 m/s is 1165 us.

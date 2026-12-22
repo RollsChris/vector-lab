@@ -17,7 +17,7 @@ label.dial{display:block;margin-top:10px}input[type=range]{width:100%;accent-col
 .chart{overflow-x:auto;background:#05070d;border:1px solid #26384c;border-radius:12px;margin:14px 0 8px}.chart svg{display:block;width:100%}svg text{font:14px var(--mono);fill:var(--fg)}
 .key{display:flex;flex-wrap:wrap;gap:6px 20px;font-size:13px}.key i{display:inline-block;width:20px;height:0;border-top:3px solid;margin-right:7px;vertical-align:middle}
 pre{margin:14px 0 0;padding:16px;background:#040912;border:1px solid #213040;border-radius:8px;overflow:auto;font:13px/1.6 var(--mono);color:#d6eefe}button{font:inherit;font-size:13px;color:inherit;background:#101722;border:1px solid #304154;border-radius:6px;padding:7px 12px;cursor:pointer}
-img{display:block;width:100%;border:1px solid #26384c;border-radius:12px;margin:12px 0}:focus-visible{outline:2px solid var(--blue)}
+img{display:block;width:100%;border:1px solid #26384c;border-radius:12px;margin:12px 0}ol{padding-left:22px}li{margin-bottom:8px}:focus-visible{outline:2px solid var(--blue)}
 @media(max-width:760px){.pair,.stages{grid-template-columns:minmax(0,1fr)}main{padding-top:22px}.stages{gap:12px}}
 </style></head><body><script src="/site-bar.js"></script>
 <header><a href="index.html">← Electronics</a><span>Sensors, one at a time</span><a href="parts.html">Parts list</a></header>
@@ -79,6 +79,8 @@ function show(s){
 <section class="card"><div class="tag">Properties</div><h2>What it can do</h2><table><thead><tr><th scope="col">Property</th><th scope="col">What it means</th><th scope="col">Typical</th></tr></thead><tbody>${rows(s.specs)}</tbody></table><small>From the makers’ datasheets, which don’t all agree. Not measured on this one.</small></section></div>
 <section class="card" id="worked"><div class="tag">Move the sliders</div>${w.html}</section>
 <section class="card" id="tests"><div class="tag" id="progress" role="status"></div><h2>Test it on its own</h2>${s.tests.map(([t,x],i)=>`<label class="check"><input id="test${i}" type="checkbox"><span><b>${i+1} · ${esc(t)}</b>${esc(x)}</span></label>`).join('')}<p style="margin:14px 0 0"><a href="${build}">Full scope steps, on the project page →</a></p></section>
+${s.seen?`<section class="card" id="seen"><div class="tag">Seen on the bench</div><h2>${esc(s.seen.title)}</h2><p>${esc(s.seen.intro)}</p>${s.seen.picture?`<a href="${s.seen.picture}"><img src="${s.seen.picture}" alt="${esc(s.seen.alt)}"></a><small>Select the picture to see it full size</small>`:''}
+<div class="pair" style="margin-top:14px"><div><h3>How to read it</h3><ol>${s.seen.steps.map(x=>`<li>${esc(x)}</li>`).join('')}</ol></div><div><h3>What was measured</h3><table><tbody>${rows(s.seen.results)}</tbody></table></div></div></section>`:''}
 <section class="card"><nav><h2>Test code</h2><button id="copy">Copy</button></nav><p>Just the sensor and the Serial Monitor. It replaces whatever is on the Uno, so upload the project’s code again afterwards.</p><pre tabindex="0" aria-label="Test code"></pre></section>
 <section class="card"><div class="tag">Use it for real</div><h2>Build something with it</h2><p><a href="${build}">${esc(s.projectName)} →</a>${s.also?` &nbsp; <a href="bench-builds.html#${s.also[0]}">${esc(s.also[1])} →</a>`:''}</p></section>`;
  main.querySelector('pre').textContent=s.code;
