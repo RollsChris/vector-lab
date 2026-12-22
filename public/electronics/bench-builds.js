@@ -7,6 +7,7 @@ goal:'Show the room’s temperature and humidity on a screen, and hold a button 
 why:'The DHT11 measures, turns its reading into numbers, and sends them down one wire as long and short pulses. The library does the timing. The screen shield’s buttons share a single analogue pin: each one taps a different point on a chain of resistors, so each gives a different voltage.',
 needs:[{part:'uno-elegoo',qty:1},{part:'lcd-shield',qty:1},{part:'dht11',qty:1},{part:'dupont',qty:3},{part:'usb',qty:1}],
 wires:[['Shield 5V','DHT11 +'],['Shield GND','DHT11 −'],['Shield A1','DHT11 S']],
+picture:'wiring-weather.svg',
 caption:'The screen shield plugs straight onto the Uno and uses pins 4 to 10 and A0. The sensor uses A1.',
 steps:[
 ['Stack the shield','USB unplugged. Line the shield’s pins up with the Uno’s sockets, check none hang over the edge, and press it down evenly. Make sure nothing metal underneath touches the USB socket.'],
