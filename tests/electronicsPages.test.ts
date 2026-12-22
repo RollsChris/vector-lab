@@ -84,6 +84,15 @@ describe("parts list and build guides", () => {
     for (const guide of buildGuides) expect(read("index.html")).toContain(`<a href="bench-builds.html#${guide.id}"><b>${guide.name}</b>`);
   });
 
+  it("lists every part breakdown under Components on the electronics home page", () => {
+    const window = {} as { sensorPages: { id: string }[] };
+    vm.runInNewContext(read("sensors.js"), { window });
+    const home = read("index.html");
+    const components = home.slice(home.indexOf('<section id="components"'), home.indexOf('<section id="lessons"'));
+    expect(window.sensorPages.length).toBeGreaterThan(0);
+    for (const part of window.sensorPages) expect(components, part.id).toContain(`href="sensors.html#${part.id}"`);
+  });
+
   it("lists every build guide in the search, and each slider gives an answer", () => {
     for (const guide of buildGuides) {
       for (const picture of [guide.picture, guide.fitting?.picture, guide.scope?.picture]) if (picture) expect(fs.existsSync(path.join(DIR, picture)), picture).toBe(true);

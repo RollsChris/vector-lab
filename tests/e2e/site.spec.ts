@@ -193,6 +193,25 @@ test("the capacitor lesson picks a part for a job", async ({ page }) => {
   expect(errors).toEqual([]);
 });
 
+test("the Components tile leads to every part, and each link opens a real page", async ({ page, request }) => {
+  const errors = trackErrors(page);
+  for (const width of [390, 1280]) {
+    await page.setViewportSize({ width, height: 844 });
+    await page.goto("/electronics/index.html");
+    await page.locator(".jump").getByRole("link", { name: /Components/ }).click();
+    await expect(page.locator("#components h2")).toBeInViewport();
+    expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
+  }
+  const links = await page.locator("#components .list a").evaluateAll((all) => all.map((a) => (a as HTMLAnchorElement).href));
+  expect(new Set(links).size).toBe(17);
+  for (const link of new Set(links.map((l) => l.split("#")[0]))) expect((await request.get(link)).ok(), link).toBe(true);
+  await page.locator("#components").getByRole("link", { name: /^Capacitor/ }).click();
+  await expect(page.locator("h1")).toHaveText("Electrolytic capacitor");
+  await page.getByRole("link", { name: "← All components" }).click();
+  await expect(page.locator("#components h2")).toBeInViewport();
+  expect(errors).toEqual([]);
+});
+
 test("the radar shows its wiring picture and keeps the two supplies apart", async ({ page }) => {
   await page.goto("/electronics/bench-builds.html#radar");
   await expect.poll(() => page.locator('#guide img[src="wiring-radar.svg"]').evaluate((img: HTMLImageElement) => img.naturalWidth)).toBeGreaterThan(0);

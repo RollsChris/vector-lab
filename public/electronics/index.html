@@ -83,7 +83,7 @@ h1{font-size:clamp(40px,5vw,60px)}main>section{scroll-margin-top:16px}main>secti
 </style></head><body><script src="/site-bar.js"></script>
 <header><div class="brand"><svg viewBox="0 0 44 32"><path d="M1 17H9L14 4L22 28L29 10L34 17H43" stroke="#49ace9" fill="none" stroke-width="2.6"/></svg>Electronics <span>lab</span></div><span class="tag">Home workshop &nbsp; / &nbsp; 7 courses &nbsp; · &nbsp; 36 discoveries</span><button id="equations" aria-haspopup="dialog">ƒx · Equations</button></header>
 <main><div class="tag">Your workshop library</div><h1>Electronics<span>.</span></h1>
-<nav class="jump" aria-label="Sections"><a href="#path"><b>Discovery path</b><span>36 steps from nothing</span></a><a href="#lessons"><b>Lessons</b><span>One page each</span></a><a href="#courses"><b>Courses</b><span>Several labs each</span></a><a href="#projects"><b>Projects</b><span>Things to build</span></a><a href="#tools"><b>Tools</b><span>Use your own readings</span></a><a href="#lookups"><b>Quick lookups</b><span>Common sums</span></a></nav>
+<nav class="jump" aria-label="Sections"><a href="#path"><b>Discovery path</b><span>36 steps from nothing</span></a><a href="#components"><b>Components</b><span>Every part, one list</span></a><a href="#lessons"><b>Lessons</b><span>One page each</span></a><a href="#courses"><b>Courses</b><span>Several labs each</span></a><a href="#projects"><b>Projects</b><span>Things to build</span></a><a href="#tools"><b>Tools</b><span>Use your own readings</span></a><a href="#lookups"><b>Quick lookups</b><span>Common sums</span></a></nav>
 <section id="directory" class="search"><div class="row"><input type="search" id="find" placeholder="Search everything: dropout, coil, LED resistor…" aria-label="Search everything"><small id="matches" role="status"></small></div><div id="results"></div></section>
 <section id="path" data-section aria-label="Discovery path">
 <div><span class="tag">Start from nothing &nbsp; / &nbsp; 36 investigations</span>
@@ -99,6 +99,24 @@ h1{font-size:clamp(40px,5vw,60px)}main>section{scroll-margin-top:16px}main>secti
 <rect class="device" x="68" y="82" width="44" height="16" rx="3"/><rect class="device" x="148" y="118" width="44" height="16" rx="3"/>
 <rect x="68" y="118" width="44" height="16" rx="3" fill="#102238" stroke="#49ace9" stroke-width="2"/></svg>
 </section>
+<section id="components" data-section><div class="shead"><h2>Components</h2><p>Every part we have something on.</p></div><h3 style="margin:0 0 12px">With a page of their own</h3><div class="list three"><a href="breadboard-power-module.html"><b>Breadboard power module</b><span>Feeds a breadboard with 5 V and 3.3 V. What each part does and how much current it can give.</span></a>
+<a href="sensors.html#capacitor"><b>Capacitor</b><span>A small store of charge. How it works, why the stripe matters, and how to test one.</span></a>
+<a href="inside-a-diode.html"><b>Diode</b><span>Lets current through one way only. See inside one, then trace its curve.</span></a>
+<a href="inside-an-led.html"><b>LED</b><span>A diode that glows. Pick its resistor, and identify one with no datasheet.</span></a>
+<a href="sensors.html#hcsr04"><b>Distance sensor, HC-SR04</b><span>Times an echo to measure how far away something is. Eight tests on its own.</span></a>
+<a href="sensors.html#dht11"><b>Temperature and humidity sensor, DHT11</b><span>Sends each reading as 40 ones and zeros. Eight tests on its own.</span></a></div>
+<p style="margin:14px 0 0">Not sure which capacitor you need? <a href="choosing-capacitors.html">Choosing a capacitor →</a></p>
+<h3 style="margin:26px 0 12px">Explained inside a build or a lab</h3><div class="list three"><a href="electronics-bench-lab.html#lab-2"><b>Resistor</b><span>In a lab: two of them sharing a voltage.</span></a>
+<a href="volume-control.html"><b>Potentiometer</b><span>In a build: a volume control.</span></a>
+<a href="electronics-bench-lab.html#lab-9"><b>Inductor</b><span>In a lab: storing energy in a coil.</span></a>
+<a href="transistor-buffer.html"><b>Transistor, as a buffer</b><span>In a build: driving a heavier load from a weak signal.</span></a>
+<a href="bench-builds.html#parking"><b>Transistor, as a switch</b><span>In a build: which leg is which, and turning a buzzer on.</span></a>
+<a href="electronics-bench-lab.html#lab-13"><b>MOSFET</b><span>In a lab: switching a load on and off.</span></a>
+<a href="op-amp-preamp.html"><b>Op-amp</b><span>In a build: making a small signal bigger.</span></a>
+<a href="speaker-amplifier.html"><b>Amplifier chip</b><span>In a build: driving a speaker.</span></a>
+<a href="5-v-supply.html"><b>Voltage regulator</b><span>In a build: a steady 5 V supply.</span></a>
+<a href="bench-builds.html#radar"><b>Servo</b><span>In a build: wiring it, and its signal on the scope.</span></a>
+<a href="bench-builds.html#weather"><b>LCD keypad shield</b><span>In a build: fitting it, and which pins it uses.</span></a></div></section>
 <section id="lessons" data-section><div class="shead"><h2>Lessons</h2><p>One topic, one page. Read it top to bottom.</p></div><div class="courses"><a class="course" id="psu" href="breadboard-power-module.html">
 <div class="art"><svg viewBox="0 0 480 172" aria-label="A breadboard power module with two output rails">
 <rect x="40" y="36" width="250" height="100" rx="9" class="device"/><rect x="58" y="70" width="46" height="34" rx="4" class="device"/><rect x="132" y="58" width="60" height="26" rx="3" class="device"/><rect x="132" y="94" width="60" height="26" rx="3" class="device"/>
