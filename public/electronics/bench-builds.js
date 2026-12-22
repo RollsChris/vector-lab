@@ -2,7 +2,7 @@
 // needs: see kit-check.js. wires: [from, to, part in between]. code is copied as it stands.
 window.buildGuides = [
 {
-id:'weather',name:'Room weather station',time:'45 min',level:'Starter',board:'Uno',topic:'Reading a sensor',
+id:'weather',sensor:['dht11','DHT11 sensor'],name:'Room weather station',time:'45 min',level:'Starter',board:'Uno',topic:'Reading a sensor',
 goal:'Show the room’s temperature and humidity on a screen, and hold a button to see the highest and lowest so far.',
 why:'The DHT11 measures, turns its reading into numbers, and sends them down one wire as long and short pulses. The code times each pulse: short is 0, long is 1. The screen shield’s buttons share a single analogue pin: each one taps a different point on a chain of resistors, so each gives a different voltage.',
 needs:[{part:'uno-elegoo',qty:1},{part:'lcd-shield',qty:1},{part:'dht11',qty:1},{part:'dupont',qty:3},{part:'usb',qty:1}],
@@ -94,7 +94,7 @@ fault:'“No sensor” means the signal wire is on the wrong pin or two sensor l
 vary:['Humidity in a 20 °C room · %',20,95,5,50,h=>{const g=Math.log(h/100)+17.62*20/(243.12+20);return `Water starts to form on anything below ${(243.12*g/(17.62-g)).toFixed(1)} °C`}]
 },
 {
-id:'parking',name:'Parking sensor',time:'60 min',level:'Starter',board:'Uno',topic:'Timing an echo',
+id:'parking',sensor:['hcsr04','HC-SR04 sensor'],name:'Parking sensor',time:'60 min',level:'Starter',board:'Uno',topic:'Timing an echo',
 goal:'Beep faster as something gets closer, the way a car does, and go solid when it is nearly touching.',
 why:'The sensor sends a burst of sound too high to hear and times the echo. Sound covers about 1 cm in 29 µs, and it has to go there and back, so every centimetre adds 58 µs. The buzzer wants more current than an Uno pin should give, so the pin only switches a transistor and the 5 V supply does the work.',
 needs:[{part:'uno-elegoo',qty:1},{part:'hcsr04',qty:1},{part:'buz-a',qty:1},{part:'pn2222',qty:1},{part:'res-box',qty:1,name:'1 kΩ resistor',value:true,note:'Anything from 470 Ω to 2.2 kΩ works.'},{part:'bb-elegoo',qty:1},{part:'jumpers',qty:10},{part:'usb',qty:1}],
@@ -110,10 +110,10 @@ note:'Quicker, or if your meter has no diode test: use the transistor socket mar
 circuit:{
 intro:'Three separate jobs share one 5 V supply. The sensor takes its own current. Pin 6 pushes a small current into the transistor. That small current lets a much bigger one through the buzzer.',
 buzzer:30,sensor:15,
-needs:[['HC-SR04 sensor','5 V','about 15 mA','All the time it is powered'],['Buzzer','5 V','about 30 mA','Only while it sounds'],['Transistor base','0.7 V','4.3 mA','Only while pin 6 is on'],['Trig, from pin 9','5 V pulse','well under 1 mA','10 µs, to ask for a reading'],['Echo, to pin 10','5 V pulse','under 1 µA','Its width is the distance'],['The Uno itself','5 V','about 50 mA','All the time']],
+needs:[['HC-SR04 sensor','5 V','about 15 mA','While it takes readings. Less in between'],['Buzzer','5 V','about 30 mA','Only while it sounds'],['Transistor base','0.7 V','4.3 mA','Only while pin 6 is on'],['Trig, from pin 9','5 V pulse','well under 1 mA','10 µs, to ask for a reading'],['Echo, to pin 10','5 V pulse','under 1 µA','Its width is the distance'],['The Uno itself','5 V','about 50 mA','All the time']],
 total:'Together that is about 100 mA. A USB port can normally give 500 mA, so there is plenty to spare.',
 loops:[
-['The sensor','5V → HC-SR04 → GND. About 15 mA, whether the buzzer is on or not.'],
+['The sensor','5V → HC-SR04 → GND. About 15 mA while it takes readings, whether the buzzer is on or not. It takes less in between.'],
 ['The signal wires','Pin 9 → Trig, and Echo → pin 10. They do carry current, but a tiny one. An input only looks at the voltage: pin 10 takes under 1 µA, thousands of times less than the buzzer. You can watch both on the scope, further down.'],
 ['The small loop','Pin 6 → 1 kΩ → base → emitter → GND. This is the control. The base sits about 0.7 V above GND when it is on, so the resistor gets what is left.'],
 ['The big loop','5V → buzzer → collector → emitter → GND. About 30 mA. The Uno’s pin never carries it: it comes straight from 5V.']],
@@ -172,7 +172,7 @@ fault:'Always 999: Trig and Echo are swapped, or there is no 5 V. Jumpy numbers:
 vary:['Distance · cm',5,200,5,50,x=>`Echo lasts ${(x*58/1000).toFixed(2)} ms · ${x<10?'solid tone':x<100?`${(x*6)} ms between beeps`:'silent'}`]
 },
 {
-id:'radar',name:'Sweeping radar',time:'60 min',level:'Intermediate',board:'Uno',topic:'Moving and measuring',
+id:'radar',sensor:['hcsr04','HC-SR04 sensor'],name:'Sweeping radar',time:'60 min',level:'Intermediate',board:'Uno',topic:'Moving and measuring',
 goal:'Put the distance sensor on a servo, sweep it across the room and plot what it sees.',
 why:'A servo listens to the width of a pulse sent 50 times a second. About 1.5 ms means the middle. Stepping the angle and measuring at each stop turns one distance sensor into a rough map.',
 needs:[{part:'uno-elegoo',qty:1},{part:'hcsr04',qty:1},{part:'servo',qty:1},{part:'bench-psu',qty:1,name:'Bench power supply, for the servo'},{part:'cap4700',qty:1,note:'Across the servo’s 5 V, striped leg to 0 V. Helps when it starts moving.'},{part:'bb-elegoo',qty:1},{part:'jumpers',qty:10},{part:'usb',qty:1}],

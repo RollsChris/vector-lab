@@ -122,6 +122,31 @@ for (const [build, steps] of [["weather", 8], ["parking", 9]] as const) test(`th
   await expect.poll(() => page.locator("#scope img").evaluate((img: HTMLImageElement) => img.naturalWidth)).toBeGreaterThan(0);
 });
 
+for (const [build, sensor, name] of [["weather", "dht11", "DHT11"], ["parking", "hcsr04", "HC-SR04"], ["radar", "hcsr04", "HC-SR04"]] as const) test(`the ${build} bench build links to its sensor breakdown`, async ({ page }) => {
+  const errors = trackErrors(page);
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto(`/electronics/bench-builds.html#${build}`);
+  await page.locator("#sensorLink a").click();
+  await expect(page).toHaveURL(new RegExp(`sensors\\.html#${sensor}$`));
+  await expect(page.locator("h1")).toContainText(name);
+  await expect(page.locator("#tests .check")).toHaveCount(8);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
+  await page.locator("#test0").check();
+  await page.reload();
+  await expect(page.locator("#test0")).toBeChecked();
+  expect(errors).toEqual([]);
+});
+
+test("the sensor breakdowns work their examples out", async ({ page }) => {
+  await page.goto("/electronics/sensors.html#hcsr04");
+  // 40 cm there and back at 343 m/s is 1165 us.
+  await expect(page.locator("#says")).toContainText("1165 µs");
+  await page.goto("/electronics/sensors.html#dht11");
+  // 51 + 0 + 21 + 4 = 76, and 51 is 00110011.
+  await expect(page.locator("#says")).toContainText("51 + 0 + 21 + 4 = 76");
+  await expect(page.locator("#sums")).toContainText("00110011");
+});
+
 test("the parking sensor's scope section covers Trig as well as Echo", async ({ page }) => {
   await page.goto("/electronics/bench-builds.html#parking");
   await expect(page.locator("#scope h2")).toHaveText("Watch Trig and Echo on the scope");

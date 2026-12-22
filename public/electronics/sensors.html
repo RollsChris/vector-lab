@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="en-GB"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Sensors, one at a time · Electronics lab</title>
+<style>
+:root{color-scheme:dark;--bg:#010107;--fg:#becfda;--dim:#8fa6b7;--blue:#49ace9;--line:#25303d;--mono:"JetBrains Mono",Consolas,monospace}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.62 Inter,"Segoe UI",sans-serif}a{color:var(--blue)}
+header{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px;padding:16px 5%;border-bottom:1px solid var(--line)}
+main{max-width:1180px;margin:auto;padding:36px 5% 80px}h1,h2,h3,p{margin:0}h1{font-size:clamp(32px,5vw,56px);line-height:1.1;margin:12px 0 16px;color:#edf7ff}h2{color:#edf7ff;line-height:1.25;margin:6px 0 10px}p{max-width:72ch;margin-bottom:14px}b,small{color:#8dd4ff}
+.tag,small{font:12px/1.5 var(--mono)}.tag{color:#72c7ff}nav{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px}
+.card{display:block;min-width:0;border:1px solid #26384c;background:#090e18;border-radius:13px;padding:clamp(16px,2vw,24px);margin:18px 0;color:var(--fg);text-decoration:none}a.card:hover{border-color:var(--blue);background:#0c1927}
+.pair{display:grid;gap:18px;grid-template-columns:repeat(2,minmax(0,1fr))}.pair>.card{margin:0}
+.stages{display:grid;gap:18px;grid-template-columns:repeat(4,minmax(0,1fr));margin-top:14px}.stages>div{border-top:2px solid var(--blue);padding-top:10px}.stages p{margin:4px 0 0}
+table{width:100%;border-collapse:collapse}th,td{text-align:left;vertical-align:top;padding:9px 8px;border-bottom:1px solid #213040}
+.notice{margin:14px 0 0;padding:12px 16px;border-left:2px solid var(--blue);background:#091b2a}
+.check{display:grid;grid-template-columns:20px 1fr;gap:11px;padding:13px 0;border-bottom:1px solid #213040;cursor:pointer}.check b{display:block}.check input{width:17px;height:17px;margin:4px 0;accent-color:var(--blue)}.check:has(:checked){color:#95adc0}
+label.dial{display:block;margin-top:10px}input[type=range]{width:100%;accent-color:var(--blue)}output{display:block;color:#86d3ff;font:16px/1.7 var(--mono);margin:12px 0}
+.chart{overflow-x:auto;background:#05070d;border:1px solid #26384c;border-radius:12px;margin:14px 0 8px}.chart svg{display:block;width:100%}svg text{font:14px var(--mono);fill:var(--fg)}
+.key{display:flex;flex-wrap:wrap;gap:6px 20px;font-size:13px}.key i{display:inline-block;width:20px;height:0;border-top:3px solid;margin-right:7px;vertical-align:middle}
+pre{margin:14px 0 0;padding:16px;background:#040912;border:1px solid #213040;border-radius:8px;overflow:auto;font:13px/1.6 var(--mono);color:#d6eefe}button{font:inherit;font-size:13px;color:inherit;background:#101722;border:1px solid #304154;border-radius:6px;padding:7px 12px;cursor:pointer}
+img{display:block;width:100%;border:1px solid #26384c;border-radius:12px;margin:12px 0}:focus-visible{outline:2px solid var(--blue)}
+@media(max-width:760px){.pair,.stages{grid-template-columns:minmax(0,1fr)}main{padding-top:22px}.stages{gap:12px}}
+</style></head><body><script src="/site-bar.js"></script>
+<header><a href="index.html">← Electronics</a><span>Sensors, one at a time</span><a href="parts.html">Parts list</a></header>
+<main></main>
+<script src="sensors.js"></script>
+<script>
+(()=>{
+const main=document.querySelector('main'),all=window.sensorPages,get=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>`&#${c.charCodeAt(0)};`);
+const rows=list=>list.map(([a,...x])=>`<tr><th scope="row">${esc(a)}</th>${x.map(v=>`<td>${esc(v)}</td>`).join('')}</tr>`).join('');
+const dial=(id,name,min,max,step,value)=>`<label class="dial" for="${id}">${name} · <b id="${id}Now"></b></label><input type="range" id="${id}" min="${min}" max="${max}" step="${step}" value="${value}">`;
+const path=(points,extra)=>`<path d="M${points.map(p=>p.map(n=>+n.toFixed(1)).join(' ')).join('L')}" fill="none" ${extra}/>`;
+
+// Each worked example: its controls, its chart, and what changes when a control moves.
+const worked={
+hcsr04:{
+ html:`<h2>Worked example: from echo to centimetres</h2><p>Sound goes there and back, so it travels twice the distance. Divide that by the speed of sound and you have the echo time.</p>
+<div class="pair"><div>${dial('a','Distance to the book',2,400,1,20)}${dial('b','Air temperature',0,40,1,20)}<output id="says" role="status"></output></div><ol id="sums"></ol></div>
+<h3>Echo time against distance</h3><div class="chart" id="chart"></div><div class="key"><span><i style="border-color:#49ace9"></i>Real echo time, in this air</span><span><i style="border-color:#9cb4c6;border-top-style:dashed"></i>What the Uno assumes, 58 µs for every cm</span><span><i style="border-color:#ffd84d"></i>Your book</span></div>
+<p style="margin-top:12px">Twice as far takes twice as long, so it is a straight line. Cold air is slower. Move the temperature and the blue line leaves the dashed one: that gap is the error.</p>`,
+ run(d,t){
+  const speed=331.3+.606*t,per=20000/speed,us=d*per,read=us/58,x=v=>70+v*1.6,y=v=>270-v/100,off=read-d;
+  get('aNow').textContent=d+' cm';get('bNow').textContent=t+' °C';
+  get('sums').innerHTML=[`At ${t} °C, sound goes about ${speed.toFixed(0)} metres a second.`,`There and back is 2 × ${d} = ${2*d} cm, which is ${(d/50).toFixed(2)} metres.`,`Time = distance ÷ speed = ${(d/50).toFixed(2)} ÷ ${speed.toFixed(0)} = about ${us.toFixed(0)} µs.`,`The Uno works backwards: ${us.toFixed(0)} ÷ 58 = ${read.toFixed(1)} cm.`].map(s=>`<li>${s}</li>`).join('');
+  get('says').textContent=`Echo stays high for ${us.toFixed(0)} µs. The Uno says ${read.toFixed(1)} cm`+(Math.abs(off)<.05?', which is right.':`, ${Math.abs(off).toFixed(1)} cm too ${off>0?'far':'near'}.`);
+  get('chart').innerHTML=`<svg viewBox="0 0 740 330" style="min-width:520px" role="img" aria-label="Echo time rises in a straight line with distance. At ${d} centimetres it is ${us.toFixed(0)} microseconds.">${[0,5,10,15,20].map(v=>path([[70,y(v*1000)],[710,y(v*1000)]],'stroke="#1b2735"')+`<text x="60" y="${y(v*1000)+5}" text-anchor="end">${v}</text>`).join('')}${[0,100,200,300,400].map(v=>`<text x="${x(v)}" y="292" text-anchor="middle">${v}</text>`).join('')}<text x="390" y="320" text-anchor="middle">Distance, cm</text><text x="70" y="20">Echo time, ms</text>
+${path([[x(0),y(0)],[x(400),y(400*per)]],'stroke="#49ace9" stroke-width="3"')}${path([[x(0),y(0)],[x(400),y(23200)]],'stroke="#9cb4c6" stroke-width="2" stroke-dasharray="7 6"')}${path([[x(d),y(0)],[x(d),y(us)],[70,y(us)]],'stroke="#ffd84d" stroke-width="2"')}<circle cx="${x(d)}" cy="${y(us)}" r="6" fill="#ffd84d"/></svg>`;
+ }},
+dht11:{
+ html:`<h2>Worked example: turn a reading into 40 bits</h2><p>Pick a reading and see the message the sensor would send. The numbers go in binary, 8 bits at a time.</p>
+<div class="pair"><div>${dial('a','Temperature',0,50,.1,21.4)}${dial('b','Humidity',20,90,1,51)}<output id="says" role="status"></output></div><div><table><tbody id="sums"></tbody></table></div></div>
+<h3>What the data wire does</h3><div class="chart" id="chart" tabindex="0" role="group" aria-label="Data wire chart"></div><div class="key"><span><i style="border-color:#49ace9"></i>The data wire, 0 V or 5 V</span><span><i style="border-color:#ffd84d"></i>A long high: 1</span><span>A short high: 0</span></div>
+<p style="margin-top:12px">Time runs left to right. Every bit starts with about 54 µs low. Then a high of about 24 µs means 0, and about 70 µs means 1. A message with more ones takes longer to send. Scroll the chart sideways to see the end.</p>
+<h3>Its circuit</h3><p>The sensor and the Uno can only pull the data wire down. A resistor to 5 V, the pull-up, lifts it back up. If yours is 10 kΩ, a common value, the current while the wire is low is 5 V ÷ 10,000 Ω = 0.5 mA. While the wire is high, almost none flows. Add the sensor’s own 2.5 mA at most, and it all comes to about 3 mA: tiny for the Uno.</p>`,
+ run(t,h){
+  const tenths=Math.round(t*10),b=[h,0,Math.floor(tenths/10),tenths%10];b.push(b.reduce((s,v)=>s+v)&255);
+  const bits=b.map(v=>v.toString(2).padStart(8,'0')),names=['Humidity','Humidity, decimal','Temperature','Temperature, decimal','Check'],all=bits.join('');
+  const total=[...all].reduce((s,c)=>s+(c==='1'?124:78),0),k=1520/total;let x=30,blue=[[30,60]],ones='',labels='',bands='',start=x;
+  get('aNow').textContent=t.toFixed(1)+' °C';get('bNow').textContent=h+' %';
+  [...all].forEach((c,i)=>{const lo=x+54*k,hi=lo+(c==='1'?70:24)*k;blue.push([x,130],[lo,130],[lo,60],[hi,60]);if(c==='1')ones+=path([[lo,60],[hi,60]],'stroke="#ffd84d" stroke-width="4"');labels+=`<text x="${(lo+hi)/2}" y="48" text-anchor="middle">${c}</text>`;x=hi;
+   if(i%8===7){const n=(i-7)/8;bands+=`<rect x="${start+2}" y="150" width="${x-start-4}" height="26" rx="4" fill="${n%2?'#16283b':'#10293d'}"/><text x="${(start+x)/2}" y="168" text-anchor="middle">${['Humidity','decimal','Temperature','decimal','Check'][n]} ${b[n]}</text>`;start=x}});
+  blue.push([x,130],[x+16,130],[x+16,60],[x+30,60]);
+  get('sums').innerHTML=names.map((n,i)=>`<tr><th scope="row">${n}</th><td>${b[i]}</td><td style="font-family:var(--mono)">${bits[i]}</td></tr>`).join('');
+  get('says').textContent=`Check: ${b.slice(0,4).join(' + ')} = ${b[4]}. The 40 bits take about ${(total/1000).toFixed(1)} ms.`;
+  get('chart').innerHTML=`<svg viewBox="0 0 1600 230" style="min-width:1350px" role="img" aria-label="The 40 bits: ${bits.join(' ')}">${path(blue,'stroke="#49ace9" stroke-width="2.5"')}${ones}${labels}${bands}${[0,1,2,3,4].filter(m=>m*1000<total).map(m=>`<path d="M${30+m*1000*k} 184v8" stroke="#9cb4c6"/><text x="${30+m*1000*k}" y="208" text-anchor="middle">${m}</text>`).join('')}<text x="1550" y="222" text-anchor="end">Time, ms</text></svg>`;
+ }}};
+
+function index(){
+ document.title='Sensors, one at a time · Electronics lab';
+ main.innerHTML=`<div class="tag">Components</div><h1>Sensors, one at a time.</h1><p>What each sensor does inside, and how to test it with nothing else attached.</p><div class="pair">${all.map(s=>`<a class="card" href="#${s.id}"><h2>${esc(s.name)}</h2><p>${esc(s.lead)}</p><b>Open breakdown →</b></a>`).join('')}</div>`;
+}
+function show(s){
+ const key='ink.sensor.'+s.id+'.v1',w=worked[s.id],build='bench-builds.html#'+s.project;
+ document.title=s.name+' · Electronics lab';
+ main.innerHTML=`<nav><a href="#">← All sensors</a><a href="${build}">Used in: ${esc(s.projectName)} →</a></nav><h1>${esc(s.name)}</h1><p>${esc(s.lead)}</p>
+<section class="card"><div class="tag">What happens inside</div><h2>How it works</h2><div class="stages">${s.inside.map(([t,x],i)=>`<div><b>${i+1} · ${esc(t)}</b><p>${esc(x)}</p></div>`).join('')}</div>
+<a href="${s.picture}"><img src="${s.picture}" alt="${esc(s.alt)}"></a><small>Select the picture to see it full size</small></section>
+<div class="pair"><section class="card"><div class="tag">Nothing else attached</div><h2>Wire it by itself</h2><table id="pins"><thead><tr><th scope="col">Sensor</th><th scope="col">Goes to</th><th scope="col">Job</th></tr></thead><tbody>${rows(s.pins)}</tbody></table>${s.pinNote?`<div class="notice">${esc(s.pinNote)}</div>`:''}<div class="notice">Unplug USB before you move a wire. Check VCC and GND twice: swapped, they can kill the sensor.</div></section>
+<section class="card"><div class="tag">Properties</div><h2>What it can do</h2><table><thead><tr><th scope="col">Property</th><th scope="col">What it means</th><th scope="col">Typical</th></tr></thead><tbody>${rows(s.specs)}</tbody></table><small>From the makers’ datasheets, which don’t all agree. Not measured on this one.</small></section></div>
+<section class="card" id="worked"><div class="tag">Move the sliders</div>${w.html}</section>
+<section class="card" id="tests"><div class="tag" id="progress" role="status"></div><h2>Test it on its own</h2>${s.tests.map(([t,x],i)=>`<label class="check"><input id="test${i}" type="checkbox"><span><b>${i+1} · ${esc(t)}</b>${esc(x)}</span></label>`).join('')}<p style="margin:14px 0 0"><a href="${build}">Full scope steps, on the project page →</a></p></section>
+<section class="card"><nav><h2>Test code</h2><button id="copy">Copy</button></nav><p>Just the sensor and the Serial Monitor. It replaces whatever is on the Uno, so upload the project’s code again afterwards.</p><pre tabindex="0" aria-label="Test code"></pre></section>
+<section class="card"><div class="tag">Use it for real</div><h2>Build something with it</h2><p><a href="${build}">${esc(s.projectName)} →</a>${s.also?` &nbsp; <a href="bench-builds.html#${s.also[0]}">${esc(s.also[1])} →</a>`:''}</p></section>`;
+ main.querySelector('pre').textContent=s.code;
+ get('copy').onclick=async()=>{try{await navigator.clipboard.writeText(s.code);get('copy').textContent='Copied'}catch{get('copy').textContent='Select it and press Ctrl+C'}};
+ const fields=[...main.querySelectorAll('input')],update=()=>{w.run(+get('a').value,+get('b').value);get('progress').textContent=`${main.querySelectorAll('#tests :checked').length} / ${s.tests.length} tests done`};
+ try{const saved=JSON.parse(localStorage.getItem(key)||'{}');for(const f of fields)if(f.id in saved)f[f.type==='checkbox'?'checked':'value']=saved[f.id]}catch{}
+ main.oninput=()=>{update();try{localStorage.setItem(key,JSON.stringify(Object.fromEntries(fields.map(f=>[f.id,f.type==='checkbox'?f.checked:f.value]))))}catch{}};
+ update();
+}
+function route(){main.oninput=null;const s=all.find(s=>s.id===location.hash.slice(1));s?show(s):index();scrollTo(0,0)}
+addEventListener('hashchange',route);route();
+})();
+</script></body></html>

@@ -1,0 +1,85 @@
+// One entry per sensor: what it is, how it works, and how to test it with nothing else attached.
+window.sensorPages=[
+{id:'hcsr04',name:'HC-SR04 distance sensor',project:'parking',projectName:'Parking sensor',also:['radar','Sweeping radar'],picture:'scope-echo.svg',alt:'Trig gets a 10 microsecond pulse. Later, Echo goes high for 1160 microseconds. Divided by 58, that is 20 centimetres.',
+lead:'It measures distance with sound too high for you to hear. It shouts, listens for the echo, and tells the Uno how long that took.',
+inside:[['Ask','The Uno holds Trig at 5 V for 10 µs.'],['Shout','One silver can sends 8 quick pulses of sound at 40 kHz. You can hear up to about 20 kHz.'],['Wait','The sensor puts Echo at 5 V. The sound flies out, hits something and comes back.'],['Hear','The other can picks up the echo, and Echo drops to 0 V. The time Echo spent high is the travel time.']],
+pins:[['VCC','Uno 5V','Power'],['Trig','Uno pin 9','The Uno asks'],['Echo','Uno pin 10','The sensor answers'],['GND','Uno GND','The way back']],
+specs:[['Supply','What it needs to run','5 V'],['Working current','What it takes while measuring','about 15 mA'],['Resting current','What it takes between readings','under 2 mA, from one maker'],['Range','Nearest and furthest','2 to 400 cm'],['Beam','How wide it looks','about 15°'],['Time between readings','So old echoes die away','60 ms or more'],['Echo voltage','What the answer pin gives','5 V: too much for a Raspberry Pi or ESP pin']],
+tests:[
+['Run it by itself','Wire only the four pins above and upload the code below. Open Serial Monitor at 9600. Hold a book 20 cm away. Expect about 20.'],
+['Check it with a ruler','Measure from the front of the silver cans. Try 10, 20 and 50 cm and write each reading down. Within about 1 cm is good.'],
+['Find what fools it','Tilt the book, then try a cushion. A tilted face bounces the sound away and soft things soak it up. Expect jumps, or “nothing came back”.'],
+['Find the edge of the beam','Stand a tin 30 cm away and slide it sideways until the reading changes. That is how wide it looks.'],
+['Break it on purpose','Unplug USB, take out the Echo wire, then plug in again. Expect “nothing came back”, or random numbers. Now you know what a loose wire looks like.'],
+['Check the voltage','Meter on 20 V DC, black on GND, red on VCC. Expect about 5 V.'],
+['Measure its current','Unplug USB. Move the meter’s red lead to its mA socket and set it to a DC mA range above 20 mA. Take out the VCC wire and put the meter in that gap, one probe each side. Plug in and read it. A meter shows an average, so expect somewhere between 2 and 15 mA. Never put the probes across 5V and GND like this. Move the red lead back afterwards.'],
+['See it on a scope','Trig on channel 1, Echo on channel 2, ground clips on GND. The full steps are on the project page.']],
+code:`const int TRIG = 9, ECHO = 10;
+
+void setup() {
+  pinMode(TRIG, OUTPUT);
+  pinMode(ECHO, INPUT);
+  Serial.begin(9600);
+}
+
+void loop() {
+  digitalWrite(TRIG, LOW);  delayMicroseconds(2);
+  digitalWrite(TRIG, HIGH); delayMicroseconds(10);
+  digitalWrite(TRIG, LOW);
+  unsigned long echo = pulseIn(ECHO, HIGH, 30000);   // width in microseconds
+  if (echo == 0) Serial.println("nothing came back");
+  else {
+    Serial.print(echo); Serial.print(" us = ");
+    Serial.print(echo / 58.0, 1); Serial.println(" cm");
+  }
+  delay(200);                                        // let old echoes die away
+}
+`},
+{id:'dht11',name:'DHT11 temperature and humidity sensor',project:'weather',projectName:'Room weather station',picture:'scope-dht11.svg',alt:'A DHT11 trace: after a start signal, short high pulses are 0 and long high pulses are 1.',
+lead:'It measures the air’s temperature and humidity, then sends both down one wire as 40 ones and zeros. It is digital: the numbers arrive ready made.',
+inside:[['Feel','A strip that soaks up moisture changes its resistance with humidity. A second part changes its resistance with temperature.'],['Convert','A tiny chip inside turns both into numbers. That is why you don’t need an analogue pin.'],['Ask','The Uno pulls the data wire down to 0 V for about 20 ms, then lets go.'],['Answer','The sensor sends 40 bits. A short high pulse is 0 and a long one is 1. The last 8 bits are a check, so a damaged message is thrown away.']],
+pins:[['VCC or +','Uno 5V','Power'],['DATA, OUT or S','Uno A1','Question and answer share it'],['GND or −','Uno GND','The way back']],
+pinNote:'The pin order differs between makers. Go by the letters printed on your board, not by position.',
+specs:[['Supply','What it needs to run','3.3 to 5.5 V on most copies of the datasheet'],['Current','While measuring','about 0.3 to 2.5 mA, depending on the version'],['Resting current','Between readings','about 0.06 to 0.15 mA'],['Humidity','Range and accuracy','20 to 90 %, within about 5 %'],['Temperature','Range and accuracy','0 to 50 °C, within about 2 °C'],['Time between readings','Any faster and it won’t answer','2 seconds'],['Response','How fast it follows a change','about 10 seconds to get most of the way']],
+tests:[
+['Run it by itself','Unplug USB and take the LCD shield off. Wire only the three pins above and upload the code below. Open Serial Monitor at 9600. Expect a new line every 2 seconds.'],
+['Breathe on it','One slow breath from 5 cm. Humidity should jump within a few seconds, then drift back over a minute or two.'],
+['Compare the temperature','Put it beside a thermometer for 15 minutes, away from the Uno’s warmth and your hands. Within about 2 °C is as good as it gets.'],
+['Check the humidity with salt','Mix table salt with a few drops of water into a wet paste, in a bottle cap. Seal it in a bag with the sensor, wires out through the corner. Don’t let them touch. After a few hours the air settles near 75 %. Expect 70 to 80.'],
+['Break it on purpose','Unplug USB, take out the data wire, then plug in again. Expect “no answer”. Now you know what a loose wire looks like.'],
+['Check the voltage','Meter on 20 V DC, black on GND. VCC should read about 5 V. The data wire also sits near 5 V, because it rests high between readings.'],
+['Measure its current','Unplug USB. Move the meter’s red lead to its mA socket and set it to a DC mA range. Take out the VCC wire and put the meter in that gap, one probe each side. Plug in and read it. Expect 2 mA or less, plus a little more if your board has a power light. Never put the probes across 5V and GND like this. Move the red lead back afterwards.'],
+['See it on a scope','Probe on the data wire, ground clip on GND. You can read the 40 bits by eye. The full steps are on the project page.']],
+code:`const int SENSOR = A1;
+
+// 40 bits: a short high pulse is 0, a long one is 1.
+bool readSensor(byte data[5]) {
+  byte width[40];
+  for (int i = 0; i < 5; i++) data[i] = 0;
+  pinMode(SENSOR, OUTPUT);
+  digitalWrite(SENSOR, LOW);
+  delay(20);                                 // wake it up
+  pinMode(SENSOR, INPUT_PULLUP);
+  noInterrupts();
+  bool answered = pulseIn(SENSOR, HIGH, 1000) > 0;
+  for (int i = 0; answered && i < 40; i++) width[i] = pulseIn(SENSOR, HIGH, 1000);
+  interrupts();
+  if (!answered) return false;
+  for (int i = 0; i < 40; i++) {
+    if (width[i] == 0) return false;
+    data[i / 8] = (data[i / 8] << 1) | (width[i] > 45);
+  }
+  return (byte)(data[0] + data[1] + data[2] + data[3]) == data[4];
+}
+
+void setup() { Serial.begin(9600); }
+
+void loop() {
+  delay(2000);                               // it needs 2 seconds between readings
+  byte d[5];
+  if (!readSensor(d)) { Serial.println("no answer"); return; }
+  if (d[3] & 0x80) Serial.print("-");
+  Serial.print(d[2]); Serial.print("."); Serial.print(d[3] & 0x7F); Serial.print(" C   ");
+  Serial.print(d[0]); Serial.println(" %");
+}
+`}];
