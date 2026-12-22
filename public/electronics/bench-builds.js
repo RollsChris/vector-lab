@@ -4,7 +4,7 @@ window.buildGuides = [
 {
 id:'weather',name:'Room weather station',time:'45 min',level:'Starter',board:'Uno',topic:'Reading a sensor',
 goal:'Show the room’s temperature and humidity on a screen, and hold a button to see the highest and lowest so far.',
-why:'The DHT11 measures, turns its reading into numbers, and sends them down one wire as long and short pulses. The library does the timing. The screen shield’s buttons share a single analogue pin: each one taps a different point on a chain of resistors, so each gives a different voltage.',
+why:'The DHT11 measures, turns its reading into numbers, and sends them down one wire as long and short pulses. The code times each pulse: short is 0, long is 1. The screen shield’s buttons share a single analogue pin: each one taps a different point on a chain of resistors, so each gives a different voltage.',
 needs:[{part:'uno-elegoo',qty:1},{part:'lcd-shield',qty:1},{part:'dht11',qty:1},{part:'dupont',qty:3},{part:'usb',qty:1}],
 wires:[['Shield 5V','DHT11 +'],['Shield GND','DHT11 −'],['Shield A1','DHT11 S']],
 picture:'wiring-weather.svg',
@@ -16,50 +16,80 @@ check:'Is it the right screen? The shield has push buttons and black sockets alo
 steps:['Unplug the USB. Put the Uno down with its USB socket on your left.','Hold the shield above it, screen facing up, with the buttons along the bottom edge, nearest you.','Look underneath. There are four rows of pins: two along the top edge and two along the bottom.','Line all four rows up with the right-hand end of the Uno’s sockets, the end furthest from the USB.','Check from the side that every pin is over a hole, then press down gently and evenly.'],
 note:'Spare sockets are normal. An older shield leaves two empty at the left of the top edge and two at the left of the bottom edge. If it won’t go in, don’t force it: it is probably one hole out, or a pin is bent.'},
 caption:'The screen shield plugs straight onto the Uno and uses pins 4 to 10 and A0. The sensor uses A1.',
+scope:{
+picture:'scope-dht11.svg',alt:'The sensor’s signal: a low and a high of 80 microseconds, then eight bits. Short high pulses are 0 and long ones are 1. 00101000 is 40.',
+intro:'The signal is digital: the wire is only ever about 5 V or about 0 V. The 1s and 0s are in how long each high pulse lasts. Every two seconds the Uno holds the wire low for 20 ms, then the sensor sends 40 bits. Each bit is about 50 µs low, then high for about 27 µs for a 0 or 70 µs for a 1.',
+warning:'The scope’s ground clip is joined to mains earth. Clip it to GND only. On 5V it would short the supply.',
+settings:[['Probe','10×, on the probe and in the scope'],['Vertical','1 V/div, DC coupling'],['Timebase','500 µs/div'],['Trigger','Rising edge, about 2.5 V, Single'],['Trigger position','Near the left of the screen']],
+steps:['Unplug the USB. Pull the A1 wire’s pin 2 or 3 mm out of the shield, so a little metal shows but it still connects. Hook the probe on there.','Put a spare jumper in the shield’s other GND socket and clip the probe’s ground to it.','Plug the USB back in. Check the screen still shows readings.','Set the scope as in the table, press Single and wait two seconds. The whole message is 4 to 5 ms long.','Zoom in to 50 µs/div and find the short and long pulses. After the 80 µs answer, the first eight bits are the humidity in binary.','Compare your number with the screen. They should match.']},
 steps:[
 ['Stack the shield','USB unplugged. Follow “Fitting the screen shield” above. Make sure nothing metal underneath touches the USB socket.'],
-['Read the sensor’s labels','The three DHT11 pins are not in the same order on every board. Go by the printing: S or OUT is signal, + or VCC is power, − or GND is ground.'],
-['Wire three leads','Sensor + to 5V, − to GND, S to A1. Find those names printed on the shield’s own sockets.'],
-['Add the library','In the Arduino IDE open Library Manager, find “DHT sensor library” by Adafruit, and say yes to installing what it depends on.'],
+['Find + and −','Many boards only print the S, and swapping + and − can kill the sensor. With nothing connected, set a meter to the setting that beeps. Hold the sensor blue side towards you, pins down. The right-hand long pin should beep with the right-hand silver leg of the blue part: that is −. The middle long pin should beep with the left-hand silver leg: that is +. If either stays silent, stop: your board has a different order.'],
+['Wire three leads','USB unplugged. Sensor + to 5V, − to GND, S to A1. Find those names printed on the shield’s own sockets.'],
+['Check before power','Trace each wire from end to end once more: + to 5V, − to GND. Then plug in the USB. If the sensor gets hot, unplug it at once.'],
 ['Upload','Choose Arduino Uno and its port, paste the sketch, upload. The top line should show a temperature within a few seconds.'],
 ['Fix a blank screen','A lit screen with no text usually needs its contrast set. Turn the small screw on the blue block slowly until letters appear.'],
 ['Test it','Breathe gently on the sensor. Humidity should climb within a few readings. Hold any button except Reset to see the lowest and highest.']],
 code:`#include <LiquidCrystal.h>
-#include <DHT.h>
 
 LiquidCrystal lcd(8, 9, 4, 5, 6, 7);
-DHT dht(A1, DHT11);
-float low = 100, high = -100;
+const int SENSOR = A1;
+float t, h, low = 100, high = -100;
+bool ok = false;
 unsigned long lastRead = 0;
 
+// The DHT11 sends 40 bits. A short high pulse is 0, a long one is 1.
+bool readSensor() {
+  byte data[5] = {0}, width[40];
+  pinMode(SENSOR, OUTPUT);
+  digitalWrite(SENSOR, LOW);
+  delay(20);                                 // wake it up
+  pinMode(SENSOR, INPUT_PULLUP);
+  noInterrupts();
+  bool answered = pulseIn(SENSOR, HIGH, 1000) > 0;
+  for (int i = 0; answered && i < 40; i++) width[i] = pulseIn(SENSOR, HIGH, 1000);
+  interrupts();
+  if (!answered) return false;
+  for (int i = 0; i < 40; i++) {
+    if (width[i] == 0) return false;
+    data[i / 8] = (data[i / 8] << 1) | (width[i] > 45);
+  }
+  if ((byte)(data[0] + data[1] + data[2] + data[3]) != data[4]) return false;
+  h = data[0] + data[1] * 0.1;
+  t = data[2] + (data[3] & 0x7F) * 0.1;
+  if (data[3] & 0x80) t = -t;
+  return true;
+}
+
 void setup() {
+  Serial.begin(9600);
+  Serial.println("weather station running");
   lcd.begin(16, 2);
-  dht.begin();
   lcd.print("Starting...");
 }
 
 void loop() {
-  if (millis() - lastRead < 2000) return;   // the DHT11 is slow
-  lastRead = millis();
-
-  float t = dht.readTemperature();
-  float h = dht.readHumidity();
-  lcd.clear();
-  if (isnan(t) || isnan(h)) { lcd.print("No sensor"); return; }
-  if (t < low) low = t;
-  if (t > high) high = t;
-
-  if (analogRead(A0) < 900) {               // any button held
-    lcd.print("Low  "); lcd.print(low, 1); lcd.print(" C");
-    lcd.setCursor(0, 1);
-    lcd.print("High "); lcd.print(high, 1); lcd.print(" C");
-  } else {
-    lcd.print("Temp "); lcd.print(t, 1); lcd.print(" C");
-    lcd.setCursor(0, 1);
-    lcd.print("Hum  "); lcd.print(h, 0); lcd.print(" %");
+  if (millis() - lastRead >= 2000) {          // the DHT11 is slow
+    lastRead = millis();
+    ok = readSensor();
+    if (ok) {
+      if (t < low) low = t;
+      if (t > high) high = t;
+      Serial.print(t, 1); Serial.print(" C  "); Serial.print(h, 0); Serial.println(" %");
+    } else Serial.println("no sensor");
   }
+  if (lastRead == 0) return;
+  bool held = analogRead(A0) < 900;           // any button held
+  lcd.setCursor(0, 0);
+  if (!ok) { lcd.print("No sensor       "); lcd.setCursor(0, 1); lcd.print("                "); }
+  else {
+    lcd.print(held ? "Low  " : "Temp "); lcd.print(held ? low : t, 1); lcd.print(" C     ");
+    lcd.setCursor(0, 1);
+    lcd.print(held ? "High " : "Hum  "); lcd.print(held ? high : h, held ? 1 : 0); lcd.print(held ? " C     " : " %     ");
+  }
+  delay(100);
 }`,
-test:'A normal room reads roughly 18 to 24 °C. The DHT11 is only good to about ±2 °C and ±5% humidity, so don’t expect it to match another thermometer exactly. The buttons can take up to two seconds to respond.',
+test:'A normal room reads roughly 18 to 24 °C. The DHT11 is only good to about ±2 °C and ±5% humidity, so don’t expect it to match another thermometer exactly. It also reads high while it is warm from your hand or sitting next to a computer.',
 fault:'“No sensor” means the signal wire is on the wrong pin or two sensor leads are swapped. If the sensor feels hot, unplug the USB at once: + and − are reversed.',
 vary:['Humidity in a 20 °C room · %',20,95,5,50,h=>{const g=Math.log(h/100)+17.62*20/(243.12+20);return `Water starts to form on anything below ${(243.12*g/(17.62-g)).toFixed(1)} °C`}]
 },

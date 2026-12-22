@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 300" font-family="Segoe UI,Arial,sans-serif"><rect width="960" height="300" fill="#05070d"/>
+<path d="M30 90H940" stroke="#213040" stroke-dasharray="4 6"/>
+<text x="930" y="82" font-size="14" fill="#71859a" text-anchor="end" font-weight="400">5 V</text>
+<path d="M30 190H940" stroke="#213040" stroke-dasharray="4 6"/>
+<text x="930" y="182" font-size="14" fill="#71859a" text-anchor="end" font-weight="400">0 V</text>
+<rect x="259.0" y="90" width="24.3" height="100" fill="#6fd6a4" opacity=".18"/>
+<text x="271" y="230" font-size="28" fill="#6fd6a4" text-anchor="middle" font-weight="700">0</text>
+<rect x="328.3" y="90" width="24.3" height="100" fill="#6fd6a4" opacity=".18"/>
+<text x="340" y="230" font-size="28" fill="#6fd6a4" text-anchor="middle" font-weight="700">0</text>
+<rect x="397.6" y="90" width="63.0" height="100" fill="#ffd84d" opacity=".18"/>
+<text x="429" y="230" font-size="28" fill="#ffd84d" text-anchor="middle" font-weight="700">1</text>
+<rect x="505.6" y="90" width="24.3" height="100" fill="#6fd6a4" opacity=".18"/>
+<text x="518" y="230" font-size="28" fill="#6fd6a4" text-anchor="middle" font-weight="700">0</text>
+<rect x="574.9" y="90" width="63.0" height="100" fill="#ffd84d" opacity=".18"/>
+<text x="606" y="230" font-size="28" fill="#ffd84d" text-anchor="middle" font-weight="700">1</text>
+<rect x="682.9" y="90" width="24.3" height="100" fill="#6fd6a4" opacity=".18"/>
+<text x="695" y="230" font-size="28" fill="#6fd6a4" text-anchor="middle" font-weight="700">0</text>
+<rect x="752.2" y="90" width="24.3" height="100" fill="#6fd6a4" opacity=".18"/>
+<text x="764" y="230" font-size="28" fill="#6fd6a4" text-anchor="middle" font-weight="700">0</text>
+<rect x="821.5" y="90" width="24.3" height="100" fill="#6fd6a4" opacity=".18"/>
+<text x="834" y="230" font-size="28" fill="#6fd6a4" text-anchor="middle" font-weight="700">0</text>
+<path d="M30.0 90 L70.0 90 L70.0 190 L70.0 190 L142.0 190 L142.0 90 L214.0 90 L214.0 190 L259.0 190 L259.0 90 L283.3 90 L283.3 190 L328.3 190 L328.3 90 L352.6 90 L352.6 190 L397.6 190 L397.6 90 L460.6 90 L460.6 190 L505.6 190 L505.6 90 L529.9 90 L529.9 190 L574.9 190 L574.9 90 L637.9 90 L637.9 190 L682.9 190 L682.9 90 L707.2 90 L707.2 190 L752.2 190 L752.2 90 L776.5 90 L776.5 190 L821.5 190 L821.5 90 L845.8 90 L845.8 190 L862.0 190" fill="none" stroke="#49ace9" stroke-width="3" stroke-linejoin="round"/>
+<text x="142" y="60" font-size="17" fill="#9cb4c6" text-anchor="middle" font-weight="400">Sensor answers</text>
+<text x="552" y="60" font-size="20" fill="#eaf6ff" text-anchor="middle" font-weight="700">First eight bits: short is 0, long is 1</text>
+<text x="552" y="274" font-size="20" fill="#eaf6ff" text-anchor="middle" font-weight="400">00101000 = 32 + 8 = 40% humidity</text>
+</svg>

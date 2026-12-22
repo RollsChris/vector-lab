@@ -106,24 +106,24 @@
 <text x="560" y="990" font-size="26" fill="#eaf6ff" text-anchor="start" font-weight="700" >DHT11</text>
 <text x="560" y="1018" font-size="18" fill="#9cb4c6" text-anchor="start" font-weight="400" >pins facing up</text>
 <path d="M270 872V900" stroke="#d9dfe3" stroke-width="5"/>
-<path d="M318 642V690C318 760 270 740 270 812V850" stroke="#ff5d5d" stroke-width="8" fill="none" stroke-linecap="round"/>
-<rect x="309" y="656" width="18" height="34" rx="3" fill="#1a222b" stroke="#ff5d5d" stroke-width="2"/><rect x="259" y="838" width="22" height="42" rx="3" fill="#1a222b" stroke="#ff5d5d" stroke-width="2"/>
-<text x="270" y="930" font-size="30" fill="#ff5d5d" text-anchor="middle" font-weight="700" >+</text>
+<path d="M352 642V690C352 760 270 740 270 812V850" stroke="#c9996b" stroke-width="8" fill="none" stroke-linecap="round"/>
+<path d="M318 642V690C318 760 380 740 380 812V850" stroke="#ff5d5d" stroke-width="8" fill="none" stroke-linecap="round"/>
+<rect x="309" y="656" width="18" height="34" rx="3" fill="#1a222b" stroke="#ff5d5d" stroke-width="2"/><rect x="369" y="838" width="22" height="42" rx="3" fill="#1a222b" stroke="#ff5d5d" stroke-width="2"/>
+<text x="380" y="930" font-size="30" fill="#ff5d5d" text-anchor="middle" font-weight="700" >+</text>
 <path d="M380 872V900" stroke="#d9dfe3" stroke-width="5"/>
-<path d="M352 642V690C352 760 380 740 380 812V850" stroke="#c9996b" stroke-width="8" fill="none" stroke-linecap="round"/>
-<rect x="343" y="656" width="18" height="34" rx="3" fill="#1a222b" stroke="#c9996b" stroke-width="2"/><rect x="369" y="838" width="22" height="42" rx="3" fill="#1a222b" stroke="#c9996b" stroke-width="2"/>
-<text x="380" y="930" font-size="30" fill="#c9996b" text-anchor="middle" font-weight="700" >−</text>
+<rect x="343" y="656" width="18" height="34" rx="3" fill="#1a222b" stroke="#c9996b" stroke-width="2"/><rect x="259" y="838" width="22" height="42" rx="3" fill="#1a222b" stroke="#c9996b" stroke-width="2"/>
+<text x="270" y="930" font-size="30" fill="#c9996b" text-anchor="middle" font-weight="700" >−</text>
 <path d="M490 872V900" stroke="#d9dfe3" stroke-width="5"/>
 <path d="M508 642V690C508 760 490 740 490 812V850" stroke="#ffd84d" stroke-width="8" fill="none" stroke-linecap="round"/>
 <rect x="499" y="656" width="18" height="34" rx="3" fill="#1a222b" stroke="#ffd84d" stroke-width="2"/><rect x="479" y="838" width="22" height="42" rx="3" fill="#1a222b" stroke="#ffd84d" stroke-width="2"/>
 <text x="490" y="930" font-size="30" fill="#ffd84d" text-anchor="middle" font-weight="700" >S</text>
-<text x="250" y="800" font-size="18" fill="#ff5d5d" text-anchor="end" font-weight="700" >RED</text>
-<text x="250" y="822" font-size="18" fill="#ff5d5d" text-anchor="end" font-weight="400" >5V to +</text>
-<text x="396" y="800" font-size="18" fill="#c9996b" text-anchor="start" font-weight="700" >BROWN</text>
-<text x="396" y="822" font-size="18" fill="#c9996b" text-anchor="start" font-weight="400" >GND to −</text>
+<text x="396" y="800" font-size="18" fill="#ff5d5d" text-anchor="start" font-weight="700" >RED</text>
+<text x="396" y="822" font-size="18" fill="#ff5d5d" text-anchor="start" font-weight="400" >5V to +</text>
+<text x="250" y="800" font-size="18" fill="#c9996b" text-anchor="end" font-weight="700" >BROWN</text>
+<text x="250" y="822" font-size="18" fill="#c9996b" text-anchor="end" font-weight="400" >GND to −</text>
 <text x="512" y="800" font-size="18" fill="#ffd84d" text-anchor="start" font-weight="700" >OTHER COLOUR</text>
 <text x="512" y="822" font-size="18" fill="#ffd84d" text-anchor="start" font-weight="400" >A1 to S</text>
 <text x="570" y="686" font-size="17" fill="#9cb4c6" text-anchor="start" font-weight="400" >pin end goes in</text>
 <text x="210" y="866" font-size="17" fill="#9cb4c6" text-anchor="end" font-weight="400" >socket end goes on</text>
-<text x="380" y="1082" font-size="20" fill="#ffd84d" text-anchor="middle" font-weight="700" >Match the letters on your sensor, not this pin order.</text>
+<text x="380" y="1082" font-size="20" fill="#ffd84d" text-anchor="middle" font-weight="700" >Only S printed on yours? Do the meter check in Build &amp; test first.</text>
 </svg>

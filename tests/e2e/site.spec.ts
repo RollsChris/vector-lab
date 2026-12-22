@@ -115,6 +115,13 @@ test("the weather station shows how the shield fits the Uno", async ({ page }) =
   await expect.poll(() => page.locator("#fitting img").evaluate((img: HTMLImageElement) => img.naturalWidth)).toBeGreaterThan(0);
 });
 
+test("the weather station explains how to see its signal on a scope", async ({ page }) => {
+  await page.goto("/electronics/bench-builds.html#weather");
+  await expect(page.locator("#scope li")).toHaveCount(6);
+  await expect(page.locator("#scope")).toContainText("Clip it to GND only");
+  await expect.poll(() => page.locator("#scope img").evaluate((img: HTMLImageElement) => img.naturalWidth)).toBeGreaterThan(0);
+});
+
 test("the parts list searches, filters and links to the builds that use a part", async ({ page }) => {
   await page.goto("/electronics/parts.html");
   await page.locator("#find").fill("hc-sr04");

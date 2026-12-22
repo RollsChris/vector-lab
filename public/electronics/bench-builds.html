@@ -59,7 +59,7 @@ main h2{margin:8px 0 10px}main .tag{color:#72c7ff}
 main output{display:block;color:#86d3ff;font:16px/1.7 var(--mono);margin:10px 0}main input[type=range]{width:100%}
 main nav{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px;margin-top:24px}
 @media(max-width:760px){#builds,.pair{grid-template-columns:1fr}.pair{gap:0}#builds .drawing svg{height:auto}main{padding-top:22px}}
-#fitting ol{margin:16px 0;padding-left:24px;line-height:1.6}#fitting li{margin:0 0 12px;padding-left:4px}
+#scope th{text-align:left;white-space:nowrap}#scope table{align-self:start}#fitting ol,#scope ol{margin:16px 0;padding-left:24px;line-height:1.6}#fitting li,#scope li{margin:0 0 12px;padding-left:4px}
 .wiring{display:block;width:100%;border:1px solid #26384c;border-radius:12px;margin:10px 0 14px}
 #cards{display:grid;gap:18px;grid-template-columns:repeat(2,minmax(0,1fr))}#cards .module{margin:0}#cards .module:hover{border-color:#49ace9;background:#0c1927}
 .drawing text.l{text-anchor:end}.drawing text.r{text-anchor:start}.drawing text.m{font-size:13px;fill:#8dd4ff}
@@ -102,6 +102,10 @@ ${b.fitting?`<div class="module" id="fitting"><div class="tag">Before you wire a
 <div class="module" id="steps"><div class="tag" id="progress"></div><h2>Build & test</h2>${b.steps.map((s,j)=>`<label class="check"><input id="step${j}" type="checkbox"><span><b>${number(j)} · ${esc(s[0])}</b>${esc(s[1])}</span></label>`).join('')}</div></div>
 <div class="module"><div class="row" style="margin:0"><h2>The code</h2><button id="copy">Copy</button></div><pre tabindex="0" aria-label="Code"></pre></div>
 <div class="pair"><div class="module"><h2>What you should see</h2><p>${esc(b.test)}</p></div><div class="module"><h2>If it looks wrong</h2><p>${esc(b.fault)}</p></div></div>
+${b.scope?`<div class="module" id="scope"><div class="tag">Go further</div><h2>See it on an oscilloscope</h2><p>${esc(b.scope.intro)}</p>
+<a href="${b.scope.picture}" title="Open full size"><img class="wiring" src="${b.scope.picture}" alt="${esc(b.scope.alt)}"></a>
+<div class="notice">${esc(b.scope.warning)} <a href="safe-oscilloscope-use.html#lab-1">Scope setup →</a></div>
+<div class="pair"><ol>${b.scope.steps.map(s=>`<li>${esc(s)}</li>`).join('')}</ol><table><tbody>${b.scope.settings.map(([k,v])=>`<tr><th scope="row">${esc(k)}</th><td>${esc(v)}</td></tr>`).join('')}</tbody></table></div></div>`:''}
 <nav><a href="#${i?all[i-1].id:''}">← ${i?esc(all[i-1].name):'All bench builds'}</a><a href="#${i<all.length-1?all[i+1].id:''}">${i<all.length-1?esc(all[i+1].name):'All bench builds'} →</a></nav>`;
  const get=id=>document.getElementById(id),fields=[...main.querySelectorAll('input,textarea')];
  main.querySelector('pre').textContent=b.code;
