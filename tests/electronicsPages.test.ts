@@ -80,6 +80,10 @@ describe("parts list and build guides", () => {
     expect(kitCheck.state({ qty: 1, name: "LM386" })[0]).toBe("get");
   });
 
+  it("lists every build guide among the projects on the electronics home page", () => {
+    for (const guide of buildGuides) expect(read("index.html")).toContain(`<a href="bench-builds.html#${guide.id}"><b>${guide.name}</b>`);
+  });
+
   it("lists every build guide in the search, and each slider gives an answer", () => {
     for (const guide of buildGuides) {
       for (const picture of [guide.picture, guide.fitting?.picture, guide.scope?.picture]) if (picture) expect(fs.existsSync(path.join(DIR, picture)), picture).toBe(true);

@@ -137,6 +137,14 @@ for (const [build, sensor, name] of [["weather", "dht11", "DHT11"], ["parking", 
   expect(errors).toEqual([]);
 });
 
+test("a build opens straight from the electronics home page and goes back to the projects", async ({ page }) => {
+  await page.goto("/electronics/index.html");
+  await page.locator("#projects").getByRole("link", { name: /^Sweeping radar/ }).click();
+  await expect(page.locator("h1")).toHaveText("Sweeping radar");
+  await page.getByRole("link", { name: "← All projects" }).click();
+  await expect(page).toHaveURL(/projects\.html$/);
+});
+
 test("the radar shows its wiring picture and keeps the two supplies apart", async ({ page }) => {
   await page.goto("/electronics/bench-builds.html#radar");
   await expect.poll(() => page.locator("#guide img.wiring").evaluate((img: HTMLImageElement) => img.naturalWidth)).toBeGreaterThan(0);

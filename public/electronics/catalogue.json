@@ -12,7 +12,6 @@
  {"kind":"Project","name":"Tone control","words":"bass treble filter","href":"tone-control.html"},
  {"kind":"Project","name":"Speaker amplifier","words":"audio power","href":"speaker-amplifier.html"},
  {"kind":"Project","name":"Ghost finder","words":"electric field antenna transistor","href":"ghost-finder.html"},
- {"kind":"Project","name":"Bench builds","words":"arduino uno raspberry pi projects my parts","href":"bench-builds.html"},
  {"kind":"Project","name":"Room weather station","words":"arduino temperature humidity dht11 lcd","href":"bench-builds.html#weather"},
  {"kind":"Project","name":"Parking sensor","words":"arduino ultrasonic distance buzzer hc-sr04","href":"bench-builds.html#parking"},
  {"kind":"Project","name":"Sweeping radar","words":"arduino servo ultrasonic sweep","href":"bench-builds.html#radar"},

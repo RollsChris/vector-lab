@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="en-GB"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Bench builds · Electronics lab</title>
+<title>Arduino and Raspberry Pi builds · Electronics lab</title>
 <style>
 :root{color-scheme:dark;--bg:#010107;--panel:#12141d;--fg:#becfda;--dim:#8fa6b7;--blue:#49ace9;--line:#25303d;--mono:"JetBrains Mono",Consolas,monospace}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.62 Inter,"Segoe UI",sans-serif}
@@ -71,7 +71,7 @@ main nav{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px;marg
 pre{margin:14px 0 0;padding:16px;background:#040912;border:1px solid #213040;border-radius:8px;overflow:auto;max-height:560px;font:13px/1.6 var(--mono);color:#d6eefe;tab-size:2}
 @media(max-width:760px){#cards{grid-template-columns:1fr}}
 </style></head><body><script src="/site-bar.js"></script>
-<header><a id="backHub" href="projects.html">← Projects</a><div class="brand">Bench <span>builds</span></div><a href="parts.html">Parts list</a></header>
+<header><a id="backHub" href="projects.html">← Projects</a><div class="brand">Project <span>guide</span></div><a href="parts.html">Parts list</a></header>
 <main></main>
 <script src="parts-data.js"></script><script src="bench-builds.js"></script><script src="kit-check.js"></script>
 <script>
@@ -132,14 +132,14 @@ function flow(c){
  set('verdict',`4.3 V ÷ ${name} = ${ma(would)}. `+(would>20?'Too much for the pin. Use a bigger resistor.':would>15?'It works, but it is close to the pin’s 20 mA limit. Go bigger.':firm?'Good: plenty to switch the buzzer fully on, and easy for the pin.':weak?'Too little to rely on. The transistor may only be partly on.':'Usually works, with less to spare.'));
 }
 function index(){
- document.title='Bench builds · Electronics lab';main.id='';
- main.innerHTML=`<div class="tag">Projects / made for the parts here</div><h1>Bench builds.</h1><p>${all.length} builds chosen around parts that are already on the bench. The badge shows what each one still needs.</p>
+ document.title='Arduino and Raspberry Pi builds · Electronics lab';main.id='';
+ main.innerHTML=`<div class="tag">Projects / made for the parts here</div><h1>Arduino and Raspberry Pi builds.</h1><p>${all.length} builds chosen around parts that are already on the bench. The badge shows what each one still needs.</p>
  <div id="cards">${all.map(b=>`<a class="module" href="#${b.id}"><div class="tag">${esc(b.level)} · ${esc(b.time)} · ${esc(b.board)}</div><div style="margin:8px 0">${kitCheck.summary(b.id)}</div><h2>${esc(b.name)}</h2><p>${esc(b.goal)}</p><b>Open build guide →</b></a>`).join('')}</div>`;
 }
 function guide(b){
  const i=all.indexOf(b),key='ink.bench-build.'+b.id+'.v1',[control,min,max,step,value,result]=b.vary;
  document.title=b.name+' · Electronics lab';main.id='guide';
- main.innerHTML=`<nav><a href="#">← All bench builds</a><small>${esc(b.level)} · ${esc(b.time)} · ${esc(b.board)}</small></nav>
+ main.innerHTML=`<nav><a href="projects.html">← All projects</a><small>${esc(b.level)} · ${esc(b.time)} · ${esc(b.board)}</small></nav>
 <h1>${esc(b.name)}</h1><p>${esc(b.goal)}</p>
 ${b.sensor?`<p id="sensorLink"><a href="sensors.html#${b.sensor[0]}">${esc(b.sensor[1])}: how it works, and how to test it on its own →</a></p>`:''}
 <div class="notice">Low-voltage DC only. Unplug the power before you move a wire, and check + and − before you plug it back in.</div>
@@ -159,7 +159,7 @@ ${b.scope?`<div class="module" id="scope"><div class="tag">Go further</div><h2>$
 <a href="${b.scope.picture}" title="Open full size"><img class="wiring" src="${b.scope.picture}" alt="${esc(b.scope.alt)}"></a>
 <div class="notice">${esc(b.scope.warning)} <a href="safe-oscilloscope-use.html#lab-1">Scope setup →</a></div>
 <div class="pair"><ol>${b.scope.steps.map(s=>`<li>${esc(s)}</li>`).join('')}</ol><table><tbody>${b.scope.settings.map(([k,v])=>`<tr><th scope="row">${esc(k)}</th><td>${esc(v)}</td></tr>`).join('')}</tbody></table></div>${b.sensor?`<p style="margin:14px 0 0"><a href="sensors.html#${b.sensor[0]}">See real results and how to read them →</a></p>`:''}</div>`:''}
-<nav><a href="#${i?all[i-1].id:''}">← ${i?esc(all[i-1].name):'All bench builds'}</a><a href="#${i<all.length-1?all[i+1].id:''}">${i<all.length-1?esc(all[i+1].name):'All bench builds'} →</a></nav>`;
+<nav><a href="${i?'#'+all[i-1].id:'projects.html'}">← ${i?esc(all[i-1].name):'All projects'}</a><a href="${i<all.length-1?'#'+all[i+1].id:'projects.html'}">${i<all.length-1?esc(all[i+1].name):'All projects'} →</a></nav>`;
  const get=id=>document.getElementById(id),fields=[...main.querySelectorAll('input,textarea')];
  main.querySelector('pre').textContent=b.code;
  get('copy').onclick=async()=>{try{await navigator.clipboard.writeText(b.code);get('copy').textContent='Copied'}catch{get('copy').textContent='Select it and press Ctrl+C'}};

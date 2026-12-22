@@ -185,7 +185,7 @@ if(!n){
  <div class="row"><label>Level &nbsp;<select id="difficulty"><option>All</option><option>Starter</option><option>Intermediate</option><option>Advanced</option></select></label><small>Signal path · 01 → 03 → 04 → 05 → 06 &nbsp; / &nbsp; Power · 02</small></div>
  <div id="builds">${builds.map((b,i)=>`<a href="${href(i)}" data-level="${tier(i)}">${art(i)}<div class="pad"><div class="tag">${number(i)} · ${tier(i)} · ${b.time}</div><h2>${b.name}</h2><p>${b.goal}</p><b>Open build guide →</b></div></a>`).join('')}</div>
  <a class="module" href="breadboard-power-module.html#lab-4"><div class="tag">Next · once 01 and 03 to 06 work</div><h2>Run it from your power board</h2><p>Swap the bench supply and the 5 V regulator for one wall plug.</p><b>Open build guide →</b></a>
- <div class="tag" style="margin-top:42px">Bench builds · made for the parts here</div><h2>Use what’s already on the bench</h2>
+ <div class="tag" style="margin-top:42px">Arduino and Raspberry Pi builds</div><h2>Use what’s already on the bench</h2>
  <p>Arduino and Raspberry Pi builds, each checked against the <a href="parts.html">parts list</a>.</p>
  <div class="pair" style="gap:0 18px">${window.buildGuides.map(b=>`<a class="module" data-build="${b.id}" href="bench-builds.html#${b.id}"><div class="tag">${b.level} · ${b.time} · ${b.board}</div><h2>${b.name}</h2><p>${b.goal}</p><b>Open build guide →</b></a>`).join('')}</div>
  <div class="tag" style="margin-top:42px">Side builds · standalone, any order</div><h2>Quick experiments</h2>
