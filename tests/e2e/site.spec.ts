@@ -137,6 +137,12 @@ for (const [build, sensor, name] of [["weather", "dht11", "DHT11"], ["parking", 
   expect(errors).toEqual([]);
 });
 
+test("the radar shows its wiring picture and keeps the two supplies apart", async ({ page }) => {
+  await page.goto("/electronics/bench-builds.html#radar");
+  await expect.poll(() => page.locator("#guide img.wiring").evaluate((img: HTMLImageElement) => img.naturalWidth)).toBeGreaterThan(0);
+  await expect(page.locator("#guide")).toContainText("Never join bench +5 V to Uno 5V");
+});
+
 test("the sensor breakdowns show what was really measured", async ({ page }) => {
   await page.goto("/electronics/bench-builds.html#parking");
   await page.locator("#scope").getByRole("link", { name: /real results/ }).click();

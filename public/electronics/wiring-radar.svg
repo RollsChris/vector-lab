@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 830" font-family="Segoe UI,Arial,sans-serif"><rect width="1200" height="830" fill="#05070d"/>
+<path d="M250 140H640" fill="none" stroke="#ff6b6b" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M250 200H640" fill="none" stroke="#ffd84d" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M250 260H640" fill="none" stroke="#49ace9" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M250 320H640" fill="none" stroke="#b98a5e" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M250 460H860" fill="none" stroke="#ff9a3d" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M560 560H770V530H860" fill="none" stroke="#ff6b6b" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M560 670H820V600H860" fill="none" stroke="#b98a5e" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M620 670V750H290V670H250" fill="none" stroke="#b98a5e" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M680 560V604" fill="none" stroke="#ff6b6b" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M680 622V670" fill="none" stroke="#b98a5e" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M652 606H708M652 620H708" stroke="#eaf6ff" stroke-width="5"/>
+<circle cx="680" cy="560" r="8" fill="#ff6b6b"/>
+<circle cx="680" cy="670" r="8" fill="#b98a5e"/>
+<circle cx="620" cy="670" r="8" fill="#b98a5e"/>
+<rect x="40" y="90" width="210" height="620" rx="12" fill="#0d1826" stroke="#3a536b" stroke-width="3"/>
+<text x="125" y="390" font-size="34" fill="#eaf6ff" text-anchor="middle" font-weight="700">Uno</text>
+<text x="236" y="148" font-size="24" fill="#eaf6ff" text-anchor="end" font-weight="700">5V</text>
+<text x="236" y="208" font-size="24" fill="#eaf6ff" text-anchor="end" font-weight="700">9</text>
+<text x="236" y="268" font-size="24" fill="#eaf6ff" text-anchor="end" font-weight="700">10</text>
+<text x="236" y="328" font-size="24" fill="#eaf6ff" text-anchor="end" font-weight="700">GND</text>
+<text x="236" y="468" font-size="24" fill="#eaf6ff" text-anchor="end" font-weight="700">5</text>
+<text x="236" y="678" font-size="24" fill="#eaf6ff" text-anchor="end" font-weight="700">GND</text>
+<rect x="640" y="100" width="270" height="260" rx="12" fill="#0d1826" stroke="#3a536b" stroke-width="3"/>
+<text x="656" y="148" font-size="24" fill="#eaf6ff" text-anchor="start" font-weight="700">VCC</text>
+<text x="656" y="208" font-size="24" fill="#eaf6ff" text-anchor="start" font-weight="700">Trig</text>
+<text x="656" y="268" font-size="24" fill="#eaf6ff" text-anchor="start" font-weight="700">Echo</text>
+<text x="656" y="328" font-size="24" fill="#eaf6ff" text-anchor="start" font-weight="700">GND</text>
+<circle cx="820" cy="165" r="38" fill="#16283b" stroke="#9cb4c6" stroke-width="4"/>
+<circle cx="820" cy="255" r="38" fill="#16283b" stroke="#9cb4c6" stroke-width="4"/>
+<text x="820" y="335" font-size="22" fill="#9cb4c6" text-anchor="middle" font-weight="400">HC-SR04</text>
+<rect x="860" y="420" width="290" height="220" rx="12" fill="#0d1826" stroke="#3a536b" stroke-width="3"/>
+<text x="876" y="468" font-size="24" fill="#eaf6ff" text-anchor="start" font-weight="700">Orange</text>
+<text x="876" y="538" font-size="24" fill="#eaf6ff" text-anchor="start" font-weight="700">Red</text>
+<text x="876" y="608" font-size="24" fill="#eaf6ff" text-anchor="start" font-weight="700">Brown</text>
+<circle cx="1070" cy="510" r="34" fill="#16283b" stroke="#9cb4c6" stroke-width="4"/><path d="M1070 510L1108 452" stroke="#eaf6ff" stroke-width="9" stroke-linecap="round"/>
+<text x="1070" y="606" font-size="22" fill="#9cb4c6" text-anchor="middle" font-weight="400">Servo</text>
+<rect x="330" y="520" width="230" height="190" rx="12" fill="#0d1826" stroke="#3a536b" stroke-width="3"/>
+<text x="445" y="552" font-size="22" fill="#9cb4c6" text-anchor="middle" font-weight="400">Bench supply</text>
+<text x="546" y="582" font-size="24" fill="#eaf6ff" text-anchor="end" font-weight="700">+5 V</text>
+<text x="546" y="678" font-size="24" fill="#eaf6ff" text-anchor="end" font-weight="700">0 V</text>
+<text x="345" y="630" font-size="18" fill="#9cb4c6" text-anchor="start" font-weight="400">5.0 V, 800 mA</text>
+<text x="716" y="606" font-size="19" fill="#eaf6ff" text-anchor="start" font-weight="700">4700 µF</text>
+<text x="716" y="632" font-size="16" fill="#9cb4c6" text-anchor="start" font-weight="400">stripe to 0 V</text>
+<text x="300" y="738" font-size="19" fill="#9cb4c6" text-anchor="start" font-weight="400">This wire joins the two grounds</text>
+<text x="600" y="805" font-size="21" fill="#ff6b6b" text-anchor="middle" font-weight="400">Never join the bench supply’s +5 V to the Uno’s 5V. Only the grounds meet.</text>
+</svg>

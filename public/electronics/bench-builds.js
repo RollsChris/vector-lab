@@ -172,23 +172,29 @@ fault:'Always 999: Trig and Echo are swapped, or there is no 5 V. Jumpy numbers:
 vary:['Distance · cm',5,200,5,50,x=>`Echo lasts ${(x*58/1000).toFixed(2)} ms · ${x<10?'solid tone':x<100?`${(x*6)} ms between beeps`:'silent'}`]
 },
 {
-id:'radar',sensor:['hcsr04','HC-SR04 sensor'],name:'Sweeping radar',time:'60 min',level:'Intermediate',board:'Uno',topic:'Moving and measuring',
+id:'radar',sensor:['hcsr04','HC-SR04 sensor'],name:'Sweeping radar',picture:'wiring-radar.svg',time:'60 min',level:'Intermediate',board:'Uno',topic:'Moving and measuring',
 goal:'Put the distance sensor on a servo, sweep it across the room and plot what it sees.',
-why:'A servo listens to the width of a pulse sent 50 times a second. About 1.5 ms means the middle. Stepping the angle and measuring at each stop turns one distance sensor into a rough map.',
+why:'A servo listens to the width of a pulse sent 50 times a second. About 1.5 ms means the middle. Stepping the angle and measuring at each stop turns one distance sensor into a rough map. A small servo takes a few hundred milliamps while it moves, and more if it jams, so it gets its own supply.',
 needs:[{part:'uno-elegoo',qty:1},{part:'hcsr04',qty:1},{part:'servo',qty:1},{part:'bench-psu',qty:1,name:'Bench power supply, for the servo'},{part:'cap4700',qty:1,note:'Across the servo’s 5 V, striped leg to 0 V. Helps when it starts moving.'},{part:'bb-elegoo',qty:1},{part:'jumpers',qty:10},{part:'usb',qty:1}],
 wires:[['Uno 5V','HC-SR04 VCC'],['Uno GND','HC-SR04 GND'],['Uno 9','HC-SR04 Trig'],['Uno 10','HC-SR04 Echo'],['Uno 5','Servo orange'],['Bench +5 V','Servo red'],['Bench 0 V','Servo brown'],['Bench 0 V','Uno GND']],
 caption:'The servo gets its own 5 V. The two grounds must be joined, or the Uno’s signal means nothing to the servo. Never join bench +5 V to Uno 5V.',
 steps:[
 ['Set the supply','Output off. Set 5.0 V and an 800 mA limit. Check 5 V with the meter before anything is connected, then turn it off again.'],
-['Wire the servo','Red to bench +5 V, brown to bench 0 V, orange to Uno pin 5. Put the 4700 µF capacitor across bench +5 V and 0 V, striped leg to 0 V. Run one wire from bench 0 V to Uno GND.'],
+['Wire the servo','Unplug USB and keep the supply’s output off. Red to bench +5 V, brown to bench 0 V, orange to Uno pin 5. On some servos orange is yellow or white, and brown is black. Put the 4700 µF capacitor across bench +5 V and 0 V, striped leg to 0 V. Run one wire from bench 0 V to Uno GND.'],
 ['Wire the sensor','The same as the parking sensor: VCC to 5V, GND to GND, Trig 9, Echo 10. Leave enough slack for the sweep.'],
-['Test the sweep bare','Upload the sketch, then turn the supply on. The servo should sweep back and forth without buzzing at the ends.'],
+['Test the sweep bare','Upload the sketch, then turn the supply on. Press the Uno’s reset button. The servo should hold the middle for 2 seconds, then sweep back and forth without buzzing at the ends.'],
 ['Mount the sensor','Supply off. Fix the sensor to the servo horn with tape or a printed bracket, facing forward when the servo is centred.'],
 ['Watch it','Open Serial Plotter at 9600. Stand a box in front of the sweep and look for the dip.']],
-code:`#include <Servo.h>
+code:`const int TRIG = 9, ECHO = 10, SERVO = 5;
 
-const int TRIG = 9, ECHO = 10;
-Servo head;
+// One pulse every 20 ms. Its width sets the angle: about 1.5 ms is the middle.
+void point(int angle, int pulses) {
+  int width = map(angle, 0, 180, 544, 2400);   // microseconds
+  for (int i = 0; i < pulses; i++) {
+    digitalWrite(SERVO, HIGH); delayMicroseconds(width);
+    digitalWrite(SERVO, LOW);  delay(18);
+  }
+}
 
 float distanceCm() {
   digitalWrite(TRIG, LOW);  delayMicroseconds(2);
@@ -199,8 +205,7 @@ float distanceCm() {
 }
 
 void look(int angle) {
-  head.write(angle);
-  delay(60);                                // let it stop moving
+  point(angle, 4);                          // about 80 ms, time to get there
   Serial.print("angle:");  Serial.print(angle);
   Serial.print(",cm:");    Serial.println(distanceCm());
 }
@@ -208,8 +213,9 @@ void look(int angle) {
 void setup() {
   pinMode(TRIG, OUTPUT);
   pinMode(ECHO, INPUT);
-  head.attach(5);
+  pinMode(SERVO, OUTPUT);
   Serial.begin(9600);
+  point(90, 100);                           // hold the middle for 2 seconds
 }
 
 void loop() {
@@ -218,7 +224,7 @@ void loop() {
 }`,
 test:'You should see the angle rise and fall as a triangle, with the distance dipping at the same angle on each pass. The sensor sees a cone about 15° wide, so edges look blurred.',
 fault:'The servo twitches or the Uno restarts: the grounds aren’t joined, or the servo is taking its power from the Uno. If the supply hits its limit and stays there, turn it off and look for a jammed horn.',
-vary:['Step size · degrees',1,20,1,4,x=>`${Math.floor(140/x)+1} readings a sweep · at least ${((Math.floor(140/x)+1)*0.06).toFixed(1)} s each way`]
+vary:['Step size · degrees',1,20,1,4,x=>`${Math.floor(140/x)+1} readings a sweep · at least ${((Math.floor(140/x)+1)*0.08).toFixed(1)} s each way`]
 },
 {
 id:'door-alarm',name:'Door alarm',time:'50 min',level:'Starter',board:'Uno',topic:'A magnetic switch',
