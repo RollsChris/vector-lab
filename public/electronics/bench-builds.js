@@ -222,6 +222,12 @@ void loop() {
   Serial.print(",angle:"); Serial.println((int)angle);
 }
 `},
+mount:{title:'Fix the sensor to the servo',
+picture:'mount-sensor.svg',alt:'Seen from the side: servo taped to a heavy base, a card L on its arm, and the sensor taped to the upright part, upside down with its pins pointing up.',
+intro:'The servo’s arm lies flat, but the sensor has to stand up and look outwards. A piece of stiff card folded into an L joins the two. You need the card, scissors, double-sided foam tape and the small screw that came with the servo.',
+check:'Supply off and USB unplugged whenever you are handling it, except in the first step. Don’t twist the arm round by hand: it can strip the servo’s small gears.',
+steps:['Put the servo in the middle. With the distance needle sketch running, hold a flat box 25 cm in front of the sensor. When the servo settles, turn the supply off, then unplug the USB. It stays where it stopped.','Tape the servo to something heavy, shaft pointing up. Decide which way is forward.','Push the straight, two-ended arm onto the shaft so it runs front to back, which stops the sensor tipping forward. The nearest notch is close enough. Fit the small screw through the middle now, because the card will cover it.','Cut a strip of stiff card about 4 cm wide and 8 cm long. Fold it into an L: 3 cm for the foot, 5 cm standing up.','Tape the foot flat on the arm, with the upright part facing forward.','Tape the back of the sensor to the front of the upright part, silver cans facing out. Put it upside down, so the pins and wires point up and clear of the arm. It measures just the same.','Loop the four wires with plenty of slack, and tape them to the base, not to the arm.','Upload the radar code. Keep a hand on the supply’s output button and turn it on. Watch one full sweep. If a wire pulls tight or anything catches, turn it off and give it more slack.'],
+note:'Use foam tape, not metal or bare wire, behind the sensor: the back of the board has bare joints that must not touch each other.'},
 fitting:{
 title:'The capacitor: which one, and which way round',
 picture:'capacitor-legs.svg',alt:'A can-shaped capacitor. The striped side and shorter leg are minus, and go to 0 V. The longer leg is plus, and goes to 5 V.',
@@ -238,7 +244,7 @@ steps:[
 ['Wire the servo','Unplug USB and keep the supply’s output off. Red to bench +5 V, brown to bench 0 V, orange to Uno pin 5. On some servos orange is yellow or white, and brown is black. Put the 4700 µF capacitor across bench +5 V and 0 V, striped leg to 0 V. Run one wire from bench 0 V to Uno GND.'],
 ['Wire the sensor','The same as the parking sensor: VCC to 5V, GND to GND, Trig 9, Echo 10. Leave enough slack for the sweep.'],
 ['Test the sweep bare','Upload the sketch, then turn the supply on. Press the Uno’s reset button. The servo should hold the middle for 2 seconds, then sweep back and forth without buzzing at the ends.'],
-['Mount the sensor','Supply off. Fix the sensor to the servo horn with tape or a printed bracket, facing forward when the servo is centred.'],
+['Mount the sensor','Supply off. Stand the sensor on the servo’s arm with a folded card L, facing forward when the servo is in the middle. “Fix the sensor to the servo” on this page has the picture and the steps.'],
 ['Watch it','Open Serial Plotter at 9600. Stand a box in front of the sweep and look for the dip.']],
 code:`const int TRIG = 9, ECHO = 10, SERVO = 5;
 

@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 560" role="img" aria-labelledby="t d" font-family="Segoe UI,Arial,sans-serif">
+<title id="t">The sensor on the servo, seen from the side</title>
+<desc id="d">The servo is taped to a heavy base with its shaft up. A card L sits on the flat arm. The sensor is taped to the front of the upright part, upside down, so its pins and wires point up.</desc>
+<rect width="640" height="560" fill="#05070d"/>
+<text x="24" y="38" fill="#eaf6ff" font-size="22" font-weight="700">Seen from the side</text>
+<rect x="130" y="490" width="330" height="34" rx="4" fill="#17212e" stroke="#4d6478"/>
+<rect x="210" y="482" width="160" height="8" fill="#ffd84d"/>
+<rect x="210" y="372" width="160" height="110" rx="5" fill="#1d5fa8" stroke="#49ace9"/>
+<rect x="182" y="394" width="216" height="12" fill="#1d5fa8" stroke="#49ace9"/>
+<text x="290" y="446" fill="#eaf6ff" font-size="20" text-anchor="middle">Servo</text>
+<rect x="278" y="342" width="24" height="30" fill="#eaf6ff"/>
+<rect x="215" y="328" width="150" height="14" rx="7" fill="#eaf6ff"/>
+<rect x="222" y="321" width="136" height="7" fill="#ffd84d"/>
+<path d="M222 316H353V140" fill="none" stroke="#d9a566" stroke-width="10"/>
+<rect x="358" y="150" width="8" height="140" fill="#ffd84d"/>
+<rect x="366" y="140" width="10" height="164" fill="#2f7fd0" stroke="#8fd0ff"/>
+<rect x="376" y="186" width="54" height="72" rx="4" fill="#b9c6d1" stroke="#eaf6ff"/>
+<path d="M371 140V112" stroke="#eaf6ff" stroke-width="5"/>
+<path d="M371 112C371 62 250 62 190 120S110 260 84 330" fill="none" stroke="#49ace9" stroke-width="5"/>
+<path d="M446 204q14 18 0 36M464 194q22 28 0 56M482 184q30 38 0 76" fill="none" stroke="#49ace9" stroke-width="3"/>
+<g fill="#eaf6ff" font-size="18">
+<text x="396" y="104">Pins point up</text>
+<text x="24" y="92">Slack in the wires</text>
+<text x="396" y="164">Silver cans face out</text>
+<text x="190" y="222">Card, folded</text><text x="190" y="246">into an L</text>
+<text x="410" y="340">Flat arm (the horn)</text>
+<text x="482" y="512">Heavy base</text>
+</g>
+<rect x="24" y="536" width="16" height="10" fill="#ffd84d"/><text x="50" y="547" fill="#9cb4c6" font-size="17">Double-sided foam tape</text>
+</svg>
