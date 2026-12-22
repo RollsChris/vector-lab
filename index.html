@@ -8,7 +8,11 @@
     <link rel="icon" href="/favicon.svg" />
     <script>
       // Maths used to live at this address, so old links like /#pythagoras still have to work.
-      if (location.hash.length > 1) location.replace("/maths/index.html" + location.hash);
+      const openOldLink = () => {
+        if (location.hash.length > 1) location.replace("/maths/index.html" + location.hash);
+      };
+      openOldLink();
+      addEventListener("hashchange", openOldLink);
     </script>
     <link rel="stylesheet" href="/src/home/home.css" />
   </head>

@@ -78,6 +78,8 @@ input, button { font: inherit; color: var(--text); }
 @media (max-width: 860px) {
   main { padding: 32px 16px 64px; }
   .intro { grid-template-columns: 1fr; gap: 32px; }
+  /* Stacked, the picture would push the results off screen. */
+  main:has(#results:not([hidden])) .curve { display: none; }
 }
 @media (max-width: 600px) {
   .bridge { grid-template-columns: 1fr 1fr; }

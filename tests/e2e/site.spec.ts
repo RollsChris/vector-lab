@@ -46,6 +46,20 @@ test("old maths links still open their lesson", async ({ page }) => {
   await expect(page.locator("#info h2")).toContainText(/Pythagoras/i);
 });
 
+test("an old maths link works when home is already open", async ({ page }) => {
+  await page.goto("/");
+  await page.evaluate(() => { location.hash = "pythagoras"; });
+  await expect(page).toHaveURL(/\/maths\/index\.html#pythagoras$/);
+});
+
+test("search results show without scrolling on a phone", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/");
+  await expect(page.locator(".bridge").first()).toBeVisible();
+  await page.getByLabel("Search everything").fill("resonance");
+  await expect(page.locator(".hit").first()).toBeInViewport();
+});
+
 test("the bar moves between subjects and marks where you are", async ({ page }) => {
   await page.goto("/");
   await page.locator(".site-bar").getByRole("link", { name: "Maths" }).click();
