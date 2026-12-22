@@ -37,5 +37,5 @@
 <text x="1084" y="524" font-size="22" fill="#eaf6ff" text-anchor="start" font-weight="700">Collector</text>
 <text x="1084" y="592" font-size="22" fill="#eaf6ff" text-anchor="start" font-weight="700">Emitter</text>
 <text x="1084" y="558" font-size="19" fill="#9cb4c6" text-anchor="start" font-weight="400">2N2222A</text>
-<text x="600" y="755" font-size="21" fill="#9cb4c6" text-anchor="middle" font-weight="400">Find the transistor’s legs with a meter first. This shows their names, not their order.</text>
+<text x="600" y="755" font-size="21" fill="#9cb4c6" text-anchor="middle" font-weight="400">Find the transistor’s legs first, as shown above. This shows their names, not their order.</text>
 </svg>
