@@ -163,6 +163,12 @@ test("the radar explains its capacitor and links to a page about it", async ({ p
   expect(errors).toEqual([]);
 });
 
+test("the radar has a needle test before its main code", async ({ page }) => {
+  await page.goto("/electronics/bench-builds.html#radar");
+  await expect(page.locator("#tryFirst pre")).toContainText("glide there");
+  await expect(page.locator("#mainCode pre")).toContainText("point(90, 100)");
+});
+
 test("the radar shows its wiring picture and keeps the two supplies apart", async ({ page }) => {
   await page.goto("/electronics/bench-builds.html#radar");
   await expect.poll(() => page.locator('#guide img[src="wiring-radar.svg"]').evaluate((img: HTMLImageElement) => img.naturalWidth)).toBeGreaterThan(0);

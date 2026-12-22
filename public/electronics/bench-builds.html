@@ -152,7 +152,8 @@ ${b.fitting?`<div class="module" id="fitting"><div class="tag">Before you wire a
 <div class="pair"><div><div class="module" id="kit"><div class="tag">Checked against the parts list</div><h2>What you need</h2>${kitCheck.list(b.id)}<p style="margin:14px 0 0"><a href="parts.html">See the parts list →</a></p></div>
 <div class="module"><div class="tag">Record the result</div><textarea id="notes" aria-label="Measurements" placeholder="What you predicted, what you got, what changed…"></textarea><small id="saved" role="status"></small></div></div>
 <div class="module" id="steps"><div class="tag" id="progress"></div><h2>Build & test</h2>${b.steps.map((s,j)=>`<label class="check"><input id="step${j}" type="checkbox"><span><b>${number(j)} · ${esc(s[0])}</b>${esc(s[1])}</span></label>`).join('')}</div></div>
-<div class="module"><div class="row" style="margin:0"><h2>The code</h2><button id="copy">Copy</button></div><pre tabindex="0" aria-label="Code"></pre></div>
+${b.tryFirst?`<div class="module" id="tryFirst"><div class="tag">Before the main code</div><h2>${esc(b.tryFirst.title)}</h2><p>${esc(b.tryFirst.intro)}</p><ol style="margin:14px 0;padding-left:24px;line-height:1.7">${b.tryFirst.steps.map(s=>`<li>${esc(s)}</li>`).join('')}</ol><pre tabindex="0" aria-label="Test code">${esc(b.tryFirst.code)}</pre></div>`:''}
+<div class="module" id="mainCode"><div class="row" style="margin:0"><h2>The code</h2><button id="copy">Copy</button></div><pre tabindex="0" aria-label="Code"></pre></div>
 <div class="pair"><div class="module"><h2>What you should see</h2><p>${esc(b.test)}</p></div><div class="module"><h2>If it looks wrong</h2><p>${esc(b.fault)}</p></div></div>
 ${b.circuit?circuit(b.circuit):''}
 ${b.scope?`<div class="module" id="scope"><div class="tag">Go further</div><h2>${esc(b.scope.title||'See it on an oscilloscope')}</h2><p>${esc(b.scope.intro)}</p>
@@ -161,7 +162,7 @@ ${b.scope?`<div class="module" id="scope"><div class="tag">Go further</div><h2>$
 <div class="pair"><ol>${b.scope.steps.map(s=>`<li>${esc(s)}</li>`).join('')}</ol><table><tbody>${b.scope.settings.map(([k,v])=>`<tr><th scope="row">${esc(k)}</th><td>${esc(v)}</td></tr>`).join('')}</tbody></table></div>${b.sensor?`<p style="margin:14px 0 0"><a href="sensors.html#${b.sensor[0]}">See real results and how to read them →</a></p>`:''}</div>`:''}
 <nav><a href="${i?'#'+all[i-1].id:'projects.html'}">← ${i?esc(all[i-1].name):'All projects'}</a><a href="${i<all.length-1?'#'+all[i+1].id:'projects.html'}">${i<all.length-1?esc(all[i+1].name):'All projects'} →</a></nav>`;
  const get=id=>document.getElementById(id),fields=[...main.querySelectorAll('input,textarea')];
- main.querySelector('pre').textContent=b.code;
+ main.querySelector('#mainCode pre').textContent=b.code;
  get('copy').onclick=async()=>{try{await navigator.clipboard.writeText(b.code);get('copy').textContent='Copied'}catch{get('copy').textContent='Select it and press Ctrl+C'}};
  const update=()=>{const x=+get('vary').value;get('setting').textContent=x;get('prediction').textContent=result(x);if(b.circuit)flow(b.circuit);
   get('progress').textContent=`${main.querySelectorAll('#steps input:checked').length} / ${b.steps.length} steps checked`};

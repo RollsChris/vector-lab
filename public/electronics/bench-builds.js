@@ -175,6 +175,46 @@ vary:['Distance · cm',5,200,5,50,x=>`Echo lasts ${(x*58/1000).toFixed(2)} ms ·
 id:'radar',sensor:['hcsr04','HC-SR04 sensor'],name:'Sweeping radar',picture:'wiring-radar.svg',time:'60 min',level:'Intermediate',board:'Uno',topic:'Moving and measuring',
 goal:'Put the distance sensor on a servo, sweep it across the room and plot what it sees.',
 why:'A servo listens to the width of a pulse sent 50 times a second. About 1.5 ms means the middle. Stepping the angle and measuring at each stop turns one distance sensor into a rough map. A small servo takes a few hundred milliamps while it moves, and more if it jams, so it gets its own supply.',
+tryFirst:{title:'Test it first: the distance needle',
+intro:'The sweep looks the same whether the sensor works or not. This sketch lets you see that it does, with no computer needed: the servo becomes a needle that shows the distance. The wiring stays the same.',
+steps:['Keep the sensor off the servo for this. Lay it flat, facing out, with nothing in front.','Upload this sketch, then turn the supply on. The needle should rest at the far end.','Bring your hand slowly from 45 cm to 5 cm in front of the silver cans. The needle should swing right across, and follow your hand back.','If it never leaves the far end, nothing is coming back. Check VCC is on 5V, GND on GND, Trig on 9 and Echo on 10.','When it follows your hand, upload the radar code and carry on.'],
+code:`const int TRIG = 9, ECHO = 10, SERVO = 5;
+float angle = 160;
+
+// One pulse every 20 ms. Its width sets the angle: about 1.5 ms is the middle.
+void point(int degrees, int pulses) {
+  int width = map(degrees, 0, 180, 544, 2400);   // microseconds
+  for (int i = 0; i < pulses; i++) {
+    digitalWrite(SERVO, HIGH); delayMicroseconds(width);
+    digitalWrite(SERVO, LOW);  delay(18);
+  }
+}
+
+float distanceCm() {
+  digitalWrite(TRIG, LOW);  delayMicroseconds(2);
+  digitalWrite(TRIG, HIGH); delayMicroseconds(10);
+  digitalWrite(TRIG, LOW);
+  unsigned long echo = pulseIn(ECHO, HIGH, 15000);
+  return echo ? echo / 58.0 : 250;               // 250 means nothing came back
+}
+
+void setup() {
+  pinMode(TRIG, OUTPUT);
+  pinMode(ECHO, INPUT);
+  pinMode(SERVO, OUTPUT);
+  Serial.begin(9600);
+}
+
+void loop() {
+  float cm = distanceCm();
+  // 5 cm away is 20 degrees, 45 cm or more is 160 degrees.
+  int target = map(constrain((int)cm, 5, 45), 5, 45, 20, 160);
+  angle += (target - angle) / 3;                 // glide there, so one odd reading can't jerk it
+  point(angle, 3);
+  Serial.print("cm:");     Serial.print(cm);
+  Serial.print(",angle:"); Serial.println((int)angle);
+}
+`},
 fitting:{
 title:'The capacitor: which one, and which way round',
 picture:'capacitor-legs.svg',alt:'A can-shaped capacitor. The striped side and shorter leg are minus, and go to 0 V. The longer leg is plus, and goes to 5 V.',
