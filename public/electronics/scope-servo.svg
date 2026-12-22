@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 540" font-family="Segoe UI,Arial,sans-serif"><rect width="900" height="540" fill="#05070d"/>
+<path d="M270 50V480" stroke="#1d2b3a"/>
+<path d="M370 50V480" stroke="#1d2b3a"/>
+<path d="M470 50V480" stroke="#1d2b3a"/>
+<path d="M570 50V480" stroke="#1d2b3a"/>
+<path d="M670 50V480" stroke="#1d2b3a"/>
+<path d="M770 50V480" stroke="#1d2b3a"/>
+<path d="M870 50V480" stroke="#1d2b3a"/>
+<path d="M270 170H370V90H520V170H870" fill="none" stroke="#6fd6a4" stroke-width="4"/>
+<text x="30" y="128" font-size="22" fill="#eaf6ff" text-anchor="start" font-weight="700">Hand at 5 cm</text>
+<text x="30" y="158" font-size="20" fill="#becfda" text-anchor="start" font-weight="400">Angle 20°</text>
+<text x="445" y="136" font-size="22" fill="#eaf6ff" text-anchor="middle" font-weight="700">0.75 ms</text>
+<path d="M270 315H370V235H664V315H870" fill="none" stroke="#ffd84d" stroke-width="4"/>
+<text x="30" y="273" font-size="22" fill="#eaf6ff" text-anchor="start" font-weight="700">Hand at 25 cm</text>
+<text x="30" y="303" font-size="20" fill="#becfda" text-anchor="start" font-weight="400">Angle 90°, the middle</text>
+<text x="517" y="281" font-size="22" fill="#eaf6ff" text-anchor="middle" font-weight="700">1.47 ms</text>
+<path d="M270 460H370V380H809V460H870" fill="none" stroke="#49ace9" stroke-width="4"/>
+<text x="30" y="418" font-size="22" fill="#eaf6ff" text-anchor="start" font-weight="700">Hand at 45 cm or more</text>
+<text x="30" y="448" font-size="20" fill="#becfda" text-anchor="start" font-weight="400">Angle 160°</text>
+<text x="589" y="426" font-size="22" fill="#eaf6ff" text-anchor="middle" font-weight="700">2.19 ms</text>
+<text x="270" y="515" font-size="20" fill="#becfda" text-anchor="start" font-weight="400">Each square across is 500 µs. A wider pulse means a bigger angle.</text>
+</svg>
