@@ -81,11 +81,11 @@ function choose(id: string, options: [number, string][], then: () => void) {
   };
   return el("div", { className: "guess" }, ...options.map(pick));
 }
-function squeeze(id: string, gap: number, near: number, before: number, options: [number, string][]) {
+function squeeze(id: string, gap: number, near: number, ask: string, help: string, options: [number, string][]) {
   const push = Math.round(twist(turnFor(gap), gap)), top = Math.round(turnFor(gap));
   const found = () => {
     const guess = saved.guesses[id];
-    tell(guess === push ? `You called it: ${push}. Four times the push.` : `Not ${guess}. It took ${push}: four times the push.`,
+    tell(guess === push ? `You predicted it: ${push}. Four times the push, again.` : `You said ${guess}. It took ${push}: four times the push.`,
       sum(`${top} + ${gap} = `, String(push), "Turned at the top + swung at the bottom = all the twist in the wire"),
       row(button("Write it down", next)));
     line.focus({ preventScroll: true });
@@ -94,7 +94,7 @@ function squeeze(id: string, gap: number, near: number, before: number, options:
     tell(`Turn the top until the gap is ${gap}°.`, ...turnUntil(gap, near, found));
     slider!.focus({ preventScroll: true });
   };
-  return () => tell(`Force them to half the gap, ${gap}°. The push was ${before}. What will it be now?`, choose(id, options, measure));
+  return () => tell(ask, para(help), choose(id, options, measure));
 }
 
 const BEATS: Beat[] = [
@@ -113,8 +113,14 @@ const BEATS: Beat[] = [
         };
       })));
   } },
-  { shot: "turn", charged: true, turn: 0, book: 1, down: true, labels: [["top", "Turn this to twist the wire"]], play: squeeze("half", 18, 6, 36, [[72, "Twice"], [108, "Three times"], [144, "Four times"]]) },
-  { shot: "turn", charged: true, turn: 126, book: 2, down: true, play: squeeze("quarter", 9, 18, 144, [[288, "Twice"], [432, "Three times"], [576, "Four times"]]) },
+  { shot: "turn", charged: true, turn: 0, book: 1, down: true, labels: [["top", "Turn this to twist the wire"]], play: () => {
+    tell("Now squeeze them to half the gap. Turn the top until it reads 18°.", para("You’re winding up the wire to force the balls together. Watch how much twist it takes."), ...turnUntil(18, 6, () => {
+      tell("Half the gap took four times the push.", sum("126 + 18 = ", "144", "Turned at the top + swung at the bottom = all the twist in the wire"), para("You might expect half the gap to take twice the push, which is 72. It took 144."), row(button("Write it down", next)));
+      line.focus({ preventScroll: true });
+    }));
+    slider!.focus({ preventScroll: true });
+  } },
+  { shot: "turn", charged: true, turn: 126, book: 2, down: true, play: squeeze("quarter", 9, 18, "Halve the gap again, to 9°. How much harder this time?", "Last time, half the gap took four times the push: 36 became 144. If there’s a rule, it should happen again.", [[288, "Twice"], [432, "Three times"], [576, "Four times"]]) },
   { shot: "turn", charged: true, turn: 567, book: 3, down: true, play: () => {
     const input = el("input", { type: "number", id: "third", min: "0", inputMode: "numeric", autocomplete: "off" });
     input.setAttribute("aria-label", "Push at 12 degrees");
@@ -214,7 +220,7 @@ function frame(now: number) {
   if (after && scene.charged && scene.calm && Math.abs(scene.gap - restGap(0)) < 0.6) { const then = after; after = null; then(); }
   if (task) {
     const out = document.getElementById("gapNow");
-    if (out) out.replaceChildren(`${Math.round(scene.gap)}°`, el("small", { textContent: "gap between the balls" }));
+    if (out) out.replaceChildren(`${Math.round(scene.gap)}°`, el("small", { textContent: `gap, with ${Math.round(twist(turn, scene.gap))}° of twist in the wire` }));
     const close = Math.abs(turn - turnFor(task.gap)) <= task.near && scene.calm;
     task.steady = close ? task.steady + dt : 0;
     if (task.steady > 0.45) {

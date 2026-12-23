@@ -17,13 +17,13 @@ test("you run Coulomb's experiment, predict a reading and see what it led to", a
   await expect(page.locator("#labels")).toContainText("This end is held still: 0°");
   await expect(page.locator("#labels")).toContainText("This end swung 36°");
   await press(page, "Write it down");
-  await press(page, /Twice/);
   await page.locator("#dial").fill("126");
-  await expect(line(page)).toHaveText("Not 72. It took 144: four times the push.");
+  await expect(line(page)).toHaveText("Half the gap took four times the push.");
   await press(page, "Write it down");
+  await expect(page.locator("#body")).toContainText("36 became 144");
   await press(page, /Four times/);
   await page.locator("#dial").fill("567");
-  await expect(line(page)).toHaveText("You called it: 576. Four times the push.");
+  await expect(line(page)).toHaveText("You predicted it: 576. Four times the push, again.");
   await press(page, "Write it down");
 
   // Coming back later carries on from here, with the readings still in the notebook.
@@ -55,7 +55,6 @@ test("the brass top itself can be dragged round", async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 800 });
   await page.addInitScript(() => localStorage.setItem("ink.coulomb.v1", JSON.stringify({ beat: 2, guesses: {} })));
   await page.goto("/electronics/coulomb.html");
-  await press(page, /Four times/);
   const label = (await page.locator("#labels span").boundingBox())!;
   const x = label.x - 18, y = label.y + 24;
   await page.mouse.move(x, y);
@@ -64,5 +63,5 @@ test("the brass top itself can be dragged round", async ({ page }) => {
   await expect(page.locator("#turned")).toHaveText("64°");
   await page.mouse.move(x - 79, y, { steps: 4 });
   await page.mouse.up();
-  await expect(line(page)).toHaveText("You called it: 144. Four times the push.");
+  await expect(line(page)).toHaveText("Half the gap took four times the push.");
 });
