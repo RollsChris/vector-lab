@@ -3,7 +3,7 @@ import { test, expect, type Page } from "@playwright/test";
 const line = (page: Page) => page.locator("#line");
 const press = (page: Page, name: string | RegExp) => page.getByRole("button", { name }).click();
 
-test("you run Coulomb's experiment, predict a reading and see what it led to", async ({ page }) => {
+test("you run Coulomb's experiment, test his rule and see what it led to", async ({ page }) => {
   const errors: string[] = [];
   page.on("pageerror", (e) => errors.push(e.message));
   await page.emulateMedia({ reducedMotion: "reduce" });
@@ -20,25 +20,17 @@ test("you run Coulomb's experiment, predict a reading and see what it led to", a
   await page.locator("#dial").fill("126");
   await expect(line(page)).toHaveText("Half the gap took four times the push.");
   await press(page, "Write it down");
-  await expect(page.locator("#body")).toContainText("36 became 144");
-  await press(page, /Four times/);
   await page.locator("#dial").fill("567");
-  await expect(line(page)).toHaveText("You predicted it: 576. Four times the push, again.");
+  await expect(line(page)).toHaveText("Four times again. It wasn’t a fluke.");
   await press(page, "Write it down");
 
   // Coming back later carries on from here, with the readings still in the notebook.
   await page.reload();
-  await expect(line(page)).toContainText("predict one you haven’t measured");
+  await expect(line(page)).toContainText("put the rule on trial");
   await expect(page.locator("#book tbody tr")).toHaveCount(3);
-
-  await page.locator("#third").fill("108");
-  await press(page, "Check");
-  await expect(page.locator("#body")).toContainText("it gave 2 × 2");
-  await page.locator("#third").fill("324");
-  await press(page, "Check");
   await page.locator("#dial").fill("312");
-  await expect(line(page)).toContainText("324. You knew that before you measured it");
-  await press(page, "But why squared?");
+  await expect(line(page)).toHaveText("324, just as the rule said.");
+  await press(page, "But why 3 × 3?");
   await press(page, "3× away");
   await press(page, "See what Coulomb got");
   await expect(page.locator(".his")).toContainText("8½° → 575½");
@@ -53,7 +45,7 @@ test("you run Coulomb's experiment, predict a reading and see what it led to", a
 
 test("the brass top itself can be dragged round", async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 800 });
-  await page.addInitScript(() => localStorage.setItem("ink.coulomb.v1", JSON.stringify({ beat: 2, guesses: {} })));
+  await page.addInitScript(() => localStorage.setItem("ink.coulomb.v1", JSON.stringify({ beat: 2 })));
   await page.goto("/electronics/coulomb.html");
   const label = (await page.locator("#labels span").boundingBox())!;
   const x = label.x - 18, y = label.y + 24;

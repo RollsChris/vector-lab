@@ -5,8 +5,8 @@ const KEY = "ink.coulomb.v1";
 const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
 const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-interface Saved { beat: number; guesses: Record<string, number> }
-const blank = (): Saved => ({ beat: 0, guesses: {} });
+interface Saved { beat: number }
+const blank = (): Saved => ({ beat: 0 });
 function load(): Saved {
   try { return { ...blank(), ...(JSON.parse(localStorage.getItem(KEY) ?? "{}") as Partial<Saved>) }; } catch { return blank(); }
 }
@@ -74,27 +74,16 @@ function label(next: Mark[]) {
 interface Beat { shot: Shot; charged: boolean; turn: number; book: number; curve?: boolean; labels?: Mark[]; down?: boolean; play: () => void }
 const next = () => go(saved.beat + 1);
 
-function choose(id: string, options: [number, string][], then: () => void) {
-  const pick = ([push, name]: [number, string]) => {
-    const b = el("button", { onclick: () => { saved.guesses[id] = push; save(); then(); } }, el("b", { textContent: String(push) }), name);
-    return b;
-  };
-  return el("div", { className: "guess" }, ...options.map(pick));
-}
-function squeeze(id: string, gap: number, near: number, ask: string, help: string, options: [number, string][]) {
-  const push = Math.round(twist(turnFor(gap), gap)), top = Math.round(turnFor(gap));
-  const found = () => {
-    const guess = saved.guesses[id];
-    tell(guess === push ? `You predicted it: ${push}. Four times the push, again.` : `You said ${guess}. It took ${push}: four times the push.`,
-      sum(`${top} + ${gap} = `, String(push), "Turned at the top + swung at the bottom = all the twist in the wire"),
-      row(button("Write it down", next)));
-    line.focus({ preventScroll: true });
-  };
-  const measure = () => {
-    tell(`Turn the top until the gap is ${gap}°.`, ...turnUntil(gap, near, found));
+/** One go on the instrument: turn the top to a gap, then see what it took. */
+function squeeze(gap: number, near: number, ask: string, help: string, found: string, meaning: string, on: string) {
+  const top = Math.round(turnFor(gap));
+  return () => {
+    tell(ask, para(help), ...turnUntil(gap, near, () => {
+      tell(found, sum(`${top} + ${gap} = `, String(top + gap), "Turned at the top + swung at the bottom = all the twist in the wire"), para(meaning), row(button(on, next)));
+      line.focus({ preventScroll: true });
+    }));
     slider!.focus({ preventScroll: true });
   };
-  return () => tell(ask, para(help), choose(id, options, measure));
 }
 
 const BEATS: Beat[] = [
@@ -113,38 +102,15 @@ const BEATS: Beat[] = [
         };
       })));
   } },
-  { shot: "turn", charged: true, turn: 0, book: 1, down: true, labels: [["top", "Turn this to twist the wire"]], play: () => {
-    tell("Now squeeze them to half the gap. Turn the top until it reads 18°.", para("You’re winding up the wire to force the balls together. Watch how much twist it takes."), ...turnUntil(18, 6, () => {
-      tell("Half the gap took four times the push.", sum("126 + 18 = ", "144", "Turned at the top + swung at the bottom = all the twist in the wire"), para("You might expect half the gap to take twice the push, which is 72. It took 144."), row(button("Write it down", next)));
-      line.focus({ preventScroll: true });
-    }));
-    slider!.focus({ preventScroll: true });
-  } },
-  { shot: "turn", charged: true, turn: 126, book: 2, down: true, play: squeeze("quarter", 9, 18, "Halve the gap again, to 9°. How much harder this time?", "Last time, half the gap took four times the push: 36 became 144. If there’s a rule, it should happen again.", [[288, "Twice"], [432, "Three times"], [576, "Four times"]]) },
-  { shot: "turn", charged: true, turn: 567, book: 3, down: true, play: () => {
-    const input = el("input", { type: "number", id: "third", min: "0", inputMode: "numeric", autocomplete: "off" });
-    input.setAttribute("aria-label", "Push at 12 degrees");
-    const reply = para("Half the gap gave 2 × 2 times the push. Your first reading was 36° apart, push 36.");
-    const test = () => {
-      tell("Now see if the real thing agrees. Turn the top until the gap is 12°.", ...turnUntil(12, 9, () => {
-        tell("324. You knew that before you measured it.", sum("312 + 12 = ", "324", "A third of the gap, 3 × 3 = 9 times the push. That’s the difference between three readings and a law."), row(button("But why squared?", next)));
-        line.focus({ preventScroll: true });
-      }));
-    };
-    const check = () => {
-      if (!input.value) return;
-      const guess = +input.value;
-      saved.guesses.third = guess;
-      save();
-      if (guess === 324) return test();
-      reply.textContent = guess === 108 ? "That’s 3 times. But half the gap didn’t give 2 times, it gave 2 × 2. So what does a third give?"
-        : guess === 9 ? "9 times is right. Now, 9 times what? The push at 36° was 36."
-        : guess < 144 ? "Too small. 12° is closer than 18°, and that was already 144." : guess > 576 ? "Too big. 12° is further apart than 9°, and that was 576." : "It’s between 144 and 576, so you’re in the right place. Half gave 2 × 2 times. What does a third give?";
-      if (!body.querySelector("#show")) body.append(row(Object.assign(button("Show me", () => { reply.textContent = "A third of the gap gives 3 × 3 = 9 times the push. 9 × 36 = 324."; input.value = "324"; input.focus(); }, false), { id: "show" })));
-    };
-    input.onkeydown = (e) => { if (e.key === "Enter") check(); };
-    tell("Now predict one you haven’t measured. At 12°, a third of the first gap, what’s the push?", reply, row(input, button("Check", check)));
-  } },
+  { shot: "turn", charged: true, turn: 0, book: 1, down: true, labels: [["top", "Turn this to twist the wire"]], play: squeeze(18, 6,
+    "Now squeeze them to half the gap. Turn the top until it reads 18°.", "You’re winding up the wire to force the balls together. Watch how much twist it takes.",
+    "Half the gap took four times the push.", "You might expect half the gap to take twice the push, which is 72. It took 144.", "Write it down") },
+  { shot: "turn", charged: true, turn: 126, book: 2, down: true, play: squeeze(9, 18,
+    "Was that a fluke? Halve the gap again, to 9°.", "Keep winding. You’ll need more than one full turn this time.",
+    "Four times again. It wasn’t a fluke.", "144 became 576. Halve the gap and the push goes up 2 × 2 times.", "Write it down") },
+  { shot: "turn", charged: true, turn: 567, book: 3, down: true, play: squeeze(12, 9,
+    "Now put the rule on trial, at a gap it has never seen: 12°.", "12 is a third of 36. If the rule is right, the push goes up 3 × 3 = 9 times, and 9 × 36 = 324. Turn it back to 12° and see.",
+    "324, just as the rule said.", "It gave the right answer before you measured it. That’s what turns three readings into a law.", "But why 3 × 3?") },
   { shot: "spread", charged: true, turn: 312, book: 0, play: () => {
     const says: [string, string, string][] = [["One step away, the push lands on one tile.", "1", "all of it on 1 tile"], ["Twice as far, it has spread over 2 × 2 tiles.", "¼", "each tile gets a quarter"], ["Three times as far, 3 × 3 tiles. It thins out both ways, across and up.", "1⁄9", "each tile gets a ninth"]];
     const answer = el("p", { className: "sum" });
