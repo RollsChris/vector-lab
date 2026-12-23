@@ -136,20 +136,35 @@ article[data-key=force] #method .lab{margin:10px 0;padding:10px}
 #model .math label{display:block}
 #model .math select{display:block;margin-top:6px}
 #method{border-left:2px solid var(--blue);padding:1px 14px;margin:16px 0;background:#080e18}
-#brief{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr) minmax(0,1fr);border:1px solid var(--line);border-radius:10px;margin:14px 0 24px;background:#070b13}
-#brief .col{padding:16px 18px;border-left:1px solid var(--line);position:relative;min-width:0}#brief .col:first-child{border-left:0}
-#brief .col+.col::before{content:"→";position:absolute;left:-9px;top:14px;width:17px;text-align:center;background:#070b13;color:var(--blue);font:13px var(--mono)}
-#brief .now{background:#0b1522;box-shadow:inset 0 2px var(--blue)}
-#brief small,#learnt small{display:block;font:11px var(--mono);letter-spacing:.12em;text-transform:uppercase;color:#76c8ff;margin-bottom:9px}
-#brief h3,#learnt h3{margin:0 0 6px}#brief p,#learnt p{font-size:14px;line-height:1.5;color:#a9bdcc;margin:0}
-#brief ul,#learnt ul{list-style:none;padding:0;margin:0;display:grid;gap:10px}#brief li a,#learnt li a{font-weight:600;text-decoration:none;font-size:14px}
-#brief li p,#learnt li p{font-size:13px;margin-top:2px}#brief li.todo a{color:#e9c349}#brief code{font:12px var(--mono);color:#9bd9ff}
-#brief .tiny,#learnt .tiny{font-size:12px;color:#7f96a8;margin-top:9px}
-code.line{display:block;margin:10px 0 0;padding:8px 11px;border:1px solid #2f6f9c;border-radius:6px;background:#0b121d;font:14px var(--mono)!important;color:#bfe6ff!important;overflow-wrap:anywhere}
-#learnt{margin:22px 0;padding:18px;border:1px solid #2f6f9c;border-radius:10px;background:#0b1522}
-#learnt .pair{display:grid;grid-template-columns:1fr 1fr;gap:22px;margin:18px 0 0;padding-top:16px;border-top:1px solid var(--line)}
-#learnt .bridge{margin-top:18px;padding-top:14px;border-top:1px solid var(--line);color:#e8f4fc;font-size:16px;font-weight:600}
-@media(max-width:820px){#brief{grid-template-columns:1fr}#brief .col{border-left:0;border-top:1px solid var(--line)}#brief .col:first-child{border-top:0}#brief .col+.col::before{content:"↓";left:16px;top:-10px}#learnt .pair{grid-template-columns:1fr}}
+#brief{display:flex;flex-wrap:wrap;gap:8px 10px;align-items:center;margin:14px 0 22px}
+#brief>small{color:var(--dim)}#brief .move{flex-basis:100%;margin:4px 0 0;font-size:15px}#brief .move b{color:#76c8ff;font-weight:600}
+#brief .why{flex:0 0 100%;box-sizing:border-box;padding-right:max(0px,100% - 76ch);margin:0 0 6px;font-size:17px;line-height:1.55;color:#a9bdcc}#brief .why strong{color:#e8f4fc}#brief .todo{border-style:dashed}
+#click .beside{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:26px;align-items:start}
+#click svg{max-height:none;margin:0}#click svg text,#click svg .fine{font:13px var(--mono)}#click svg .fine{font-size:12px}#click svg .tick{font-size:11px;letter-spacing:-.45px}#click svg .amount{font-size:20px}
+#click .tile{fill:#134365;stroke:#74ceff}#click .accent{fill:#89d4ff}
+#click .swing{transform-box:view-box;transform-origin:270px 76px;transform:rotate(var(--a))}
+#clickView{position:sticky;top:12px}#clickTell{font-size:13px;color:var(--dim);margin:8px 0 0}
+#clickSteps{list-style:none;padding:0;margin:0}
+#clickSteps li{margin:0;padding:0 0 14px 16px;border-left:1px solid #345775;position:relative}
+#clickSteps li::before{content:"";position:absolute;left:-4px;top:8px;width:7px;height:7px;border-radius:50%;background:#345775}
+#clickSteps li.now{border-color:var(--blue)}#clickSteps li.now::before{background:var(--blue)}
+#clickSteps button{display:block;width:100%;text-align:left;background:none;border:0;padding:0;font-size:15px;line-height:1.5;color:var(--dim)}
+#clickSteps button b{display:block;margin-top:4px;font:500 17px/1.5 var(--mono);color:#86b9d8;overflow-wrap:anywhere}
+#clickSteps .now button{color:#e8f4fc}#clickSteps .now button b{color:#bfe6ff}
+#clickSteps small a{color:var(--dim)}
+#click .tools{margin-top:6px}
+#pageTitle{scroll-margin-top:14px}#aha{margin-top:18px;padding:18px 20px;border:1px solid var(--blue);border-radius:10px;background:#0b1a2a}
+#aha p{font-size:19px;line-height:1.45;color:#e8f4fc;margin:6px 0 0;font-weight:600}
+#aha code,#answer .won code{display:block;font:20px/1.5 var(--mono);color:#8dd4ff;margin-top:12px;overflow-wrap:anywhere}
+#aha small{display:block;color:var(--dim);margin-top:4px}
+#past{margin:0 0 18px;padding:2px 0 2px 16px;border-left:2px solid #e9c349}#past .tag,#saw .tag{color:#e9c349}#past p{margin:6px 0 0;max-width:72ch}#past small{display:block;margin-top:6px;color:#a9bdcc}#past.none{border-color:#24506f;color:#a9bdcc}
+#saw{margin-top:18px;padding-top:14px;border-top:1px solid #24506f}#aha #saw p{font-size:16px;font-weight:400;line-height:1.55;margin:6px 0 10px}#saw table{width:auto;margin:0 0 8px;font-family:var(--mono);font-size:13px}#saw th,#saw td{padding:4px 14px 4px 0;text-align:left}
+#inside{margin-top:18px;padding-top:14px;border-top:1px solid #24506f}#inside ol{list-style:none;padding:0;margin:8px 0 12px}#inside li{margin:0;padding:7px 0}
+#inside b{display:block;font:500 17px/1.5 var(--mono);color:#bfe6ff}#inside span:not(.tag){color:#a9bdcc;font-size:14px}
+article>h2.turn{margin:30px 0 0;font-size:24px}
+article>details{padding:12px 15px;margin:16px 0;border:1px solid var(--line);border-radius:8px}
+@media(max-width:700px){#click .beside{grid-template-columns:1fr;gap:16px}#clickView{z-index:1;background:#090f19;padding-bottom:8px}#aha p{font-size:17px}#aha code{font-size:17px}}
+@media(prefers-reduced-motion:no-preference){#clickSteps li.fresh,#aha.fresh,#inside li.fresh{animation:growIn .35s ease-out both}}
 #story .tile{fill:#134365;stroke:#74ceff}
 @media(prefers-reduced-motion:no-preference){
  #story .pop{animation:pop .3s ease-out both;animation-delay:calc(var(--i)*.22s)}@keyframes pop{from{opacity:0}}
@@ -180,12 +195,7 @@ code.line{display:block;margin:10px 0 0;padding:8px 11px;border:1px solid #2f6f9
 #bring p{grid-column:2;margin:0;font-size:14px;color:#a7bccc}
 #bring .todo{border-style:dashed}#bring .todo>span{color:var(--dim)}
 #bring code,#ladder code{font:13px var(--mono);color:#9bd9ff}#bring code{display:block;margin-top:3px}
-#grow{border:1px solid #26415a;background:#080e18;border-radius:10px;padding:16px 18px;margin:20px 0}
-#grow ol{list-style:none;padding:0;margin:14px 0}
-#grow li{margin:0;padding:7px 0 7px 14px;border-left:1px solid #345775;font:14px/1.5 var(--mono);color:#cfe3f1;overflow-wrap:anywhere}
-#grow li small,.fchip small{display:block;color:var(--dim);font:11px/1.5 var(--mono)}
-#grow li.final{border:1px solid var(--blue);border-radius:7px;padding:10px 14px;margin-top:12px;background:#102238;color:#e8f4fc;font-size:17px}
-#grow .tiny{margin:12px 0 0}
+.fchip small{display:block;color:var(--dim);font:11px/1.5 var(--mono)}
 .feeds{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:8px 0}
 .feeds>span{color:var(--dim);font:14px var(--mono)}
 .fchip{display:block;padding:6px 10px;border:1px solid #2b3d50;border-radius:6px;background:#0b121d;font:13px/1.45 var(--mono);color:#9bd9ff;text-decoration:none;overflow-wrap:anywhere}
@@ -210,10 +220,9 @@ a.fchip:hover{border-color:var(--blue)}.fchip.final{border-color:var(--blue);bac
 #ladder b{font:12px var(--mono);font-weight:400;color:#76c8ff}
 #ladder div{display:flex;flex-wrap:wrap;justify-content:space-between;gap:2px 16px;align-items:baseline}
 #ladder code{font-size:14px;overflow-wrap:anywhere}#ladder a{font-size:13px;text-decoration:none;color:#8fa6b7}
-#ladder .blank code{color:#4d6274}
+#ladder .how{flex-basis:100%}#ladder .blank code{color:#4d6274}
 @media(max-width:540px){#tree{gap:14px 5px}#tree button{font-size:11px;padding:5px;gap:4px;min-height:52px;flex-direction:column}#legend{display:block;margin-top:4px}#legend i:first-child{margin-left:0}}
 @media(prefers-reduced-motion:no-preference){
- #grow.play li{animation:growIn .5s ease-out both;animation-delay:calc(var(--i)*.6s)}
  #ladder li:not(.blank){animation:growIn .4s ease-out both;animation-delay:calc(var(--i)*.03s)}
  @keyframes growIn{from{opacity:0;transform:translateY(9px)}}
  #tree path.on{stroke-dasharray:var(--length);animation:trace .7s ease-out both}
@@ -224,10 +233,11 @@ a.fchip:hover{border-color:var(--blue)}.fchip.final{border-color:var(--blue);bac
 <main><div class="row"><span class="tag">From first principles / interactive notebook</span><span id="status"></span></div>
 <h1 id="pageTitle">What can we find out?</h1>
 <section id="brief" aria-label="Where this lesson sits" hidden></section>
-<p class="lead" id="pageLead">Start with a ruler and four scraps of paper. Finish by predicting an amplifier’s output. Try each comparison, make a prediction, then check the reasoning. Each lesson adds one line of maths built from the lines before it. These are models unless marked as observations or historical records. The bench exercises are optional.</p>
+<p class="lead" id="pageLead">Volts, amps and ohms sound like something new. They’re Newton’s ideas, a push, a distance and a clock, with one new ingredient called charge. Start with a rubbed ruler, then follow the people who worked it out, from Egypt’s builders to a man on a ferry in 1927. Each lesson opens with what they really did. Each lesson is a few small steps, one line of maths each, built from the lines before it.</p>
 <button id="switch" aria-expanded="false" aria-controls="map">Browse the tree ↓</button>
 <div id="layout"><nav id="map" aria-label="Discovery tree"></nav><article tabindex="-1"></article></div>
 <p id="warning" role="alert"></p></main>
+<script src="discovery-clicks.js"></script>
 <script>
 const $=id=>document.getElementById(id),article=document.querySelector('article');
 const units='https://www.nist.gov/si-redefinition/ampere/ampere-history',bio='https://mathshistory.st-andrews.ac.uk/Biographies/';
@@ -257,12 +267,11 @@ const nodes=[
   'Zoom in on the nearest scrap. The ruler pushes the blue negative parts of the paper slightly away. The positive parts are now a little nearer. There are still equal amounts of both signs overall: the paper is neutral. This slight separation is called polarisation.',
   'Look along the row: the nearer scraps tilt more. That same difference in strength matters inside one scrap. The pull on the nearer positive part beats the push on the farther negative part. With the ruler at 20 cm instead of 5, the pull weakens. The thread hangs closer to vertical.'
  ],
- bench:'Hang a tiny dry tissue scrap on a thread away from electronics. Stop moving the ruler and let the air settle. Compare before and after rubbing with dry fabric. Leave a gap: touching can transfer charge. Damp air can weaken the effect.',
- next:'We can see “closer”. How do we measure a gap if neither end is at zero?'
+ bench:'Hang a tiny dry tissue scrap on a thread away from electronics. Stop moving the ruler and let the air settle. Compare before and after rubbing with dry fabric. Leave a gap: touching can transfer charge. Damp air can weaken the effect.'
 },
 {
- id:'scale',name:'Equal steps',parents:[],
- question:'If a tile ends at 10, is it 10 units long?',
+ id:'scale',name:'Equal steps',parents:['static'],
+ question:'How close is “close”?',
  goal:'Use two positions to measure one length.',
  experiment:'Lay a ruler flat. Line up the left edge of one square tile with 7. Look straight down so the edge does not appear to move against the marks.',
  method:[
@@ -276,8 +285,67 @@ const nodes=[
   'Moving the tile to 0 changes the end to 3. Both edges moved together. The length is still 3.',
   'Four tiles span 3 + 3 + 3 + 3 = 12 gaps. From any other start, add the same 12. An end mark is a position, not a length.'
  ],
- bench:'Lay a small object along a ruler starting at the 10 mm mark. Subtract 10 millimetres (mm) from the far reading. Check by starting at zero.',
- next:'A clock also has marks. How far does a trolley get between two ticks?'
+ bench:'Lay a small object along a ruler starting at the 10 mm mark. Subtract 10 millimetres (mm) from the far reading. Check by starting at zero.'
+},
+{
+ id:'weight',name:'Weight',parents:['scale'],
+ question:'How can you measure how hard the Earth pulls on an apple?',
+ goal:'Count a downward pull by balancing it against equal lumps.',
+ experiment:'Everything near the Earth is pulled downwards. That pull on a thing is its <strong>weight</strong>. Put an apple in one pan of a see-saw balance. Add identical steel washers to the other pan, one at a time, until the beam sits level.',
+ method:[
+  'Check the empty balance sits level first. Check the washers match: any one should balance any other. Put the apple on the left and add washers on the right until the beam is level: three in our model. Level means the two downward pulls are equal.',
+  'Change only the number of identical apples. Swap the pans over and repeat: if the answer changes, the two arms of the balance are unequal. Keep draughts and fingers off the pans.'
+ ],
+ axes:['Apples','Washers'],x:[1,2,3,5],y:[3,6,9,15],
+ guide:['Identical apples in the left pan','Put in 1 apple, then 2, then 3. Count the washers that level the beam each time. How many washers is one apple worth?','rate','One apple needs 3 washers. Five apples need five lots of 3.'],
+ predict:'How many washers will balance five of these apples?',
+ steps:[
+  'One apple is balanced by 3 washers. Two apples need 6 and three need 9. Each apple is pulled down as hard as three washers.',
+  'Five apples need 5 × 3 = 15 washers. Weights add up: two things together are pulled down as hard as their two pulls combined.',
+  'We never asked how hard the Earth pulls on one washer. We used it as our unit and counted. Any pull can be measured this way: balance it against pulls you already know.',
+  'A level beam is the tug of war again. Each pan pulls its end down. When the pulls match, nothing turns. Matched washers give us pulls we can count: 1, 2, 3.'
+ ],
+ bench:'Make a balance from a ruler across a pencil. Use identical coins as your unit. Find how many coins balance a rubber, keeping both the same distance from the pencil.'
+},
+{
+ id:'lever',name:'Turning',parents:['weight'],
+ question:'Why is a door easier to push at the handle than near the hinge?',
+ goal:'Find what makes a push good at turning something: its size, and how far from the pivot it acts.',
+ experiment:'Balance a metre stick on a pivot at its middle, like a see-saw. Hang two weights 24 cm to the left of the pivot. Then find where a different number of weights must hang on the right to level the stick.',
+ method:[
+  'Level the bare stick on the pivot first. Hang two weights 24 cm left of the pivot. Hang one weight on the right and slide it until the stick is level: 48 cm out in our model. Measure from the pivot to the string.',
+  'Leave the left side alone. Change only the number of weights on the right and slide them until the stick is level again. Let it settle each time. Multiply weights by distance for each side and compare.'
+ ],
+ axes:['Weights on right','Distance / cm'],x:[1,2,4,6],y:[48,24,12,8],
+ guide:['Weights on the right','Try 1, then 2, then 4. Watch how far out they have to hang. Multiply the weights by their distance each time.','mul','Weights × distance is 48 every time. Six weights times what distance gives 48?'],
+ predict:'Six weights hang on the right. How many centimetres from the pivot must they be to level the stick?',
+ steps:[
+  'One weight needs 48 cm. Two need 24 cm. Four need 12 cm. More weight sits closer in; less weight must go further out.',
+  'Multiply each pair: 1 × 48, 2 × 24 and 4 × 12 all give 48. The left side is 2 × 24 = 48 as well. For six weights, 48 ÷ 6 = 8 cm.',
+  'A push’s power to turn something is its size times its distance from the pivot. That product is called the <strong>turning effect</strong>. You will also see it called a moment, or torque.',
+  'The stick is level when the turning effect one way equals the turning effect the other way. It is the tug of war again, for turning instead of sliding. A door handle is far from the hinge so that a small push has a big turning effect.'
+ ],
+ bench:'Balance a ruler on a pencil. Put two coins 6 cm from the pencil on one side and find where one coin balances them on the other.'
+},
+{
+ id:'balance',name:'Balanced pushes',parents:['weight'],
+ question:'If nothing is moving, is nothing pushing?',
+ goal:'Add up pulls that point opposite ways, and find the pull left over.',
+ experiment:'Two teams pull on a rope in a tug of war. Count each puller as one unit of pull. A knot in the middle shows which way the rope starts to move.',
+ method:[
+  'Draw a line on the ground under the knot. Five matched pullers take the left end and two take the right. Check they match first by pairing them off one against one. Let go of the knot and watch which way it moves.',
+  'Change only the number on the right. With five on each side the knot stays over the line. The rope is still tight, and ten people are still pulling as hard as before.'
+ ],
+ axes:['Pulling right','Left over, to the left'],x:[2,3,5,8],y:[3,2,0,-3],
+ guide:['Pullers on the right','Set 2, then 3, then 5. Pair off one puller from each side: a pair cancels. Count who is left without a partner.','raw','Pair off five from each side. Three on the right have no partner. Which way do they pull?'],
+ predict:'Five pull left and eight pull right. What is the leftover pull to the left? Use a minus sign if it points right.',
+ steps:[
+  'Five against two: pair off two from each side and three are left pulling left. Five against three leaves two. The leftover is what moves the rope.',
+  'Five against five leaves nothing over. The knot stays put. Ten people are pulling, yet the rope behaves as if nobody was. The pulls are <strong>balanced</strong>.',
+  'Five against eight leaves three on the right: 5 − 8 = −3. The minus sign says the leftover points the other way.',
+  'What is left after cancelling is the <strong>net force</strong>. It is the net force that changes motion. So a thing sitting still can have big forces on it, as long as they cancel. A book on a table is pulled down by the Earth and pushed up just as hard by the table.'
+ ],
+ bench:'Hook two rubber bands to a key ring and pull them opposite ways. Equal stretch: the ring stays. Pull one harder and the ring moves that way.'
 },
 {
  id:'motion',name:'Time and motion',parents:['scale'],
@@ -296,8 +364,7 @@ const nodes=[
   'The name for distance per unit of time is speed. Here it stays at 2 metres per second, written 2 m/s. Five seconds give five lots of 2 metres, so the trolley reaches 10 m.',
   'Dividing the whole distance by the whole time gives an average. A trolley could stop and catch up. To spot a change, compare shorter, equal times.'
  ],
- bench:'Film a pen moving along a ruler. Compare distances over equal numbers of video frames.',
- next:'What if the distance covered each second grows?'
+ bench:'Film a pen moving along a ruler. Compare distances over equal numbers of video frames.'
 },
 {
  id:'speedup',name:'Speeding up',parents:['motion'],
@@ -317,11 +384,10 @@ const nodes=[
   'How quickly speed changes is called <strong>acceleration</strong>. Here the trolley gains 3 m/s every second. We write that 3 m/s per second, or 3 m/s².',
   'Slowing down is the same idea backwards: speed is lost each second. A car braking from 15 m/s to 9 m/s in two seconds loses 3 m/s every second.'
  ],
- bench:'Roll a marble down a gently tilted book and film it beside a ruler. The gaps between its positions in equal numbers of frames get longer.',
- next:'Something must be making it speed up. What does it take to change how a thing moves?'
+ bench:'Roll a marble down a gently tilted book and film it beside a ruler. The gaps between its positions in equal numbers of frames get longer.'
 },
 {
- id:'push',name:'What a push does',parents:['speedup'],
+ id:'push',name:'What a push does',parents:['speedup','balance'],
  question:'Does a moving thing need a push to keep it moving?',
  goal:'See that a push changes speed. No push means no change, not no motion.',
  experiment:'Slide a puck across three surfaces: carpet, a wooden floor, then polished stone. Once it leaves the ramp nothing pushes it forwards. The only push left is the surface rubbing against it, backwards. Read how much speed it loses each second.',
@@ -338,50 +404,7 @@ const nodes=[
   'So a moving thing does not need a push to keep moving. It needs a push to <strong>change</strong> its motion: to speed up, slow down or turn. A push or a pull is called a <strong>force</strong>.',
   'Everyday things stop because rubbing is a force acting backwards on them, not because motion runs out. That rubbing force is called <strong>friction</strong>. The rule itself is Newton’s first law.'
  ],
- bench:'Flick a coin across a table. Then flick it the same way across a sheet of baking paper on that table. Same flick, different stopping distance.',
- next:'If a push changes motion, how can a book sit still on a table while the Earth pulls it down?'
-},
-{
- id:'balance',name:'Balanced pushes',parents:['push'],
- question:'If nothing is moving, is nothing pushing?',
- goal:'Add up pulls that point opposite ways, and find the pull left over.',
- experiment:'Two teams pull on a rope in a tug of war. Count each puller as one unit of pull. A knot in the middle shows which way the rope starts to move.',
- method:[
-  'Draw a line on the ground under the knot. Five matched pullers take the left end and two take the right. Check they match first by pairing them off one against one. Let go of the knot and watch which way it moves.',
-  'Change only the number on the right. With five on each side the knot stays over the line. The rope is still tight, and ten people are still pulling as hard as before.'
- ],
- axes:['Pulling right','Left over, to the left'],x:[2,3,5,8],y:[3,2,0,-3],
- guide:['Pullers on the right','Set 2, then 3, then 5. Pair off one puller from each side: a pair cancels. Count who is left without a partner.','raw','Pair off five from each side. Three on the right have no partner. Which way do they pull?'],
- predict:'Five pull left and eight pull right. What is the leftover pull to the left? Use a minus sign if it points right.',
- steps:[
-  'Five against two: pair off two from each side and three are left pulling left. Five against three leaves two. The leftover is what moves the rope.',
-  'Five against five leaves nothing over. The knot stays put. Ten people are pulling, yet the rope behaves as if nobody was. The pulls are <strong>balanced</strong>.',
-  'Five against eight leaves three on the right: 5 − 8 = −3. The minus sign says the leftover points the other way.',
-  'What is left after cancelling is the <strong>net force</strong>. It is the net force that changes motion. So a thing sitting still can have big forces on it, as long as they cancel. A book on a table is pulled down by the Earth and pushed up just as hard by the table.'
- ],
- bench:'Hook two rubber bands to a key ring and pull them opposite ways. Equal stretch: the ring stays. Pull one harder and the ring moves that way.',
- next:'The table pushes up on the book. What is pulling the book down, and how hard?'
-},
-{
- id:'weight',name:'Weight',parents:['balance'],
- question:'How can you measure how hard the Earth pulls on an apple?',
- goal:'Count a downward pull by balancing it against equal lumps.',
- experiment:'Everything near the Earth is pulled downwards. That pull on a thing is its <strong>weight</strong>. Put an apple in one pan of a see-saw balance. Add identical steel washers to the other pan, one at a time, until the beam sits level.',
- method:[
-  'Check the empty balance sits level first. Check the washers match: any one should balance any other. Put the apple on the left and add washers on the right until the beam is level: three in our model. Level means the two downward pulls are equal.',
-  'Change only the number of identical apples. Swap the pans over and repeat: if the answer changes, the two arms of the balance are unequal. Keep draughts and fingers off the pans.'
- ],
- axes:['Apples','Washers'],x:[1,2,3,5],y:[3,6,9,15],
- guide:['Identical apples in the left pan','Put in 1 apple, then 2, then 3. Count the washers that level the beam each time. How many washers is one apple worth?','rate','One apple needs 3 washers. Five apples need five lots of 3.'],
- predict:'How many washers will balance five of these apples?',
- steps:[
-  'One apple is balanced by 3 washers. Two apples need 6 and three need 9. Each apple is pulled down as hard as three washers.',
-  'Five apples need 5 × 3 = 15 washers. Weights add up: two things together are pulled down as hard as their two pulls combined.',
-  'We never asked how hard the Earth pulls on one washer. We used it as our unit and counted. Any pull can be measured this way: balance it against pulls you already know.',
-  'A level beam is the tug of war again. Each pan pulls its end down. When the pulls match, nothing turns. Matched washers give us pulls we can count: 1, 2, 3.'
- ],
- bench:'Make a balance from a ruler across a pencil. Use identical coins as your unit. Find how many coins balance a rubber, keeping both the same distance from the pencil.',
- next:'Counting washers is slow. Could something stretch to show the pull straight away?'
+ bench:'Flick a coin across a table. Then flick it the same way across a sheet of baking paper on that table. Same flick, different stopping distance.'
 },
 {
  id:'spring',name:'A spring as a pull-meter',parents:['weight','scale'],
@@ -401,8 +424,7 @@ const nodes=[
   'Now read it backwards. Take the weights off and pull the spring with your hand until it stretches 20 mm. You must be pulling as hard as two weights. The spring has become a meter for pull: a <strong>spring scale</strong>.',
   'It works sideways too. A spring does not care what pulls it: a weight, a hand or a trolley. The same stretch means the same pull.'
  ],
- bench:'Hang a rubber band from a hook beside a ruler and add identical coins in a small bag. Rubber is less even than a steel spring: check whether each coin adds the same stretch.',
- next:'Now we can set a pull and know its size. What does a known pull do to a trolley?'
+ bench:'Hang a rubber band from a hook beside a ruler and add identical coins in a small bag. Rubber is less even than a steel spring: check whether each coin adds the same stretch.'
 },
 {
  id:'force',name:'Mass and push',parents:['push','spring'],
@@ -424,29 +446,27 @@ const nodes=[
   'With one spring, multiplying mass by acceleration gives the same force in both runs: 1 × 6 = 6 N and 2 × 3 = 6 N. For fixed mass, <strong>Newton’s second law</strong> says net force (F) equals mass (m) times acceleration (a): <strong>F = ma</strong>. The model uses this law to generate the runs, so it illustrates the law rather than proving it.'
  ],
  more:['Optional · Why momentum adds but speed doesn’t','At one second with one spring, both joined blocks move at 3 m/s. Neither is overtaking the other. Their speeds don’t add.</p><p>What does add is <strong>momentum</strong>: mass times velocity. Each 1 kg block carries 3 kg·m/s to the right. Together they carry 3 + 3 = 6 kg·m/s, just like the single block at 6 m/s.</p><p>Keep pulling for another second. The pair now moves at 6 m/s and carries 2 × 6 = 12 kg·m/s. It gained 6 kg·m/s in one second. That rate of momentum change is the net force: 6 N.'],
- bench:'Film a toy car rolling to a stop. Smaller distances in equal times mean it is slowing down. Your hand is not a calibrated source of force.',
- next:'A pull can speed things up along a track. What makes a push good at turning something round?'
+ bench:'Film a toy car rolling to a stop. Smaller distances in equal times mean it is slowing down. Your hand is not a calibrated source of force.'
 },
 {
- id:'lever',name:'Turning',parents:['balance','weight'],
- question:'Why is a door easier to push at the handle than near the hinge?',
- goal:'Find what makes a push good at turning something: its size, and how far from the pivot it acts.',
- experiment:'Balance a metre stick on a pivot at its middle, like a see-saw. Hang two weights 24 cm to the left of the pivot. Then find where a different number of weights must hang on the right to level the stick.',
+ id:'sign',name:'Two kinds of charge',parents:['static','balance'],
+ question:'If the ruler attracts something, must it have the opposite charge?',
+ goal:'Separate the charge an object contains from the charge left over after the two signs balance.',
+ experiment:'Neutral paper was attracted too. To test for matching charge, suspend two balloons on separate threads. Mark their resting positions. Rub both with the same dry cloth and watch for them moving apart.',
  method:[
-  'Level the bare stick on the pivot first. Hang two weights 24 cm left of the pivot. Hang one weight on the right and slide it until the stick is level: 48 cm out in our model. Measure from the pivot to the string.',
-  'Leave the left side alone. Change only the number of weights on the right and slide them until the stick is level again. Let it settle each time. Multiply weights by distance for each side and compare.'
+  'Bring the same balloon back to the same mark after the air settles. Repeat with the unrubbed paper. Repulsion is the useful clue. If it fades when you repeat the balloon test, you cannot rely on the charge staying put.',
+  'The signs below are counters, not readings from the balloons. Lay out six pluses, then put three minuses underneath. Three pluses remain unmatched. Change only the bottom row and recount the six at the top.'
  ],
- axes:['Weights on right','Distance / cm'],x:[1,2,4,6],y:[48,24,12,8],
- guide:['Weights on the right','Try 1, then 2, then 4. Watch how far out they have to hang. Multiply the weights by their distance each time.','mul','Weights × distance is 48 every time. Six weights times what distance gives 48?'],
- predict:'Six weights hang on the right. How many centimetres from the pivot must they be to level the stick?',
+ axes:['Minus signs','Net charge'],x:[1,3,6,8],y:[5,3,0,-2],
+ guide:['Negative units added','Select 3, then 6. Match each minus with the plus directly above it. A pair counts as zero in the total; neither part vanishes.','add','After six pairs, which sign is left over? Put that sign in front of the number.'],
+ predict:'With six positive units and eight negative units, what is the signed total?',
  steps:[
-  'One weight needs 48 cm. Two need 24 cm. Four need 12 cm. More weight sits closer in; less weight must go further out.',
-  'Multiply each pair: 1 × 48, 2 × 24 and 4 × 12 all give 48. The left side is 2 × 24 = 48 as well. For six weights, 48 ÷ 6 = 8 cm.',
-  'A push’s power to turn something is its size times its distance from the pivot. That product is called the <strong>turning effect</strong>. You will also see it called a moment, or torque.',
-  'The stick is level when the turning effect one way equals the turning effect the other way. It is the tug of war again, for turning instead of sliding. A door handle is far from the hinge so that a small push has a big turning effect.'
+  'Three minuses balance three of the six pluses. That leaves +3. Six of each leave 0. This signed total is the net charge.',
+  'With eight minuses, two have no partner. Six minus eight gives −2. The minus tells you which kind is in excess.',
+  'If two negative units move from one neutral object to another, the first ends at +2 and the second at −2. The total stays zero. This is charge conservation: charge can move without being made or lost.',
+  'Attraction alone did not identify the sign. The paper could rearrange its charges while staying neutral.'
  ],
- bench:'Balance a ruler on a pencil. Put two coins 6 cm from the pencil on one side and find where one coin balances them on the other.',
- next:'A weight can turn a stick. What if the thing resisting the turn is a twisted thread?'
+ bench:'Suspend two similarly rubbed balloons apart on threads. Compare their behaviour with a neutral paper scrap. Keep away from electronics and draughts.'
 },
 {
  id:'twist',name:'Twisting a thread',parents:['lever','spring'],
@@ -466,50 +486,7 @@ const nodes=[
   'The thread balances a turning effect, not just a push. Move the push nearer the centre and the same force turns the rod less. Keep the position fixed and check that the thread returns to zero.'
  ],
  more:['Why a door handle is far from the hinge','A sideways push of 2 newtons at 3 cm from a pivot turns as strongly as 1 newton at 6 cm. Both give 6 newton-centimetres. Force times the perpendicular distance to its line of action is torque. A thread need not twist in proportion to torque outside its tested range.'],
- bench:'Push a door gently at right angles to its face, first near the hinges and then at the handle. Keep fingers clear of the hinge gap.',
- next:'The thread measured a push that moved nothing along. What changes when a push does move something?'
-},
-{
- id:'work',name:'Work and energy',parents:['force'],
- question:'Can a pull transfer energy without speeding anything up?',
- goal:'Separate the size of a pull from how far it acts.',
- experiment:'Tow a block across a level strip with a horizontal spring scale. Unlike the trolley test, we want friction to balance the pull. One newton (N) pulling along one metre transfers one unit of energy, called a joule (J).',
- method:[
-  'Get the block sliding before the first mark. Film the scale and a ruler together. Between 0 and 2 m the scale stays at 3 N in our example. We read force and distance, then calculate 3 × 2 = 6 J. There is no joule dial.',
-  'Use different lengths of the same run. Check the block covers equal gaps in equal times and the spring stays at its mark. If it sticks or the reading wanders, one 3 N reading cannot represent the whole pull.'
- ],
- axes:['Distance / m','Energy / J'],x:[1,2,3,5],y:[3,6,9,15],
- guide:['Distance pulled (m)','Compare 1 and 2 metres. The arrow stays the same length. What has doubled?','rate','Two metres take 6 J and three take 9 J. Join those stretches.'],
- predict:'How many joules does your 3 N pull transfer over 5 metres?',
- steps:[
-  'Over one metre your three-newton pull supplies 3 J. The next metre costs another 3 J. Five equal stretches take 5 × 3 = 15 J.',
-  'Energy transferred by a force acting through a distance is called work. For a steady pull along the motion, multiply the force by the distance.',
-  'Friction does the opposite work on the block. The block and surface warm up instead of the block getting faster. Zero change in speed does not mean zero energy transferred by your pull.'
- ],
- more:['What counts as distance?','Only the part of the force along the motion does work. A sideways force at right angles to that motion contributes nothing. If the force changes, split the path into short stretches and add their contributions.'],
- bench:'Push gently on a stationary wall. Your muscles use energy, but no movement means no mechanical work on the wall.',
- next:'Keep joules for later. Back at the rubbed ruler: what decides whether we get a push or a pull?'
-},
-{
- id:'sign',name:'Two kinds of charge',parents:['static'],
- question:'If the ruler attracts something, must it have the opposite charge?',
- goal:'Separate the charge an object contains from the charge left over after the two signs balance.',
- experiment:'Neutral paper was attracted too. To test for matching charge, suspend two balloons on separate threads. Mark their resting positions. Rub both with the same dry cloth and watch for them moving apart.',
- method:[
-  'Bring the same balloon back to the same mark after the air settles. Repeat with the unrubbed paper. Repulsion is the useful clue. If it fades when you repeat the balloon test, you cannot rely on the charge staying put.',
-  'The signs below are counters, not readings from the balloons. Lay out six pluses, then put three minuses underneath. Three pluses remain unmatched. Change only the bottom row and recount the six at the top.'
- ],
- axes:['Minus signs','Net charge'],x:[1,3,6,8],y:[5,3,0,-2],
- guide:['Negative units added','Select 3, then 6. Match each minus with the plus directly above it. A pair counts as zero in the total; neither part vanishes.','add','After six pairs, which sign is left over? Put that sign in front of the number.'],
- predict:'With six positive units and eight negative units, what is the signed total?',
- steps:[
-  'Three minuses balance three of the six pluses. That leaves +3. Six of each leave 0. This signed total is the net charge.',
-  'With eight minuses, two have no partner. Six minus eight gives −2. The minus tells you which kind is in excess.',
-  'If two negative units move from one neutral object to another, the first ends at +2 and the second at −2. The total stays zero. This is charge conservation: charge can move without being made or lost.',
-  'Attraction alone did not identify the sign. The paper could rearrange its charges while staying neutral.'
- ],
- bench:'Suspend two similarly rubbed balloons apart on threads. Compare their behaviour with a neutral paper scrap. Keep away from electronics and draughts.',
- next:'Can we move half the excess charge without knowing its size?'
+ bench:'Push a door gently at right angles to its face, first near the hinges and then at the handle. Keep fingers clear of the hinge gap.'
 },
 {
  id:'share',name:'Sharing charge',parents:['sign'],
@@ -528,8 +505,7 @@ const nodes=[
   'Reconnect the same pair: 16 + 16 still gives 16 each. A fresh B brings 0, so 16 + 0 gives 8 each. The first B still has 16. Count all three: 8 + 8 + 16 = 32.',
   'Two more fresh partners take A from 8 to 4 to 2. Four halvings leave one sixteenth of the original. This relies on symmetry: different spheres need not share equally.'
  ],
- bench:'Use the model. A hand or a damp support can give charge another way out in a real experiment.',
- next:'Now keep both charges fixed. What happens to the push as the gap grows?'
+ bench:'Use the model. A hand or a damp support can give charge another way out in a real experiment.'
 },
 {
  id:'distance',name:'The two spheres',parents:['twist','share'],
@@ -549,8 +525,7 @@ const nodes=[
   'To get the push back, divide 36 by the distance twice. Multiplying a number by itself is squaring it. Dividing by that square gives an inverse-square rule.',
   'This fits small charged objects far enough apart compared with their size. On nearby metal spheres, charge can shift around and spoil the pattern.'
  ],
- bench:'Use the table. Check a distance that is not a doubling: 36 divided by 4 twice gives 2.25.',
- next:'We held the charges fixed to get 36. What if we change them instead?'
+ bench:'Use the table. Check a distance that is not a doubling: 36 divided by 4 twice gives 2.25.'
 },
 {
  id:'product',name:'What sets the 36?',parents:['distance','share'],
@@ -570,8 +545,7 @@ const nodes=[
   'The push follows the product of the two charge sizes. In our units 3 × 3 gives 9, and we need four lots of 9 to get 36. That 4 sets the scale here.'
  ],
  more:['Putting charge and distance together','Call the charge sizes q₁ and q₂, the centre distance r and the scale factor k. The force size is k × q₁ × q₂ ÷ r², where r² means r × r. This is Coulomb’s law for stationary point charges in a uniform material. The signs decide the direction. The value of k depends on the units and material.'],
- bench:'On paper halve both charges, then double the distance. The push goes from 36 to 9 to 2.25. Reverse the order to check.',
- next:'If the test object changes the reading, how can we describe the place itself?'
+ bench:'On paper halve both charges, then double the distance. The push goes from 36 to 9 to 2.25. Reverse the order to check.'
 },
 {
  id:'field',name:'A field at a point',parents:['product'],
@@ -590,115 +564,30 @@ const nodes=[
   'The push per positive unit at a point is the electric field. Its direction is the way a positive charge would move from rest under that push. A negative charge feels a force the other way.',
   'Back at the ruler, the field was stronger on the near side. That is why the pull on the nearer positive part could outweigh the push on the farther negative part, even with equal amounts of charge.'
  ],
- bench:'Draw an arrow pointing away from a positive source. That is the field direction. Draw the force on an electron at the same spot pointing back towards the source.',
- next:'So far the charges sat still. What happens when charge keeps moving?'
+ bench:'Draw an arrow pointing away from a positive source. That is the field direction. Draw the force on an electron at the same spot pointing back towards the source.'
 },
 {
- id:'needle',name:'A sustained flow',parents:['share','motion'],
- question:'Can electrons be moving but carry no charge overall past a point?',
- goal:'Count crossings both ways and keep only the difference.',
- experiment:'The two spheres stopped sharing when the pushes balanced. A battery can keep charges moving round a complete path. But how could we see a difference between flow and random motion?',
+ id:'work',name:'Work and energy',parents:['force'],
+ question:'What does it cost to push something along?',
+ goal:'Separate the size of a pull from how far it acts.',
+ experiment:'Tow a block across a level strip with a horizontal spring scale. Unlike the trolley test, we want friction to balance the pull. One newton (N) pulling along one metre transfers one unit of energy, called a joule (J).',
  method:[
-  'Use tokens for electrons. Mark a line across the drawing and a one-second interval. Count nine crossings to the left and four to the right. Pair off four from each side: five are left over going left. These are invented counts, not microscope observations.',
-  'Keep the interval and nine leftward crossings fixed. Change only the return count. Replay the same interval and tally each direction separately. A compass beside a wire can show a change of direction, not those individual crossings.'
+  'Get the block sliding before the first mark. Film the scale and a ruler together. Between 0 and 2 m the scale stays at 3 N in our example. We read force and distance, then calculate 3 × 2 = 6 J. There is no joule dial.',
+  'Use different lengths of the same run. Check the block covers equal gaps in equal times and the spring stays at its mark. If it sticks or the reading wanders, one 3 N reading cannot represent the whole pull.'
  ],
- axes:['Crossing right','Net left'],x:[1,4,9,11],y:[8,5,0,-2],
- guide:['Electrons crossing right','Choose 4, then 9. Cancel one leftward crossing for each rightward crossing. Count left as positive here; that is a choice of direction, not the charge of an electron.','add','Start with nine left. Subtract eleven right. Keep the minus sign if more went right.'],
- predict:'Nine cross left and eleven cross right. What is the signed count to the left?',
+ axes:['Distance / m','Energy / J'],x:[1,2,3,5],y:[3,6,9,15],
+ guide:['Distance pulled (m)','Compare 1 and 2 metres. The arrow stays the same length. What has doubled?','rate','Two metres take 6 J and three take 9 J. Join those stretches.'],
+ predict:'How many joules does your 3 N pull transfer over 5 metres?',
  steps:[
-  'Nine left and four right have the same effect as five left. With nine each way there are eighteen crossings but no net transfer. With eleven right the answer is 9 − 11 = −2, meaning two to the right.',
-  'A net flow of charge is an electric current. We report its direction as the way positive charge would have to go. Negative charge going right has the same effect as positive charge going left. This convention is called conventional current.',
-  'In 1820 Ørsted saw a compass needle turn near a wire carrying current. A current makes a magnetic influence around the wire, called a magnetic field. Reverse the current and that influence reverses. The compass did not count electrons.'
+  'Over one metre your three-newton pull supplies 3 J. The next metre costs another 3 J. Five equal stretches take 5 × 3 = 15 J.',
+  'Energy transferred by a force acting through a distance is called work. For a steady pull along the motion, multiply the force by the distance.',
+  'Friction does the opposite work on the block. The block and surface warm up instead of the block getting faster. Zero change in speed does not mean zero energy transferred by your pull.'
  ],
- bench:'Use the crossing model only. Never connect the two terminals of a supply directly with a wire.',
- next:'We cannot count individual crossings at the bench. Could we weigh what a current does instead?'
+ more:['What counts as distance?','Only the part of the force along the motion does work. A sideways force at right angles to that motion contributes nothing. If the force changes, split the path into short stretches and add their contributions.'],
+ bench:'Push gently on a stationary wall. Your muscles use energy, but no movement means no mechanical work on the wall.'
 },
 {
- id:'silver',name:'An electrical yardstick',parents:['needle'],
- question:'Could a balance and a clock measure a flow of charge?',
- goal:'Use the mass of metal left behind to compare amounts of charge.',
- experiment:'Historical comparison on paper only. In a silver voltameter, charge passes through a silver salt solution. Silver collects on a metal surface called an electrode. The electrode gets heavier.',
- method:[
-  'Imagine a modern supply that senses the current and increases its push if the flow drops, or reduces it if the flow rises. Weigh the clean, dry collector, time the flow, then weigh it dry again. At the historical standard rate a 2-second run adds 2.236 milligrams (mg). These are calculated gains, not actual weighings.',
-  'Vary only the time. Keep a compass fixed beside the same straight section of wire, away from other magnets. Its angle can flag a change in current without telling us the current in numbers. Repeat the short run. A wandering needle or different gain per second spoils the comparison.'
- ],
- axes:['Time / s','Gain / mg'],x:[1,2,5,10],y:[1.118,2.236,5.59,11.18],
- guide:['Time with the same current (s)','Compare 1 and 2 seconds. Watch the blue coating on the right. Mass is in milligrams (mg), thousandths of a gram. These calculated readings use a historical standard.','rate','Five seconds give 5.59 mg. Ten seconds are two such runs.'],
- predict:'At this steady rate, how many milligrams of silver collect in 10 seconds?',
- steps:[
-  'One second adds 1.118 mg. Two seconds add 2.236 mg. Ten add 10 × 1.118 = 11.18 mg. With the same chemistry and conditions, twice the deposit indicates twice the charge.',
-  'We need two names: a coulomb (C) measures an amount of charge. An ampere (A) is a flow of one coulomb each second. So a steady 1 A for 10 seconds transfers 10 C.',
-  'The historical international ampere was specified by 1.118 mg of silver per second under defined conditions. The link between a coulomb, an ampere and a second was already in use in 1881. Silver gave laboratories a way to reproduce a chosen rate. It does not define the modern ampere.',
-  'The tin record below asks a different question: what masses change when the same amount of charge passes through different liquids?'
- ],
- bench:'Paper calculation only. Compare the historical standard with the NIST account. Do not build a chemical cell for this exercise.',
- next:'The balance gave a total once the run was over. How does a meter show the flow while it is happening?'
-},
-{
- id:'current',name:'Charge per second',parents:['silver','motion'],
- question:'Does watching for twice as long mean twice the current?',
- goal:'Tell a running total from the rate a current meter reports.',
- experiment:'Imagine a charge counter in a complete circuit. It totals the charge passing one point, like a gate counting visitors. A millicoulomb (mC) is one thousandth of a coulomb.',
- method:[
-  'Start the timer and zero the total together. At 1 second the counter shows 2.5 mC. At 2 seconds it shows 5 mC. Subtract to find what passed in the second interval. Our model adds 2.5 mC per second; the moving dots are not a particle count.',
-  'Read different times from the same run. A real counter adds up many short current readings. Check the increases over equal seconds. If they vary, the flow is not steady even if the final total looks right.'
- ],
- axes:['Time / s','Charge / mC'],x:[1,2,3,8],y:[2.5,5,7.5,20],
- guide:['Time watching the gate (s)','Choose 1 and then 3 seconds. Divide the total charge by the time, just as you divided distance by time for the trolley.','rate','Find the charge in one second from 7.5 mC in three seconds. Take eight lots of it.'],
- predict:'At the same rate, how many millicoulombs pass in 8 seconds?',
- steps:[
-  'In three seconds the total is 7.5 mC. That is 7.5 ÷ 3 = 2.5 mC each second. In eight seconds the total is 8 × 2.5 = 20 mC.',
-  'A coulomb each second is an ampere. A millicoulomb each second is a milliampere (mA). The current meter, or ammeter, reads 2.5 mA throughout, not 20 mA at the end.',
-  'Call the charge transferred Q, the time t and the average current I. Divide for the rate: I = Q ÷ t. Multiply for the amount: Q = I × t. Neither tells us the speed of an individual electron.'
- ],
- bench:'On paper shorten the interval to a millisecond (ms), one thousandth of a second. At 2.5 mA just 2.5 millionths of a coulomb pass. One millionth of a coulomb is a microcoulomb (µC).',
- next:'Charge per second treats charge like a smooth liquid. Could it come in tiny lumps instead? One drop of oil can tell us.'
-},
-{
- id:'drop',name:'A hovering drop',parents:['field','silver','force','balance'],
- question:'What can a hovering drop tell us about its charge?',
- goal:'Use a known downward pull to find an unknown charge. You only need the numbers on the two scales.',
- experiment:'Simulation only. Watch one negative oil drop through a microscope with two lines in the view. Its weight in air pulls down. The positive upper plate helps pull it up.',
- method:[
-  'With the field off, time the steady fall between the lines. That speed helps estimate weight. Here we supply it: 9.6 lift units. Turn up the plate supply until the drop stays beside one line. At field 3 each charge unit gives 3 units of lift, so we infer 9.6 ÷ 3 = 3.2 charge units.',
-  'The simulation changes the number of electrons on the same drop. Keep the plates fixed and balance it again. Watch for steady drift, not tiny random jiggles. Repeat the field-off fall: a different time suggests a changed drop or moving air. These are not historical readings.'
- ],
- axes:['Field','Charge size'],x:[3,2,1.2,1],y:[3.2,4.8,8,9.6],
- guide:['Balancing field (scale reading)','Select two balanced runs: field 3, then 2. The arrows stay equal. Compare 3 × 3.2 with 2 × 4.8. The charge sizes are calculated, not counts of electrons.','mul','The product must stay the same. Multiply 2 by 4.8, then divide by the new field reading.'],
- predict:'At field reading 1, what charge reading keeps this drop still? Enter the size, without a minus sign.',
- steps:[
-  'The electric field gives the push per unit of charge. Multiply by the charge size for the total lift. Both 3 × 3.2 and 2 × 4.8 give 9.6 on our combined scale. The number is a scale reading, not 9.6 newtons.',
-  'The drop weighs the same in every trial. With field 1 we need 1 × 9.6, so the charge reading is 9.6. A weaker field needs more charge for the same lift.',
-  'Compare the charge readings: 3.2, 4.8, 8 and 9.6. They fit 2, 3, 5 and 6 lots of 1.6. The smallest reading need not be the smallest possible charge.',
-  'These examples were chosen to fit. Four numbers cannot prove the size of a fundamental packet. Many oil-drop measurements supported the idea that charge on a drop changes in whole packets, called quantisation.'
- ],
- more:['Where the weight and the powers of ten come from','First let the drop fall without the field. At steady speed, air resistance balances its weight after allowing for the upward buoyancy of air. For a small sphere, drag grows with radius times speed, while effective weight grows with radius cubed. So steady speed tells us radius squared. With the density we can estimate the weight. Precision work also corrects for air slipping around the drop.</p><p>One field step stands for 100,000 newtons per coulomb (N/C). That is 10⁵: multiply 1 by 10 five times. One charge step is a coulomb divided by 10 nineteen times, written 10⁻¹⁹ C. Together the five factors of ten cancel five of those divisions. Our lift of 9.6 therefore means 9.6 × 10⁻¹⁴ N. These are model values, not Millikan’s notebook.'],
- bench:'Simulation only. Do not build a high-voltage apparatus. The History page has a second balancing example.',link:'history.html#origin',
- next:'If we know the size of one packet, how many make up a much larger amount?'
-},
-{
- id:'count',name:'Counting electrons',parents:['drop'],
- question:'Why does dividing by a small number give a big count?',
- goal:'Find how many equal packets fit into a total, first with packets you can see.',
- experiment:'This is a counting exercise, not a way to see electrons. Use equal paper strips for whole units. Fold or mark one into five equal pieces. Each piece is a fifth, written 0.2.',
- method:[
-  'Use one piece as a template. Lay copies edge to edge along two whole strips. You need ten pieces. Each blue dot below stands for one piece.',
-  'Change only the number of strips. Stack the pieces to check their lengths match and line up five against an uncut strip. A gap or overhang means the packet size has changed.'
- ],
- axes:['Whole units','Packets'],x:[1,2,3,5],y:[5,10,15,25],
- guide:['Whole units to split','Compare the number of boxes with the number of dots. Which stays fixed: the size of a packet or the number of packets?','rate','Count five dots for every whole box. How many dots in five boxes?'],
- predict:'How many packets of size 0.2 fit in 5 whole units?',
- steps:[
-  'Five lots of 0.2 make one whole. Five wholes therefore contain 5 × 5 = 25 packets. Check by multiplying back: 25 × 0.2 = 5.',
-  '“How many fit?” is division. Divide the total by one packet: 5 ÷ 0.2 = 25. Smaller packets mean more of them fit, not fewer.',
-  'An electron carries one negative packet of charge. Its size is so small that roughly 6.24 billion billion such packets make up one coulomb in magnitude. A billion is a thousand million. We counted by dividing, not by watching electrons.'
- ],
- more:['From the oil-drop scale to the modern unit','One scale step there was one coulomb divided by 10 nineteen times. The packet was about 1.6 steps. Since 2019 the SI fixes the elementary charge size, called e, at exactly 1.602176634 × 10⁻¹⁹ C. An electron carries −e.</p><p>Divide 1 by 1.602176634 to get about 0.62415. Undo the nineteen divisions by 10: move the decimal point nineteen places right. That is about 6.2415 × 10¹⁸ packets. The exact ratio is not a whole number; this is a comparison of sizes.'],
- bench:'Draw one box with ten dots worth 0.1 each instead. The total is unchanged but the count doubles.',
- next:'We can now count charge and time it. Two wires can carry the same charge each second. Must they deliver the same energy?'
-},
-{
- id:'voltage',name:'Energy per charge',parents:['work','field','silver'],
+ id:'voltage',name:'Energy per charge',parents:['work','field'],
  question:'What does a 5 volt difference mean for one coulomb?',
  goal:'Separate the energy delivered from the amount of charge that delivers it.',
  experiment:'Thought experiment: imagine a straight half-metre path between two plates. The field points along the path. A whole coulomb is far too much to use as a tiny test charge here.',
@@ -716,8 +605,45 @@ const nodes=[
   'Remember the connected spheres? Once there was no voltage difference along the wire, there was no continuing drive. Matching spheres shared equally. Unequal spheres can reach the same potential with unequal amounts of charge.'
  ],
  more:['When can we use field times distance?','Here the field is constant and points along the path. The force on each coulomb is 10 N. Over 0.5 m that gives 5 joules per coulomb, so the voltage drop is 10 × 0.5 = 5 V. A field that changes along the way needs separate contributions from short stretches.'],
- bench:'Use only an isolated low-voltage 5 V direct current (DC) supply. With leads in COM and V, select DC volts. Put black on return and red on the positive output. Swap the probes to see the sign change. Never use the current setting across a supply.',
- next:'If each coulomb can deliver twice the energy, will twice as many pass each second?'
+ bench:'Use only an isolated low-voltage 5 V direct current (DC) supply. With leads in COM and V, select DC volts. Put black on return and red on the positive output. Swap the probes to see the sign change. Never use the current setting across a supply.'
+},
+{
+ id:'needle',name:'A sustained flow',parents:['voltage','balance'],
+ question:'Can electrons be moving but carry no charge overall past a point?',
+ goal:'Count crossings both ways and keep only the difference.',
+ experiment:'The two spheres stopped sharing when the pushes balanced. A battery can keep charges moving round a complete path. But how could we see a difference between flow and random motion?',
+ method:[
+  'Use tokens for electrons. Mark a line across the drawing and a one-second interval. Count nine crossings to the left and four to the right. Pair off four from each side: five are left over going left. These are invented counts, not microscope observations.',
+  'Keep the interval and nine leftward crossings fixed. Change only the return count. Replay the same interval and tally each direction separately. A compass beside a wire can show a change of direction, not those individual crossings.'
+ ],
+ axes:['Crossing right','Net left'],x:[1,4,9,11],y:[8,5,0,-2],
+ guide:['Electrons crossing right','Choose 4, then 9. Cancel one leftward crossing for each rightward crossing. Count left as positive here; that is a choice of direction, not the charge of an electron.','add','Start with nine left. Subtract eleven right. Keep the minus sign if more went right.'],
+ predict:'Nine cross left and eleven cross right. What is the signed count to the left?',
+ steps:[
+  'Nine left and four right have the same effect as five left. With nine each way there are eighteen crossings but no net transfer. With eleven right the answer is 9 − 11 = −2, meaning two to the right.',
+  'A net flow of charge is an electric current. We report its direction as the way positive charge would have to go. Negative charge going right has the same effect as positive charge going left. This convention is called conventional current.',
+  'In 1820 Ørsted saw a compass needle turn near a wire carrying current. A current makes a magnetic influence around the wire, called a magnetic field. Reverse the current and that influence reverses. The compass did not count electrons.'
+ ],
+ bench:'Use the crossing model only. Never connect the two terminals of a supply directly with a wire.'
+},
+{
+ id:'current',name:'Charge per second',parents:['needle','motion'],
+ question:'Does watching for twice as long mean twice the current?',
+ goal:'Tell a running total from the rate a current meter reports.',
+ experiment:'Imagine a charge counter in a complete circuit. It totals the charge passing one point, like a gate counting visitors. A millicoulomb (mC) is one thousandth of a coulomb.',
+ method:[
+  'Start the timer and zero the total together. At 1 second the counter shows 2.5 mC. At 2 seconds it shows 5 mC. Subtract to find what passed in the second interval. Our model adds 2.5 mC per second; the moving dots are not a particle count.',
+  'Read different times from the same run. A real counter adds up many short current readings. Check the increases over equal seconds. If they vary, the flow is not steady even if the final total looks right.'
+ ],
+ axes:['Time / s','Charge / mC'],x:[1,2,3,8],y:[2.5,5,7.5,20],
+ guide:['Time watching the gate (s)','Choose 1 and then 3 seconds. Divide the total charge by the time, just as you divided distance by time for the trolley.','rate','Find the charge in one second from 7.5 mC in three seconds. Take eight lots of it.'],
+ predict:'At the same rate, how many millicoulombs pass in 8 seconds?',
+ steps:[
+  'In three seconds the total is 7.5 mC. That is 7.5 ÷ 3 = 2.5 mC each second. In eight seconds the total is 8 × 2.5 = 20 mC.',
+  'A coulomb each second is an ampere. A millicoulomb each second is a milliampere (mA). The current meter, or ammeter, reads 2.5 mA throughout, not 20 mA at the end.',
+  'Call the charge transferred Q, the time t and the average current I. Divide for the rate: I = Q ÷ t. Multiply for the amount: Q = I × t. Neither tells us the speed of an individual electron.'
+ ],
+ bench:'On paper shorten the interval to a millisecond (ms), one thousandth of a second. At 2.5 mA just 2.5 millionths of a coulomb pass. One millionth of a coulomb is a microcoulomb (µC).'
 },
 {
  id:'wire',name:'A mystery component',parents:['voltage','current'],
@@ -738,177 +664,7 @@ const nodes=[
   'Call voltage V, current in amperes I and resistance in ohms R. Then R = V ÷ I, so V = I × R and I = V ÷ R. What matters about this resistor is that R stays steady over the range we tested. That behaviour is Ohm’s law.'
  ],
  more:['What Ohm actually measured','This is a modern model. Ohm varied wire length and measured a magnetic effect. His work drew on Fourier’s study of heat. The History page follows his different route.'],
- bench:'Output off: use an isolated supply limited to 10 mA and a 1 kΩ resistor rated at least ¼ watt. Use the supply current display and a DC voltmeter across the resistor. Step from 1 to 4 V in constant-voltage (CV) mode. Never connect a current meter across the supply. Record simultaneous readings below.',link:'history.html',
- next:'Does a different part have to keep the same ratio as its voltage changes?'
-},
-{
- id:'diode',name:'A failed prediction',parents:['wire'],
- question:'What if equal voltage steps give unequal current steps?',
- goal:'Spot when a fixed resistance is the wrong model.',
- experiment:'Use the simulator. A diode passes current more readily one way than the other. The drawing shows part of the loop: a limiting resistor and the diode in its easier direction. Never connect a bare diode across a supply.',
- method:[
-  'Put the voltage probes on the two ends of the diode. Adjust the supply until those probes read 0.55 V. Read 0.3 mA in the same path. The model supplies idealised pairs of readings. The supply voltage is higher because the resistor takes a share.',
-  'Keep the same diode, orientation and resistor. Take brief readings, let the diode cool and repeat 0.55 V on the way down. A changed current at the same measured voltage is a warning that temperature may have shifted.'
- ],
- axes:['Voltage / V','Current / mA'],x:[.5,.55,.6,.65],y:[.1,.3,.9,2.7],
- guide:['Voltage across the diode (V)','Go from 0.50 to 0.55 to 0.60 V. Compare 0.1 to 0.3 mA, then 0.3 to 0.9 mA. Is it the amount added or the multiplier that repeats?','div','Divide 0.3 by 0.1. Check that 0.9 divided by 0.3 gives the same factor. Apply it once more.'],
- predict:'If that pattern continues for one more 0.05 V step, how many mA will flow at 0.65 V?',
- steps:[
-  'The extra current is first 0.2 mA and then 0.6 mA. Those increases differ. But each new reading is three times the last. The next is 0.9 × 3 = 2.7 mA.',
-  'The resistance comparison changes too. At 0.50 V, divide by 0.0001 A to get 5,000 Ω. At 0.60 V, divide by 0.0009 A to get about 667 Ω. One fixed resistor cannot describe both readings.',
-  'Inside a diode there is a barrier to moving charge. Voltage in this direction lowers it, letting more charge across. This is forward bias. Tripling is only a local model; real diodes vary with temperature and do not have one magic switch-on voltage.'
- ],
- bench:'Use the current-limited diode course. Never connect a diode directly across a supply.',link:'inside-a-diode.html',
- next:'Even without a rule for each part, we can still count charge. Where does it go when a wire splits?'
-},
-{
- id:'junction',name:'A junction',parents:['current'],
- question:'How much current leaves by the other wire?',
- goal:'Account for all the charge passing through a split.',
- experiment:'The dot is a junction: three wires meet there. The arrows show conventional current. Imagine a simulator with a current display in each wire and both branches returning to the source.',
- method:[
-  'Set the source to regulate the incoming current at 6 mA by adjusting its voltage. Vary the resistance of A until its display settles at 2 mA. Read B at the same time: 4 mA here. The model assigns the remainder to B; these are not three independent measurements.',
-  'Change A and watch the feed display as well as B. If the feed falls below 6 mA or the readings are still changing, you are no longer comparing steady splits of the same total.'
- ],
- axes:['A / mA','B / mA'],x:[1,2,4,5],y:[5,4,2,1],
- guide:['Current leaving by A (mA)','Change A from 1 to 2. Compare B before and after. Add the two outgoing readings for each row.','add','Start with 6 mA arriving. Take away the 5 mA already leaving by A.'],
- predict:'With 6 mA entering and 5 mA leaving by A, how many mA leave by B?',
- steps:[
-  'The first split is 1 + 5 = 6 mA. The second is 2 + 4 = 6 mA. With 5 mA in A, that leaves 6 − 5 = 1 mA in B.',
-  'Why must the sum match? In one second 6 mC arrives. If only 5 mC left, 1 mC would have to stay at the junction. That would change the electrical pushes there.',
-  'With no build-up, total current in equals total current out. This is Kirchhoff’s current rule. It follows from charge conservation, not from the parts having constant resistance.'
- ],
- bench:'In the circuit analysis simulator compare the feed current with the sum of the branch currents.',
- next:'That accounts for charge at one point. What accounts for energy on a complete trip?'
-},
-{
- id:'loop',name:'Around a loop',parents:['voltage','wire'],
- question:'How can we find a missing voltage without knowing the current?',
- goal:'Follow the energy supplied and released per coulomb around one closed path.',
- experiment:'The bottom return wire is our 0 V reference. The supply gives each coulomb 5 joules. The two rectangles transfer energy out. X is the point between them.',
- method:[
-  'In the simulator vary the upper resistance. Measure from the top to X, red probe above the part and black below. Stop at 2 V. Move red to X and black to return: the lower reading is 3 V. The model subtracts the first drop from the supply.',
-  'Keep the lower part fixed. Check the supply across its own terminals before and after moving the probes. If it has fallen from 5 V, use the measured rise instead. A reversed probe pair changes the sign.'
- ],
- axes:['First drop / V','Second drop / V'],x:[1,2,3,4],y:[4,3,2,1],
- guide:['Drop across the upper part (V)','Choose 2. Start at the top at 5 V, go down to X and finish at 0 V. Then change the first drop to 3. What must the second drop do?','add','You start with 5 J per coulomb and release 4 in the first part. How much is left for the second?'],
- predict:'If the first part drops 4 V, how many volts must the second part drop?',
- steps:[
-  'With 2 V lost in the first part, X sits at 5 − 2 = 3 V relative to return. From X to return the remaining drop is 3 V. With 4 V lost first, only 1 V remains.',
-  'Count a rise as positive and a drop as negative. In the first example, +5 − 2 − 3 = 0. We end at the same point we started from.',
-  'Around this loop the rises balance the drops. That is Kirchhoff’s voltage rule. A resistor transfers energy to its surroundings without using up charge.'
- ],
- more:['When a loop picks up a voltage','A changing magnetic field through a loop can supply a voltage too. Include that contribution when counting rises and drops. The coil experiment shows how.'],
- bench:'Use a floating handheld meter on DC volts and two resistors in one path on an isolated low-voltage supply. Measure across each resistor, red towards the positive supply. Compare the sum with the supply voltage.',
- next:'If we know the two resistances, can we predict X before taking a reading?'
-},
-{
- id:'divider',name:'Your midpoint',parents:['junction','loop','wire'],
- question:'Why does the middle of this circuit sit at half the supply voltage?',
- goal:'Combine the current rule at X with the voltage rule around the loop.',
- experiment:'The two rectangles are equal 1 kΩ resistors, one after the other. That is a series connection. Nothing else is meant to draw current from their meeting point X.',
- method:[
-  'With the black voltage probe on return, touch red to the top wire: 4 V. Now touch red to X: 2 V in the model. Change only the supply and take both readings again. The model uses identical parts and a meter that draws no current.',
-  'Check each loose resistor separately in ohms before wiring, with no supply attached. Back in volts, repeat the top reading. If it holds but X shifts when another device is plugged in, that device is taking current.'
- ],
- axes:['Supply / V','X / V'],x:[1,2,4,5],y:[.5,1,2,2.5],
- guide:['Supply voltage (V)','Choose 4 V. Compare the drop from the top to X with the drop from X to 0 V. Now try 2 V.','rate','The two equal drops must add to 5 V. The meter reads the lower drop.'],
- predict:'At a 5 V supply, what voltage in volts will the meter read from X to return?',
- steps:[
-  'At 4 V the path goes 4 → 2 → 0 V. The same current passes through both resistors because none branches away at X. Equal resistance and equal current give equal voltage drops.',
-  'The two drops must add to the supply. At 5 V each drop is 5 ÷ 2 = 2.5 V. X is 2.5 V above return. Through each resistor that gives 2.5 ÷ 1,000 = 0.0025 A, or 2.5 mA.',
-  'Try an unequal pair on paper: 2 kΩ above X and 1 kΩ below. The upper drop is twice the lower, so the lower gets one of three equal shares. X is now one third of the supply.',
-  'This is a voltage divider. The fraction at X is the lower resistance divided by the sum of both resistances, provided nothing else draws current from X.'
- ],
- more:['Why add the resistances?','Call the common current I, the upper resistance R₁ and the lower R₂. The supply voltage is I × R₁ + I × R₂, or I × (R₁ + R₂). Divide by the sum for the current, then multiply by R₂ for the voltage at X.'],
- bench:'Output off before wiring. Use two 1 kΩ resistors and an isolated 5 V supply limited to 10 mA. Use a DC voltmeter, black on return and red on X. If using an oscilloscope (a voltage display over time), keep its ground clip at return only and its tip on X.',
- next:'What changes if X has a second way back to return?'
-},
-{
- id:'parallel',name:'Another path',parents:['divider','junction'],
- question:'How can adding a resistor make the total resistance smaller?',
- goal:'Distinguish adding another path from making one path longer.',
- experiment:'Each vertical resistor joins the same top and bottom wires. These paths are parallel. Use an isolated 2 V supply limited to 10 mA in the model.',
- method:[
-  'Read 2 V across one 1 kΩ branch and 2 mA on the supply display. Switch off, add an identical branch across the same wires, then switch on. The display now reads 4 mA. The model adds the two branch currents.',
-  'Recheck the voltage across the first resistor after each addition. If it drops or the supply switches to current limiting, the branches no longer have the original 2 V. Remove the extra branch with power off and repeat the first run.'
- ],
- axes:['Paths','Total / mA'],x:[1,2,3,4],y:[2,4,6,8],
- guide:['Number of 1 kΩ paths','Compare one path with two. Follow each from the top wire to the bottom. Does the first path lose any voltage when the second appears?','rate','Each path still takes 2 mA. Add the currents of four paths.'],
- predict:'With 2 V across four parallel 1 kΩ paths, how many mA must the supply deliver in total?',
- steps:[
-  'One path takes 2 V divided by 1,000 Ω, or 2 mA. A second takes another 2 mA. Four paths take 8 mA. Each resistor still has the same resistance.',
-  'What single resistor would draw the same current as two paths? Divide 2 V by 0.004 A: 500 Ω. That replacement value is the equivalent resistance.',
-  'For two unequal paths, multiply their resistances and divide by their sum. For 1 kΩ and 3 kΩ that gives 1 × 3 ÷ (1 + 3) = 0.75 kΩ. Check: at 3 V they draw 3 mA and 1 mA, just like 750 Ω.',
-  'Back at the 5 V divider, add 1 kΩ from X to return. Only the bottom resistor gets a parallel partner. Replace that pair by 500 Ω. X now gets 500 out of 1,500, so it falls from 2.5 V to about 1.67 V. The supply fixes the whole 5 V, not the voltage at X.'
- ],
- more:['Why product divided by sum works for two paths','Call the shared voltage V, the branch resistances R₁ and R₂, and their replacement R. Add the currents: V ÷ R = V ÷ R₁ + V ÷ R₂. Divide by the same non-zero V. That leaves 1/R = 1/R₁ + 1/R₂. Give the fractions a common bottom number R₁ × R₂. Their top numbers add to R₂ + R₁. Turn both sides upside down for R.'],
- bench:'Switch off the isolated 5 V, 10 mA-limited divider before adding a third 1 kΩ resistor from X to return. Switch on and measure X again in DC volts.',link:'history.html#proof',
- next:'If a meter has two paths between its probes, whose resistance does it report?'
-},
-{
- id:'meter',name:'A misleading meter',parents:['parallel'],
- question:'Can a good 1 kΩ resistor give a lower reading in a circuit?',
- goal:'Find a possible explanation for a bench reading without claiming to know what is inside the supply.',
- experiment:'In resistance mode a meter sends its own small test current. Use loose resistors only, completely separate from any supply or stored charge. Do not reproduce the original connected-supply test.',
- method:[
-  'Clip the probes to opposite ends of a 1 kΩ resistor. Leave them there and connect another 1 kΩ resistor between those same clips. The model uses the two-path rule and gives 500 Ω. A real meter reads both paths together.',
-  'Change only the second resistor. Check each one loose first. Remove the extra path between trials: if the first reading does not return, check the clips and contacts before blaming the resistor.'
- ],
- axes:['Extra path / Ω','Meter / Ω'],x:[1000,3000,4000,1500],y:[500,750,800,600],
- guide:['Resistance of the extra path (Ω)','Change the extra path from 1,000 to 3,000 Ω. The known resistor stays at 1,000 Ω. Compare the reading with each path alone. Use the two-path shortcut, not a straight average.','raw','Multiply 1,000 by 1,500. Divide that product by their sum, 2,500. The result must be below 1,000 Ω.'],
- predict:'If the extra path is 1,500 Ω, what resistance in ohms does the meter see?',
- steps:[
-  'The two paths share both ends. Their product is 1,000 × 1,500 = 1,500,000. Their sum is 2,500. Divide to get 600 Ω.',
-  'The actual bench readings were about 600 Ω connected and 1 kΩ after disconnecting the negative supply lead. Removing a path can account for that change without the resistor changing at all.',
-  'A 1,500 Ω path fits the numbers. It is not a measurement of the supply’s internal resistance. Other parts can behave differently as the meter’s test signal changes.'
- ],
- more:['Working backwards from the reading','Imagine a 1 V test for easy arithmetic. A 600 Ω total draws about 1.667 mA. The known 1 kΩ draws 1 mA, leaving about 0.667 mA. Divide 1 V by 0.000667 A to get about 1,500 Ω. If another 1 kΩ resistor is in series in that path, about 500 Ω remains unexplained.'],
- bench:'Physically disconnect the supply, discharge capacitors safely and verify zero volts before selecting ohms. Lift one resistor leg to isolate it. Do not recreate the connected-supply test.',
- next:'So far we waited for readings to settle. What happens while charge is still collecting?'
-},
-{
- id:'storage',name:'Separated charge',parents:['sign','current','voltage'],
- question:'How can two plates store charge yet add up to zero?',
- goal:'Measure what moved by counting the excess on just one plate.',
- experiment:'Two metal plates with an insulating gap make a capacitor. A supply moves electrons around the outside from one plate to the other. No electrons cross the gap in this model.',
- method:[
-  'In the simulator start at 0 V and zero a charge counter in one lead. Feed a steady 1 mA until the plates reach 2 V. Here that takes 0.2 seconds. The counter totals 1 mC per second for 0.2 seconds: 0.2 mC, or 200 µC.',
-  'Use the same capacitor and current, changing only the stopping voltage. Reset to 0 V each time. If voltage falls after disconnecting the source, some charge is leaking away. The table assumes no leakage.'
- ],
- axes:['Voltage / V','One plate / µC'],x:[1,2,3,5],y:[100,200,300,500],
- guide:['Voltage between plates (V)','Select 1 V, then 2 V. Each sign stands for 100 microcoulombs (µC), or 100 millionths of a coulomb. Count the minus signs, then check the plus signs.','rate','At 2 V one side holds 200 µC in magnitude. Find the amount per volt and take five lots. Do not add the two sides.'],
- predict:'At 5 V, what is the size of the charge on one plate in µC? Enter a positive number.',
- steps:[
-  'At 2 V the plates hold +200 and −200 µC. We moved 200 µC, not 400. The total charge of the pair is still zero.',
-  'Divide the amount on one plate by the voltage: 200 ÷ 2 = 100 µC per volt. At 5 V that gives 500 µC on each side, with opposite signs.',
-  'Charge stored per volt is capacitance. One coulomb per volt is a farad (F). Our capacitor holds 100 millionths of a coulomb per volt, so its capacitance is 100 microfarads (µF).',
-  'Call the charge size Q, capacitance C and voltage V. Then Q = C × V. Here C names the capacitance; after a number, as in 2 C, it means coulombs.'
- ],
- bench:'Use the transient simulator. At the bench observe voltage rather than inserting a current meter. Respect the marked polarity and voltage rating of real capacitors.',link:'inside-the-transient.html',
- next:'If each volt takes another 100 µC, why does the last volt take longer than the first?'
-},
-{
- id:'rc',name:'A shrinking step',parents:['storage','loop','wire'],
- question:'Why does a capacitor charge quickly at first, then slow down?',
- goal:'Use the voltage already on the capacitor to find the current right now.',
- experiment:'A 5 V supply charges a 100 µF capacitor through 1 kΩ. The two short lines on the right are the plates. X is the upper plate. The lower one is at 0 V.',
- method:[
-  'In the simulator start with X at 0 V. Switch on and record the supply and X against time, both relative to return. Freeze the trace when X reaches 2 V. The resistor has 5 − 2 = 3 V across it. We infer 3 mA from its 1 kΩ, not from a second current measurement.',
-  'Choose other times on that same trace. Check the supply line stays flat at 5 V. Before repeating, reset the capacitor and verify X starts at zero. Leftover charge changes the starting current.'
- ],
- axes:['Capacitor / V','Current / mA'],x:[0,1,2,4],y:[5,4,3,1],
- guide:['Voltage already on the capacitor (V)','Compare 0 V with 2 V. Subtract the capacitor voltage from 5 V to find the drop across the resistor. Each volt across 1 kΩ gives 1 mA.','raw','The capacitor already takes 4 V of the 5 V rise. Use the remaining drop across 1 kΩ.'],
- predict:'When the capacitor reaches 4 V, how many mA flow through the resistor at that instant?',
- steps:[
-  'At first the full 5 V is across the resistor, so the current is 5 mA. At 2 V on the capacitor, 3 V remains across the resistor. At 4 V only 1 V remains, giving 1 mA.',
-  'Less current means less charge arrives in the same time. The capacitor still needs 100 µC per volt. That is why its voltage rises more slowly as it approaches 5 V.',
-  'Estimate the first 10 milliseconds. At 5 mA the flow is 5 mC per second. In one thousandth of a second that gives 5 µC. Ten such steps would add 50 µC, half of what we need for one volt. So the first rise is about 0.5 V.',
-  'Now the resistor has about 4.5 V left. Another 10 ms adds about 45 µC, a rise of only 0.45 V. Each estimate is a little high because the current falls even during the step.'
- ],
- more:['From small steps to the time constant','A 5 ms step adds 25 µC at the start. That is 0.25 V, or 5% of the 5 V still to go. Each such step closes 5% of the remaining gap in this estimate. Smaller steps follow the curve more closely.</p><p>Multiply resistance in ohms by capacitance in farads: 1,000 × 0.0001 = 0.1 seconds. This is the RC time constant. In the limit of tiny steps about 36.8% of the gap remains then, so the capacitor reaches about 5 × 0.632 = 3.16 V.'],
- bench:'In Inside the transient, compare the stepped estimate with the exact curve at one time constant.',link:'inside-the-transient.html',
- next:'Here a voltage caused a change. Back at the compass, could a changing magnetic field produce a voltage?'
+ bench:'Output off: use an isolated supply limited to 10 mA and a 1 kΩ resistor rated at least ¼ watt. Use the supply current display and a DC voltmeter across the resistor. Step from 1 to 4 V in constant-voltage (CV) mode. Never connect a current meter across the supply. Record simultaneous readings below.',link:'history.html'
 },
 {
  id:'coil',name:'A changing field',parents:['needle','voltage','motion'],
@@ -929,8 +685,7 @@ const nodes=[
   'In 1831 Faraday moved a bar magnet back and forth through a stationary coil. He watched a current detector called a galvanometer. Our voltage trace is a modern comparison, not what his needle measured.'
  ],
  more:['When the coil makes its own field','A current in the coil makes a magnetic field too. A change in current induces a voltage opposing that change. In a linear coil, the linkage change per ampere is called inductance, measured in henries (H). For 10 millihenries (0.010 H) and a 0.2 A rise in 1 ms, the average voltage drop is 0.010 × 0.2 ÷ 0.001 = 2 V. A steady current gives zero ideal inductive drop.'],
- bench:'Use only an unpowered loose coil and a hand-held magnet. Connect the oscilloscope only across the isolated coil. Compare approach, pause and withdrawal.',
- next:'Instead of moving the magnet back and forth, could we turn a loop to repeat the change?'
+ bench:'Use only an unpowered loose coil and a hand-held magnet. Connect the oscilloscope only across the isolated coil. Compare approach, pause and withdrawal.'
 },
 {
  id:'wave',name:'Generating AC',parents:['coil','motion'],
@@ -950,8 +705,229 @@ const nodes=[
   'The voltage alternates in sign. Across a resistor that drives alternating current (AC). Steady rotation in this ideal arrangement produces a smooth sine wave.',
   'For size, measure from the lowest point to the highest. From −0.5 V to +0.5 V is a span of 1 volt peak-to-peak (1 Vpp), or 1,000 millivolts peak-to-peak (mVpp). This is an example scale, not a voltage reading from the timing picture.'
  ],
- bench:'A signal generator makes a repeating voltage electronically. With its output off, connect only to the scope, ground clip to generator return. Select High Z display, sine, 1 kHz (1,000 Hz), 1 Vpp and zero offset (centred on zero). Enable output and check for 1 ms between crests.',
- next:'If a knob is halfway round, should a 1,000 mVpp signal come out at 500 mVpp?'
+ bench:'A signal generator makes a repeating voltage electronically. With its output off, connect only to the scope, ground clip to generator return. Select High Z display, sine, 1 kHz (1,000 Hz), 1 Vpp and zero offset (centred on zero). Enable output and check for 1 ms between crests.'
+},
+{
+ id:'silver',name:'An electrical yardstick',parents:['current'],
+ question:'Could a balance and a clock measure a flow of charge?',
+ goal:'Use the mass of metal left behind to compare amounts of charge.',
+ experiment:'Historical comparison on paper only. In a silver voltameter, charge passes through a silver salt solution. Silver collects on a metal surface called an electrode. The electrode gets heavier.',
+ method:[
+  'Imagine a modern supply that senses the current and increases its push if the flow drops, or reduces it if the flow rises. Weigh the clean, dry collector, time the flow, then weigh it dry again. At the historical standard rate a 2-second run adds 2.236 milligrams (mg). These are calculated gains, not actual weighings.',
+  'Vary only the time. Keep a compass fixed beside the same straight section of wire, away from other magnets. Its angle can flag a change in current without telling us the current in numbers. Repeat the short run. A wandering needle or different gain per second spoils the comparison.'
+ ],
+ axes:['Time / s','Gain / mg'],x:[1,2,5,10],y:[1.118,2.236,5.59,11.18],
+ guide:['Time with the same current (s)','Compare 1 and 2 seconds. Watch the blue coating on the right. Mass is in milligrams (mg), thousandths of a gram. These calculated readings use a historical standard.','rate','Five seconds give 5.59 mg. Ten seconds are two such runs.'],
+ predict:'At this steady rate, how many milligrams of silver collect in 10 seconds?',
+ steps:[
+  'One second adds 1.118 mg. Two seconds add 2.236 mg. Ten add 10 × 1.118 = 11.18 mg. With the same chemistry and conditions, twice the deposit indicates twice the charge.',
+  'We need two names: a coulomb (C) measures an amount of charge. An ampere (A) is a flow of one coulomb each second. So a steady 1 A for 10 seconds transfers 10 C.',
+  'The historical international ampere was specified by 1.118 mg of silver per second under defined conditions. The link between a coulomb, an ampere and a second was already in use in 1881. Silver gave laboratories a way to reproduce a chosen rate. It does not define the modern ampere.',
+  'The tin record below asks a different question: what masses change when the same amount of charge passes through different liquids?'
+ ],
+ bench:'Paper calculation only. Compare the historical standard with the NIST account. Do not build a chemical cell for this exercise.'
+},
+{
+ id:'storage',name:'Separated charge',parents:['sign','silver','voltage'],
+ question:'How can two plates store charge yet add up to zero?',
+ goal:'Measure what moved by counting the excess on just one plate.',
+ experiment:'Two metal plates with an insulating gap make a capacitor. A supply moves electrons around the outside from one plate to the other. No electrons cross the gap in this model.',
+ method:[
+  'In the simulator start at 0 V and zero a charge counter in one lead. Feed a steady 1 mA until the plates reach 2 V. Here that takes 0.2 seconds. The counter totals 1 mC per second for 0.2 seconds: 0.2 mC, or 200 µC.',
+  'Use the same capacitor and current, changing only the stopping voltage. Reset to 0 V each time. If voltage falls after disconnecting the source, some charge is leaking away. The table assumes no leakage.'
+ ],
+ axes:['Voltage / V','One plate / µC'],x:[1,2,3,5],y:[100,200,300,500],
+ guide:['Voltage between plates (V)','Select 1 V, then 2 V. Each sign stands for 100 microcoulombs (µC), or 100 millionths of a coulomb. Count the minus signs, then check the plus signs.','rate','At 2 V one side holds 200 µC in magnitude. Find the amount per volt and take five lots. Do not add the two sides.'],
+ predict:'At 5 V, what is the size of the charge on one plate in µC? Enter a positive number.',
+ steps:[
+  'At 2 V the plates hold +200 and −200 µC. We moved 200 µC, not 400. The total charge of the pair is still zero.',
+  'Divide the amount on one plate by the voltage: 200 ÷ 2 = 100 µC per volt. At 5 V that gives 500 µC on each side, with opposite signs.',
+  'Charge stored per volt is capacitance. One coulomb per volt is a farad (F). Our capacitor holds 100 millionths of a coulomb per volt, so its capacitance is 100 microfarads (µF).',
+  'Call the charge size Q, capacitance C and voltage V. Then Q = C × V. Here C names the capacitance; after a number, as in 2 C, it means coulombs.'
+ ],
+ bench:'Use the transient simulator. At the bench observe voltage rather than inserting a current meter. Respect the marked polarity and voltage rating of real capacitors.',link:'inside-the-transient.html'
+},
+{
+ id:'junction',name:'A junction',parents:['current'],
+ question:'How much current leaves by the other wire?',
+ goal:'Account for all the charge passing through a split.',
+ experiment:'The dot is a junction: three wires meet there. The arrows show conventional current. Imagine a simulator with a current display in each wire and both branches returning to the source.',
+ method:[
+  'Set the source to regulate the incoming current at 6 mA by adjusting its voltage. Vary the resistance of A until its display settles at 2 mA. Read B at the same time: 4 mA here. The model assigns the remainder to B; these are not three independent measurements.',
+  'Change A and watch the feed display as well as B. If the feed falls below 6 mA or the readings are still changing, you are no longer comparing steady splits of the same total.'
+ ],
+ axes:['A / mA','B / mA'],x:[1,2,4,5],y:[5,4,2,1],
+ guide:['Current leaving by A (mA)','Change A from 1 to 2. Compare B before and after. Add the two outgoing readings for each row.','add','Start with 6 mA arriving. Take away the 5 mA already leaving by A.'],
+ predict:'With 6 mA entering and 5 mA leaving by A, how many mA leave by B?',
+ steps:[
+  'The first split is 1 + 5 = 6 mA. The second is 2 + 4 = 6 mA. With 5 mA in A, that leaves 6 − 5 = 1 mA in B.',
+  'Why must the sum match? In one second 6 mC arrives. If only 5 mC left, 1 mC would have to stay at the junction. That would change the electrical pushes there.',
+  'With no build-up, total current in equals total current out. This is Kirchhoff’s current rule. It follows from charge conservation, not from the parts having constant resistance.'
+ ],
+ bench:'In the circuit analysis simulator compare the feed current with the sum of the branch currents.'
+},
+{
+ id:'loop',name:'Around a loop',parents:['voltage','wire'],
+ question:'How can we find a missing voltage without knowing the current?',
+ goal:'Follow the energy supplied and released per coulomb around one closed path.',
+ experiment:'The bottom return wire is our 0 V reference. The supply gives each coulomb 5 joules. The two rectangles transfer energy out. X is the point between them.',
+ method:[
+  'In the simulator vary the upper resistance. Measure from the top to X, red probe above the part and black below. Stop at 2 V. Move red to X and black to return: the lower reading is 3 V. The model subtracts the first drop from the supply.',
+  'Keep the lower part fixed. Check the supply across its own terminals before and after moving the probes. If it has fallen from 5 V, use the measured rise instead. A reversed probe pair changes the sign.'
+ ],
+ axes:['First drop / V','Second drop / V'],x:[1,2,3,4],y:[4,3,2,1],
+ guide:['Drop across the upper part (V)','Choose 2. Start at the top at 5 V, go down to X and finish at 0 V. Then change the first drop to 3. What must the second drop do?','add','You start with 5 J per coulomb and release 4 in the first part. How much is left for the second?'],
+ predict:'If the first part drops 4 V, how many volts must the second part drop?',
+ steps:[
+  'With 2 V lost in the first part, X sits at 5 − 2 = 3 V relative to return. From X to return the remaining drop is 3 V. With 4 V lost first, only 1 V remains.',
+  'Count a rise as positive and a drop as negative. In the first example, +5 − 2 − 3 = 0. We end at the same point we started from.',
+  'Around this loop the rises balance the drops. That is Kirchhoff’s voltage rule. A resistor transfers energy to its surroundings without using up charge.'
+ ],
+ more:['When a loop picks up a voltage','A changing magnetic field through a loop can supply a voltage too. Include that contribution when counting rises and drops. The coil experiment shows how.'],
+ bench:'Use a floating handheld meter on DC volts and two resistors in one path on an isolated low-voltage supply. Measure across each resistor, red towards the positive supply. Compare the sum with the supply voltage.'
+},
+{
+ id:'divider',name:'Your midpoint',parents:['junction','loop','wire'],
+ question:'Why does the middle of this circuit sit at half the supply voltage?',
+ goal:'Combine the current rule at X with the voltage rule around the loop.',
+ experiment:'The two rectangles are equal 1 kΩ resistors, one after the other. That is a series connection. Nothing else is meant to draw current from their meeting point X.',
+ method:[
+  'With the black voltage probe on return, touch red to the top wire: 4 V. Now touch red to X: 2 V in the model. Change only the supply and take both readings again. The model uses identical parts and a meter that draws no current.',
+  'Check each loose resistor separately in ohms before wiring, with no supply attached. Back in volts, repeat the top reading. If it holds but X shifts when another device is plugged in, that device is taking current.'
+ ],
+ axes:['Supply / V','X / V'],x:[1,2,4,5],y:[.5,1,2,2.5],
+ guide:['Supply voltage (V)','Choose 4 V. Compare the drop from the top to X with the drop from X to 0 V. Now try 2 V.','rate','The two equal drops must add to 5 V. The meter reads the lower drop.'],
+ predict:'At a 5 V supply, what voltage in volts will the meter read from X to return?',
+ steps:[
+  'At 4 V the path goes 4 → 2 → 0 V. The same current passes through both resistors because none branches away at X. Equal resistance and equal current give equal voltage drops.',
+  'The two drops must add to the supply. At 5 V each drop is 5 ÷ 2 = 2.5 V. X is 2.5 V above return. Through each resistor that gives 2.5 ÷ 1,000 = 0.0025 A, or 2.5 mA.',
+  'Try an unequal pair on paper: 2 kΩ above X and 1 kΩ below. The upper drop is twice the lower, so the lower gets one of three equal shares. X is now one third of the supply.',
+  'This is a voltage divider. The fraction at X is the lower resistance divided by the sum of both resistances, provided nothing else draws current from X.'
+ ],
+ more:['Why add the resistances?','Call the common current I, the upper resistance R₁ and the lower R₂. The supply voltage is I × R₁ + I × R₂, or I × (R₁ + R₂). Divide by the sum for the current, then multiply by R₂ for the voltage at X.'],
+ bench:'Output off before wiring. Use two 1 kΩ resistors and an isolated 5 V supply limited to 10 mA. Use a DC voltmeter, black on return and red on X. If using an oscilloscope (a voltage display over time), keep its ground clip at return only and its tip on X.'
+},
+{
+ id:'parallel',name:'Another path',parents:['divider','junction'],
+ question:'How can adding a resistor make the total resistance smaller?',
+ goal:'Distinguish adding another path from making one path longer.',
+ experiment:'Each vertical resistor joins the same top and bottom wires. These paths are parallel. Use an isolated 2 V supply limited to 10 mA in the model.',
+ method:[
+  'Read 2 V across one 1 kΩ branch and 2 mA on the supply display. Switch off, add an identical branch across the same wires, then switch on. The display now reads 4 mA. The model adds the two branch currents.',
+  'Recheck the voltage across the first resistor after each addition. If it drops or the supply switches to current limiting, the branches no longer have the original 2 V. Remove the extra branch with power off and repeat the first run.'
+ ],
+ axes:['Paths','Total / mA'],x:[1,2,3,4],y:[2,4,6,8],
+ guide:['Number of 1 kΩ paths','Compare one path with two. Follow each from the top wire to the bottom. Does the first path lose any voltage when the second appears?','rate','Each path still takes 2 mA. Add the currents of four paths.'],
+ predict:'With 2 V across four parallel 1 kΩ paths, how many mA must the supply deliver in total?',
+ steps:[
+  'One path takes 2 V divided by 1,000 Ω, or 2 mA. A second takes another 2 mA. Four paths take 8 mA. Each resistor still has the same resistance.',
+  'What single resistor would draw the same current as two paths? Divide 2 V by 0.004 A: 500 Ω. That replacement value is the equivalent resistance.',
+  'For two unequal paths, multiply their resistances and divide by their sum. For 1 kΩ and 3 kΩ that gives 1 × 3 ÷ (1 + 3) = 0.75 kΩ. Check: at 3 V they draw 3 mA and 1 mA, just like 750 Ω.',
+  'Back at the 5 V divider, add 1 kΩ from X to return. Only the bottom resistor gets a parallel partner. Replace that pair by 500 Ω. X now gets 500 out of 1,500, so it falls from 2.5 V to about 1.67 V. The supply fixes the whole 5 V, not the voltage at X.'
+ ],
+ more:['Why product divided by sum works for two paths','Call the shared voltage V, the branch resistances R₁ and R₂, and their replacement R. Add the currents: V ÷ R = V ÷ R₁ + V ÷ R₂. Divide by the same non-zero V. That leaves 1/R = 1/R₁ + 1/R₂. Give the fractions a common bottom number R₁ × R₂. Their top numbers add to R₂ + R₁. Turn both sides upside down for R.'],
+ bench:'Switch off the isolated 5 V, 10 mA-limited divider before adding a third 1 kΩ resistor from X to return. Switch on and measure X again in DC volts.',link:'history.html#proof'
+},
+{
+ id:'meter',name:'A misleading meter',parents:['parallel'],
+ question:'Can a good 1 kΩ resistor give a lower reading in a circuit?',
+ goal:'Find a possible explanation for a bench reading without claiming to know what is inside the supply.',
+ experiment:'In resistance mode a meter sends its own small test current. Use loose resistors only, completely separate from any supply or stored charge. Do not reproduce the original connected-supply test.',
+ method:[
+  'Clip the probes to opposite ends of a 1 kΩ resistor. Leave them there and connect another 1 kΩ resistor between those same clips. The model uses the two-path rule and gives 500 Ω. A real meter reads both paths together.',
+  'Change only the second resistor. Check each one loose first. Remove the extra path between trials: if the first reading does not return, check the clips and contacts before blaming the resistor.'
+ ],
+ axes:['Extra path / Ω','Meter / Ω'],x:[1000,3000,4000,1500],y:[500,750,800,600],
+ guide:['Resistance of the extra path (Ω)','Change the extra path from 1,000 to 3,000 Ω. The known resistor stays at 1,000 Ω. Compare the reading with each path alone. Use the two-path shortcut, not a straight average.','raw','Multiply 1,000 by 1,500. Divide that product by their sum, 2,500. The result must be below 1,000 Ω.'],
+ predict:'If the extra path is 1,500 Ω, what resistance in ohms does the meter see?',
+ steps:[
+  'The two paths share both ends. Their product is 1,000 × 1,500 = 1,500,000. Their sum is 2,500. Divide to get 600 Ω.',
+  'The actual bench readings were about 600 Ω connected and 1 kΩ after disconnecting the negative supply lead. Removing a path can account for that change without the resistor changing at all.',
+  'A 1,500 Ω path fits the numbers. It is not a measurement of the supply’s internal resistance. Other parts can behave differently as the meter’s test signal changes.'
+ ],
+ more:['Working backwards from the reading','Imagine a 1 V test for easy arithmetic. A 600 Ω total draws about 1.667 mA. The known 1 kΩ draws 1 mA, leaving about 0.667 mA. Divide 1 V by 0.000667 A to get about 1,500 Ω. If another 1 kΩ resistor is in series in that path, about 500 Ω remains unexplained.'],
+ bench:'Physically disconnect the supply, discharge capacitors safely and verify zero volts before selecting ohms. Lift one resistor leg to isolate it. Do not recreate the connected-supply test.'
+},
+{
+ id:'rc',name:'A shrinking step',parents:['storage','loop','wire'],
+ question:'Why does a capacitor charge quickly at first, then slow down?',
+ goal:'Use the voltage already on the capacitor to find the current right now.',
+ experiment:'A 5 V supply charges a 100 µF capacitor through 1 kΩ. The two short lines on the right are the plates. X is the upper plate. The lower one is at 0 V.',
+ method:[
+  'In the simulator start with X at 0 V. Switch on and record the supply and X against time, both relative to return. Freeze the trace when X reaches 2 V. The resistor has 5 − 2 = 3 V across it. We infer 3 mA from its 1 kΩ, not from a second current measurement.',
+  'Choose other times on that same trace. Check the supply line stays flat at 5 V. Before repeating, reset the capacitor and verify X starts at zero. Leftover charge changes the starting current.'
+ ],
+ axes:['Capacitor / V','Current / mA'],x:[0,1,2,4],y:[5,4,3,1],
+ guide:['Voltage already on the capacitor (V)','Compare 0 V with 2 V. Subtract the capacitor voltage from 5 V to find the drop across the resistor. Each volt across 1 kΩ gives 1 mA.','raw','The capacitor already takes 4 V of the 5 V rise. Use the remaining drop across 1 kΩ.'],
+ predict:'When the capacitor reaches 4 V, how many mA flow through the resistor at that instant?',
+ steps:[
+  'At first the full 5 V is across the resistor, so the current is 5 mA. At 2 V on the capacitor, 3 V remains across the resistor. At 4 V only 1 V remains, giving 1 mA.',
+  'Less current means less charge arrives in the same time. The capacitor still needs 100 µC per volt. That is why its voltage rises more slowly as it approaches 5 V.',
+  'Estimate the first 10 milliseconds. At 5 mA the flow is 5 mC per second. In one thousandth of a second that gives 5 µC. Ten such steps would add 50 µC, half of what we need for one volt. So the first rise is about 0.5 V.',
+  'Now the resistor has about 4.5 V left. Another 10 ms adds about 45 µC, a rise of only 0.45 V. Each estimate is a little high because the current falls even during the step.'
+ ],
+ more:['From small steps to the time constant','A 5 ms step adds 25 µC at the start. That is 0.25 V, or 5% of the 5 V still to go. Each such step closes 5% of the remaining gap in this estimate. Smaller steps follow the curve more closely.</p><p>Multiply resistance in ohms by capacitance in farads: 1,000 × 0.0001 = 0.1 seconds. This is the RC time constant. In the limit of tiny steps about 36.8% of the gap remains then, so the capacitor reaches about 5 × 0.632 = 3.16 V.'],
+ bench:'In Inside the transient, compare the stepped estimate with the exact curve at one time constant.',link:'inside-the-transient.html'
+},
+{
+ id:'diode',name:'A failed prediction',parents:['wire'],
+ question:'What if equal voltage steps give unequal current steps?',
+ goal:'Spot when a fixed resistance is the wrong model.',
+ experiment:'Use the simulator. A diode passes current more readily one way than the other. The drawing shows part of the loop: a limiting resistor and the diode in its easier direction. Never connect a bare diode across a supply.',
+ method:[
+  'Put the voltage probes on the two ends of the diode. Adjust the supply until those probes read 0.55 V. Read 0.3 mA in the same path. The model supplies idealised pairs of readings. The supply voltage is higher because the resistor takes a share.',
+  'Keep the same diode, orientation and resistor. Take brief readings, let the diode cool and repeat 0.55 V on the way down. A changed current at the same measured voltage is a warning that temperature may have shifted.'
+ ],
+ axes:['Voltage / V','Current / mA'],x:[.5,.55,.6,.65],y:[.1,.3,.9,2.7],
+ guide:['Voltage across the diode (V)','Go from 0.50 to 0.55 to 0.60 V. Compare 0.1 to 0.3 mA, then 0.3 to 0.9 mA. Is it the amount added or the multiplier that repeats?','div','Divide 0.3 by 0.1. Check that 0.9 divided by 0.3 gives the same factor. Apply it once more.'],
+ predict:'If that pattern continues for one more 0.05 V step, how many mA will flow at 0.65 V?',
+ steps:[
+  'The extra current is first 0.2 mA and then 0.6 mA. Those increases differ. But each new reading is three times the last. The next is 0.9 × 3 = 2.7 mA.',
+  'The resistance comparison changes too. At 0.50 V, divide by 0.0001 A to get 5,000 Ω. At 0.60 V, divide by 0.0009 A to get about 667 Ω. One fixed resistor cannot describe both readings.',
+  'Inside a diode there is a barrier to moving charge. Voltage in this direction lowers it, letting more charge across. This is forward bias. Tripling is only a local model; real diodes vary with temperature and do not have one magic switch-on voltage.'
+ ],
+ bench:'Use the current-limited diode course. Never connect a diode directly across a supply.',link:'inside-a-diode.html'
+},
+{
+ id:'drop',name:'A hovering drop',parents:['field','silver','force','balance'],
+ question:'What can a hovering drop tell us about its charge?',
+ goal:'Use a known downward pull to find an unknown charge. You only need the numbers on the two scales.',
+ experiment:'Simulation only. Watch one negative oil drop through a microscope with two lines in the view. Its weight in air pulls down. The positive upper plate helps pull it up.',
+ method:[
+  'With the field off, time the steady fall between the lines. That speed helps estimate weight. Here we supply it: 9.6 lift units. Turn up the plate supply until the drop stays beside one line. At field 3 each charge unit gives 3 units of lift, so we infer 9.6 ÷ 3 = 3.2 charge units.',
+  'The simulation changes the number of electrons on the same drop. Keep the plates fixed and balance it again. Watch for steady drift, not tiny random jiggles. Repeat the field-off fall: a different time suggests a changed drop or moving air. These are not historical readings.'
+ ],
+ axes:['Field','Charge size'],x:[3,2,1.2,1],y:[3.2,4.8,8,9.6],
+ guide:['Balancing field (scale reading)','Select two balanced runs: field 3, then 2. The arrows stay equal. Compare 3 × 3.2 with 2 × 4.8. The charge sizes are calculated, not counts of electrons.','mul','The product must stay the same. Multiply 2 by 4.8, then divide by the new field reading.'],
+ predict:'At field reading 1, what charge reading keeps this drop still? Enter the size, without a minus sign.',
+ steps:[
+  'The electric field gives the push per unit of charge. Multiply by the charge size for the total lift. Both 3 × 3.2 and 2 × 4.8 give 9.6 on our combined scale. The number is a scale reading, not 9.6 newtons.',
+  'The drop weighs the same in every trial. With field 1 we need 1 × 9.6, so the charge reading is 9.6. A weaker field needs more charge for the same lift.',
+  'Compare the charge readings: 3.2, 4.8, 8 and 9.6. They fit 2, 3, 5 and 6 lots of 1.6. The smallest reading need not be the smallest possible charge.',
+  'These examples were chosen to fit. Four numbers cannot prove the size of a fundamental packet. Many oil-drop measurements supported the idea that charge on a drop changes in whole packets, called quantisation.'
+ ],
+ more:['Where the weight and the powers of ten come from','First let the drop fall without the field. At steady speed, air resistance balances its weight after allowing for the upward buoyancy of air. For a small sphere, drag grows with radius times speed, while effective weight grows with radius cubed. So steady speed tells us radius squared. With the density we can estimate the weight. Precision work also corrects for air slipping around the drop.</p><p>One field step stands for 100,000 newtons per coulomb (N/C). That is 10⁵: multiply 1 by 10 five times. One charge step is a coulomb divided by 10 nineteen times, written 10⁻¹⁹ C. Together the five factors of ten cancel five of those divisions. Our lift of 9.6 therefore means 9.6 × 10⁻¹⁴ N. These are model values, not Millikan’s notebook.'],
+ bench:'Simulation only. Do not build a high-voltage apparatus. The History page has a second balancing example.',link:'history.html#origin'
+},
+{
+ id:'count',name:'Counting electrons',parents:['drop'],
+ question:'How many electrons does it take to make one coulomb?',
+ goal:'Find how many equal packets fit into a total, first with packets you can see.',
+ experiment:'This is a counting exercise, not a way to see electrons. Use equal paper strips for whole units. Fold or mark one into five equal pieces. Each piece is a fifth, written 0.2.',
+ method:[
+  'Use one piece as a template. Lay copies edge to edge along two whole strips. You need ten pieces. Each blue dot below stands for one piece.',
+  'Change only the number of strips. Stack the pieces to check their lengths match and line up five against an uncut strip. A gap or overhang means the packet size has changed.'
+ ],
+ axes:['Whole units','Packets'],x:[1,2,3,5],y:[5,10,15,25],
+ guide:['Whole units to split','Compare the number of boxes with the number of dots. Which stays fixed: the size of a packet or the number of packets?','rate','Count five dots for every whole box. How many dots in five boxes?'],
+ predict:'How many packets of size 0.2 fit in 5 whole units?',
+ steps:[
+  'Five lots of 0.2 make one whole. Five wholes therefore contain 5 × 5 = 25 packets. Check by multiplying back: 25 × 0.2 = 5.',
+  '“How many fit?” is division. Divide the total by one packet: 5 ÷ 0.2 = 25. Smaller packets mean more of them fit, not fewer.',
+  'An electron carries one negative packet of charge. Its size is so small that roughly 6.24 billion billion such packets make up one coulomb in magnitude. A billion is a thousand million. We counted by dividing, not by watching electrons.'
+ ],
+ more:['From the oil-drop scale to the modern unit','One scale step there was one coulomb divided by 10 nineteen times. The packet was about 1.6 steps. Since 2019 the SI fixes the elementary charge size, called e, at exactly 1.602176634 × 10⁻¹⁹ C. An electron carries −e.</p><p>Divide 1 by 1.602176634 to get about 0.62415. Undo the nineteen divisions by 10: move the decimal point nineteen places right. That is about 6.2415 × 10¹⁸ packets. The exact ratio is not a whole number; this is a comparison of sizes.'],
+ bench:'Draw one box with ten dots worth 0.1 each instead. The total is unchanged but the count doubles.'
 },
 {
  id:'audio',name:'The loaded wiper',parents:['parallel','wave'],
@@ -972,8 +948,7 @@ const nodes=[
   'The lower share is 3.4375 ÷ 8.4375, about 0.407407. The same fraction applies at every instant because the model uses only resistors and an ideal source. Multiply by 1,000 for 407.4 mVpp.'
  ],
  more:['Why the project gives a different reading','This lesson uses an illustrative 11 kΩ input. Project 01 uses a temporary 1 kΩ test load instead. The lower pair becomes 5 ÷ 6 kΩ, so W gets one seventh, about 142.9 mVpp for 1,000 mVpp in. Remove the test load and W returns to 500 mVpp. A buffer draws very little input current and uses its own supply to drive the next device.'],
- bench:'In Project 01 disable the generator while wiring. Both scope ground clips and the generator return share 0 V. Channel 1 (C1) measures the input and channel 2 (C2) measures W. Check which load is fitted before comparing.',link:'volume-control.html',
- next:'A divider gives us a smaller copy. Can a powered circuit use that copy to control a larger output?'
+ bench:'In Project 01 disable the generator while wiring. Both scope ground clips and the generator return share 0 V. Channel 1 (C1) measures the input and channel 2 (C2) measures W. Check which load is fitted before comparing.',link:'volume-control.html'
 },
 {
  id:'gain',name:'Feedback and gain',parents:['audio','divider'],
@@ -994,86 +969,49 @@ const nodes=[
   'For 100 mVpp in, expect about 300 mVpp out. Check backwards: one third of 300 is 100. The resistors choose the fraction; the power supply provides the energy. If the output reaches a supply limit, the peaks flatten and this prediction fails.'
  ],
  more:['What the project diagram adds','This drawing shows only the changing part of the signal. In the preamp the signal rests near 2.5 V, called its DC bias. At 1 kHz the 10 µF capacitor below the 10 kΩ resistor acts almost like a wire for changes. For steady DC it charges and stops passing current. Then the lower path is effectively open, so the steady output follows the bias with gain one.'],
- bench:'Use the powered preamp guide, not this simplified signal diagram, for wiring. With both scope grounds on 0 V, compare pin 3 with pin 1 at 1 kHz before connecting a speaker stage. Measure the actual input at pin 3; it is not automatically the wiper reading from the previous example.',link:'op-amp-preamp.html',
- next:'You can now predict the voltage. The speaker project asks a different question: can the amplifier also supply the current the load needs?'
+ bench:'Use the powered preamp guide, not this simplified signal diagram, for wiring. With both scope grounds on 0 V, compare pin 3 with pin 1 at 1 kHz before connecting a speaker stage. Measure the actual input at pin 3; it is not automatically the wiper reading from the previous example.',link:'op-amp-preamp.html'
 }
 ];
 const byId=new Map(nodes.map(n=>[n.id,n]));
-// What each lesson leaves behind: the idea in a sentence, its one line of maths (f) and the
-// worked lines that lead up to it. “ ← id” marks a line that reuses an earlier lesson.
+// What each lesson leaves behind: the idea in a sentence and its one line of maths (f).
+// The steps that lead up to it are in discovery-clicks.js.
 const learn={
- static:{idea:['Attraction across a gap','A rubbed ruler pulls neutral paper without touching it. The pull weakens as the gap grows.'],f:'closer → stronger pull',
-  grow:['5 cm → clear tilt','20 cm → barely any','No numbers yet. Only “more” and “less”.']},
- scale:{idea:['Length from two positions','A length is the end mark minus the start mark. One reading on its own is only a position.'],f:'length = end − start',
-  grow:['10 − 7 = 3 gaps','3 − 0 = 3 gaps · same tile, new start','7 + 3 + 3 + 3 + 3 = 19']},
- motion:{idea:['Speed','Distance covered in each second. Divide the distance by the time.'],f:'speed = distance ÷ time',
-  grow:['4 m ÷ 2 s = 2 m each second ← scale','6 m ÷ 3 s = 2 m each second','2 m each second × 5 s = 10 m']},
- speedup:{idea:['Acceleration','How quickly speed changes. Gaining 3 m/s every second is an acceleration of 3 m/s².'],f:'acceleration = speed gained ÷ time',
-  grow:['3 − 0 = 3 m/s gained in the first second ← motion','6 − 3 = 3 m/s gained in the next','9 − 6 = 3 m/s gained in the third','5 × 3 = 15 m/s after five seconds']},
- push:{idea:['Force changes motion','A push or pull changes speed or direction. With no push left over, a thing keeps doing what it was doing.'],f:'no push → no change in speed',
-  grow:['rub 8 → loses 4 m/s each second ← speedup','rub 4 → loses 2 m/s each second','rub 2 → loses 1 m/s each second','rub 0 → loses 0 m/s each second']},
- balance:{idea:['Balanced forces and net force','Opposite pushes cancel. Only what is left over changes motion. Still does not mean no force.'],f:'net force = one way − the other',
-  grow:['5 − 2 = 3 to the left ← push','5 − 3 = 2 to the left','5 − 5 = 0 · balanced, nothing moves','5 − 8 = −3 · three to the right']},
- weight:{idea:['Weight','The Earth’s downward pull on a thing. Count it by balancing against equal lumps. Weights add.'],f:'weight = how many equal units balance it',
-  grow:['1 apple ↔ 3 washers ← balance','2 apples ↔ 6 washers','3 apples ↔ 9 washers','5 × 3 = 15 washers']},
- spring:{idea:['Spring scale','A spring stretches in step with the pull on it. Mark it with known weights and it reads any pull.'],f:'stretch = 10 mm × pull',
-  grow:['90 − 80 = 10 mm for 1 weight ← scale,weight','20 mm for 2 weights','30 mm for 3 weights','5 × 10 = 50 mm','read it backwards: pull = stretch ÷ 10 mm']},
- lever:{idea:['Turning effect','A push turns things in proportion to its size times its distance from the pivot. A balance is level when the two turning effects match.'],f:'turning effect = push × distance',
-  grow:['left: 2 × 24 = 48 ← weight','right: 1 × 48 = 48 ← balance','right: 2 × 24 = 48','right: 4 × 12 = 48','48 ÷ 6 = 8 cm']},
- force:{idea:['Force, mass and acceleration','A net force changes speed. Twice the mass needs twice the force for the same gain.'],f:'F = m × a',
-  grow:['the pull is set by a spring at its 10 mm mark ← spring','only a push left over changes speed ← push','1 kg × 6 m/s² = 6 N','2 kg × 3 m/s² = 6 N · same pull','3 kg × 2 m/s² = 6 N · your prediction']},
- twist:{idea:['A thread as a push-meter','A twisted thread pushes back harder the further it is turned. Mark its angles with known pulls, then read an unknown push from the angle.'],f:'push = angle ÷ 4°',
-  grow:['1 unit of pull on the spring → 4° ← spring','2 units → 8°','3 units → 12° · the thread’s turning effect matches yours ← lever','5 × 4° = 20°']},
- sign:{idea:['Net charge','There are two kinds of charge. Pairs cancel in the total and the leftover is the net charge. Charge moves; it is not made or lost.'],f:'net charge = positives − negatives',
-  grow:['6 − 3 = +3','6 − 6 = 0','6 − 8 = −2']},
- share:{idea:['Equal sharing','Identical connected spheres settle with equal charge. Each fresh neutral partner halves what is left.'],f:'each share = total ÷ 2',
-  grow:['(32 + 0) ÷ 2 = 16 ← sign','(16 + 16) ÷ 2 = 16 · same partner, no change','(16 + 0) ÷ 2 = 8 · fresh partner','8 → 4 → 2']},
- distance:{idea:['Inverse-square rule','Double the distance between two small charges and the push falls to a quarter.'],f:'push = 36 ÷ distance²',
-  grow:['36 × 1 × 1 = 36 ← twist','9 × 2 × 2 = 36','4 × 3 × 3 = 36','push × distance × distance = 36']},
- product:{idea:['Coulomb’s law','The push follows one charge times the other, divided by the distance twice.'],f:'F = k × q₁ × q₂ ÷ r²',
-  grow:['3 × 3 → 36','6 × 3 → 72 · one charge doubled','6 × 6 → 144 · both doubled','1.5 × 1.5 → 9 · both halved ← share','push = 4 × q₁ × q₂ at distance 1','then divide by distance², as before ← distance']},
- field:{idea:['Electric field','The push on each unit of positive charge at a point. It describes the place, whatever probe you bring.'],f:'E = F ÷ q',
-  grow:['6 ÷ 2 = 3 per unit of charge ← product','9 ÷ 3 = 3 per unit','3 × 5 = 15']},
- work:{idea:['Work and the joule','Energy transferred is the force times the distance moved along it. One newton through one metre is one joule.'],f:'W = F × d',
-  grow:['3 N × 1 m = 3 J ← force','3 N × 2 m = 6 J','3 N × 5 m = 15 J']},
- needle:{idea:['Current as net flow','Only the difference between the two directions counts. Conventional current points the way positive charge would go.'],f:'net flow = one way − the other',
-  grow:['9 − 4 = 5 to the left','9 − 9 = 0 · eighteen crossings, no net flow','9 − 11 = −2 · two to the right']},
- silver:{idea:['Coulomb and ampere','A coulomb is an amount of charge. An ampere is one coulomb passing each second.'],f:'Q = I × t',
-  grow:['1 s → 1.118 mg','2 s → 2.236 mg','10 s → 11.18 mg','1 A for 10 s = 10 C ← needle']},
- current:{idea:['Current is a rate','Watching for longer raises the total charge, not the current.'],f:'I = Q ÷ t',
-  grow:['7.5 mC ÷ 3 s = 2.5 mC each second ← motion','2.5 mC each second = 2.5 mA ← silver','2.5 mA × 8 s = 20 mC']},
- drop:{idea:['Charge in packets','A hovering drop balances field times charge against its weight. The charges found are whole multiples of one small packet.'],f:'q × E = weight',
-  grow:['lift = field × charge ← field','3 × 3.2 = 9.6','2 × 4.8 = 9.6','1 × 9.6 = 9.6','3.2, 4.8, 8, 9.6 = 2, 3, 5, 6 lots of 1.6']},
- count:{idea:['How many packets','Dividing a total by the size of one packet gives the count. A smaller packet means a bigger count.'],f:'N = Q ÷ e',
-  grow:['5 × 0.2 = 1 whole','5 ÷ 0.2 = 25 packets','1 C ÷ (1.602 × 10⁻¹⁹ C) ≈ 6.24 × 10¹⁸ ← drop']},
- voltage:{idea:['Voltage','Energy transferred for each coulomb that moves between two points. One volt is one joule per coulomb.'],f:'V = W ÷ Q',
-  grow:['push on 1 C: 10 N ← field','energy over 0.5 m: 10 N × 0.5 m = 5 J ← work','5 J for every coulomb = 5 V','6 C × 5 V = 30 J']},
- wire:{idea:['Resistance and Ohm’s law','For a resistor, voltage divided by current stays fixed. Doubling the voltage doubles the current.'],f:'R = V ÷ I',
-  grow:['1 V ÷ 1 mA · 2 V ÷ 2 mA · 3 V ÷ 3 mA','2 V ÷ 0.002 A = 1,000 Ω ← voltage,current','turn it round: V = I × R','and again: I = V ÷ R']},
- diode:{idea:['Not everything is a resistor','A diode’s current multiplies for equal voltage steps. No single resistance describes it.'],f:'V ÷ I is not fixed',
-  grow:['0.1 → 0.3 → 0.9 → 2.7 mA · × 3 each step','0.50 V ÷ 0.0001 A = 5,000 Ω ← wire','0.60 V ÷ 0.0009 A ≈ 667 Ω']},
- junction:{idea:['Kirchhoff’s current rule','With no build-up at a junction, the current arriving equals the current leaving.'],f:'I in = I out',
-  grow:['1 + 5 = 6 mA','2 + 4 = 6 mA','6 − 5 = 1 mA ← current']},
- loop:{idea:['Kirchhoff’s voltage rule','Around any closed loop the rises and the drops add up to zero.'],f:'rises − drops = 0',
-  grow:['+5 − 2 − 3 = 0 ← voltage','+5 − 4 − 1 = 0']},
- divider:{idea:['Voltage divider','Two resistors in a line share the supply in proportion to their resistance.'],f:'X = Vs × R₂ ÷ (R₁ + R₂)',
-  grow:['the same current I passes through both ← junction','Vs = I × R₁ + I × R₂ ← loop,wire','I = Vs ÷ (R₁ + R₂)','X = I × R₂','5 V × 1 kΩ ÷ (1 kΩ + 1 kΩ) = 2.5 V']},
- parallel:{idea:['Parallel paths','Paths across the same two points share one voltage and their currents add. Together they resist less than either alone.'],f:'R = R₁ × R₂ ÷ (R₁ + R₂)',
-  grow:['2 mA + 2 mA = 4 mA ← junction','2 V ÷ 0.004 A = 500 Ω ← wire','V ÷ R = V ÷ R₁ + V ÷ R₂','1 ÷ R = 1 ÷ R₁ + 1 ÷ R₂','1 × 3 ÷ (1 + 3) = 0.75 kΩ']},
- meter:{idea:['A meter reads every path','In ohms mode a meter sees all the paths between its probes, so a reading in circuit can be lower than the part.'],f:'reading = product ÷ sum',
-  grow:['1,000 × 1,500 = 1,500,000 ← parallel','1,000 + 1,500 = 2,500','1,500,000 ÷ 2,500 = 600 Ω']},
- storage:{idea:['Capacitance','A capacitor holds +Q on one plate and −Q on the other. Capacitance is the charge stored per volt.'],f:'Q = C × V',
-  grow:['1 mA × 0.2 s = 0.2 mC = 200 µC ← current','200 µC ÷ 2 V = 100 µC per volt ← voltage','100 µC per volt × 5 V = 500 µC']},
- rc:{idea:['RC charging','The resistor only gets the voltage the capacitor has not reached yet, so the current and the rate of rise both shrink.'],f:'I = (Vs − Vc) ÷ R',
-  grow:['resistor gets 5 − 2 = 3 V ← loop','3 V ÷ 1 kΩ = 3 mA ← wire','at 4 V: (5 − 4) ÷ 1 kΩ = 1 mA','each volt still needs 100 µC ← storage','time constant = R × C = 1,000 Ω × 0.0001 F = 0.1 s']},
- coil:{idea:['Induction','A changing magnetic field through a coil produces a voltage. A faster change gives more; no change gives none.'],f:'voltage = change ÷ time',
-  grow:['8 V × 1 ms = 8','4 V × 2 ms = 8','2 V × 4 ms = 8','1 V × 8 ms = 8']},
- wave:{idea:['Frequency and peak-to-peak','Frequency counts cycles per second. Period is the time for one. Peak-to-peak is the swing from lowest to highest.'],f:'f = cycles ÷ time',
-  grow:['4 cycles ÷ 2 s = 2 each second ← motion','10 cycles ÷ 2 s = 5 Hz','period = 1 ÷ 5 = 0.2 s','+0.5 − (−0.5) = 1 V peak-to-peak ← scale']},
- audio:{idea:['Loading','Plugging in a load puts it in parallel with part of a divider, so the output falls.'],f:'W = Vin × lower pair ÷ whole path',
-  grow:['lower pair: 5 × 11 ÷ (5 + 11) = 3.4375 kΩ ← parallel','whole path: 5 + 3.4375 = 8.4375 kΩ','share at W: 3.4375 ÷ 8.4375 ≈ 0.4074 ← divider','1,000 mVpp × 0.4074 ≈ 407.4 mVpp ← wave']},
- gain:{idea:['Negative feedback and gain','The amplifier raises its output until the sample fed back matches the input.'],f:'gain = (R₁ + R₂) ÷ R₂',
-  grow:['sample = output × 10 ÷ (20 + 10) = output ÷ 3 ← divider','feedback settles when sample = input','output ÷ 3 = input','output = 3 × input · 3 × 100 = 300 mVpp']}
+ static:{idea:['Attraction across a gap','A rubbed ruler pulls neutral paper without touching it. The pull weakens as the gap grows.'],f:'closer → stronger pull'},
+ scale:{idea:['Length from two positions','A length is the end mark minus the start mark. One reading on its own is only a position.'],f:'length = end − start'},
+ motion:{idea:['Speed','Distance covered in each second. Divide the distance by the time.'],f:'speed = distance ÷ time'},
+ speedup:{idea:['Acceleration','How quickly speed changes. Gaining 3 m/s every second is an acceleration of 3 m/s².'],f:'acceleration = speed gained ÷ time'},
+ push:{idea:['Force changes motion','A push or pull changes speed or direction. With no push left over, a thing keeps doing what it was doing.'],f:'no push → no change in speed'},
+ balance:{idea:['Balanced forces and net force','Opposite pushes cancel. Only what is left over changes motion. Still does not mean no force.'],f:'net force = one way − the other'},
+ weight:{idea:['Weight','The Earth’s downward pull on a thing. Count it by balancing against equal lumps. Weights add.'],f:'weight = how many equal units balance it'},
+ spring:{idea:['Spring scale','A spring stretches in step with the pull on it. Mark it with known weights and it reads any pull.'],f:'stretch = 10 mm × pull'},
+ lever:{idea:['Turning effect','A push turns things in proportion to its size times its distance from the pivot. A balance is level when the two turning effects match.'],f:'turning effect = push × distance'},
+ force:{idea:['Force, mass and acceleration','A net force changes speed. Twice the mass needs twice the force for the same gain.'],f:'F = m × a'},
+ twist:{idea:['A thread as a push-meter','A twisted thread pushes back harder the further it is turned. Mark its angles with known pulls, then read an unknown push from the angle.'],f:'push = angle ÷ 4°'},
+ sign:{idea:['Net charge','There are two kinds of charge. Pairs cancel in the total and the leftover is the net charge. Charge moves; it is not made or lost.'],f:'net charge = positives − negatives'},
+ share:{idea:['Equal sharing','Identical connected spheres settle with equal charge. Each fresh neutral partner halves what is left.'],f:'each share = total ÷ 2'},
+ distance:{idea:['Inverse-square rule','Double the distance between two small charges and the push falls to a quarter.'],f:'push = 36 ÷ distance²'},
+ product:{idea:['Coulomb’s law','The push follows one charge times the other, divided by the distance twice.'],f:'F = k × q₁ × q₂ ÷ r²'},
+ field:{idea:['Electric field','The push on each unit of positive charge at a point. It describes the place, whatever probe you bring.'],f:'E = F ÷ q'},
+ work:{idea:['Work and the joule','Energy transferred is the force times the distance moved along it. One newton through one metre is one joule.'],f:'W = F × d'},
+ needle:{idea:['Current as net flow','Only the difference between the two directions counts. Conventional current points the way positive charge would go.'],f:'net flow = one way − the other'},
+ silver:{idea:['Coulomb and ampere','A coulomb is an amount of charge. An ampere is one coulomb passing each second.'],f:'Q = I × t'},
+ current:{idea:['Current is a rate','Watching for longer raises the total charge, not the current.'],f:'I = Q ÷ t'},
+ drop:{idea:['Charge in packets','A hovering drop balances field times charge against its weight. The charges found are whole multiples of one small packet.'],f:'q × E = weight'},
+ count:{idea:['How many packets','Dividing a total by the size of one packet gives the count. A smaller packet means a bigger count.'],f:'N = Q ÷ e'},
+ voltage:{idea:['Voltage','Energy transferred for each coulomb that moves between two points. One volt is one joule per coulomb.'],f:'V = W ÷ Q'},
+ wire:{idea:['Resistance and Ohm’s law','For a resistor, voltage divided by current stays fixed. Doubling the voltage doubles the current.'],f:'R = V ÷ I'},
+ diode:{idea:['Not everything is a resistor','A diode’s current multiplies for equal voltage steps. No single resistance describes it.'],f:'V ÷ I is not fixed'},
+ junction:{idea:['Kirchhoff’s current rule','With no build-up at a junction, the current arriving equals the current leaving.'],f:'I in = I out'},
+ loop:{idea:['Kirchhoff’s voltage rule','Around any closed loop the rises and the drops add up to zero.'],f:'rises − drops = 0'},
+ divider:{idea:['Voltage divider','Two resistors in a line share the supply in proportion to their resistance.'],f:'X = Vs × R₂ ÷ (R₁ + R₂)'},
+ parallel:{idea:['Parallel paths','Paths across the same two points share one voltage and their currents add. Together they resist less than either alone.'],f:'R = R₁ × R₂ ÷ (R₁ + R₂)'},
+ meter:{idea:['A meter reads every path','In ohms mode a meter sees all the paths between its probes, so a reading in circuit can be lower than the part.'],f:'reading = product ÷ sum'},
+ storage:{idea:['Capacitance','A capacitor holds +Q on one plate and −Q on the other. Capacitance is the charge stored per volt.'],f:'Q = C × V'},
+ rc:{idea:['RC charging','The resistor only gets the voltage the capacitor has not reached yet, so the current and the rate of rise both shrink.'],f:'I = (Vs − Vc) ÷ R'},
+ coil:{idea:['Induction','A changing magnetic field through a coil produces a voltage. A faster change gives more; no change gives none.'],f:'voltage = change ÷ time'},
+ wave:{idea:['Frequency and peak-to-peak','Frequency counts cycles per second. Period is the time for one. Peak-to-peak is the swing from lowest to highest.'],f:'f = cycles ÷ time'},
+ audio:{idea:['Loading','Plugging in a load puts it in parallel with part of a divider, so the output falls.'],f:'W = Vin × lower pair ÷ whole path'},
+ gain:{idea:['Negative feedback and gain','The amplifier raises its output until the sample fed back matches the input.'],f:'gain = (R₁ + R₂) ÷ R₂'}
 };
 // A wrong answer usually comes from one particular slip. Name it instead of repeating the hint.
 const traps={
@@ -1114,7 +1052,7 @@ const traps={
  gain:{100:'Then the sample would be about 33 mVpp, below the input, so the output keeps rising.',200:'One third of 200 is about 67 mVpp, still below the input. The output keeps rising.'}
 };
 // Tree diagram: a row per level of dependency, a hand-picked column to keep related ideas in line.
-const cols={scale:0,static:2,motion:0,sign:2,speedup:0,share:2,push:0,needle:3,balance:0,silver:3,weight:0,current:3,spring:0,lever:1,junction:3,force:0,twist:1,work:0,distance:1,product:1,field:1,drop:1,voltage:2,coil:0,count:1,wire:2,storage:3,wave:0,diode:1,loop:2,divider:2,rc:3,parallel:2,audio:1,meter:3,gain:1};
+const cols={static:2,scale:0,weight:0,lever:1,balance:0,motion:1,speedup:2,push:0,spring:3,force:0,sign:2,twist:1,share:2,distance:1,product:1,field:1,work:0,voltage:2,needle:3,current:3,wire:2,coil:0,wave:0,silver:3,storage:3,junction:1,loop:2,divider:2,parallel:2,meter:3,rc:3,diode:1,drop:0,count:1,audio:1,gain:1};
 const depth=new Map();
 for(const n of nodes)depth.set(n.id,n.parents.length?1+Math.max(...n.parents.map(id=>depth.get(id))):0);
 const isDone=id=>!!book[id]?.done;
@@ -1126,55 +1064,72 @@ function ancestors(id,found=new Set()){
  return found;
 }
 const formula=id=>`<a class="fchip" href="#${id}"><small>${byId.get(id).name}</small>${learn[id].f}</a>`;
-// The strip at the top of each lesson: what you bring, what this lesson adds, what it feeds.
+// The top of each lesson: the question, the lines of maths you already own and the one new move.
+const clicks=window.discoveryClicks;
 let current=null;
-const feeds=n=>nodes.filter(t=>t.parents.includes(n.id));
+// Why this lesson comes next. The page before ends on the same words.
+const thread=n=>`${clicks[n.id].so} <strong>${clicks[n.id].but}</strong>`;
 function setBrief(n){
  current=n;
  const brief=$('brief');
  $('pageLead').hidden=!!n;brief.hidden=!n;
- if(!n){$('pageTitle').textContent='What can we find out?';brief.dataset.state='';return}
- const known=isDone(n.id),state=n.id+known+n.parents.map(isDone).join('');
- if(brief.dataset.state===state)return;
- brief.dataset.state=state;
- const {idea,f}=learn[n.id],next=feeds(n),stage=groups[[...nodes].slice(0,nodes.indexOf(n)+1).reverse().find(t=>groups[t.id]).id];
- $('pageTitle').textContent=n.name;
- brief.innerHTML=`<div class="col"><small>01 · You bring</small>${n.parents.length?`<ul>${n.parents.map(id=>{
-   const had=isDone(id);
-   return `<li class="${had?'':'todo'}"><a href="#${id}">${had?'✓':'○'} ${byId.get(id).name}</a><p>${had?`${learn[id].idea[1]} <code>${learn[id].f}</code>`:'Not explored yet. This lesson leans on it, so do it first.'}</p></li>`;
-  }).join('')}</ul>`:'<p>Nothing. This is a starting point: no earlier lesson is needed.</p>'}</div>
- <div class="col now"><small>02 · ${known?'You learnt':'You will learn'} · lesson ${+label(n)} of ${nodes.length}</small>
-  <h3>${idea[0]}</h3><p>${known?idea[1]:n.goal}</p>
-  ${known?`<code class="line">${f}</code>`:'<p class="tiny">Its line of maths appears here once you have worked it out.</p>'}
-  <p class="tiny">${stage.replace(/^\d+ \/ /,'Stage: ')}</p></div>
- <div class="col"><small>03 · It feeds</small>${next.length?`<ul>${next.slice(0,4).map(t=>`<li><a href="#${t.id}">${label(t)} ${t.name}</a><p>${t.question}</p></li>`).join('')}</ul>${next.length>4?`<p class="tiny">and ${next.length-4} more on the <a href="#tree">tree map</a></p>`:''}`:'<p>Nothing further. This is the top of the tree: everything before leads here.</p>'}</div>`;
+ $('pageTitle').textContent=n?n.question:'What can we find out?';
+ if(!n)return;
+ brief.innerHTML=`<p class="why">${thread(n)}</p>`+(n.parents.length?`<small>You already have</small>${n.parents.map(id=>`<a class="fchip ${isDone(id)?'':'todo'}" href="#${id}"><small>${learn[id].idea[0]}${isDone(id)?'':' · not done yet'}</small>${learn[id].f}</a>`).join('')}`:'<small>Nothing needed first. This is a starting point.</small>')+
+  `<p class="move"><b>New here:</b> ${clicks[n.id].move}</p>`;
 }
-// The recap at the end of a lesson: the idea in a sentence, where it came from and where it goes.
-function learntCard(n){
- const {idea,f}=learn[n.id],next=feeds(n);
- return `<section id="learnt" aria-label="What you learnt"><div class="tag">What you learnt</div>
- <h3>${idea[0]}</h3><p>${idea[1]}</p><code class="line">${f}</code>
- <div class="pair"><div><small>It was built from</small>${n.parents.length?`<ul>${n.parents.map(id=>`<li><a href="#${id}">${byId.get(id).name}</a><p>${learn[id].idea[1]}</p></li>`).join('')}</ul>`:'<p>Nothing earlier. It is one of the starting points.</p>'}</div>
- <div><small>You will use it in</small>${next.length?`<ul>${next.map(t=>`<li><a href="#${t.id}">${label(t)} ${t.name}</a><p>${t.question}</p></li>`).join('')}</ul>`:'<p>This is the last lesson. Everything before it leads here.</p>'}</div></div>
- <p class="bridge"><small>Next question</small>${n.next}</p></section>`;
+// The heart of the lesson: small steps, each with a picture and a line of maths, then the click.
+// The numbers they wrote down themselves, not the lesson’s model.
+const readings=({head,rows,note})=>`<table><thead><tr>${head.map(h=>`<th scope="col">${h}</th>`).join('')}</tr></thead><tbody>${rows.map(r=>`<tr>${r.map(c=>`<td>${c}</td>`).join('')}</tr>`).join('')}</tbody></table><small>${note}</small>`;
+function clickCard(n){
+ const {aha,key,past,inside}=clicks[n.id];
+ return `${past.none?`<p id="past" class="none">${past.none}</p>`:`<section id="past" aria-label="The real experiment"><span class="tag">${past.when} · ${past.who}</span><p>${past.did}</p>${past.aside?`<small>${past.aside}</small>`:''}</section>`}
+ <section class="lab" id="click" aria-label="Step by step">
+ <div class="beside"><div id="clickView"><svg id="clickPic" viewBox="0 0 360 160" role="img"></svg><p id="clickTell"></p></div>
+ <div><ol id="clickSteps" aria-live="polite"></ol><div class="tools"><button type="button" class="primary" id="clickNext"></button><button type="button" id="clickAll">Show all</button></div></div></div>
+ <div id="aha" hidden><span class="tag">The click</span><p>${aha}</p><code>${learn[n.id].f}</code>${key?`<small>${key}</small>`:''}${past.none?'':`<div id="saw"><span class="tag">What ${past.who.includes('Egypt')?'they':past.who.split(', then ').at(-1)} found</span><p>${past.saw}</p>${past.data?readings(past.data):''}${past.note?`<small>${past.note}</small>`:''}<small><a href="${past.link[1]}" target="_blank" rel="noopener noreferrer">${past.link[0]} ↗</a></small></div>`}
+ ${inside?`<div id="inside"><span class="tag">What’s inside ${/^[ao]/.test(inside.unit)?'an':'a'} ${inside.unit}?</span><ol></ol><button type="button" id="openUp">Open it up ↓</button></div>`:''}</div></section>`;
 }
-function growCard(n){
- const {idea,f,grow}=learn[n.id];
- return `<div class="stripe" id="newIdea"><strong>New idea · ${idea[0]}</strong><p>${idea[1]}</p></div>
- <section id="grow" aria-label="How the maths grows"><div class="row"><span class="tag">Watch the maths grow</span><button type="button" id="regrow">↻ Replay</button></div>
- ${n.parents.length?`<p class="tiny">Lines you bring</p><div class="feeds">${n.parents.map(formula).join('')}</div>`:'<p class="tiny">Nothing to build on. The maths starts here.</p>'}
- <ol>${grow.map((line,i)=>{
-  const [text,from]=line.split(' ← ');
-  return `<li style="--i:${i}">${text}${from?`<small>reuses ${from.split(',').map(id=>byId.get(id).name).join(' and ')}</small>`:''}</li>`;
- }).join('')}
- <li class="final" style="--i:${grow.length}">${f}<small>Line ${+label(n)} of ${nodes.length} · ${idea[0]}</small></li></ol>
- <a href="#tree">See every line so far →</a></section>`;
+function setupClick(n,s){
+ const {steps,inside}=clicks[n.id],end=steps.length+1;
+ // seen counts the steps shown; one more than the last step means the click is showing too.
+ let seen=s.seen??(s.done?end:1),at=s.at??0;
+ function picture({show}){
+  if(typeof show==='string'){const [step,view]=show.split('.');return shotOf(n,shots[n.id][step][view])}
+  if(show.art)return {svg:show.art==='story'?storyArt[show.args[0]](show.args[1]):whyArt[show.art](...show.args),tell:show.tell};
+  return shotOf(n,{...show});
+ }
+ function draw(fresh){
+  s.seen=seen;s.at=at;save();
+  const {svg,tell=''}=picture(steps[at]);
+  $('clickPic').innerHTML=`<g class="sweep">${svg}</g>`;$('clickPic').setAttribute('aria-label',steps[at].say);
+  $('clickTell').textContent=tell;
+  $('clickSteps').innerHTML=steps.slice(0,seen).map(({say,math},i)=>{
+   const [line,from]=math.split(' ← ');
+   return `<li class="${i===at?'now':''} ${fresh&&i===at?'fresh':''}"><button type="button" data-step="${i}" ${i===at?'aria-current="step"':''}>${say}<b>${line.replaceAll(' · ','<br>')}</b></button>${from?`<small>from ${from.split(',').map(id=>`<a href="#${id}">${learn[id].idea[0]}</a>`).join(' and ')}</small>`:''}</li>`;
+  }).join('');
+  $('aha').hidden=seen<end;$('aha').classList.toggle('fresh',!!fresh&&seen===end);
+  $('clickNext').textContent=seen<steps.length?'Next →':seen<end?'So what’s the click? →':'Your turn ↓';
+  $('clickAll').hidden=seen===end;
+ }
+ $('clickSteps').onclick=e=>{const b=e.target.closest('button');if(b){at=+b.dataset.step;draw();$('clickSteps').querySelector('.now button').focus({preventScroll:true})}};
+ $('clickNext').onclick=()=>{
+  if(seen===end)return article.querySelector('.turn').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'});
+  seen++;at=Math.min(seen,steps.length)-1;draw(true);
+ };
+ $('clickAll').onclick=()=>{seen=end;at=steps.length-1;draw(true)};
+ if(inside){
+  const layers=()=>{
+   const open=s.inside??=1;save();
+   $('inside').querySelector('ol').innerHTML=inside.layers.slice(0,open).map(([sum,say],i)=>`<li class="${i===open-1&&i?'fresh':''}"><b>${i?'= ':''}${sum}</b><span>${say}</span></li>`).join('');
+   $('openUp').hidden=open===inside.layers.length;
+  };
+  $('openUp').onclick=()=>{s.inside++;layers()};
+  layers();
+ }
+ draw();
 }
-function playGrow(){
- const card=$('grow');
- card.classList.remove('play');card.getBoundingClientRect();card.classList.add('play');
-}
-const groups={static:'01 / Observing',push:'02 / Pushes and pulls',sign:'03 / Invisible forces',needle:'04 / From flow to units',wire:'05 / Networks',storage:'06 / Change and sound'};
+const groups={static:'01 / Ancient world to 1586',motion:'02 / 1600s · Motion',sign:'03 / 1700s · Charge',work:'04 / 1798–1826 · Volts, amps, ohms',coil:'05 / 1831–1837 · Faraday’s decade',junction:'06 / 1840s · Circuits',rc:'07 / 1858–1927 · Electronics'};
 const key='ink.discovery.v1';
 let book={};
 try{book=JSON.parse(localStorage.getItem(key)||'{}')}catch{ $('warning').textContent='Saved notebook unavailable. Keep this tab open.' }
@@ -1370,6 +1325,13 @@ const whyArt={
  cells(){const cup=(x,t,u)=>line3(`M${x} 62V122H${x+92}V62`)+`<rect x="${x+2}" y="78" width="88" height="42" fill="#134365" opacity=".6"/>`+line3(`M${x+24} 40V108M${x+68} 40V108`,'#a8bdcb',4)+label3(x+46,138,t,'fine')+label3(x+46,152,u,'fine');
   return line3('M20 40H64M108 40H252M296 40H340')+cup(40,'Tin compound','gains tin')+cup(228,'Water','gives off gas')+arrow3(130,230,40)+label3(180,24,'Same charge through both')},
  leads(flip){return line3('M40 26V66M40 78V130M26 66H54M33 78H47')+label3(68,68,'+')+label3(68,88,'−')+label3(18,26,'')+line3(flip?'M40 26H150L250 112':'M40 26H250V46','#ff8a80',2.4)+line3(flip?'M40 130H150L250 46':'M40 130H250V112','#c9d6df',2.4)+`<rect x="212" y="46" width="112" height="66" rx="8" class="device"/>`+label3(268,86,flip?'−5 V':'+5 V','accent')+label3(180,150,flip?'Red lead on −':'Red lead on +','fine')},
+ tape(from){const x=n=>24+24*n,a=x(from),b=x(from+3);return line3(`M${a-24} 20H${a+24}`,'#85b5d2',2)+line3(`M${a} 20V64`,'#a8bdcb',1.5)+`<rect x="${a-14}" y="64" width="14" height="20" rx="1" fill="#e3eef7" stroke="#94c9eb"/><rect x="${b}" y="26" width="26" height="62" rx="3" fill="#124469" stroke="#63c2ff"/>`+[42,60,78].map(y=>label3(b+13,y,'−')).join('')+
+  label3(a-20,50,'Paper','fine','end')+label3(b+32,50,'Ruler','fine','start')+line3(`M${a} 74H${b}m-6 -4l6 4l-6 4M${a+6} 70l-6 4l6 4`,'#e9c349')+label3((a+b)/2,64,'gap','fine')+
+  `<rect x="12" y="98" width="336" height="34" rx="3" class="device"/>`+Array.from({length:14},(_,n)=>line3(`M${x(n)} 98v9`,n===from||n===from+3?'#e9c349':'#86adc8')+label3(x(n),124,n,n===from||n===from+3?'accent':'fine')).join('')+label3(180,150,'Tape measure','fine')},
+ drag(k){const at=180,push=38*k;return Array.from({length:12},(_,i)=>`<circle cx="${40+56*(i%6)}" cy="${i<6?46:114}" r="13" class="device"/>`+label3(40+56*(i%6),i<6?51:119,'+','fine')).join('')+
+  arrow3(at+14,at+14+push,80)+arrow3(at-14,at-14-push,80,'#e9c349')+ball3(at,80,'−')+label3(at+22+push,84,'Push','accent','start')+label3(at-22-push,84,'Drag','fine','end')+label3(180,20,k>1?'Twice the push, twice the drift':'Steady drift')+label3(180,150,'Equal and opposite: net force 0','fine')},
+ spread(){return [[104,30,1],[184,60,2],[264,90,3]].map(([x,w,k])=>line3(`M24 80L${x} ${80-w/2}M24 80L${x} ${80+w/2}`,'#49ace9',1,'4 4')+`<rect x="${x-w/2}" y="${80-w/2}" width="${w}" height="${w}" fill="#134365" fill-opacity="${.95/k}" stroke="#74ceff"/>`+
+   Array.from({length:k-1},(_,j)=>line3(`M${x-w/2+30*(j+1)} ${80-w/2}v${w}M${x-w/2} ${80-w/2+30*(j+1)}h${w}`,'#74ceff',1)).join('')+label3(x,146,k*k+(k>1?' squares':' square'),'fine')+label3(x,24,k+'× away','fine')).join('')+`<circle cx="24" cy="80" r="7" class="dot"/>`},
  swing(){return line3('M20 44H340M20 114H340','#526c80',1.2,'4 4')+line3('M348 44V114m-4 -5l4 5l4 -5M344 49l4 -5l4 5','#e9c349',2)+label3(26,38,'+0.5 V','fine','start')+label3(26,129,'−0.5 V','fine','start')+label3(180,142,'Lowest to highest: 1 Vpp','accent')}
 };
 const redo=(...pairs)=>svg=>pairs.reduce((out,[a,b])=>{if(typeof a==='string'?!out.includes(a):!a.test(out))throw Error('Picture edit missed: '+a);return out.replace(a,b)},svg);
@@ -1428,19 +1390,19 @@ const shots={
 const whyCard=n=>`<div class="lab" id="whyCard"><div class="row"><span class="tag">Why it works</span><span class="tiny" id="whyCount"></span></div>
  <div class="beside"><div><svg id="whyPic" viewBox="0 0 360 160" role="img"></svg><p id="whySay" aria-live="polite"></p><div class="tools" id="whyTabs" role="group" aria-label="Compare"></div></div>
  <div><p id="whyText" aria-live="polite"></p><div class="tools"><button type="button" id="whyBack">← Back</button><button type="button" id="whyNext" class="primary"></button></div></div></div></div>`;
-function setupWhy(n,s){
+function shotOf(n,f){
  const [xName,xUnit='']=n.axes?.[0].split(' / ')||[],[yName,yUnit='']=n.axes?.[1].split(' / ')||[];
  const withUnit=(v,u)=>`${v}${u&&u!=='°'?' ':''}${u}`;
- function shot(f){
-  if(typeof f==='number')f={r:f,tab:xUnit?withUnit(n.x[f],xUnit):`${xName} ${n.x[f]}`,say:`${xName} ${withUnit(n.x[f],xUnit)} → ${yName} ${withUnit(n.y[f],yUnit)}`};
-  if(f.art)return {...f,svg:f.art()};
-  const x=f.x??n.x[f.r],start=f.start??7,y=f.y??(n.id==='scale'?start+3*x:n.y[f.r]);
-  let {svg}=scene(f.as||n.id,x,y,start,f.phase);
-  if(f.edit)svg=f.edit(svg);
-  return {...f,svg};
- }
+ if(typeof f==='number')f={r:f,tab:xUnit?withUnit(n.x[f],xUnit):`${xName} ${n.x[f]}`,say:`${xName} ${withUnit(n.x[f],xUnit)} → ${yName} ${withUnit(n.y[f],yUnit)}`};
+ if(f.art)return {...f,svg:f.art()};
+ const x=f.x??n.x[f.r],start=f.start??7,y=f.y??(n.id==='scale'?start+3*x:n.y[f.r]);
+ let {svg}=scene(f.as||n.id,x,y,start,f.phase);
+ if(f.edit)svg=f.edit(svg);
+ return {...f,svg};
+}
+function setupWhy(n,s){
  function show(next,view=0){
-  const step=s.why=Math.max(0,Math.min(n.steps.length-1,next)),views=shots[n.id][step].map(shot),now=views[view];save();
+  const step=s.why=Math.max(0,Math.min(n.steps.length-1,next)),views=shots[n.id][step].map(f=>shotOf(n,f)),now=views[view];save();
   $('whyCount').textContent=`Step ${step+1} of ${n.steps.length}`;
   $('whyText').innerHTML=n.steps[step];
   $('whyPic').innerHTML=`<g class="sweep">${now.svg}</g>`;$('whyPic').setAttribute('aria-label',now.say);
@@ -1546,10 +1508,10 @@ function setupRuler(s,map){
  $('predictRuler').onclick=e=>{
   if(!e.target.dataset.choice)return;
   s.choice=e.target.dataset.choice;
-  if(s.choice==='less'&&!s.done){s.done=true;playGrow()}
+  if(s.choice==='less')s.done=true;
   prediction();save();map();
  };
- $('show').onclick=()=>{s.done=true;prediction();save();map();playGrow();$('answer').scrollIntoView()};
+ $('show').onclick=()=>{s.done=true;prediction();save();map();$('answer').scrollIntoView()};
  prediction();draw();view(!!s.micro);log();
 }
 const springLab=`<section class="lab" id="springLab">
@@ -1898,10 +1860,11 @@ function forceLab(n){
   <div class="row"><label for="clock">Time from rest</label><output id="elapsed" for="clock"></output><button id="replay">↻ Replay both</button></div>
   <input type="range" id="clock" min="0" max="1" step="0.1" value="1">
   ${trolleyLane(false)}${trolleyLane(true)}
-  <p><strong>Can you make the pair keep up?</strong> Change only the pull on the two joined blocks. Compare the speeds at the same time.</p>
+  <p><strong>Can you make the pair keep up?</strong></p>
   <div class="tools"><button id="singlePull">One pull</button><button id="doublePull">Two equal pulls</button></div>
   <p id="explain" role="status"></p>
  </section>
+ <details><summary>Why doesn’t the front block race ahead? And how the pull is set</summary>
  <p><strong>Why doesn’t the front block race ahead?</strong> The spring pulls it forwards, but the link tugs it back as it pulls the rear block along. They have to speed up together. They’re identical, so each needs the same share of the pull.</p>
  <p>Imagine them apart. Each needs a full spring’s pull to reach 6 m/s in one second. Joining them doesn’t remove that need. <strong>${n.goal}</strong></p>
  <section id="method" aria-label="Optional experiments">
@@ -1917,7 +1880,7 @@ function forceLab(n){
    <div class="tools"><button id="first">At 1 s</button><button id="second">Continue to 2 s</button></div>
    <p id="timing"></p><small>Use the model for these speeds, not a tabletop track.</small>
   </details>
- </section>`;
+ </section></details>`;
 }
 function setupForce(s){
  const clock=$('clock'),solo=$('solo'),pair=$('pair');
@@ -2004,7 +1967,7 @@ function renderTree(move){
  setBrief(null);
  article.innerHTML=`<div class="tag">Tree map / ${explored} of ${nodes.length} explored</div>
  <h2>Every idea rests on simpler ones</h2>
- <p>Read downwards, from needing nothing to an amplifier. Each line joins an idea to one it needs first. Select a lesson to light up everything underneath it.</p>
+ <p>The numbers follow history. The tree shows what needs what. Read downwards, from needing nothing to an amplifier. Each line joins an idea to one it needs first. Select a lesson to light up everything underneath it.</p>
  <div id="treeInfo" class="lab" aria-live="polite"></div>
  <div class="row tiny"><span>↑ Simple · needs nothing</span><span id="legend"><i class="done"></i>explored <i class="ready"></i>ready <i class="wait"></i>needs earlier ideas</span></div>
  <div id="tree" class="focus"><svg aria-hidden="true"></svg>${nodes.map(t=>{
@@ -2013,10 +1976,10 @@ function renderTree(move){
  }).join('')}</div>
  <div class="tiny">↓ Complex · rests on everything above</div>
  <h3>The maths so far · ${explored} of ${nodes.length} lines</h3>
- <p>Each lesson you explore adds one line. Later lines are built out of earlier ones, so the ladder only ever grows.</p>
+ <p>Each lesson adds one line and one new move. It starts with more and less, then subtract, then divide. Later lines are built out of earlier ones.</p>
  <ol id="ladder">${nodes.map((t,i)=>isDone(t.id)?
-  `<li style="--i:${i}"><b>${label(t)}</b><div><code>${learn[t.id].f}</code><a href="#${t.id}">${learn[t.id].idea[0]}</a></div></li>`:
-  `<li class="blank" style="--i:${i}"><b>${label(t)}</b><div><code>· · ·</code><a href="#${t.id}">${t.name}</a></div></li>`).join('')}</ol>
+  `<li style="--i:${i}"><b>${label(t)}</b><div><code>${learn[t.id].f}</code><a href="#${t.id}">${learn[t.id].idea[0]}</a><small class="how">${clicks[t.id].move}</small></div></li>`:
+  `<li class="blank" style="--i:${i}"><b>${label(t)}</b><div><code>· · ·</code><a href="#${t.id}">${t.name}</a><small class="how">${clicks[t.id].move}</small></div></li>`).join('')}</ol>
  <div class="foot"><a href="index.html">← Electronics</a>${todo?`<a href="#${todo.id}">Continue · ${todo.name} →</a>`:'<a href="projects.html">All explored · Workshop projects →</a>'}</div>`;
  const tree=$('tree'),lines=tree.querySelector('svg');
  function connect(){
@@ -2054,7 +2017,7 @@ function renderTree(move){
  tree.onclick=e=>{const button=e.target.closest('button');if(button)select(button.dataset.id)};
  select(pick.id);
  treeWatch=new ResizeObserver(connect);treeWatch.observe(tree);
- if(move){article.focus({preventScroll:true});article.scrollIntoView()}
+ if(move){article.focus({preventScroll:true});$('pageTitle').scrollIntoView()}
 }
 function render(move){
  treeWatch?.disconnect();treeWatch=null;
@@ -2096,15 +2059,11 @@ function render(move){
  <small id="guessLabel">Check a number first. If it misses, try the hint or reveal the reasoning.</small>
  <form class="tools"><input id="guess" aria-label="Prediction" aria-describedby="predict" type="number" step="any" required><button id="check" class="primary">Check</button><button id="show" type="button" ${s.done||s.guess?'':'disabled'}>Show reasoning</button></form>
  <p id="feedback" role="status"></p>`;
- article.innerHTML=`<div class="tag">${String(index+1).padStart(2,'0')} / ${n.name}</div>
- <h2>${n.question}</h2>
+ article.innerHTML=`${clickCard(n)}
+ <h2 class="turn">Your turn</h2>
  ${force?`<div class="lab" id="model">${forceLab(n)}${prediction}</div>`:`
- ${background}${n.id==='twist'||stories[n.id]?storyLab:''}<p>${n.experiment}</p>
- ${n.id==='twist'?'<details id="real"><summary>How you would set this up for real</summary>':''}<section id="method" aria-label="How to get a reading">
- <p><strong>One run · </strong>${n.method[0]}</p>
- <p><strong>${n.id==='sign'?'Count it':'Check the comparison'} · </strong>${n.method[1]}</p></section>${n.id==='twist'?'</details>':''}
- ${n.id==='static'?rulerLab:live?`<div class="lab" id="model">${runLab(n)}${prediction}</div>`:`<div class="lab" id="model"><div class="tag">Try it · illustrative model</div>
- <p>${watch}</p>
+ ${n.id==='static'?rulerLab:live?`<div class="lab" id="model">${runLab(n)}${prediction}</div>`:`<div class="lab" id="model"><div class="tag">Try it · move the slider and watch the sum</div>
+ ${sharing?`<p>${watch}</p>`:''}
  <svg id="picture" viewBox="0 0 360 160" role="img"></svg>
  ${sharing?`<div id="pairActions">
  <button class="primary" id="connectPair">Connect the wire</button>
@@ -2121,23 +2080,27 @@ function render(move){
  <p id="explain" aria-live="polite"></p>
  ${sharing?'<div class="stripe" id="account" aria-live="polite"></div>':''}
  <div id="observations">
- <p class="guide">The highlighted row matches the picture. ${tiles?'The last column counts the gaps between the two edges.':'The first column is the setting. The second shows the result.'}</p>
+ <details><summary>See every reading in a table</summary><p class="guide">The highlighted row matches the picture. ${tiles?'The last column counts the gaps between the two edges.':'The first column is the setting. The second shows the result.'}</p>
  <div class="math" ${tiles||sharing?'hidden':''}><label>Compare the numbers <select id="op">${Object.entries(ops).filter(([k])=>k==='read'||k==='raw'||k===comparison||n.id==='distance'&&k==='mul'||ratioInKohms&&k==='rate').map(([k,[label]])=>`<option value="${k}">${comparisonLabel(label)}</option>`).join('')}</select></label></div>
- <table><thead><tr><th>${n.axes[0]}</th><th>${n.axes[1]}</th><th id="result"></th></tr></thead><tbody></tbody></table>
+ <table id="readings"><thead><tr><th>${n.axes[0]}</th><th>${n.axes[1]}</th><th id="result"></th></tr></thead><tbody></tbody></table></details>
  ${prediction}</div></div>`}`}
- <section id="answer" hidden>${whyCard(n)}
- ${growCard(n)}
- ${learntCard(n)}
+ <section id="answer" hidden><div class="stripe won"><b>That’s yours now.</b> It goes on your <a href="#tree">maths ladder</a>, line ${index+1} of ${nodes.length}.<code>${learn[n.id].f}</code></div>
+ <details><summary>The full explanation, step by step</summary>${whyCard(n)}</details>
  ${n.more?`<details><summary>${n.more[0]}</summary><p>${n.more[1]}</p></details>`:''}${record}
  ${n.id==='gain'?`<details><summary>One last prediction: what if both resistors were 10 kΩ?</summary>
  <p>Keep the input at 100 mVpp. With equal resistors, the sample is half the output. What output would give you that sample?</p>
  <details><summary>Check the new gain</summary><p>Half of 200 mVpp is 100 mVpp. The gain falls from three to two. You changed the sample fraction, not the input or the power supply.</p></details></details>`:''}
  ${sources[n.id]?`<a href="${sources[n.id][1]}" target="_blank" rel="noopener noreferrer">${sources[n.id][0]} ↗</a>`:''}
- <h3>Try it safely · optional</h3><p>${n.bench}</p>${n.link?`<a href="${n.link}">Open companion experiment →</a>`:''}
+ <details><summary>Try it on the bench, safely</summary><p>${n.bench}</p>${n.link?`<a href="${n.link}">Open companion experiment →</a>`:''}</details>
  ${n.id==='wire'?`<div class="lab"><div class="tag">Your instrument readings</div><p>Use simultaneous readings, not the voltage setting and current limit.</p><div class="tools"><label>V <input id="volts" type="number" step="any"></label><label>mA <input id="ma" type="number" step="any"></label></div><p id="measured" aria-live="polite"></p></div>`:''}
  <label style="display:block;margin-top:14px">Your readings and doubts<textarea id="notes" rows="3" placeholder="What changed? What stayed the same?"></textarea></label>
  </section>
- ${force?background:''}
+ ${stories[n.id]||n.id==='twist'?`<details><summary>The everyday version, with no numbers</summary>${storyLab}</details>`:''}
+ ${force?'':`<details><summary>How would you really measure this?</summary><p>${n.experiment}</p><section id="method" aria-label="How to get a reading">
+ <p><strong>One run · </strong>${n.method[0]}</p>
+ <p><strong>${n.id==='sign'?'Count it':'Check the comparison'} · </strong>${n.method[1]}</p></section></details>`}
+ ${background}
+ <p class="lead" id="onward">${nodes[index+1]?thread(nodes[index+1]):'You can now predict the voltage. <strong>Can the amplifier also supply the current a speaker needs? The workshop projects find out.</strong>'}</p>
  <div class="foot">${index?chip(nodes[index-1].id):'<small>First observation</small>'}${nodes[index+1]?`<a href="#${nodes[index+1].id}">Next · ${nodes[index+1].name} →</a>`:'<a href="projects.html">Workshop projects →</a>'}</div>`;
  if(n.id==='silver'){
   $('tin').value=s.tin??'';
@@ -2160,26 +2123,26 @@ function render(move){
   for(const k of ['volts','ma']){$(k).value=s[k]??'';$(k).oninput=measure}
   measure();
  }
- $('regrow').onclick=playGrow;
+ setupClick(n,s);
  setupWhy(n,s);
  if(n.id==='twist')setupStory(s);
  if(stories[n.id])setupTale(s,n.id);
  $('notes').value=s.notes||'';$('notes').oninput=()=>{s.notes=$('notes').value;save()};
  if(n.id==='static'){
   setupRuler(s,map);
-  if(move){article.focus({preventScroll:true});article.scrollIntoView()}
+  if(move){article.focus({preventScroll:true});$('pageTitle').scrollIntoView()}
   return;
  }
  $('guess').value=s.guess??'';
  setupPrediction();
  if(force){
   setupForce(s);
-  if(move){article.focus({preventScroll:true});article.scrollIntoView()}
+  if(move){article.focus({preventScroll:true});$('pageTitle').scrollIntoView()}
   return;
  }
  if(live){
   finishRun=setupRun(n,s);
-  if(move){article.focus({preventScroll:true});article.scrollIntoView()}
+  if(move){article.focus({preventScroll:true});$('pageTitle').scrollIntoView()}
   return;
  }
  const readingsFirst=comparison==='raw'||['distance','drop','audio','wave'].includes(n.id);
@@ -2205,7 +2168,7 @@ function render(move){
   const showComparison=tiles||sharing||op!=='read';
   $('result').hidden=!showComparison;
   $('result').textContent=tiles?'Length':op==='raw'?'Change in '+outputName:comparisonLabel(title)+ratioUnit;
-  article.querySelector('tbody').innerHTML=order.map((j,p)=>{
+  article.querySelector('#readings tbody').innerHTML=order.map((j,p)=>{
    const a=n.x[j],b=valueAt(j);
    let amount='';
    if(tiles)amount=b-(s.start??7);
@@ -2228,7 +2191,7 @@ function render(move){
    $('answer').hidden=!s.done||!apart;
    $('model').querySelector('.guide').textContent='Read across each row: the amount left on A and the amount carried away by that round’s B.';
    $('result').textContent='On B';
-   for(const row of article.querySelectorAll('tbody tr'))row.lastChild.textContent=row.children[1].textContent;
+   for(const row of article.querySelectorAll('#readings tbody tr'))row.lastChild.textContent=row.children[1].textContent;
    $('account').innerHTML=ready?
     `<b>Before connecting</b><strong>A + B = ${2*y} + 0 = ${2*y} units</strong>${past?`Earlier partners still hold ${past} units. Only A comes back.`:'Nothing has moved yet. Both spheres are the same size and their surroundings match.'}`:
     `<b>Why equal shares?</b> Swap the identical spheres in your mind. Neither side has an advantage. With no path to ground, nothing escapes.
@@ -2268,7 +2231,7 @@ function render(move){
   else if(live)finishRun();
   else{s.row=last;stops();draw()}
   map();
-  $('answer').hidden=false;$('guessLabel').hidden=true;playGrow();
+  $('answer').hidden=false;$('guessLabel').hidden=true;
   $('feedback').textContent=resultText();
  }
  if(tiles)$('startMark').oninput=()=>{
@@ -2293,9 +2256,9 @@ function render(move){
   else if(s.guess)$('feedback').textContent=miss();
  }
  stops();draw();
- if(move){article.focus({preventScroll:true});article.scrollIntoView()}
+ if(move){article.focus({preventScroll:true});$('pageTitle').scrollIntoView()}
 }
-$('map').onclick=e=>{if(e.target.closest('a')?.hash===location.hash){menu(false);article.scrollIntoView()}};
+$('map').onclick=e=>{if(e.target.closest('a')?.hash===location.hash){menu(false);$('pageTitle').scrollIntoView()}};
 window.addEventListener('hashchange',()=>render(true));
 if(!location.hash)history.replaceState(null,'','#'+(byId.has(book.last)?book.last:'static'));
 render(false);
