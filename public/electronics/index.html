@@ -83,14 +83,15 @@ h1{font-size:clamp(40px,5vw,60px)}main>section{scroll-margin-top:16px}main>secti
 </style></head><body><script src="/site-bar.js"></script>
 <header><div class="brand"><svg viewBox="0 0 44 32"><path d="M1 17H9L14 4L22 28L29 10L34 17H43" stroke="#49ace9" fill="none" stroke-width="2.6"/></svg>Electronics <span>lab</span></div><span class="tag">Home workshop &nbsp; / &nbsp; 7 courses &nbsp; · &nbsp; 36 discoveries</span><button id="equations" aria-haspopup="dialog">ƒx · Equations</button></header>
 <main><div class="tag">Your workshop library</div><h1>Electronics<span>.</span></h1>
-<nav class="jump" aria-label="Sections"><a href="#path"><b>Discovery path</b><span>36 steps from nothing</span></a><a href="#components"><b>Components</b><span>Every part, one list</span></a><a href="#lessons"><b>Lessons</b><span>One page each</span></a><a href="#courses"><b>Courses</b><span>Several labs each</span></a><a href="#projects"><b>Projects</b><span>Things to build</span></a><a href="#tools"><b>Tools</b><span>Use your own readings</span></a><a href="#lookups"><b>Quick lookups</b><span>Common sums</span></a></nav>
+<nav class="jump" aria-label="Sections"><a href="#path"><b>Discovery path</b><span>Run the real experiments</span></a><a href="#components"><b>Components</b><span>Every part, one list</span></a><a href="#lessons"><b>Lessons</b><span>One page each</span></a><a href="#courses"><b>Courses</b><span>Several labs each</span></a><a href="#projects"><b>Projects</b><span>Things to build</span></a><a href="#tools"><b>Tools</b><span>Use your own readings</span></a><a href="#lookups"><b>Quick lookups</b><span>Common sums</span></a></nav>
 <section id="directory" class="search"><div class="row"><input type="search" id="find" placeholder="Search everything: dropout, coil, LED resistor…" aria-label="Search everything"><small id="matches" role="status"></small></div><div id="results"></div></section>
 <section id="path" data-section aria-label="Discovery path">
-<div><span class="tag">Start from nothing &nbsp; / &nbsp; 36 investigations</span>
+<div><span class="tag">Start from nothing &nbsp; / &nbsp; Real experiments, in order</span>
 <h2>Discovery path</h2>
-<p>Begin with a ruler and four scraps of paper. Every idea is built from simpler ones you have already met, and each lesson adds one line of maths to the last.</p>
+<p>Run the experiments that worked electricity out, in the order they happened, from Gilbert’s needle in 1600 to Ohm’s wires in 1826. The 36 lessons behind them are still here to read.</p>
+<div class="row"><span class="routes"><a class="go" href="experiment.html">Open the timeline →</a></span></div>
 <progress id="pathBar" max="36" value="0" aria-label="Discovery lessons explored"></progress>
-<div class="row"><small id="pathCount">Not started · progress is kept in this browser</small><span class="routes"><a href="discovery.html#tree">Tree map</a><a class="go" id="pathGo" href="discovery.html#static">Start · A moving scrap →</a></span></div></div>
+<div class="row"><small id="pathCount">Not started · progress is kept in this browser</small><span class="routes"><a href="discovery.html#tree">Tree map</a><a id="pathGo" href="discovery.html#static">Read from the start →</a></span></div></div>
 <svg viewBox="0 0 220 150" aria-hidden="true">
 <path class="wire" d="M40 22V52M40 52C40 70 90 62 90 82M150 22V52M150 52C150 70 90 62 90 82M90 100V118M150 52C150 84 170 92 170 118"/>
 <path class="charge" stroke-dasharray=".1 16" d="M40 22V52C40 70 90 62 90 82M150 22V52C150 70 90 62 90 82M90 100V128"/>

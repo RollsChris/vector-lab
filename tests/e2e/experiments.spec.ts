@@ -1,0 +1,214 @@
+import { test, expect, type Page } from "@playwright/test";
+
+const line = (page: Page) => page.locator("#line");
+const press = (page: Page, name: string | RegExp) => page.getByRole("button", { name }).click();
+
+test("you run Coulomb's experiment, test his rule and see what it led to", async ({ page }) => {
+  const errors: string[] = [];
+  page.on("pageerror", (e) => errors.push(e.message));
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/electronics/experiment.html#coulomb");
+  await press(page, "Step up to it");
+  await press(page, "Charge both balls");
+  await expect(line(page)).toContainText("stopped 36° away");
+  // The top never moved, so all 36 comes from the ball's end of the wire.
+  await expect(page.locator(".sum")).toContainText("0 + 36 = 36");
+  await expect(page.locator("#labels")).toContainText("This end is held still: 0°");
+  await expect(page.locator("#labels")).toContainText("This end swung 36°");
+  await press(page, "Write it down");
+  await page.locator("#dial").fill("126");
+  await expect(line(page)).toHaveText("Half the gap took four times the push.");
+  await press(page, "Write it down");
+  await page.locator("#dial").fill("567");
+  await expect(line(page)).toHaveText("Four times again. It wasn’t a fluke.");
+  await press(page, "Write it down");
+
+  // Coming back later carries on from here, with the readings still in the notebook.
+  await page.reload();
+  await expect(line(page)).toContainText("put the rule on trial");
+  await expect(page.locator("#book tbody tr")).toHaveCount(3);
+  await page.locator("#dial").fill("312");
+  await expect(line(page)).toHaveText("324, just as the rule said.");
+  await press(page, "But why 3 × 3?");
+  await press(page, "3× away");
+  await press(page, "See what Coulomb got");
+  await expect(page.locator(".his")).toContainText("8½° → 575½");
+  await press(page, "So what did it change?");
+  await expect(page.locator("#chain li")).toHaveCount(4);
+  await expect(page.getByRole("link", { name: "Next: Ørsted, 1820" })).toHaveAttribute("href", "#orsted");
+  expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
+  await press(page, "Start again");
+  await expect(line(page)).toContainText("How much harder?");
+  expect(errors).toEqual([]);
+});
+
+test("the brass top itself can be dragged round", async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await page.addInitScript(() => localStorage.setItem("ink.path.v1", JSON.stringify({ beats: { coulomb: 2 }, done: [] })));
+  await page.goto("/electronics/experiment.html#coulomb");
+  const label = (await page.locator("#labels span").boundingBox())!;
+  const x = label.x - 18, y = label.y + 24;
+  await page.mouse.move(x, y);
+  await page.mouse.down();
+  await page.mouse.move(x - 40, y, { steps: 4 });
+  await expect(page.locator("#turned")).toHaveText("64°");
+  await page.mouse.move(x - 79, y, { steps: 4 });
+  await page.mouse.up();
+  await expect(line(page)).toHaveText("Half the gap took four times the push.");
+});
+
+test("the reading never looks finished when it isn't", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.addInitScript(() => localStorage.setItem("ink.path.v1", JSON.stringify({ beats: { coulomb: 3 }, done: [] })));
+  await page.goto("/electronics/experiment.html#coulomb");
+  // 508 at the top leaves the balls 9.5 degrees apart: not there yet, and the page has to say so.
+  await page.locator("#dial").fill("508");
+  await expect(page.locator("#gapNow")).toContainText("9.5°");
+  await expect(page.locator("#nudge")).toHaveText("Still too far apart. Wind it up more.");
+  await page.locator("#dial").fill("620");
+  await expect(page.locator("#nudge")).toHaveText("Too close now. Turn it back a bit.");
+  // Close enough counts: 540 is 9.2 degrees.
+  await page.locator("#dial").fill("540");
+  await expect(line(page)).toHaveText("Four times again. It wasn’t a fluke.");
+});
+
+/** Opens an experiment at phone size with movement turned off, and hands back anything that went wrong. */
+async function open(page: Page, id: string) {
+  const errors: string[] = [];
+  page.on("pageerror", (e) => errors.push(e.message));
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto(`/electronics/experiment.html#${id}`);
+  return errors;
+}
+async function finish(page: Page, errors: string[]) {
+  await expect(page.locator("#chain li")).toHaveCount(4);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
+  expect(errors).toEqual([]);
+}
+
+test("Gilbert: rubbing is what makes amber turn the needle, and metals don't", async ({ page }) => {
+  const errors = await open(page, "gilbert"), dial = page.locator("#dial");
+  await press(page, "Try it");
+  await dial.fill("-80");
+  await expect(line(page)).toHaveText("Nothing. The needle ignores it.");
+  await press(page, "Now rub it on the cloth");
+  await expect(line(page)).toHaveText("Now carry it round again.");
+  for (const v of ["-60", "-20"]) { await dial.fill(v); await page.waitForTimeout(120); }
+  await expect(line(page)).toContainText("It follows you round");
+  await press(page, "How far does it reach?");
+  await dial.fill("10");
+  await expect(line(page)).toContainText("Start far away");
+  await dial.fill("100");
+  await expect(line(page)).toContainText("Close enough, and it swings");
+  await press(page, "Is it only amber?");
+  for (const name of ["Glass", "Sulphur", "Silver"]) {
+    await press(page, name);
+    await expect(page.locator("#body")).toContainText(name.toLowerCase());
+  }
+  await press(page, "Copper");
+  await expect(page.locator("#body")).toContainText("Turns it: glass, sulphur");
+  await expect(page.locator("#body")).toContainText("Doesn’t: silver, copper");
+  await press(page, "So what is it?");
+  await dial.fill("100");
+  await expect(line(page)).toContainText("The minuses shuffle away");
+  await press(page, "So what did it change?");
+  await finish(page, errors);
+});
+
+test("Galileo: the page says which way to move the string until it lands on the beat", async ({ page }) => {
+  const errors = await open(page, "galileo"), dial = page.locator("#dial");
+  const drop = async (v: string) => { await dial.fill(v); await dial.dispatchEvent("change"); };
+  await press(page, "Let it go");
+  await press(page, "Roll the ball");
+  await press(page, "Move the strings");
+  await drop("3");
+  await expect(page.locator("#nudge")).toContainText("Too soon");
+  await drop("5.5");
+  await expect(page.locator("#nudge")).toContainText("Too late");
+  await drop("4.1");
+  await expect(line(page)).toContainText("four times as far");
+  await press(page, "Now the third beat");
+  await drop("9");
+  await press(page, "Is it a rule?");
+  await press(page, "Roll the ball");
+  await expect(line(page)).toHaveText("Right on the beat.");
+  await press(page, "What if it’s steeper?");
+  await drop("20");
+  await press(page, "See Galileo’s own numbers");
+  await expect(page.locator(".his")).toContainText("2104");
+  await press(page, "So what did it change?");
+  await finish(page, errors);
+});
+
+test("Ørsted: current turns the needle, and turning it round or moving the wire flips it", async ({ page }) => {
+  const errors = await open(page, "orsted"), dial = page.locator("#dial");
+  await press(page, "Set it up");
+  await press(page, "Connect the battery");
+  await press(page, "Disconnect it");
+  await expect(line(page)).toContainText("Back to north");
+  await press(page, "Try it backwards");
+  await press(page, "Turn the battery round");
+  await press(page, "Now put the wire underneath");
+  await expect(line(page)).toContainText("It flips again");
+  await press(page, "Follow it round");
+  await dial.fill("360");
+  await expect(line(page)).toHaveText("It goes in circles.");
+  await press(page, "Can it measure anything?");
+  await dial.fill("9");
+  await expect(page.locator("#nudge")).toContainText("Take some away");
+  await dial.fill("5");
+  await expect(line(page)).toContainText("The needle is a meter");
+  await press(page, "So what did it change?");
+  await finish(page, errors);
+});
+
+test("Ohm: your readings follow his rule, beside the ones he wrote down", async ({ page }) => {
+  const errors = await open(page, "ohm"), dial = page.locator("#dial");
+  await press(page, "See the meter");
+  await press(page, "Clip in the wire");
+  await dial.fill("300");
+  await expect(page.locator("#nudge")).toContainText("Turn the top further");
+  await dial.fill("327");
+  await press(page, "Write it down");
+  await dial.fill("241");
+  await press(page, "Try a longer one");
+  await dial.fill("134");
+  await press(page, "Put that on trial");
+  await dial.fill("84");
+  await expect(line(page)).toContainText("The rule knew before the needle did");
+  await press(page, "What’s the 7285?");
+  await dial.fill("50");
+  await expect(line(page)).toHaveText("Half the push, half the current.");
+  await press(page, "See Ohm’s own numbers");
+  await expect(page.locator(".his")).toContainText("326¾");
+  await press(page, "So what did it change?");
+  await finish(page, errors);
+  await page.getByRole("link", { name: "Back to the timeline" }).click();
+  await expect(page.locator("#stop-ohm")).toContainText("Done");
+});
+
+test("a change of scene can't lose what you do straight after it", async ({ page }) => {
+  await page.addInitScript(() => localStorage.setItem("ink.path.v1", JSON.stringify({ beats: { orsted: 3 }, done: [] })));
+  await page.goto("/electronics/experiment.html#orsted");
+  await page.locator("#dial").fill("360");
+  await press(page, "Can it measure anything?");
+  await page.getByText("Pairs of discs in the battery").waitFor();
+  await page.locator("#dial").fill("5");
+  // The needle takes a few swings to settle.
+  await expect(line(page)).toContainText("The needle is a meter", { timeout: 20_000 });
+});
+
+test("the timeline has every stop, and picks up where you left off", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.addInitScript(() => localStorage.setItem("ink.path.v1", JSON.stringify({ beats: { gilbert: 5 }, done: ["gilbert"] })));
+  await page.goto("/electronics/experiment.html");
+  await expect(page.locator("#road li.play")).toHaveCount(5);
+  await expect(page.locator("#stop-gilbert")).toContainText("Done");
+  expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
+  await page.getByRole("link", { name: "Carry on: Galileo" }).click();
+  await expect(line(page)).toContainText("Drop a stone");
+  await page.getByRole("link", { name: "← Timeline" }).click();
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("How we worked out electricity");
+});

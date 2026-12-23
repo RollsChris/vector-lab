@@ -18,7 +18,8 @@ describe("electronics pages", () => {
 
   it.each(pages)("%s only links to files that exist", (page) => {
     const targets = [...read(page).matchAll(/["'`|]((?:\.\.\/)?[\w%.-]+\.(?:html|json|jpg))(?=[#"'`|])/g)].map((m) => m[1]);
-    const missing = targets.filter((target) => !fs.existsSync(path.join(DIR, decodeURIComponent(target))));
+    // Built pages (3D ones) live in electronics/, and are served from the same address.
+    const missing = targets.filter((target) => ![DIR, path.resolve(__dirname, "../electronics")].some((dir) => fs.existsSync(path.join(dir, decodeURIComponent(target)))));
     expect(missing).toEqual([]);
   });
 

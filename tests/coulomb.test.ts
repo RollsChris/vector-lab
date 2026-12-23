@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { restGap, settle, turnFor, twist } from "../src/coulomb/balance";
+import { restGap, settle, turnFor, twist } from "../src/experiments/coulombBalance";
 
 /** Coulomb, 1785: top at 0 -> 36 degrees apart; turned 126 -> 18; turned 567 -> 8.5 (the exact rule gives 9). */
 describe("Coulomb's balance", () => {
