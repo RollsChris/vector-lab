@@ -45,7 +45,9 @@ function writeBook(count: number, curve: boolean) {
 
 // --- Turning the top -----------------------------------------------------------
 let turn = 0;
-let task: { gap: number; from: number; near: number; steady: number; done: () => void } | null = null;
+/** This close to the gap asked for, in degrees, counts as there. */
+const NEAR = 0.3;
+let task: { gap: number; steady: number; done: () => void } | null = null;
 let slider: HTMLInputElement | null = null;
 function dialTo(value: number) {
   if (!task) return;
@@ -55,13 +57,13 @@ function dialTo(value: number) {
   $("turned").textContent = `${turn}°`;
 }
 /** Asks for a gap, and calls back once the ball has settled there. */
-function turnUntil(gap: number, near: number, done: () => void) {
+function turnUntil(gap: number, done: () => void) {
   slider = el("input", { type: "range", min: "0", max: "620", step: "1", id: "dial", value: String(turn) });
   slider.oninput = () => dialTo(+slider!.value);
   const label = el("label", { htmlFor: "dial" }, "Turn the brass top", el("output", { id: "turned", textContent: `${turn}°` }));
-  task = { gap, from: turn, near, steady: 0, done };
+  task = { gap, steady: 0, done };
   scene.hold(true);
-  return [el("p", { id: "gapNow" }), el("div", { id: "turning" }, label, slider)];
+  return [el("p", { id: "gapNow", ariaLive: "off" }), el("p", { id: "nudge" }), el("div", { id: "turning" }, label, slider)];
 }
 
 // --- The beats -----------------------------------------------------------------
@@ -75,10 +77,10 @@ interface Beat { shot: Shot; charged: boolean; turn: number; book: number; curve
 const next = () => go(saved.beat + 1);
 
 /** One go on the instrument: turn the top to a gap, then see what it took. */
-function squeeze(gap: number, near: number, ask: string, help: string, found: string, meaning: string, on: string) {
+function squeeze(gap: number, ask: string, help: string, found: string, meaning: string, on: string) {
   const top = Math.round(turnFor(gap));
   return () => {
-    tell(ask, para(help), ...turnUntil(gap, near, () => {
+    tell(ask, para(help), ...turnUntil(gap, () => {
       tell(found, sum(`${top} + ${gap} = `, String(top + gap), "Turned at the top + swung at the bottom = all the twist in the wire"), para(meaning), row(button(on, next)));
       line.focus({ preventScroll: true });
     }));
@@ -102,13 +104,13 @@ const BEATS: Beat[] = [
         };
       })));
   } },
-  { shot: "turn", charged: true, turn: 0, book: 1, down: true, labels: [["top", "Turn this to twist the wire"]], play: squeeze(18, 6,
+  { shot: "turn", charged: true, turn: 0, book: 1, down: true, labels: [["top", "Turn this to twist the wire"]], play: squeeze(18,
     "Now squeeze them to half the gap. Turn the top until it reads 18°.", "You’re winding up the wire to force the balls together. Watch how much twist it takes.",
     "Half the gap took four times the push.", "You might expect half the gap to take twice the push, which is 72. It took 144.", "Write it down") },
-  { shot: "turn", charged: true, turn: 126, book: 2, down: true, play: squeeze(9, 18,
+  { shot: "turn", charged: true, turn: 126, book: 2, down: true, play: squeeze(9,
     "Was that a fluke? Halve the gap again, to 9°.", "Keep winding. You’ll need more than one full turn this time.",
     "Four times again. It wasn’t a fluke.", "144 became 576. Halve the gap and the push goes up 2 × 2 times.", "Write it down") },
-  { shot: "turn", charged: true, turn: 567, book: 3, down: true, play: squeeze(12, 9,
+  { shot: "turn", charged: true, turn: 567, book: 3, down: true, play: squeeze(12,
     "Now put the rule on trial, at a gap it has never seen: 12°.", "12 is a third of 36. If the rule is right, the push goes up 3 × 3 = 9 times, and 9 × 36 = 324. Turn it back to 12° and see.",
     "324, just as the rule said.", "It gave the right answer before you measured it. That’s what turns three readings into a law.", "But why 3 × 3?") },
   { shot: "spread", charged: true, turn: 312, book: 0, play: () => {
@@ -186,8 +188,10 @@ function frame(now: number) {
   if (after && scene.charged && scene.calm && Math.abs(scene.gap - restGap(0)) < 0.6) { const then = after; after = null; then(); }
   if (task) {
     const out = document.getElementById("gapNow");
-    if (out) out.replaceChildren(`${Math.round(scene.gap)}°`, el("small", { textContent: `gap, with ${Math.round(twist(turn, scene.gap))}° of twist in the wire` }));
-    const close = Math.abs(turn - turnFor(task.gap)) <= task.near && scene.calm;
+    if (out) out.replaceChildren(`${scene.gap.toFixed(1)}°`, el("small", { textContent: `gap, with ${Math.round(twist(turn, scene.gap))}° of twist in the wire` }));
+    const off = scene.gap - task.gap, close = Math.abs(off) <= NEAR && scene.calm;
+    const nudge = Math.abs(off) <= NEAR ? "Hold it there." : off > 0 ? "Still too far apart. Wind it up more." : "Too close now. Turn it back a bit.";
+    if ($("nudge").textContent !== nudge) $("nudge").textContent = nudge;
     task.steady = close ? task.steady + dt : 0;
     if (task.steady > 0.45) {
       const { gap, done } = task;

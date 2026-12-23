@@ -57,3 +57,18 @@ test("the brass top itself can be dragged round", async ({ page }) => {
   await page.mouse.up();
   await expect(line(page)).toHaveText("Half the gap took four times the push.");
 });
+
+test("the reading never looks finished when it isn't", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.addInitScript(() => localStorage.setItem("ink.coulomb.v1", JSON.stringify({ beat: 3 })));
+  await page.goto("/electronics/coulomb.html");
+  // 508 at the top leaves the balls 9.5 degrees apart: not there yet, and the page has to say so.
+  await page.locator("#dial").fill("508");
+  await expect(page.locator("#gapNow")).toContainText("9.5°");
+  await expect(page.locator("#nudge")).toHaveText("Still too far apart. Wind it up more.");
+  await page.locator("#dial").fill("620");
+  await expect(page.locator("#nudge")).toHaveText("Too close now. Turn it back a bit.");
+  // Close enough counts: 540 is 9.2 degrees.
+  await page.locator("#dial").fill("540");
+  await expect(line(page)).toHaveText("Four times again. It wasn’t a fluke.");
+});
