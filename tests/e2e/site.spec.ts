@@ -173,8 +173,8 @@ test("the radar has a needle test before its main code", async ({ page }) => {
 test("the radar shows how to fix the sensor to the servo", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto("/electronics/bench-builds.html#radar");
-  await expect(page.locator("#mount li")).toHaveCount(8);
-  await expect(page.locator("#mount")).toContainText("upside down");
+  await expect(page.locator("#mount li")).toHaveCount(9);
+  await expect(page.locator("#mount")).toContainText("printed parts");
   await expect.poll(() => page.locator("#mount img").evaluate((img: HTMLImageElement) => img.naturalWidth)).toBeGreaterThan(0);
   expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
   await page.goto("/electronics/bench-builds.html#door-alarm");
