@@ -1,6 +1,6 @@
 import fs from "node:fs";
 import { describe, expect, it } from "vitest";
-import { STICK, beatAt, ohm, OHM_READ, rolled, swing, tug } from "../src/experiments/models";
+import { STICK, beatAt, fallen, felt, gain, kick, leafPush, leftOver, ohm, OHM_READ, pile, rolled, stretch, swing, tug } from "../src/experiments/models";
 import { STOPS } from "../src/experiments/path";
 
 describe("the sums behind the experiments", () => {
@@ -35,5 +35,34 @@ describe("the timeline", () => {
   });
   it("has a picture for every stop you can run", () => {
     for (const s of STOPS.filter((x) => x.play)) expect(fs.existsSync(`public/electronics/path/${s.id}.jpg`), s.id).toBe(true);
+  });
+});
+
+describe("the sums behind the second batch", () => {
+  it("Hooke: the same stretch for every weight, and none left over inside the limit", () => {
+    expect([1, 2, 3, 5].map(stretch)).toEqual([10, 20, 30, 50]);
+    expect(leftOver(70)).toBe(0);
+    expect(leftOver(95)).toBeCloseTo(20);
+  });
+  it("Atwood: 3, 12 and 27 inches in 1, 2 and 3 seconds, and 24 more inches in 2 seconds once the bar is off", () => {
+    expect([1, 2, 3].map((t) => fallen(t, 3, 6))).toEqual([3, 12, 27]);
+    expect(fallen(4, 2, 6) - fallen(2, 2, 6)).toBe(24);
+    expect([gain(2, 1), gain(1, 2), gain(2, 2)]).toEqual([12, 3, 6]);
+  });
+  it("Du Fay: like kinds push, unlike and uncharged things are pulled, and the leaf floats where push meets weight", () => {
+    expect(leafPush(1, 1, 3.2)).toBeCloseTo(2);
+    expect(leafPush(1, -1, 3.2)).toBeLessThan(0);
+    expect(leafPush(0, 1, 2)).toBeLessThan(0);
+  });
+  it("Volta: ten pairs make 7.6 volts, and he felt them where his letter says", () => {
+    expect(pile(10)).toBeCloseTo(7.6);
+    expect([2, 3, 20, 45].map(felt)).toEqual(["nothing yet", "a slight shock in the fingers", "it reaches the elbow", "it reaches both shoulders"]);
+  });
+  it("Faraday: nothing while still, the other way coming out, and twice the kick in half the time", () => {
+    const best = (seconds: number, coils = 1) => Math.max(...Array.from({ length: 1101 }, (_, i) => kick(i / 100, 11 / seconds, coils)));
+    expect(kick(3, 0)).toBe(0);
+    expect(kick(6, -5)).toBeLessThan(0);
+    expect([2, 1, 0.5].map((s) => best(s))).toEqual([3, 6, 12].map((n) => expect.closeTo(n, 5)));
+    expect(best(1, 3)).toBeCloseTo(18);
   });
 });

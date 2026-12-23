@@ -1,25 +1,9 @@
 import * as THREE from "three";
 import { beatAt, rolled } from "./models";
 import type { Rig, Stage } from "./stage";
-import { el, readings, type Beat, type Experiment, type Kit } from "./lesson";
+import { el, readings, tap, type Beat, type Experiment, type Kit } from "./lesson";
 
 const UNIT = 1.45, LONG = 18.4 * UNIT, BEAT = 0.8, BALL = 0.62;
-
-let sound: AudioContext | null = null;
-function tap(pitch: number, loud: number) {
-  if (document.body.dataset.sound === "off") return;
-  try {
-    sound ??= new AudioContext();
-    const o = sound.createOscillator(), g = sound.createGain(), t = sound.currentTime;
-    o.type = "triangle";
-    o.frequency.setValueAtTime(pitch, t);
-    g.gain.setValueAtTime(loud, t);
-    g.gain.exponentialRampToValueAtTime(0.0001, t + 0.12);
-    o.connect(g).connect(sound.destination);
-    o.start(t);
-    o.stop(t + 0.13);
-  } catch { /* no sound here: the picture shows the same thing */ }
-}
 
 function build(stage: Stage, kit: Kit): Rig & { beats: Beat[] } {
   const { scene, looks, plain, metal, mesh, rod, box, glow, table, still } = stage;
@@ -150,7 +134,7 @@ export const galileo: Experiment = {
     links: [
       { when: "Ancient Greece · before", who: "Aristotle’s answer", what: "Heavier things fall faster, in step with their weight. It sounds right, and it stood for nearly two thousand years." },
       { when: "Early 1600s · you are here", who: "Galileo measures", what: "He slows the fall down until he can put numbers on it. The speed grows by the same amount every beat.", here: true },
-      { when: "1687 · next", who: "Newton explains it", what: "A steady push gives a steady gain in speed. Now you can work backwards: see something speed up, and you know there’s a push.", link: ["What a push does", "/electronics/discovery.html#push"] },
+      { when: "1687 · next", who: "Newton explains it", what: "A steady push gives a steady gain in speed. Now you can work backwards: see something speed up, and you know there’s a push.", link: ["Test Newton’s rule", "#newton"] },
       { when: "1785", who: "Coulomb weighs a tiny push", what: "With pushes and distances sorted, someone can finally measure the pull Gilbert felt.", link: ["Run Coulomb’s experiment", "#coulomb"] },
     ],
     sources: [["Galileo’s notes, folio 107v", "https://www.imss.fi.it/ms72/HTML/F107_V/F107_V.HTM"], ["his 1638 description", "https://galileoandeinstein.phys.virginia.edu/lectures/gal_accn96.htm"], ["Drake’s clicking strings", "https://delanceyplace.com/view-archives.php?5214="]],

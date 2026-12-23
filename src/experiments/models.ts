@@ -18,3 +18,36 @@ export const swing = (current: number) => (Math.atan(current) * 180) / Math.PI;
 export const tug = (off: number, distance: number) => Math.sin(2 * off) * (5 / distance) ** 2;
 /** The point the needle balances on isn't perfect: a weaker tug than this can't start it moving. */
 export const STICK = 0.3;
+
+/** Hooke: how far our spring stretches, in millimetres, for this many weights. Past its limit it stays partly stretched. */
+export const PER_WEIGHT = 10, LIMIT = 70;
+export const stretch = (weights: number) => weights * PER_WEIGHT;
+export const leftOver = (furthest: number) => Math.max(0, furthest - LIMIT) * 0.8;
+
+/** Atwood, 1784: the speed gained each second, in inches per second. One pull on the standard load gives 6. */
+export const gain = (pull: number, load: number) => (6 * pull) / load;
+/** How far it has fallen, in inches, when the extra bar pulls for `held` seconds and is then lifted off. */
+export const fallen = (time: number, held: number, each: number, start = 0) => {
+  const on = Math.min(time, held);
+  return start * time + (each * on * on) / 2 + each * held * Math.max(0, time - held);
+};
+
+/** Volta: roughly what each copper and zinc pair gives with salt water between them, in volts. */
+export const PAIR = 0.76;
+export const pile = (pairs: number) => pairs * PAIR;
+/** What Volta said he felt, from his letter of 20 March 1800. */
+export const felt = (pairs: number) => (pairs < 3 ? "nothing yet" : pairs < 20 ? "a slight shock in the fingers" : pairs < 40 ? "it reaches the elbow" : "it reaches both shoulders");
+
+/** Faraday: how much of the magnet's field goes through the coil when the magnet is this far out. */
+export const through = (out: number) => 1 / (1 + Math.exp((out - 6) / 0.8));
+export const FAR = 11;
+/** The kick, for a magnet moving in at this speed. Pushed all the way in during one second, it peaks at 6. */
+export const kick = (out: number, speed: number, coils = 1) => { const t = through(out); return ((coils * speed * 6) / FAR) * 4 * t * (1 - t); };
+
+/** Du Fay: the push on a floating leaf from a rubbed thing this far away. Like kinds push it off, anything else pulls it in. */
+export const FLOAT = 3.2, WEIGHT = 2;
+export const leafPush = (leaf: number, thing: number, distance: number) => {
+  const r = Math.max(distance, 0.5);
+  if (!thing) return 0;
+  return leaf ? leaf * thing * WEIGHT * (FLOAT / r) ** 2 : -WEIGHT * 14 / r ** 3;
+};

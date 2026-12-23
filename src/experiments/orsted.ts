@@ -167,7 +167,7 @@ export const orsted: Experiment = {
   chain: {
     line: "Electricity and magnetism turned out to be joined.",
     links: [
-      { when: "1800 · before", who: "Volta keeps charge moving", what: "Rubbing gives one spark. Volta’s stack of discs pushes charge round and round, for as long as you like.", link: ["Volta’s stack", "/electronics/discovery.html#voltage"] },
+      { when: "1800 · before", who: "Volta keeps charge moving", what: "Rubbing gives one spark. Volta’s stack of discs pushes charge round and round, for as long as you like.", link: ["Build Volta’s stack", "#volta"] },
       { when: "1820 · you are here", who: "Ørsted sees it move", what: "A current turns a compass. His students hardly noticed. He published it that July.", here: true },
       { when: "1826 · next", who: "Ohm makes it a rule", what: "With a needle to measure current, you can ask how much gets through a wire, and why.", link: ["Run Ohm’s experiment", "#ohm"] },
       { when: "Today", who: "Your servo", what: "Current in a coil pushes on a magnet and the motor turns. It’s Ørsted’s needle that never gets to stop." },

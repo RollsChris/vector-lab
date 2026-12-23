@@ -43,6 +43,23 @@ export function el<K extends keyof HTMLElementTagNameMap>(tag: K, props: Record<
   return node;
 }
 
+let sound: AudioContext | null = null;
+/** A short click. */
+export function tap(pitch: number, loud: number) {
+  if (document.body.dataset.sound === "off") return;
+  try {
+    sound ??= new AudioContext();
+    const o = sound.createOscillator(), g = sound.createGain(), t = sound.currentTime;
+    o.type = "triangle";
+    o.frequency.setValueAtTime(pitch, t);
+    g.gain.setValueAtTime(loud, t);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + 0.12);
+    o.connect(g).connect(sound.destination);
+    o.start(t);
+    o.stop(t + 0.13);
+  } catch { /* no sound here: the picture shows the same thing */ }
+}
+
 /** Changes the big line without touching what is under it. */
 export const setLine = (text: string) => { $("line").textContent = text; };
 /** A small table: your readings beside the real ones. */
@@ -55,6 +72,8 @@ export function createKit(go: (step: number) => void) {
   const body = $("body"), line = $("line");
   let ticks: ((dt: number) => void)[] = [];
   let marks: Mark[] = [];
+  /** Live readings keep going for as long as they are on the page, even once a task is over. */
+  let readouts: { node: Node; draw: () => void }[] = [];
   const kit = {
     para: (text: string) => el("p", { textContent: text }),
     button: (text: string, onclick: () => void, main = true) => el("button", { textContent: text, onclick, className: main ? "go" : "" }),
@@ -64,6 +83,7 @@ export function createKit(go: (step: number) => void) {
     tell(text: string, ...rest: Node[]) {
       line.textContent = text;
       body.replaceChildren(...rest);
+      readouts = readouts.filter((r) => body.contains(r.node));
     },
     /** A result: the same as tell, but it takes the focus so it gets read out. */
     found(text: string, ...rest: Node[]) {
@@ -94,7 +114,7 @@ export function createKit(go: (step: number) => void) {
     /** A live reading, redrawn every frame. */
     reading(big: () => string, small: () => string) {
       const a = document.createTextNode(""), b = el("small"), node = el("p", { id: "gapNow", ariaLive: "off" }, a, b);
-      ticks.push(() => { a.data = big(); b.textContent = small(); });
+      readouts.push({ node, draw: () => { a.data = big(); b.textContent = small(); } });
       return node;
     },
     /** Says which way to go until `off` is within `near`, then calls back once it has stayed there. */
@@ -116,7 +136,7 @@ export function createKit(go: (step: number) => void) {
     },
     each(tick: (dt: number) => void) { ticks.push(tick); },
     clear() { ticks = []; },
-    tick(dt: number) { for (const t of ticks.slice()) t(dt); },
+    tick(dt: number) { for (const r of readouts) r.draw(); for (const t of ticks.slice()) t(dt); },
   };
   return kit;
 }

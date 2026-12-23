@@ -292,7 +292,7 @@ export const coulomb: Experiment = {
       { when: "1767 · before", who: "Priestley guesses", what: "Joseph Priestley suspects the push fades with distance the way gravity does. It’s a good hunch, but he doesn’t measure it.", link: ["Back to Gilbert’s needle", "#gilbert"] },
       { when: "1785 · you are here", who: "Coulomb measures", what: "The twisting wire settles it: half the gap, four times the push. Electricity now has a rule you can calculate with.", here: true },
       { when: "1820 · next", who: "Ørsted joins two worlds", what: "Coulomb’s charge sat still. Twenty years later a battery keeps it moving, and a compass needle notices.", link: ["Go to Ørsted’s needle", "#orsted"] },
-      { when: "Today", who: "Your Arduino", what: "Moving charge against that push takes energy. The 5 V on the pin is that energy, for each unit of charge.", link: ["See where volts come from", "/electronics/discovery.html#voltage"] },
+      { when: "Today", who: "Your Arduino", what: "Moving charge against that push takes energy. The 5 V on the pin is that energy, for each unit of charge.", link: ["See where volts come from", "#volta"] },
     ],
     sources: [["Coulomb’s own account, translated", "https://skullsinthestars.com/2026/03/19/coulombs-remarkable-experiment-in-electricity-1785/"]],
     note: "The tube is drawn shorter than the real one, and the wire and balls thicker, so you can see them.",

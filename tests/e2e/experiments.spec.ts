@@ -36,7 +36,7 @@ test("you run Coulomb's experiment, test his rule and see what it led to", async
   await expect(page.locator(".his")).toContainText("8½° → 575½");
   await press(page, "So what did it change?");
   await expect(page.locator("#chain li")).toHaveCount(4);
-  await expect(page.getByRole("link", { name: "Next: Ørsted, 1820" })).toHaveAttribute("href", "#orsted");
+  await expect(page.getByRole("link", { name: "Next: Volta, 1800" })).toHaveAttribute("href", "#volta");
   expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
   await press(page, "Start again");
   await expect(line(page)).toContainText("How much harder?");
@@ -204,11 +204,124 @@ test("the timeline has every stop, and picks up where you left off", async ({ pa
   await page.setViewportSize({ width: 390, height: 844 });
   await page.addInitScript(() => localStorage.setItem("ink.path.v1", JSON.stringify({ beats: { gilbert: 5 }, done: ["gilbert"] })));
   await page.goto("/electronics/experiment.html");
-  await expect(page.locator("#road li.play")).toHaveCount(5);
+  await expect(page.locator("#road li.play")).toHaveCount(10);
   await expect(page.locator("#stop-gilbert")).toContainText("Done");
   expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
   await page.getByRole("link", { name: "Carry on: Galileo" }).click();
   await expect(line(page)).toContainText("Drop a stone");
   await page.getByRole("link", { name: "← Timeline" }).click();
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("How we worked out electricity");
+});
+
+test("Hooke: every weight adds the same stretch, and too much pull ruins the spring", async ({ page }) => {
+  const errors = await open(page, "hooke"), dial = page.locator("#dial");
+  await press(page, "Try it");
+  for (const next of ["Write it down", "One more", "Is it a rule?"]) { await press(page, "Add a weight"); await press(page, next); }
+  await press(page, "Hang all five");
+  await expect(line(page)).toHaveText("50, right on the line.");
+  await press(page, "So what’s it good for?");
+  await press(page, "Take the stone out");
+  await dial.fill("5");
+  await expect(page.locator("#nudge")).toContainText("Too heavy");
+  await dial.fill("3.5");
+  await expect(line(page)).toContainText("The spring weighed the stone");
+  await press(page, "Does it ever go wrong?");
+  await dial.fill("95");
+  await expect(page.locator("#gapNow")).toContainText("95 mm");
+  await dial.fill("0");
+  await expect(line(page)).toContainText("It didn’t come back to 0");
+  await press(page, "So what did it change?");
+  await finish(page, errors);
+});
+
+test("Newton: the same gain every second, shared over the weight", async ({ page }) => {
+  const errors = await open(page, "newton");
+  await press(page, "See it balance");
+  await press(page, "Nudge it");
+  await press(page, "Now push it");
+  for (const next of ["Push for longer", "Put that on trial", "What sets the 6?"]) { await press(page, "Let it go"); await press(page, next); }
+  await press(page, "Double the push");
+  await expect(page.locator(".his")).toContainText("12 in/s");
+  await press(page, "Double the weight");
+  await expect(page.locator(".his")).toContainText("3 in/s");
+  await press(page, "Try both at once");
+  await press(page, "Let it go");
+  await expect(line(page)).toContainText("6 again");
+  await press(page, "See Atwood’s numbers");
+  await press(page, "So what did it change?");
+  await finish(page, errors);
+});
+
+test("Du Fay: glass pushes the leaf away and resin pulls it in", async ({ page }) => {
+  const errors = await open(page, "dufay"), dial = page.locator("#dial");
+  await press(page, "Try it");
+  await press(page, "Rub it and drop the leaf");
+  await press(page, "Chase it");
+  await dial.fill("6");
+  await press(page, "Try something else on it");
+  await dial.fill("100");
+  await expect(line(page)).toContainText("It leapt straight onto it");
+  await press(page, "Sort the others");
+  for (const name of ["Rock crystal", "Amber", "Wool", "Silk"]) { await press(page, name); await expect(page.locator("#body p").filter({ hasText: name.toLowerCase() })).toHaveCount(1); }
+  await expect(page.locator("#body")).toContainText("like glass: rock crystal, wool");
+  await expect(page.locator("#body")).toContainText("like copal: amber, silk");
+  await press(page, "So what are the two kinds?");
+  await press(page, "Flip the left one");
+  await expect(page.locator("#body")).toContainText("Different kinds: they pull together.");
+  await press(page, "Flip the right one");
+  await expect(page.locator("#body")).toContainText("Same kind: they push apart.");
+  await press(page, "Flip the left one");
+  await press(page, "So what did it change?");
+  await finish(page, errors);
+});
+
+test("Volta: a wet card makes the push, pairs add up, and one missing card stops it all", async ({ page }) => {
+  const errors = await open(page, "volta"), dial = page.locator("#dial"), volts = page.locator("#gapNow");
+  await press(page, "Build one");
+  await press(page, "Stack the two metals");
+  await expect(volts).toContainText("0.00 V");
+  await press(page, "Slip in a wet card");
+  await expect(volts).toContainText("0.76 V");
+  await press(page, "Stack more");
+  await dial.fill("14");
+  await expect(page.locator("#nudge")).toContainText("Take some off");
+  await dial.fill("10");
+  await expect(line(page)).toContainText("7.6");
+  await press(page, "How strong?");
+  await dial.fill("20");
+  await expect(page.locator("#body")).toContainText("it reaches the elbow");
+  await dial.fill("42");
+  await press(page, "Make it do something");
+  await press(page, "Pull out one wet card");
+  await expect(line(page)).toHaveText("Everything stops.");
+  await press(page, "Put it back");
+  await press(page, "Where does the push come from?");
+  await press(page, "So what did it change?");
+  await finish(page, errors);
+});
+
+test("Faraday: only a moving magnet makes a current", async ({ page }) => {
+  const errors = await open(page, "faraday-coil"), dial = page.locator("#dial");
+  await press(page, "Try it");
+  await dial.fill("100");
+  await expect(line(page)).toHaveText("It kicked, then went back to nothing.");
+  await press(page, "Now pull it out");
+  await dial.fill("0");
+  await expect(line(page)).toHaveText("It kicked the other way.");
+  await press(page, "Does speed matter?");
+  await press(page, "Take two seconds");
+  await press(page, "Take one second");
+  await press(page, "Is it a rule?");
+  await press(page, "Take half a second");
+  await expect(line(page)).toContainText("12.");
+  await press(page, "Use more wire");
+  await press(page, "Two layers");
+  await expect(page.locator("#body")).toContainText("2 × 6 = 12");
+  await press(page, "Three layers");
+  await press(page, "What did he do first?");
+  await press(page, "Connect the battery");
+  await expect(line(page)).toContainText("though the battery’s still on");
+  await press(page, "Disconnect it");
+  await press(page, "So what did it change?");
+  await finish(page, errors);
 });

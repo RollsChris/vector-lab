@@ -189,7 +189,7 @@ export const gilbert: Experiment = {
     links: [
       { when: "Ancient Greece · before", who: "Amber picks up dust", what: "It’s a curiosity about one odd stone. The Greek word for amber is elektron, and that’s where we get “electricity”." },
       { when: "1600 · you are here", who: "Gilbert tests everything", what: "Glass, sulphur, sealing wax and more all turn his needle. Metals won’t, however hard he rubs. It’s now something to study, not a trick.", here: true },
-      { when: "1733 · next", who: "Du Fay finds two kinds", what: "Rubbed glass pushes away what rubbed resin pulls in. So there must be two sorts of charge.", link: ["Two kinds of charge", "/electronics/discovery.html#sign"] },
+      { when: "1733 · next", who: "Du Fay finds two kinds", what: "Rubbed glass pushes away what rubbed resin pulls in. So there must be two sorts of charge.", link: ["Run Du Fay’s experiment", "#dufay"] },
       { when: "1785", who: "Coulomb puts a number on it", what: "Closer pulls harder, but by how much? He twists a wire to find out.", link: ["Run Coulomb’s experiment", "#coulomb"] },
     ],
     sources: [["Gilbert of Colchester, 1901", "https://en.wikisource.org/wiki/Popular_Science_Monthly/Volume_59/August_1901/Gilbert_of_Colchester"], ["Gilbert’s needle", "https://en.wikipedia.org/wiki/Versorium"]],
