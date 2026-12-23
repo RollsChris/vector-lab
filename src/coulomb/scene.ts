@@ -365,9 +365,9 @@ export function createScene(view: HTMLElement, down: HTMLElement, still: boolean
     set(on: boolean, value: number) { charged = on; charge = on ? 1 : 0; touch = 0; pin.visible = false; turn = shownTurn = value; swing = { gap: on ? restGap(value) : TOUCHING, speed: 0 }; },
     look(next: Shot, jump = false) { const cut = jump || (shot === "spread") !== (next === "spread"); shot = next; aim(cut); },
     /** Where a point on the balance is on the screen. */
-    place(at: "wire" | "fixed" | "hanging" | "top" | "scale") {
+    place(at: "wire" | "neck" | "fixed" | "hanging" | "top" | "scale") {
       if (at === "hanging") hanging.getWorldPosition(spot);
-      else spot.set(...({ wire: [0, 18, 0], fixed: [0, BALLS, REACH], top: [0, TOP + 1, 0], scale: [CASE, BALLS - 1.6, 0] } as Record<string, V>)[at]);
+      else spot.set(...({ wire: [0, 18, 0], neck: [0, TOP - 2.6, 0], fixed: [0, BALLS, REACH], top: [0, TOP + 1, 0], scale: [CASE, BALLS - 1.6, 0] } as Record<string, V>)[at]);
       spot.project(camera);
       return { x: (spot.x * 0.5 + 0.5) * view.clientWidth, y: (-spot.y * 0.5 + 0.5) * view.clientHeight };
     },

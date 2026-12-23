@@ -65,7 +65,13 @@ function turnUntil(gap: number, near: number, done: () => void) {
 }
 
 // --- The beats -----------------------------------------------------------------
-interface Beat { shot: Shot; charged: boolean; turn: number; book: number; curve?: boolean; labels?: ["wire" | "fixed" | "hanging" | "top" | "scale", string][]; down?: boolean; play: () => void }
+type Mark = [Parameters<typeof scene.place>[0], string];
+let marks: Mark[] = [];
+function label(next: Mark[]) {
+  marks = next;
+  $("labels").replaceChildren(...marks.map(([, text]) => el("span", { textContent: text })));
+}
+interface Beat { shot: Shot; charged: boolean; turn: number; book: number; curve?: boolean; labels?: Mark[]; down?: boolean; play: () => void }
 const next = () => go(saved.beat + 1);
 
 function choose(id: string, options: [number, string][], then: () => void) {
@@ -100,7 +106,9 @@ const BEATS: Beat[] = [
         scene.charge();
         tell("Watch the balls.");
         after = () => {
-          tell("They pushed apart, and stopped 36° away.", sum("push = ", "36", "The wire has 36° of twist in it. That’s where its fight and the push are equal, so we’ll call the push 36."), row(button("Write it down", next)));
+          tell("They pushed apart, and stopped 36° away.", sum("0 + 36 = ", "36", "Turned at the top + swung at the bottom = all the twist in the wire"), para("The brass top grips its end of the wire and hasn’t moved. Only the ball’s end turned. The ball stopped where the wire’s fight matched the push, so the twist tells us the push: 36."), row(button("Write it down", next)));
+          scene.look("turn");
+          label([["neck", "This end is held still: 0°"], ["hanging", "This end swung 36°"]]);
           line.focus({ preventScroll: true });
         };
       })));
@@ -190,7 +198,7 @@ function go(to: number, jump = false) {
   chain.hidden = !end;
   $("say").hidden = $("hint").hidden = end;
   down.hidden = !beat.down;
-  $("labels").replaceChildren(...(beat.labels ?? []).map(([, text]) => el("span", { textContent: text })));
+  label(beat.labels ?? []);
   writeBook(beat.book, !!beat.curve);
   $("dots").replaceChildren(...BEATS.map((_, i) => { const li = el("li", { className: i < saved.beat ? "done" : "" }); if (i === saved.beat) li.setAttribute("aria-current", "step"); return li; }));
   beat.play();
@@ -217,7 +225,6 @@ function frame(now: number) {
       done();
     }
   }
-  const marks = BEATS[saved.beat].labels ?? [];
   [...$("labels").children].forEach((node, i) => {
     const tag = node as HTMLElement, at = scene.place(marks[i][0]);
     tag.hidden = marks[i][0] === "top" && view.clientWidth <= 820; // the slider says the same, and there is no room

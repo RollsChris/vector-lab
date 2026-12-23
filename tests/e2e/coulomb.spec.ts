@@ -12,6 +12,10 @@ test("you run Coulomb's experiment, predict a reading and see what it led to", a
   await press(page, "Step up to it");
   await press(page, "Charge both balls");
   await expect(line(page)).toContainText("stopped 36° away");
+  // The top never moved, so all 36 comes from the ball's end of the wire.
+  await expect(page.locator(".sum")).toContainText("0 + 36 = 36");
+  await expect(page.locator("#labels")).toContainText("This end is held still: 0°");
+  await expect(page.locator("#labels")).toContainText("This end swung 36°");
   await press(page, "Write it down");
   await press(page, /Twice/);
   await page.locator("#dial").fill("126");
