@@ -2,66 +2,133 @@
 // needs: see kit-check.js. wires: [from, to, part in between]. code is copied as it stands.
 window.buildGuides = [
 {
-id:'weather',name:'Room weather station',time:'45 min',level:'Starter',board:'Uno',topic:'Reading a sensor',
+id:'weather',sensor:['dht11','DHT11 sensor'],name:'Room weather station',time:'45 min',level:'Starter',board:'Uno',topic:'Reading a sensor',
 goal:'Show the room’s temperature and humidity on a screen, and hold a button to see the highest and lowest so far.',
-why:'The DHT11 measures, turns its reading into numbers, and sends them down one wire as long and short pulses. The library does the timing. The screen shield’s buttons share a single analogue pin: each one taps a different point on a chain of resistors, so each gives a different voltage.',
+why:'The DHT11 measures, turns its reading into numbers, and sends them down one wire as long and short pulses. The code times each pulse: short is 0, long is 1. The screen shield’s buttons share a single analogue pin: each one taps a different point on a chain of resistors, so each gives a different voltage.',
 needs:[{part:'uno-elegoo',qty:1},{part:'lcd-shield',qty:1},{part:'dht11',qty:1},{part:'dupont',qty:3},{part:'usb',qty:1}],
 wires:[['Shield 5V','DHT11 +'],['Shield GND','DHT11 −'],['Shield A1','DHT11 S']],
+picture:'wiring-weather.svg',
+fitting:{
+title:'Fitting the screen shield',picture:'fitting-lcd-shield.svg',
+alt:'The shield’s four rows of pins and the matching rows on the Uno. With the USB on the left, all four rows sit against the right-hand end. Two sockets at the left of the top edge and two at the left of the bottom edge stay empty.',
+intro:'You don’t connect the pins one by one. The whole board presses on in one go, like a big plug.',
+check:'Is it the right screen? The shield has push buttons and black sockets along two edges. A screen with no buttons and one row of 16 holes or pins is a different part and won’t plug on.',
+steps:['Unplug the USB. Put the Uno down with its USB socket on your left.','Hold the shield above it, screen facing up, with the buttons along the bottom edge, nearest you.','Look underneath. There are four rows of pins: two along the top edge and two along the bottom.','Line all four rows up with the right-hand end of the Uno’s sockets, the end furthest from the USB.','Check from the side that every pin is over a hole, then press down gently and evenly.'],
+note:'Spare sockets are normal. An older shield leaves two empty at the left of the top edge and two at the left of the bottom edge. If it won’t go in, don’t force it: it is probably one hole out, or a pin is bent.'},
 caption:'The screen shield plugs straight onto the Uno and uses pins 4 to 10 and A0. The sensor uses A1.',
+scope:{
+picture:'scope-dht11.svg',alt:'The sensor’s signal: a low and a high of 80 microseconds, then eight bits. Short high pulses are 0 and long ones are 1. 00101000 is 40. Below, the whole exchange: resting high, held low by the Uno for 20 milliseconds, then the message.',
+intro:'The signal is digital: the wire is only ever about 5 V or about 0 V. The 1s and 0s are in how long each high pulse lasts. Every two seconds the Uno holds the wire low for 20 ms, then the sensor sends 40 bits. Each bit is about 50 µs low, then high for about 27 µs for a 0 or 70 µs for a 1.',
+warning:'The scope’s ground clip is joined to mains earth. Clip it to GND only. On 5V it would short the supply. If the tops of the pulses slope, the probe needs adjusting on the scope’s Cal terminal.',
+settings:[['Probe','10×, on the probe and in the scope'],['Vertical','2 V/div, DC coupling, zero line in the middle'],['Timebase','500 µs/div'],['Trigger','Rising edge, about 2.5 V, Single'],['Trigger position','Near the left of the screen']],
+steps:['Unplug the USB. Pull the A1 wire’s pin 2 or 3 mm out of the shield, so a little metal shows but it still connects. Hook the probe on there.','Put a spare jumper in the shield’s other GND socket and clip the probe’s ground to it.','Plug the USB back in. Check the screen still shows readings.','Set the scope as in the table, press Single and wait two seconds. The whole message is 4 to 5 ms long.','Go to 200 µs/div and press Single again. After the wide 80 µs answer, the first eight pulses are the humidity in binary: thin is 0, wide is 1.','Read the screen as soon as the scope stops, before the next reading two seconds later. The numbers should match.','Time the pulses. Press Cursors, choose the time cursors, and put one on each edge. Expect about 50 µs for a gap, 27 µs for a 0 and 70 µs for a 1. A few µs either way is normal.','See the start signal. Set 5 ms/div, change the trigger to a falling edge, move the trigger point one square from the left and press Single. The wire rests high, drops for four squares, then sends the whole message in about one square.']},
 steps:[
-['Stack the shield','USB unplugged. Line the shield’s pins up with the Uno’s sockets, check none hang over the edge, and press it down evenly. Make sure nothing metal underneath touches the USB socket.'],
-['Read the sensor’s labels','The three DHT11 pins are not in the same order on every board. Go by the printing: S or OUT is signal, + or VCC is power, − or GND is ground.'],
-['Wire three leads','Sensor + to 5V, − to GND, S to A1. Find those names printed on the shield’s own sockets.'],
-['Add the library','In the Arduino IDE open Library Manager, find “DHT sensor library” by Adafruit, and say yes to installing what it depends on.'],
+['Stack the shield','USB unplugged. Follow “Fitting the screen shield” above. Make sure nothing metal underneath touches the USB socket.'],
+['Find + and −','Many boards only print the S, and swapping + and − can kill the sensor. With nothing connected, set a meter to the setting that beeps. Hold the sensor blue side towards you, pins down. The right-hand long pin should beep with the right-hand silver leg of the blue part: that is −. The middle long pin should beep with the left-hand silver leg: that is +. If either stays silent, stop: your board has a different order.'],
+['Wire three leads','USB unplugged. Sensor + to 5V, − to GND, S to A1. Find those names printed on the shield’s own sockets.'],
+['Check before power','Trace each wire from end to end once more: + to 5V, − to GND. Then plug in the USB. If the sensor gets hot, unplug it at once.'],
 ['Upload','Choose Arduino Uno and its port, paste the sketch, upload. The top line should show a temperature within a few seconds.'],
 ['Fix a blank screen','A lit screen with no text usually needs its contrast set. Turn the small screw on the blue block slowly until letters appear.'],
 ['Test it','Breathe gently on the sensor. Humidity should climb within a few readings. Hold any button except Reset to see the lowest and highest.']],
 code:`#include <LiquidCrystal.h>
-#include <DHT.h>
 
 LiquidCrystal lcd(8, 9, 4, 5, 6, 7);
-DHT dht(A1, DHT11);
-float low = 100, high = -100;
+const int SENSOR = A1;
+float t, h, low = 100, high = -100;
+bool ok = false;
 unsigned long lastRead = 0;
 
+// The DHT11 sends 40 bits. A short high pulse is 0, a long one is 1.
+bool readSensor() {
+  byte data[5] = {0}, width[40];
+  pinMode(SENSOR, OUTPUT);
+  digitalWrite(SENSOR, LOW);
+  delay(20);                                 // wake it up
+  pinMode(SENSOR, INPUT_PULLUP);
+  noInterrupts();
+  bool answered = pulseIn(SENSOR, HIGH, 1000) > 0;
+  for (int i = 0; answered && i < 40; i++) width[i] = pulseIn(SENSOR, HIGH, 1000);
+  interrupts();
+  if (!answered) return false;
+  for (int i = 0; i < 40; i++) {
+    if (width[i] == 0) return false;
+    data[i / 8] = (data[i / 8] << 1) | (width[i] > 45);
+  }
+  if ((byte)(data[0] + data[1] + data[2] + data[3]) != data[4]) return false;
+  h = data[0] + data[1] * 0.1;
+  t = data[2] + (data[3] & 0x7F) * 0.1;
+  if (data[3] & 0x80) t = -t;
+  return true;
+}
+
 void setup() {
+  Serial.begin(9600);
+  Serial.println("weather station running");
   lcd.begin(16, 2);
-  dht.begin();
   lcd.print("Starting...");
 }
 
 void loop() {
-  if (millis() - lastRead < 2000) return;   // the DHT11 is slow
-  lastRead = millis();
-
-  float t = dht.readTemperature();
-  float h = dht.readHumidity();
-  lcd.clear();
-  if (isnan(t) || isnan(h)) { lcd.print("No sensor"); return; }
-  if (t < low) low = t;
-  if (t > high) high = t;
-
-  if (analogRead(A0) < 900) {               // any button held
-    lcd.print("Low  "); lcd.print(low, 1); lcd.print(" C");
-    lcd.setCursor(0, 1);
-    lcd.print("High "); lcd.print(high, 1); lcd.print(" C");
-  } else {
-    lcd.print("Temp "); lcd.print(t, 1); lcd.print(" C");
-    lcd.setCursor(0, 1);
-    lcd.print("Hum  "); lcd.print(h, 0); lcd.print(" %");
+  if (millis() - lastRead >= 2000) {          // the DHT11 is slow
+    lastRead = millis();
+    ok = readSensor();
+    if (ok) {
+      if (t < low) low = t;
+      if (t > high) high = t;
+      Serial.print(t, 1); Serial.print(" C  "); Serial.print(h, 0); Serial.println(" %");
+    } else Serial.println("no sensor");
   }
+  if (lastRead == 0) return;
+  bool held = analogRead(A0) < 900;           // any button held
+  lcd.setCursor(0, 0);
+  if (!ok) { lcd.print("No sensor       "); lcd.setCursor(0, 1); lcd.print("                "); }
+  else {
+    lcd.print(held ? "Low  " : "Temp "); lcd.print(held ? low : t, 1); lcd.print(" C     ");
+    lcd.setCursor(0, 1);
+    lcd.print(held ? "High " : "Hum  "); lcd.print(held ? high : h, held ? 1 : 0); lcd.print(held ? " C     " : " %     ");
+  }
+  delay(100);
 }`,
-test:'A normal room reads roughly 18 to 24 °C. The DHT11 is only good to about ±2 °C and ±5% humidity, so don’t expect it to match another thermometer exactly. The buttons can take up to two seconds to respond.',
+test:'A normal room reads roughly 18 to 24 °C. The DHT11 is only good to about ±2 °C and ±5% humidity, so don’t expect it to match another thermometer exactly. It also reads high while it is warm from your hand or sitting next to a computer.',
 fault:'“No sensor” means the signal wire is on the wrong pin or two sensor leads are swapped. If the sensor feels hot, unplug the USB at once: + and − are reversed.',
 vary:['Humidity in a 20 °C room · %',20,95,5,50,h=>{const g=Math.log(h/100)+17.62*20/(243.12+20);return `Water starts to form on anything below ${(243.12*g/(17.62-g)).toFixed(1)} °C`}]
 },
 {
-id:'parking',name:'Parking sensor',time:'60 min',level:'Starter',board:'Uno',topic:'Timing an echo',
+id:'parking',sensor:['hcsr04','HC-SR04 sensor'],name:'Parking sensor',time:'60 min',level:'Starter',board:'Uno',topic:'Timing an echo',
 goal:'Beep faster as something gets closer, the way a car does, and go solid when it is nearly touching.',
 why:'The sensor sends a burst of sound too high to hear and times the echo. Sound covers about 1 cm in 29 µs, and it has to go there and back, so every centimetre adds 58 µs. The buzzer wants more current than an Uno pin should give, so the pin only switches a transistor and the 5 V supply does the work.',
 needs:[{part:'uno-elegoo',qty:1},{part:'hcsr04',qty:1},{part:'buz-a',qty:1},{part:'pn2222',qty:1},{part:'res-box',qty:1,name:'1 kΩ resistor',value:true,note:'Anything from 470 Ω to 2.2 kΩ works.'},{part:'bb-elegoo',qty:1},{part:'jumpers',qty:10},{part:'usb',qty:1}],
 wires:[['Uno 5V','HC-SR04 VCC'],['Uno GND','HC-SR04 GND'],['Uno 9','HC-SR04 Trig'],['Uno 10','HC-SR04 Echo'],['Uno 6','Transistor base','1 kΩ'],['Uno GND','Transistor emitter'],['Uno 5V','Buzzer +'],['Transistor collector','Buzzer −']],
-caption:'Use the active buzzer, the one that came with a white sticker. It beeps by itself when it gets power.',
+picture:'wiring-parking.svg',
+fitting:{
+title:'Which transistor leg is which?',
+picture:'transistor-legs.svg',alt:'Hold the transistor with its print facing you and its legs down. The legs are 1, 2 and 3 from the left. With the red probe on leg 2, measure to legs 1 and 3 on diode test. The outer leg with the higher reading is the emitter and the other is the collector.',
+intro:'The legs aren’t marked, and makers don’t all use the same order. The base is normally in the middle, but the outer two can be either way round. A meter tells you.',
+check:'Do this with the transistor on its own, not in the breadboard.',
+steps:['Set the meter to diode test, the arrow hitting a line. Hold the transistor with its print facing you and its legs down.','Hold the red probe on the middle leg, leg 2. Touch the black probe to leg 1 and write the number down.','Keep red on leg 2. Touch black to leg 3 and write that down.','Both should be about 0.6 to 0.7. That makes leg 2 the base.','The outer leg with the higher number is the emitter. The other is the collector. The gap is small, often only a few thousandths, so read every digit.'],
+note:'Quicker, or if your meter has no diode test: use the transistor socket marked E B C E. Take the probes out of the meter and choose hFE NPN, on the dial or by using the NPN side of the socket. Push the legs into the first three holes, E B C, and read the number. Turn the transistor round and try again. The much higher number, often 100 to 300, is the right way round, and the holes then name the legs. The 2N2222A on this bench came out as E, B, C, left to right with the print facing you. Check yours: other makers swap the outer two. With the probes: if either reading shows OL or nothing, leg 2 isn’t the base, or the probes are swapped. Stop and check before wiring. If the two numbers are the same, measure again with firmer contact.'},caption:'Take the LCD shield off first: it uses pins 4 to 10, and this build needs 6, 9 and 10. Use the active buzzer: its white sticker says “Remove seal after washing”, and the + on it marks the + leg. The transistor is small and black with one flat side and three legs, printed 2N2222A or PN2222. It beeps by itself when it gets power.',
+circuit:{
+intro:'Three separate jobs share one 5 V supply. The sensor takes its own current. Pin 6 pushes a small current into the transistor. That small current lets a much bigger one through the buzzer.',
+buzzer:30,sensor:15,
+needs:[['HC-SR04 sensor','5 V','about 15 mA','While it takes readings. Less in between'],['Buzzer','5 V','about 30 mA','Only while it sounds'],['Transistor base','0.7 V','4.3 mA','Only while pin 6 is on'],['Trig, from pin 9','5 V pulse','well under 1 mA','10 µs, to ask for a reading'],['Echo, to pin 10','5 V pulse','under 1 µA','Its width is the distance'],['The Uno itself','5 V','about 50 mA','All the time']],
+total:'Together that is about 100 mA. A USB port can normally give 500 mA, so there is plenty to spare.',
+loops:[
+['The sensor','5V → HC-SR04 → GND. About 15 mA while it takes readings, whether the buzzer is on or not. It takes less in between.'],
+['The signal wires','Pin 9 → Trig, and Echo → pin 10. They do carry current, but a tiny one. An input only looks at the voltage: pin 10 takes under 1 µA, thousands of times less than the buzzer. You can watch both on the scope, further down.'],
+['The small loop','Pin 6 → 1 kΩ → base → emitter → GND. This is the control. The base sits about 0.7 V above GND when it is on, so the resistor gets what is left.'],
+['The big loop','5V → buzzer → collector → emitter → GND. About 30 mA. The Uno’s pin never carries it: it comes straight from 5V.']],
+sums:['The pin gives 5 V. The base keeps about 0.7 V.','5 − 0.7 = 4.3 V left across the resistor.','Current = volts ÷ ohms = 4.3 ÷ 1000 = 0.0043 A, which is 4.3 mA.','Both loops leave through the emitter: 4.3 + 30 = 34.3 mA.','Add the sensor: 34.3 + 15 = 49.3 mA goes back to GND.'],
+why:'An Uno pin is happy up to about 20 mA and can be damaged above 40 mA. The buzzer can want about 30 mA, so the pin shouldn’t feed it directly. With the transistor, the pin only gives 4.3 mA.',
+measure:[['Pin 6','0 V','about 5 V'],['Base','0 V','about 0.7 V'],['Collector','about 5 V','about 0.2 V or less']],
+ask:'With the buzzer on, the collector reads about 0.2 V. How many volts does the buzzer get?',
+answer:'About 4.8 V. The top of the buzzer is at 5 V and the bottom is at 0.2 V, and 5 − 0.2 = 4.8. With the pin off, both ends are at about 5 V, so there is no difference to push any current, and it is silent.'},
+scope:{
+title:'Watch Trig and Echo on the scope',
+picture:'scope-echo.svg',alt:'Trig gets a 10 microsecond pulse. About half a millisecond later, Echo goes high for 1160 microseconds. Divided by 58, that is 20 centimetres.',
+intro:'The sensor works by itself, so you can do this before the buzzer is wired. Trig is the Uno asking for a reading. Echo is the sensor’s answer, and its width is the distance: divide the width in µs by 58 to get centimetres.',
+warning:'The scope’s ground clips are joined to mains earth, and to each other. Clip them to GND only. On 5V they would short the supply.',
+settings:[['Probes','10×, on both probes and both channels'],['Channel 1, Trig','2 V/div, DC, zero line one square above the middle'],['Channel 2, Echo','2 V/div, DC, zero line three squares below the middle'],['Trigger','Channel 1, rising edge, about 2.5 V, Normal'],['Trigger position','One square from the left'],['Timebase for Trig','5 µs/div'],['Timebase for both','500 µs/div']],
+steps:['Unplug the USB. Leave the four sensor wires as they are.','Put a spare jumper in the same breadboard row as Trig. Hook the channel 1 probe to its free end.','Do the same for Echo with the channel 2 probe. Only got one probe? Do Trig first, then move it to Echo and trigger on that.','Put a spare jumper in a GND row for each ground clip. Keep all the loose ends apart.','Plug the USB back in and hold a book flat, 20 cm from the sensor.','Look at Trig first, at 5 µs/div. Expect one pulse of about 5 V, 10 to 15 µs wide.','Go to 500 µs/div. Trig shrinks to a thin spike. About half a millisecond later, Echo goes high. In that gap the sensor is sending out its sound. If Echo runs off the right-hand edge, nothing came back: face the book square on to the silver cans.','Press Cursors, choose the time cursors, and put one on each edge of the Echo pulse. At 20 cm expect about 1160 µs.','Move the book to 10 cm. Echo should halve, to about 580 µs. Trig stays the same: the question never changes, only the answer.']},
 steps:[
 ['Find the transistor’s legs','Meter on diode test. The base is the leg that reads about 0.6 to 0.7 V to both of the others with the red probe on it. The emitter side reads very slightly higher than the collector side. Check that against the maker’s datasheet.'],
 ['Wire the sensor','USB unplugged. VCC to 5V, GND to GND, Trig to 9, Echo to 10. Face the two round eyes away from the breadboard.'],
@@ -100,28 +167,96 @@ void loop() {
     delay(100);
   }
 }`,
-test:'At 20 cm the echo pulse is about 1.16 ms. Put the scope on Echo and you can measure it yourself: 1× ground clip on GND, 500 µs/div, trigger on the rising edge.',
+test:'At 20 cm the echo pulse is about 1.16 ms. You can measure it yourself in “Watch Trig and Echo on the scope” below.',
 fault:'Always 999: Trig and Echo are swapped, or there is no 5 V. Jumpy numbers: soft or angled things such as curtains scatter the sound, so test with something flat. Silent buzzer: swap its two legs, then recheck the transistor.',
 vary:['Distance · cm',5,200,5,50,x=>`Echo lasts ${(x*58/1000).toFixed(2)} ms · ${x<10?'solid tone':x<100?`${(x*6)} ms between beeps`:'silent'}`]
 },
 {
-id:'radar',name:'Sweeping radar',time:'60 min',level:'Intermediate',board:'Uno',topic:'Moving and measuring',
+id:'radar',sensor:['hcsr04','HC-SR04 sensor'],name:'Sweeping radar',picture:'wiring-radar.svg',time:'60 min',level:'Intermediate',board:'Uno',topic:'Moving and measuring',
 goal:'Put the distance sensor on a servo, sweep it across the room and plot what it sees.',
-why:'A servo listens to the width of a pulse sent 50 times a second. About 1.5 ms means the middle. Stepping the angle and measuring at each stop turns one distance sensor into a rough map.',
+why:'A servo listens to the width of a pulse sent 50 times a second. About 1.5 ms means the middle. Stepping the angle and measuring at each stop turns one distance sensor into a rough map. A small servo takes a few hundred milliamps while it moves, and more if it jams, so it gets its own supply.',
+scope:{own:true,
+title:'Watch the servo’s signal on the scope',
+picture:'scope-servo.svg',alt:'With a hand at 5 centimetres the pulse is 0.75 milliseconds wide. At 25 centimetres it is 1.47. At 45 or more it is 2.19.',
+intro:'The orange wire carries one short pulse after another. The servo ignores how many there are and looks at how wide each one is: that width is the angle. Use the distance needle sketch, so you can change the width by moving your hand.',
+warning:'The scope’s ground clip is joined to mains earth. Clip it to GND only. On either +5 V it would short that supply.',
+settings:[['Probe','10×, on the probe and on the channel'],['Channel 1','2 V/div, DC, zero line two squares below the middle'],['Trigger','Channel 1, rising edge, about 2.5 V, Normal'],['Trigger position','One square from the left'],['Timebase for one pulse','500 µs/div'],['Timebase for the train of pulses','10 ms/div']],
+steps:['Turn the bench supply off and unplug the USB. Put a spare jumper in the same breadboard row as the servo’s orange wire, and hook the probe to its free end. If orange goes straight to the Uno, join them through a breadboard row first.','Clip the ground to the shared GND row and plug the USB in. That is enough to see the signal, because the Uno makes it. Turn the supply on only if you want the servo to move too.','At 500 µs/div, with nothing in front of the sensor, expect one pulse about 5 V tall and about 2.2 ms wide: nearly four and a half squares.','Move your hand slowly in. The pulse should get narrower as the servo turns: about 1.5 ms at 25 cm, and 0.75 ms at 5 cm.','Press Cursors and put a time cursor on each edge to measure the width. To turn it into an angle: take away 544 µs, then divide by 10.3.','Go to 10 ms/div. The pulses come about 20 ms apart, but after every third one there is a longer gap. That is the Uno stopping to take a distance reading.','The voltage never changes, only the width. The wire carries a message, not the power. The motor’s current comes down the red wire.']},
+tryFirst:{title:'Test it first: the distance needle',
+intro:'The sweep looks the same whether the sensor works or not. This sketch lets you see that it does, with no computer needed: the servo becomes a needle that shows the distance. The wiring stays the same.',
+steps:['Keep the sensor off the servo for this. Lay it flat, facing out, with nothing in front.','Upload this sketch, then turn the supply on. The needle should rest at the far end.','Bring your hand slowly from 45 cm to 5 cm in front of the silver cans. The needle should swing right across, and follow your hand back.','If it never leaves the far end, nothing is coming back. Check VCC is on 5V, GND on GND, Trig on 9 and Echo on 10.','When it follows your hand, upload the radar code and carry on.'],
+code:`const int TRIG = 9, ECHO = 10, SERVO = 5;
+float angle = 160;
+
+// One pulse every 20 ms. Its width sets the angle: about 1.5 ms is the middle.
+void point(int degrees, int pulses) {
+  int width = map(degrees, 0, 180, 544, 2400);   // microseconds
+  for (int i = 0; i < pulses; i++) {
+    digitalWrite(SERVO, HIGH); delayMicroseconds(width);
+    digitalWrite(SERVO, LOW);  delay(18);
+  }
+}
+
+float distanceCm() {
+  digitalWrite(TRIG, LOW);  delayMicroseconds(2);
+  digitalWrite(TRIG, HIGH); delayMicroseconds(10);
+  digitalWrite(TRIG, LOW);
+  unsigned long echo = pulseIn(ECHO, HIGH, 15000);
+  return echo ? echo / 58.0 : 250;               // 250 means nothing came back
+}
+
+void setup() {
+  pinMode(TRIG, OUTPUT);
+  pinMode(ECHO, INPUT);
+  pinMode(SERVO, OUTPUT);
+  Serial.begin(9600);
+}
+
+void loop() {
+  float cm = distanceCm();
+  // 5 cm away is 20 degrees, 45 cm or more is 160 degrees.
+  int target = map(constrain((int)cm, 5, 45), 5, 45, 20, 160);
+  angle += (target - angle) / 3;                 // glide there, so one odd reading can't jerk it
+  point(angle, 3);
+  Serial.print("cm:");     Serial.print(cm);
+  Serial.print(",angle:"); Serial.println((int)angle);
+}
+`},
+mount:{title:'Fix the sensor to the servo',
+picture:'mount-sensor.svg',alt:'Four stages. The flat arm screwed onto the servo, front to back. A card strip folded into an L. The L taped on the arm, upright at the back. The sensor taped to the front of the upright, pins at the top.',
+intro:'The servo’s arm lies flat, but the sensor has to stand up and look outwards. A piece of stiff card folded into an L joins the two. You need the card, scissors, double-sided foam tape and the small screw that came with the servo.',
+check:'Supply off and USB unplugged whenever you are handling it, except in the first step. Don’t twist the arm round by hand: it can strip the servo’s small gears.',
+steps:['Put the servo in the middle. With the distance needle sketch running, hold a flat box 25 cm in front of the sensor. When the servo settles, turn the supply off, then unplug the USB. It stays where it stopped.','Tape the servo to something heavy, shaft pointing up. Decide which way is forward.','Push the straight, two-ended arm onto the shaft so it runs front to back, which stops the sensor tipping forward. The nearest notch is close enough. Fit the small screw through the middle now, because the card will cover it.','Cut a strip of stiff card about 4 cm wide and 8 cm long. Fold it into an L: 3 cm for the foot, 5 cm standing up.','Tape the foot flat on the arm, pointing forward, so the upright part stands at the back. That puts the sensor’s weight over the servo.','Tape the back of the sensor to the front of the upright part, silver cans facing out. Put it upside down, so the pins and wires point up and clear of the arm. It measures just the same.','Loop the four wires with plenty of slack, and tape them to the base, not to the arm.','Upload the radar code. Keep a hand on the supply’s output button and turn it on. Watch one full sweep. If a wire pulls tight or anything catches, turn it off and give it more slack.'],
+note:'Use foam tape, not metal or bare wire, behind the sensor: the back of the board has bare joints that must not touch each other.',
+link:['/electronics/radar-bracket.html','Got a 3D printer? See the printed bracket go on, step by step in 3D']},
+fitting:{
+title:'The capacitor: which one, and which way round',
+picture:'capacitor-legs.svg',alt:'A can-shaped capacitor. The striped side and shorter leg are minus, and go to 0 V. The longer leg is plus, and goes to 5 V.',
+intro:'A servo grabs a gulp of current each time it starts to move, and the 5 V dips. A capacitor beside it is a small store of charge that fills the gap.',
+check:'Backwards, it can burst. Check the stripe is on 0 V before you turn the supply on.',
+steps:['Pick a can-shaped one with a stripe down one side. The little flat or bead-shaped ones are far too small.','Read its value. The best fit is 4700 µF, but anything from 470 µF up will help one small servo.','Read its voltage. It needs to be 10 V or more. Don’t use a 6.3 V one.','Striped side to the supply’s 0 V.','The other leg to the supply’s +5 V. Keep it close to the servo’s wires.'],
+note:'Tried on this build: with the capacitor taken out, the servo looked no different by eye. A good bench supply on short wires can cope with one small servo. Fit it anyway if you have one: it matters more with a weaker supply, long wires or a second servo. Turn the supply off before you take it out or put it back.',
+link:['sensors.html#capacitor','Why it only works one way round, how it works, and how to test one']},
 needs:[{part:'uno-elegoo',qty:1},{part:'hcsr04',qty:1},{part:'servo',qty:1},{part:'bench-psu',qty:1,name:'Bench power supply, for the servo'},{part:'cap4700',qty:1,note:'Across the servo’s 5 V, striped leg to 0 V. Helps when it starts moving.'},{part:'bb-elegoo',qty:1},{part:'jumpers',qty:10},{part:'usb',qty:1}],
 wires:[['Uno 5V','HC-SR04 VCC'],['Uno GND','HC-SR04 GND'],['Uno 9','HC-SR04 Trig'],['Uno 10','HC-SR04 Echo'],['Uno 5','Servo orange'],['Bench +5 V','Servo red'],['Bench 0 V','Servo brown'],['Bench 0 V','Uno GND']],
 caption:'The servo gets its own 5 V. The two grounds must be joined, or the Uno’s signal means nothing to the servo. Never join bench +5 V to Uno 5V.',
 steps:[
 ['Set the supply','Output off. Set 5.0 V and an 800 mA limit. Check 5 V with the meter before anything is connected, then turn it off again.'],
-['Wire the servo','Red to bench +5 V, brown to bench 0 V, orange to Uno pin 5. Put the 4700 µF capacitor across bench +5 V and 0 V, striped leg to 0 V. Run one wire from bench 0 V to Uno GND.'],
+['Wire the servo','Unplug USB and keep the supply’s output off. Red to bench +5 V, brown to bench 0 V, orange to Uno pin 5. On some servos orange is yellow or white, and brown is black. Put the 4700 µF capacitor across bench +5 V and 0 V, striped leg to 0 V. Run one wire from bench 0 V to Uno GND.'],
 ['Wire the sensor','The same as the parking sensor: VCC to 5V, GND to GND, Trig 9, Echo 10. Leave enough slack for the sweep.'],
-['Test the sweep bare','Upload the sketch, then turn the supply on. The servo should sweep back and forth without buzzing at the ends.'],
-['Mount the sensor','Supply off. Fix the sensor to the servo horn with tape or a printed bracket, facing forward when the servo is centred.'],
+['Test the sweep bare','Upload the sketch, then turn the supply on. Press the Uno’s reset button. The servo should hold the middle for 2 seconds, then sweep back and forth without buzzing at the ends.'],
+['Mount the sensor','Supply off. Stand the sensor on the servo’s arm with a folded card L, facing forward when the servo is in the middle. “Fix the sensor to the servo” on this page has the picture and the steps.'],
 ['Watch it','Open Serial Plotter at 9600. Stand a box in front of the sweep and look for the dip.']],
-code:`#include <Servo.h>
+code:`const int TRIG = 9, ECHO = 10, SERVO = 5;
 
-const int TRIG = 9, ECHO = 10;
-Servo head;
+// One pulse every 20 ms. Its width sets the angle: about 1.5 ms is the middle.
+void point(int angle, int pulses) {
+  int width = map(angle, 0, 180, 544, 2400);   // microseconds
+  for (int i = 0; i < pulses; i++) {
+    digitalWrite(SERVO, HIGH); delayMicroseconds(width);
+    digitalWrite(SERVO, LOW);  delay(18);
+  }
+}
 
 float distanceCm() {
   digitalWrite(TRIG, LOW);  delayMicroseconds(2);
@@ -132,8 +267,7 @@ float distanceCm() {
 }
 
 void look(int angle) {
-  head.write(angle);
-  delay(60);                                // let it stop moving
+  point(angle, 4);                          // about 80 ms, time to get there
   Serial.print("angle:");  Serial.print(angle);
   Serial.print(",cm:");    Serial.println(distanceCm());
 }
@@ -141,8 +275,9 @@ void look(int angle) {
 void setup() {
   pinMode(TRIG, OUTPUT);
   pinMode(ECHO, INPUT);
-  head.attach(5);
+  pinMode(SERVO, OUTPUT);
   Serial.begin(9600);
+  point(90, 100);                           // hold the middle for 2 seconds
 }
 
 void loop() {
@@ -151,7 +286,7 @@ void loop() {
 }`,
 test:'You should see the angle rise and fall as a triangle, with the distance dipping at the same angle on each pass. The sensor sees a cone about 15° wide, so edges look blurred.',
 fault:'The servo twitches or the Uno restarts: the grounds aren’t joined, or the servo is taking its power from the Uno. If the supply hits its limit and stays there, turn it off and look for a jammed horn.',
-vary:['Step size · degrees',1,20,1,4,x=>`${Math.floor(140/x)+1} readings a sweep · at least ${((Math.floor(140/x)+1)*0.06).toFixed(1)} s each way`]
+vary:['Step size · degrees',1,20,1,4,x=>`${Math.floor(140/x)+1} readings a sweep · at least ${((Math.floor(140/x)+1)*0.08).toFixed(1)} s each way`]
 },
 {
 id:'door-alarm',name:'Door alarm',time:'50 min',level:'Starter',board:'Uno',topic:'A magnetic switch',

@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 600" font-family="Segoe UI,Arial,sans-serif"><rect width="900" height="600" fill="#05070d"/>
+<path d="M400 370V545" stroke="#c9d6e0" stroke-width="9"/><path d="M500 370V480" stroke="#c9d6e0" stroke-width="9"/>
+<rect x="350" y="70" width="200" height="300" rx="16" fill="#16283b" stroke="#6b8296" stroke-width="4"/><path d="M482 72H534Q548 72 548 88V352Q548 368 534 368H482Z" fill="#c9d6e0"/>
+<path d="M500 130H530M500 190H530M500 250H530M500 310H530" stroke="#05070d" stroke-width="9"/>
+<text x="416" y="190" font-size="27" fill="#eaf6ff" text-anchor="middle" font-weight="700">4700 µF</text><text x="416" y="228" font-size="27" fill="#eaf6ff" text-anchor="middle" font-weight="700">10 V</text>
+<path d="M560 160H640M345 180H265M390 520H265M510 462H640" stroke="#6b8296" stroke-width="3" fill="none"/>
+<text x="652" y="156" font-size="26" fill="#eaf6ff" text-anchor="start" font-weight="700">Stripe with − signs</text><text x="652" y="188" font-size="21" fill="#9cb4c6" text-anchor="start" font-weight="400">marks the minus side</text><text x="652" y="458" font-size="26" fill="#b98a5e" text-anchor="start" font-weight="700">Minus, shorter leg</text><text x="652" y="490" font-size="24" fill="#b98a5e" text-anchor="start" font-weight="700">to 0 V</text><text x="253" y="176" font-size="26" fill="#eaf6ff" text-anchor="end" font-weight="700">Value and voltage</text><text x="253" y="208" font-size="21" fill="#9cb4c6" text-anchor="end" font-weight="400">printed on the side</text><text x="253" y="516" font-size="26" fill="#ff6b6b" text-anchor="end" font-weight="700">Plus, longer leg</text><text x="253" y="548" font-size="24" fill="#ff6b6b" text-anchor="end" font-weight="700">to +5 V</text>
+</svg>

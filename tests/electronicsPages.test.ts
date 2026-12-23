@@ -12,8 +12,8 @@ const read = (name: string) => fs.readFileSync(path.join(DIR, name), "utf8");
 const catalogue = JSON.parse(read("catalogue.json")) as CatalogueEntry[];
 
 describe("electronics pages", () => {
-  it("has all 21 public pages", () => {
-    expect(pages).toHaveLength(21);
+  it("has all 23 public pages", () => {
+    expect(pages).toHaveLength(23);
   });
 
   it.each(pages)("%s only links to files that exist", (page) => {
@@ -34,7 +34,7 @@ describe("electronics pages", () => {
 
 interface Part { id: string; name: string; type: string; qty: number | null; seen: boolean; note?: string }
 interface Need { part?: string; qty: number; name?: string; value?: boolean }
-interface Guide { id: string; name: string; needs: Need[]; wires: string[][]; vary: [string, number, number, number, number, (x: number) => string] }
+interface Guide { id: string; name: string; picture?: string; fitting?: { picture: string }; mount?: { picture: string }; scope?: { picture: string }; needs: Need[]; wires: string[][]; vary: [string, number, number, number, number, (x: number) => string] }
 interface KitCheck { builds: Record<string, Need[]>; state(need: Need): [string, string] }
 
 /** Runs the real data and kit-check scripts against a stub page. */
@@ -80,8 +80,22 @@ describe("parts list and build guides", () => {
     expect(kitCheck.state({ qty: 1, name: "LM386" })[0]).toBe("get");
   });
 
+  it("lists every build guide among the projects on the electronics home page", () => {
+    for (const guide of buildGuides) expect(read("index.html")).toContain(`<a href="bench-builds.html#${guide.id}"><b>${guide.name}</b>`);
+  });
+
+  it("lists every part breakdown under Components on the electronics home page", () => {
+    const window = {} as { sensorPages: { id: string }[] };
+    vm.runInNewContext(read("sensors.js"), { window });
+    const home = read("index.html");
+    const components = home.slice(home.indexOf('<section id="components"'), home.indexOf('<section id="lessons"'));
+    expect(window.sensorPages.length).toBeGreaterThan(0);
+    for (const part of window.sensorPages) expect(components, part.id).toContain(`href="sensors.html#${part.id}"`);
+  });
+
   it("lists every build guide in the search, and each slider gives an answer", () => {
     for (const guide of buildGuides) {
+      for (const picture of [guide.picture, guide.fitting?.picture, guide.mount?.picture, guide.scope?.picture]) if (picture) expect(fs.existsSync(path.join(DIR, picture)), picture).toBe(true);
       expect(catalogue.find((entry) => entry.href === `bench-builds.html#${guide.id}`)?.name).toBe(guide.name);
       const [, min, max, , start, answer] = guide.vary;
       for (const x of [min, start, max]) expect(answer(x)).not.toMatch(/NaN|undefined|Infinity/);
@@ -99,7 +113,8 @@ describe("electronics catalogue", () => {
   });
 
   it("points every entry at a real page", () => {
-    const missing = catalogue.filter((entry) => !pages.includes(entry.href.split("#")[0]));
+    const built = fs.readdirSync(path.resolve(__dirname, "../electronics"));
+    const missing = catalogue.filter((entry) => ![...pages, ...built].includes(entry.href.split("#")[0]));
     expect(missing).toEqual([]);
   });
 

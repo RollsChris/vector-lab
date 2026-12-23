@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en-GB"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Radar bracket in 3D · Electronics lab</title>
+<style>
+:root{color-scheme:dark;--bg:#010107;--fg:#becfda;--blue:#49ace9;--line:#25303d;--mono:"JetBrains Mono",Consolas,monospace}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.62 Inter,"Segoe UI",sans-serif}a{color:var(--blue)}
+header{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px;padding:16px 5%;border-bottom:1px solid var(--line)}
+main{max-width:1280px;margin:auto;padding:28px 5% 80px}h1,h2,p{margin:0}h1{font-size:clamp(28px,4vw,44px);line-height:1.1;margin:0 0 10px;color:#edf7ff}h2{color:#edf7ff;line-height:1.25;margin:4px 0 8px;font-size:22px}p{max-width:72ch;margin-bottom:12px}b{color:#8dd4ff}
+.tag{font:12px/1.5 var(--mono);color:#72c7ff}
+.bench{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(280px,1fr);gap:18px;margin-top:18px}
+.card{min-width:0;border:1px solid #26384c;background:#090e18;border-radius:13px;padding:20px}
+#view{position:relative;height:min(68vh,640px);min-height:360px;border:1px solid #26384c;border-radius:13px;overflow:hidden;background:#05070d;touch-action:pan-y}
+#view canvas{display:block;width:100%;height:100%}
+#labels span{position:absolute;left:0;top:0;pointer-events:none;font-size:13px;line-height:1.3;color:#edf7ff;background:#05070dd9;border:1px solid #35506a;border-radius:6px;padding:3px 8px;white-space:nowrap}
+#hint{position:absolute;left:14px;bottom:10px;font:12px var(--mono);color:#8fa6b7;pointer-events:none}
+#steps{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 0;padding:0;list-style:none}
+button{font:inherit;font-size:14px;color:inherit;background:#101722;border:1px solid #304154;border-radius:6px;padding:8px 13px;cursor:pointer}button:hover{border-color:var(--blue)}button[aria-current]{background:#0f3350;border-color:var(--blue);color:#fff}button:disabled{opacity:.4;cursor:default}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:14px}.row label{cursor:pointer}
+input[type=checkbox]{accent-color:var(--blue);width:16px;height:16px;vertical-align:-2px;margin-right:6px}input[type=range]{width:100%;accent-color:var(--blue)}
+.dial{display:block;margin-top:12px}.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;margin-top:18px}
+#says{display:block;margin-top:14px;padding:12px 16px;border-left:3px solid #6fd6a4;background:#091b2a}#says.hits{border-color:#ff7b7b}#says.short{border-color:#ffd84d}
+.notice{padding:12px 16px;border-left:2px solid var(--blue);background:#091b2a}:focus-visible{outline:2px solid var(--blue)}
+@media(max-width:860px){.bench,.two{grid-template-columns:minmax(0,1fr)}#view{height:52vh}}
+</style></head><body><script src="/site-bar.js"></script>
+<header><a href="/electronics/index.html">← Electronics</a><a href="/electronics/bench-builds.html#radar">The radar build →</a></header>
+<main>
+<h1>How the sensor goes on the servo</h1>
+<p>Drag to turn it round. Step through to see each part go on, then let it sweep.</p>
+<div class="bench">
+<div><div id="view" role="img" aria-label="3D model of the stand, the servo, its arm, the bracket and the sensor"><div id="labels"></div><div id="hint">Drag to turn · Ctrl + scroll to zoom</div></div>
+<div class="row"><button id="back">← Back</button><button id="next">Next →</button><label><input type="checkbox" id="ghost">See through the bracket</label></div></div>
+<div class="card"><div class="tag" id="count"></div><h2 id="title"></h2><div id="text"></div><ol id="steps"></ol>
+<div id="sweeping" hidden><label class="dial" for="angle">Servo angle · <b id="angleNow"></b></label><input type="range" id="angle" min="20" max="160" value="90"><div class="row"><button id="play">Pause</button></div></div></div>
+</div>
+<div class="two">
+<section class="card" id="screws"><div class="tag">Check before you screw</div><h2>Will the screws hit the servo?</h2>
+<p>The two screws go down through the bracket’s slots and bite into the holes in the arm. If they are too long, the tips stick out underneath and scrape the servo as it turns.</p>
+<label class="dial" for="length">Length under the screw’s head · <b id="lengthNow"></b></label><input type="range" id="length" min="3" max="14" step="0.5" value="8">
+<label class="dial" for="out">How far the hole is from the middle · <b id="outNow"></b></label><input type="range" id="out" min="7.5" max="12" step="0.5" value="12">
+<output id="says" role="status"></output></section>
+<section class="card"><div class="tag">Good to know</div><h2>What this is based on</h2>
+<p>The bracket and the stand are the real print files. The sensor uses 16 mm cans, 26 mm apart. The servo’s arm is 5 mm wide and its body is 23.5 × 12.5 mm.</p>
+<p>The rest of the servo uses typical sizes for a small blue one, and yours may differ a little. Neither print has been tested yet. Turn the arm slowly through its first sweep and listen for scraping.</p>
+<p><b>No screws that fit?</b> Clean the arm and the groove, then use a thin layer of hot glue or foam tape. Keep glue away from the servo’s shaft.</p>
+<p><b>Servo loose in the stand?</b> Wrap a turn of tape round it. If you have two spare small screws, they go down through its ears into the stand.</p>
+<p class="notice">Print these two small ones first:<br><a href="/electronics/radar-bracket-fit-test.stl" download>Sensor and arm fit test, STL</a><br><a href="/electronics/radar-stand-fit-test.stl" download>Servo fit test, STL</a></p>
+<p class="notice">Then these. They lie the right way up and need no supports:<br><a href="/electronics/radar-bracket.stl" download>Bracket, STL</a><br><a href="/electronics/radar-stand.stl" download>Stand, STL</a> · 100 × 80 × 40 mm</p></section>
+</div></main>
+<script type="module" src="/src/radarBracket/main.ts"></script></body></html>
