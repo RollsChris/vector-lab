@@ -21,5 +21,5 @@ function mathsCataloguePlugin(): Plugin {
 export default defineConfig({
   appType: "mpa",
   plugins: [mathsCataloguePlugin()],
-  build: { rolldownOptions: { input: ["index.html", "maths/index.html", "electronics/radar-bracket.html"] } },
+  build: { rolldownOptions: { input: ["index.html", "maths/index.html", "electronics/radar-bracket.html", "electronics/coulomb.html"] } },
 });

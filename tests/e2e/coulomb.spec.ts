@@ -1,0 +1,64 @@
+import { test, expect, type Page } from "@playwright/test";
+
+const line = (page: Page) => page.locator("#line");
+const press = (page: Page, name: string | RegExp) => page.getByRole("button", { name }).click();
+
+test("you run Coulomb's experiment, predict a reading and see what it led to", async ({ page }) => {
+  const errors: string[] = [];
+  page.on("pageerror", (e) => errors.push(e.message));
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/electronics/coulomb.html");
+  await press(page, "Step up to it");
+  await press(page, "Charge both balls");
+  await expect(line(page)).toContainText("stopped 36° away");
+  await press(page, "Write it down");
+  await press(page, /Twice/);
+  await page.locator("#dial").fill("126");
+  await expect(line(page)).toHaveText("Not 72. It took 144: four times the push.");
+  await press(page, "Write it down");
+  await press(page, /Four times/);
+  await page.locator("#dial").fill("567");
+  await expect(line(page)).toHaveText("You called it: 576. Four times the push.");
+  await press(page, "Write it down");
+
+  // Coming back later carries on from here, with the readings still in the notebook.
+  await page.reload();
+  await expect(line(page)).toContainText("predict one you haven’t measured");
+  await expect(page.locator("#book tbody tr")).toHaveCount(3);
+
+  await page.locator("#third").fill("108");
+  await press(page, "Check");
+  await expect(page.locator("#body")).toContainText("it gave 2 × 2");
+  await page.locator("#third").fill("324");
+  await press(page, "Check");
+  await page.locator("#dial").fill("312");
+  await expect(line(page)).toContainText("324. You knew that before you measured it");
+  await press(page, "But why squared?");
+  await press(page, "3× away");
+  await press(page, "See what Coulomb got");
+  await expect(page.locator(".his")).toContainText("8½° → 575½");
+  await press(page, "So what did it change?");
+  await expect(page.locator("#chain li")).toHaveCount(4);
+  await expect(page.getByRole("link", { name: /Ohm’s experiment/ })).toHaveAttribute("href", "/electronics/discovery.html#wire");
+  expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
+  await press(page, "Start again");
+  await expect(line(page)).toContainText("How much harder?");
+  expect(errors).toEqual([]);
+});
+
+test("the brass top itself can be dragged round", async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await page.addInitScript(() => localStorage.setItem("ink.coulomb.v1", JSON.stringify({ beat: 2, guesses: {} })));
+  await page.goto("/electronics/coulomb.html");
+  await press(page, /Four times/);
+  const label = (await page.locator("#labels span").boundingBox())!;
+  const x = label.x - 18, y = label.y + 24;
+  await page.mouse.move(x, y);
+  await page.mouse.down();
+  await page.mouse.move(x - 40, y, { steps: 4 });
+  await expect(page.locator("#turned")).toHaveText("64°");
+  await page.mouse.move(x - 79, y, { steps: 4 });
+  await page.mouse.up();
+  await expect(line(page)).toHaveText("You called it: 144. Four times the push.");
+});
