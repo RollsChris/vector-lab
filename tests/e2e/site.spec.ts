@@ -319,6 +319,16 @@ test("the parts list searches, filters and links to the builds that use a part",
   await expect(page.locator("h1")).toHaveText("Parking sensor");
 });
 
+test("a part's photo opens large", async ({ page }) => {
+  await page.goto("/electronics/parts.html");
+  await page.locator("#find").fill("uln2003");
+  await page.getByRole("button", { name: /Bigger picture/ }).click();
+  await expect(page.locator("#big")).toBeVisible();
+  await expect.poll(() => page.locator("#bigPic").evaluate((img: HTMLImageElement) => img.naturalWidth)).toBeGreaterThan(300);
+  await page.keyboard.press("Escape");
+  await expect(page.locator("#big")).toBeHidden();
+});
+
 test("existing projects show which parts are here", async ({ page }) => {
   await page.goto("/electronics/projects.html");
   await expect(page.locator("#builds .kit")).toHaveCount(6);

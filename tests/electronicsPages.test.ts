@@ -33,7 +33,7 @@ describe("electronics pages", () => {
   });
 });
 
-interface Part { id: string; name: string; type: string; qty: number | null; seen: boolean; note?: string }
+interface Part { id: string; name: string; type: string; qty: number | null; seen: boolean; note?: string; pic?: boolean }
 interface Need { part?: string; qty: number; name?: string; value?: boolean }
 interface Guide { id: string; name: string; picture?: string; fitting?: { picture: string }; mount?: { picture: string }; scope?: { picture: string }; needs: Need[]; wires: string[][]; vary: [string, number, number, number, number, (x: number) => string] }
 interface KitCheck { builds: Record<string, Need[]>; state(need: Need): [string, string] }
@@ -58,12 +58,29 @@ describe("parts list and build guides", () => {
       ],
     });
     expect(part).toEqual({ id: "a", name: "A", type: "Boards", qty: 1, seen: true, note: "Runs on 5 V." });
-    const allowed = ["id", "name", "type", "qty", "seen", "note", "words"];
+    const allowed = ["id", "name", "type", "qty", "seen", "note", "words", "pic"];
     for (const p of partsList) {
       expect(Object.keys(p).filter((key) => !allowed.includes(key)), p.id).toEqual([]);
       expect(JSON.stringify(p)).not.toMatch(/chris|hermes/i);
     }
     expect(partsList.some((p) => p.type === "Unidentified")).toBe(false);
+  });
+
+  it("publishes a photo only for the parts that say so, with no hidden camera details", () => {
+    const pictures = fs.readdirSync(path.join(DIR, "part-photos"));
+    expect(pictures.sort()).toEqual(partsList.filter((p) => p.pic).map((p) => `${p.id}.jpg`).sort());
+    for (const name of pictures) {
+      const bytes = fs.readFileSync(path.join(DIR, "part-photos", name)).toString("latin1");
+      expect(bytes, name).not.toMatch(/Exif\0|ns\.adobe\.com|Photoshop 3/);
+    }
+    const [own, card, booklet] = publicParts({
+      parts: [
+        { id: "a", name: "A", type: "Boards", qty: 1, pic: "photo" },
+        { id: "b", name: "B", type: "Boards", qty: 1, pic: "card" },
+        { id: "c", name: "C", type: "Boards", qty: 1, pic: "photo", note: "Only the booklet is on the bench." },
+      ],
+    });
+    expect([own.pic, card.pic, booklet.pic]).toEqual([true, undefined, undefined]);
   });
 
   it("only asks for parts the list knows", () => {

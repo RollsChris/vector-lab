@@ -61,15 +61,18 @@ main nav{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px;marg
 @media(max-width:760px){#builds,.pair{grid-template-columns:1fr}.pair{gap:0}#builds .drawing svg{height:auto}main{padding-top:22px}}
 main .filters{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0}main input[type=search]{background:#080e19;border:1px solid #2c4257;padding:10px 12px;border-radius:7px;width:min(100%,340px)}
 .scroll{overflow-x:auto;border:1px solid #26384c;border-radius:12px;background:#090e18}td,th{padding:11px 16px}th{font:11px var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--dim)}td small{display:block;font:13.5px/1.5 Inter,"Segoe UI",sans-serif}td.q{font:15px/1.6 var(--mono);color:#88d0ff;white-space:nowrap}td a{white-space:nowrap}
-@media(max-width:540px){td,th{padding:10px}}
+.pic{display:block;width:76px;height:76px;padding:0;overflow:hidden;border-radius:8px;background:#060a12;cursor:zoom-in}.pic img{display:block;width:100%;height:100%;object-fit:contain}.nopic{display:grid;place-items:center;width:76px;height:76px;border:1px dashed #304154;border-radius:8px;color:var(--dim);font:11px/1.35 var(--mono);text-align:center}
+#big{max-width:min(94vw,1000px);padding:16px}#big img{display:block;max-width:100%;max-height:72vh;margin:0 auto 14px;border-radius:8px}#big .row{margin:0;flex-wrap:nowrap}
+@media(max-width:540px){td,th{padding:10px 8px}.pic,.nopic{width:64px;height:64px}td:nth-child(2){min-width:150px}td a{white-space:normal}}
 </style></head><body><script src="/site-bar.js"></script>
 <header><a id="backHub" href="index.html">← Electronics</a><div class="brand">Parts <span>list</span></div><small id="updated"></small></header>
 <main><div class="tag">Inventory</div><h1>Parts list.</h1><p>Everything on the bench that a build can use. Search it, or pick a type.</p>
 <div class="filters"><input type="search" id="find" placeholder="Search: sensor, arduino, relay…" aria-label="Search the parts list"></div>
 <div class="filters" id="types" role="group" aria-label="Type of part"></div>
 <p><small id="count" role="status"></small></p>
-<div class="scroll" id="table"><table><thead><tr><th scope="col">Part</th><th scope="col">How many</th><th scope="col">Used in</th></tr></thead><tbody id="rows"></tbody></table></div>
-<p id="none" hidden>Nothing matches. Clear the search or choose All.</p></main>
+<div class="scroll" id="table"><table><thead><tr><th scope="col">Looks like</th><th scope="col">Part</th><th scope="col">How many</th><th scope="col">Used in</th></tr></thead><tbody id="rows"></tbody></table></div>
+<p id="none" hidden>Nothing matches. Clear the search or choose All.</p>
+<dialog id="big" aria-labelledby="bigName"><img id="bigPic" alt=""><div class="row"><div><h3 id="bigName"></h3><small id="bigNote"></small></div><form method="dialog"><button>Close</button></form></div></dialog></main>
 <script src="parts-data.js"></script><script src="bench-builds.js"></script><script src="kit-check.js"></script>
 <script>
 (()=>{
@@ -85,15 +88,20 @@ if(!types.includes(view.type))view.type='All';
 el('updated').textContent='Updated '+new Date(window.partsUpdated+'T12:00').toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'});
 el('find').value=view.words;
 el('types').innerHTML=['All',...types].map(t=>`<button data-type="${esc(t)}">${esc(t)} · ${t==='All'?parts.length:parts.filter(p=>p.type===t).length}</button>`).join('');
+const pic=p=>`part-photos/${encodeURIComponent(p.id)}.jpg`;
+const picture=p=>p.pic?`<button class="pic" data-pic="${esc(p.id)}" aria-label="Bigger picture: ${esc(p.name)}"><img src="${pic(p)}" alt="" loading="lazy"></button>`:'<span class="nopic">no photo yet</span>';
 function show(){
  const words=view.words.toLowerCase().split(/\s+/).filter(Boolean);
  const hits=parts.filter(p=>(view.type==='All'||p.type===view.type)&&words.every(w=>[p.name,p.type,p.note,p.words].join(' ').toLowerCase().includes(w)));
- el('rows').innerHTML=hits.map(p=>`<tr><td><b>${esc(p.name)}</b>${p.seen?'':' <span class="kit check">to find</span>'}${p.note?`<small>${esc(p.note)}</small>`:''}</td><td class="q">${p.qty==null?'some':'× '+p.qty}</td><td>${used(p).join('<br>')||'<small>nothing yet</small>'}</td></tr>`).join('');
+ el('rows').innerHTML=hits.map(p=>`<tr><td>${picture(p)}</td><td><b>${esc(p.name)}</b>${p.seen?'':' <span class="kit check">to find</span>'}${p.note?`<small>${esc(p.note)}</small>`:''}</td><td class="q">${p.qty==null?'some':'× '+p.qty}</td><td>${used(p).join('<br>')||'<small>nothing yet</small>'}</td></tr>`).join('');
  el('count').textContent=hits.length===parts.length?`${parts.length} parts`:`${hits.length} of ${parts.length} parts`;
  el('table').hidden=!hits.length;el('none').hidden=!!hits.length;
  el('types').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.type===view.type));
  try{localStorage.setItem(key,JSON.stringify(view))}catch{}
 }
+el('rows').onclick=e=>{const b=e.target.closest('[data-pic]'),p=b&&parts.find(x=>x.id===b.dataset.pic);if(!p)return;
+ el('bigPic').src=pic(p);el('bigPic').alt=p.name;el('bigName').textContent=p.name;el('bigNote').textContent=p.note??'';el('big').showModal()};
+el('big').onclick=e=>{if(e.target===el('big'))el('big').close()};
 el('find').oninput=e=>{view.words=e.target.value;show()};
 el('types').onclick=e=>{const b=e.target.closest('button');if(b){view.type=b.dataset.type;show()}};
 show();
