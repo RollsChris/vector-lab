@@ -78,7 +78,7 @@ function lost(why) { setGoing(false); link = null; $("join").hidden = false; $("
 
 async function overUsb() {
   let port;
-  try { port = await navigator.serial.requestPort(); } catch { return; }          // closed the list without picking
+  try { port = await navigator.serial.requestPort(); } catch { return say("No board was picked. If no list of ports appeared, this window can’t reach USB: open this page in Chrome or Edge itself.", "bad"); }
   try { await port.open({ baudRate: 115200 }); }
   catch { return say("That port is busy. Close the Arduino IDE’s Serial Monitor or Plotter, then try again.", "bad"); }
   const writer = port.writable.getWriter(), ink = new TextEncoder(), text = new TextDecoder(), take = lines();
