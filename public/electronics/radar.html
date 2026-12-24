@@ -44,7 +44,7 @@ const say = (text, mood = "") => { $("says").textContent = text; $("says").class
 /* ---- what comes in ---- */
 function heard(line) {
   const m = /^angle:(\d+),cm:(-?[\d.]+)$/.exec(line.trim());
-  if (!m) { if (/^ready/.test(line)) { lastHeard = performance.now(); if (!going) say("Connected. Press Start when nothing is in the way of the arm.", "live"); } return; }
+  if (!m) { if (/ready/.test(line)) { lastHeard = performance.now(); if (!going) say("Connected. Press Start when nothing is in the way of the arm.", "live"); } return; }
   const angle = +m[1], far = +m[2], cm = far >= 2 && far < 250 ? far : null, now = performance.now();
   if (angle > 180) return;
   lastHeard = now; beam = angle;
