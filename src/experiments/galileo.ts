@@ -129,6 +129,15 @@ export const galileo: Experiment = {
     side: { eye: [5, 16, 56], look: [0, 2.6, 0], aside: 0.18, phone: 1.95 },
   },
   build,
+  recap: [
+    "A falling stone is too quick to time, so you slowed the fall down with a slope.",
+    "With evenly spaced strings, the clicks bunched up. The ball was getting faster.",
+    "You moved the strings until the clicks were even. They ended up at 1, 4 and 9.",
+    "Those are 1 × 1, 2 × 2 and 3 × 3: the number of beats, multiplied by itself.",
+    "Why multiplied by itself? Take twice as long and you travel for twice the time, at twice the average speed. 2 × 2 = 4 times as far.",
+    "You tested four beats. 4 × 4 = 16, and the click landed on the beat.",
+    "A steeper slope made it quicker, but the pattern stayed the same.",
+  ],
   chain: {
     line: "Speeding up has a pattern, and you can measure it.",
     links: [

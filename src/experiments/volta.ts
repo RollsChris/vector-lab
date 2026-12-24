@@ -143,6 +143,13 @@ export const volta: Experiment = {
     water: { eye: [9, 9, 28], look: [3.4, 3.9, 0], aside: 0.17, phone: 1.75 },
   },
   build,
+  recap: [
+    "Copper touching zinc gave nothing.",
+    "A wet card between them gave about 0.76 volts. It takes two different metals with something wet between them.",
+    "You stacked ten pairs. Each adds its own push, so 10 × 0.76 = 7.6 volts.",
+    "You pulled out one card and everything stopped. Charge has to go all the way round, so any gap stops all of it.",
+    "The push comes from the zinc slowly dissolving. When the zinc is used up, the battery is flat.",
+  ],
   chain: {
     line: "Electricity stopped being a spark and became something you could switch on.",
     links: [

@@ -184,6 +184,14 @@ export const gilbert: Experiment = {
     inside: { eye: [2, 8, 37], look: [-0.5, 0, 0], aside: 0.17, phone: 2.4 },
   },
   build,
+  recap: [
+    "You carried plain amber round the needle and nothing happened.",
+    "You rubbed the amber and the needle followed it. Rubbing was the only change, so rubbing made the pull.",
+    "You started far away and came closer. The needle only woke up when the amber was near, so the pull gets stronger as you get closer.",
+    "You rubbed other things. Some turned the needle and some didn’t, so it isn’t something special about amber.",
+    "You looked inside the needle. The amber’s spare minuses push the needle’s minuses back, which leaves its pluses nearer.",
+    "Near beats far, so the pull on the pluses wins. That’s why the needle turns with nothing touching it.",
+  ],
   chain: {
     line: "It wasn’t amber’s magic. Lots of things can do it.",
     links: [

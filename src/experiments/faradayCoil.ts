@@ -200,6 +200,15 @@ export const faradayCoil: Experiment = {
   },
   book: { x: "Seconds", y: "Kick", rows: [[2, 3], [1, 6], [0.5, 12]], curve: (t) => 6 / t, from: 0.44, to: 2.3, top: 14 },
   build,
+  recap: [
+    "You pushed the magnet into the coil. The needle kicked, then went back to nothing with the magnet still inside.",
+    "So a magnet sitting still does nothing. It has to be moving.",
+    "You pulled it out and the needle kicked the other way.",
+    "You timed the push. Two seconds gave 3, one second gave 6 and half a second gave 12. Half the time, twice the kick.",
+    "You wound on more wire. Every layer added its own 6.",
+    "You switched a battery on and off in a separate coil. The needle kicked each time, because the magnetism in the ring changed.",
+    "So it’s the change that makes the push, not the magnet itself.",
+  ],
   chain: {
     line: "Move a magnet near a wire and you’ve made electricity.",
     links: [

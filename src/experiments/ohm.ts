@@ -198,6 +198,15 @@ export const ohmsWire: Experiment = {
   },
   book: { x: "Inches", y: "Current", rows: [2, 10, 34, 66].map((n) => [n, Math.round(ohm(n))]), curve: (n) => ohm(n), from: 0, to: 72, top: 370 },
   build,
+  recap: [
+    "A 2 inch wire let through a current of 327.",
+    "A 10 inch wire is five times as long, but the current only fell to 241, not to a fifth.",
+    "That’s because the rest of the loop is in the way too. It counts as another 20¼ inches of wire.",
+    "Add it on and every reading fits: current = 7285 ÷ the total length.",
+    "You tested 66 inches. 66 + 20¼ = 86¼, and 7285 ÷ 86¼ = 84. The needle agreed.",
+    "You halved the heat, which halved the push, and the current halved too.",
+    "So current = push ÷ everything in the way. Today that’s volts ÷ ohms.",
+  ],
   chain: {
     line: "Volts, amps and ohms now fit in one line.",
     links: [

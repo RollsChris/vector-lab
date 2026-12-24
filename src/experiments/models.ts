@@ -51,3 +51,11 @@ export const leafPush = (leaf: number, thing: number, distance: number) => {
   if (!thing) return 0;
   return leaf ? leaf * thing * WEIGHT * (FLOAT / r) ** 2 : -WEIGHT * 14 / r ** 3;
 };
+
+/** Archimedes: how strongly a load turns the beam. Its size times how far out it hangs. */
+export const turning = (weights: number, out: number) => weights * out;
+
+/** Stevin's wedge: 4 high, with one slope 10 long and the other 5. */
+export const WEDGE = { high: 4, long: 10, short: 5 };
+/** How hard a string of balls pulls down its slope. The same drop spread over a longer slope pulls less. */
+export const slide = (balls: number, slope: number) => (balls * WEDGE.high) / slope;

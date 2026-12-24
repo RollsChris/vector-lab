@@ -147,6 +147,14 @@ export const newton: Experiment = {
   shots: { whole: { eye: [10, 15, 54], look: [1, 12, 0], aside: 0.14, phone: 1.55 } },
   book: { x: "Seconds", y: "Speed", rows: [1, 2, 3].map((n) => [n, n * gain(1, 1)]), curve: (n) => n * gain(1, 1), from: 0, to: 3.6, top: 22 },
   build,
+  recap: [
+    "Two equal weights held each other up, so nothing won and nothing moved.",
+    "You nudged one and it kept going at the same speed. It doesn’t need a push to keep moving.",
+    "You added a small push for one second. It gained 6 inches a second.",
+    "Two seconds gave 12 and three gave 18. Every second of push adds another 6.",
+    "Twice the push gave twice the gain. Twice the weight gave half the gain.",
+    "So the push is shared out over everything it has to move. Double both and you’re back at 6.",
+  ],
   chain: {
     line: "If something speeds up, there’s a push. Now you can work out how big.",
     links: [

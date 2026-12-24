@@ -24,6 +24,8 @@ export interface Experiment {
   shots: Record<string, Shot>;
   book?: Book;
   build(stage: Stage, kit: Kit): Rig & { beats: Beat[] };
+  /** What you did and why it matters, one step at a time, for the end. */
+  recap: string[];
   chain: { line: string; links: Link[]; sources: [string, string][]; note: string };
 }
 
@@ -169,7 +171,9 @@ export function runLesson(id: string, experiment: Experiment, makeStage: () => S
     const { line: text, links, sources, note } = experiment.chain, path = window.discoveryPath, after = path.after(id), sums = path.stops.find((s) => s.id === id)!.lessons[0];
     chain.replaceChildren(
       Object.assign(el("h2", { textContent: text }), { tabIndex: -1 }),
-      el("ol", {}, ...links.map((l) => el("li", { className: l.here ? "here" : "" }, el("time", { textContent: l.when }), el("h3", { textContent: l.who }), el("p", { textContent: l.what }), ...(l.link ? [el("a", { textContent: `${l.link[0]} →`, href: l.link[1] })] : [])))),
+      el("section", { className: "recap" }, el("h3", { textContent: "What you just did, step by step" }), el("ol", {}, ...experiment.recap.map((t) => el("li", { textContent: t })))),
+      el("h3", { className: "fits", textContent: "Where it fits in the story" }),
+      el("ol", { className: "links" }, ...links.map((l) => el("li", { className: l.here ? "here" : "" }, el("time", { textContent: l.when }), el("h3", { textContent: l.who }), el("p", { textContent: l.what }), ...(l.link ? [el("a", { textContent: `${l.link[0]} →`, href: l.link[1] })] : [])))),
       el("div", { className: "do" }, ...(after ? [el("a", { className: "go", href: path.state().href(after), textContent: `Next: ${after.who}, ${after.when.replace("Early", "early")}` })] : []), el("a", { href: "#", className: after ? "plain" : "go", textContent: "Back to the timeline" }), el("a", { href: path.lesson(sums), className: "plain", textContent: "The sums behind it" })),
       el("footer", {}, "Drawn from ", ...sources.flatMap(([name, href], i) => [i ? (i === sources.length - 1 ? " and " : ", ") : "", el("a", { href, textContent: name })]), `. ${note}`));
   }
@@ -195,6 +199,9 @@ export function runLesson(id: string, experiment: Experiment, makeStage: () => S
     chain.hidden = !end;
     $("say").hidden = $("hint").hidden = end;
     inset.hidden = end || !beat.inset;
+    const before = at === 0 ? window.discoveryPath.before(id) : undefined;
+    $("sofar").hidden = !before;
+    $("sofar").textContent = before ? `After ${before.who}: ${before.leaves}` : "";
     kit.label(end ? [] : (beat.labels ?? []));
     if (experiment.book) drawBook(experiment.book, end ? 0 : (beat.book ?? 0), !!beat.curve);
     $("dots").replaceChildren(...Array.from({ length: last + 1 }, (_, i) => { const li = el("li", { className: i < at ? "done" : "" }); if (i === at) li.setAttribute("aria-current", "step"); return li; }));

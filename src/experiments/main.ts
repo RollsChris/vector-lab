@@ -5,14 +5,17 @@ import { galileo } from "./galileo";
 import { gilbert } from "./gilbert";
 import { hooke } from "./hooke";
 import { runLesson, type Experiment } from "./lesson";
+import { lever } from "./lever";
 import { newton } from "./newton";
 import { ohmsWire } from "./ohm";
 import { orsted } from "./orsted";
 import { showPath } from "./path";
+import { rods } from "./rods";
 import { createStage } from "./stage";
 import { volta } from "./volta";
+import { wedge } from "./wedge";
 
-const EXPERIMENTS: Record<string, Experiment> = { gilbert, galileo, hooke, newton, dufay, coulomb, volta, orsted, ohm: ohmsWire, "faraday-coil": faradayCoil };
+const EXPERIMENTS: Record<string, Experiment> = { gilbert, rods, lever, wedge, galileo, hooke, newton, dufay, coulomb, volta, orsted, ohm: ohmsWire, "faraday-coil": faradayCoil };
 const id = location.hash.slice(1), $ = (name: string) => document.getElementById(name)!;
 // One experiment to a page load, so moving between them never leaves an old scene running.
 addEventListener("hashchange", () => location.reload());

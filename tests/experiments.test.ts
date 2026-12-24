@@ -1,6 +1,6 @@
 import fs from "node:fs";
 import { describe, expect, it } from "vitest";
-import { STICK, beatAt, fallen, felt, gain, kick, leafPush, leftOver, ohm, OHM_READ, pile, rolled, stretch, swing, tug } from "../src/experiments/models";
+import { STICK, beatAt, fallen, felt, gain, kick, leafPush, leftOver, ohm, OHM_READ, pile, rolled, slide, stretch, swing, tug, turning, WEDGE } from "../src/experiments/models";
 import vm from "node:vm";
 import type { Stop } from "../src/experiments/path";
 
@@ -61,9 +61,14 @@ describe("the timeline", () => {
       // Old ticks came from `done`. Reading a lesson to the end now counts too.
       "ink.discovery.v1": { last: "lever", lever: { done: true }, scale: { read: true }, motion: { done: true } },
     }).state();
-    expect([some.count, some.next?.id]).toEqual([2, "rods"]);
-    expect(some.href(some.next!)).toBe("/electronics/discovery.html#weight");
-    expect(some.begun(some.next!)).toBe(true);
+    // The lever is an experiment now, so reading its old lesson no longer finishes it.
+    expect([some.count, some.next?.id]).toEqual([1, "rods"]);
+    expect(some.href(some.next!)).toBe("/electronics/experiment.html#rods");
+  });
+  it("hands every stop on to the next one", () => {
+    for (const s of STOPS) expect(s.leaves, s.id).toMatch(/[.?]$/);
+    const path = loadPath();
+    expect([path.before("gilbert"), path.before("rods")?.id, path.after("black")]).toEqual([undefined, "gilbert", undefined]);
   });
   it("copes with broken saved progress", () => {
     const window = {} as Pick<Window, "discoveryPath">;
@@ -101,5 +106,17 @@ describe("the sums behind the second batch", () => {
     expect(kick(6, -5)).toBeLessThan(0);
     expect([2, 1, 0.5].map((s) => best(s))).toEqual([3, 6, 12].map((n) => expect.closeTo(n, 5)));
     expect(best(1, 3)).toBeCloseTo(18);
+  });
+});
+
+describe("before electricity", () => {
+  it("Archimedes: one weight at 48, four at 12 and six at 8 all match two at 24", () => {
+    expect([[1, 48], [4, 12], [6, 8]].map(([n, out]) => turning(n, out))).toEqual([48, 48, 48]);
+    expect(turning(2, 24)).toBe(48);
+  });
+  it("Stevin: four balls on the long slope match two on the short one, and three or five don't", () => {
+    expect(slide(4, WEDGE.long)).toBeCloseTo(slide(2, WEDGE.short));
+    expect(slide(3, WEDGE.long)).toBeLessThan(slide(2, WEDGE.short));
+    expect(slide(5, WEDGE.long)).toBeGreaterThan(slide(2, WEDGE.short));
   });
 });

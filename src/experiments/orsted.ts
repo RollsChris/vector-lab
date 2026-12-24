@@ -164,6 +164,14 @@ export const orsted: Experiment = {
     round: { eye: [7, 14, 21], look: [0, 0.8, 0], aside: 0.17, phone: 1.6 },
   },
   build,
+  recap: [
+    "With no current in the wire, the needle pointed north.",
+    "You connected the battery and the needle swung. You disconnected it and the needle went home. So it’s moving charge that does it.",
+    "You turned the battery round and the needle swung the other way. Direction matters.",
+    "You moved the wire underneath and it flipped again. So the push is different on each side of the wire.",
+    "You carried a compass all the way round. The push goes in circles round the wire.",
+    "More discs gave more current and a bigger swing. So a needle can measure current.",
+  ],
   chain: {
     line: "Electricity and magnetism turned out to be joined.",
     links: [

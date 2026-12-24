@@ -191,6 +191,14 @@ export const dufay: Experiment = {
     pair: { eye: [2, 6, 30], look: [0, 5.4, 0], aside: 0.15, phone: 1.5 },
   },
   build,
+  recap: [
+    "You rubbed a glass tube and dropped gold leaf on it. The leaf was pulled in and touched the glass.",
+    "When it touched, it picked up some of the glass’s charge. Then it shot away.",
+    "You couldn’t catch it, because the glass kept pushing it off.",
+    "You brought up rubbed copal, expecting another push. The leaf jumped onto it instead.",
+    "If there were only one kind of charge, both would have pushed. So there are two kinds.",
+    "Two of the same kind push apart. Two different kinds pull together.",
+  ],
   chain: {
     line: "There are two kinds of charge, and that’s why it can push as well as pull.",
     links: [

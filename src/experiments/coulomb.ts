@@ -244,13 +244,10 @@ function build(stage: Stage, kit: Kit): Rig & { beats: Beat[] } {
       "Half the gap took four times the push.", "You might expect half the gap to take twice the push, which is 72. It took 144.", "Write it down") },
     { shot: "turn", enter: start(true, 126), book: 2, inset: true, play: squeeze(9,
       "Was that a fluke? Halve the gap again, to 9°.", "Keep winding. You’ll need more than one full turn this time.",
-      "Four times again. It wasn’t a fluke.", "144 became 576. Halve the gap and the push goes up 2 × 2 times.", "Write it down") },
-    { shot: "turn", enter: start(true, 567), book: 3, inset: true, play: squeeze(12,
-      "Now put the rule on trial, at a gap it has never seen: 12°.", "12 is a third of 36. If the rule is right, the push goes up 3 × 3 = 9 times, and 9 × 36 = 324. Turn it back to 12° and see.",
-      "324, just as the rule said.", "It gave the right answer before you measured it. That’s what turns three readings into a law.", "But why 3 × 3?") },
-    { shot: "spread", cut: true, enter: start(true, 312), play: () => {
-      const says: [string, string, string][] = [["One step away, the push lands on one tile.", "1", "all of it on 1 tile"], ["Twice as far, it has spread over 2\u00a0×\u00a02 tiles.", "¼", "each tile gets a quarter"], ["Three times as far, 3\u00a0×\u00a03 tiles. It thins out both ways, across and up.", "1⁄9", "each tile gets a ninth"]];
-      const answer = el("p", { className: "sum" }), on = onward("See what Coulomb got");
+      "Four times again. It wasn’t a fluke.", "144 became 576. Twice as close, four times the push, both times. Why four and not two?", "Show me why") },
+    { shot: "spread", cut: true, enter: start(true, 567), play: () => {
+      const says: [string, string, string][] = [["Picture the push spreading out from the ball, like light from a bulb. Up close, it all lands on one tile.", "1", "1 wide × 1 tall = 1 tile"], ["Twice as far, the patch is twice as wide and twice as tall. Count the tiles: four.", "¼", "2 wide × 2 tall = 4 tiles sharing the same push"], ["Three times as far, it’s three wide and three tall. That’s where 3\u00a0×\u00a03 comes from: nine tiles.", "1⁄9", "3 wide × 3 tall = 9 tiles sharing the same push"]];
+      const answer = el("p", { className: "sum" }), on = onward("Now go closer instead");
       on.style.visibility = "hidden";
       const steps = says.map(([text, part, note], i) => {
         const b = el("button", { textContent: `${i + 1}× away` });
@@ -266,6 +263,9 @@ function build(stage: Stage, kit: Kit): Rig & { beats: Beat[] } {
       tell("", answer, row(...steps), on);
       steps[0].click();
     } },
+    { shot: "turn", enter: start(true, 567), book: 3, inset: true, play: squeeze(12,
+      "Now put the rule on trial, at a gap it has never seen: 12°.", "You started at 36°. 36 ÷ 12 = 3, so this is three times closer. Run the tiles backwards: what was spread over 3 × 3 = 9 tiles now lands on one, so the push should be 9 times the first one. That’s 9 × 36 = 324. Turn it back to 12° and see.",
+      "324, just as the rule said.", "It gave the right answer before you measured it. That’s what turns three readings into a law.", "See what Coulomb got") },
     { shot: "whole", enter: start(true, 312), book: 4, curve: true, play: () =>
       tell("You just did what he did. These are his real readings.",
         readings(["Gap", "You", "Coulomb"], [["36°", "36", "36° → 36"], ["18°", "144", "18° → 144"], ["9°", "576", "8½° → 575½"]]),
@@ -286,6 +286,15 @@ export const coulomb: Experiment = {
   },
   book: { x: "Gap", y: "Push", unit: "°", order: -1, rows: [36, 18, 9, 12].map((gap) => [gap, Math.round(twist(turnFor(gap), gap))]), curve: (gap) => twist(turnFor(gap), gap), from: 8.7, to: 40, top: 620 },
   build,
+  recap: [
+    "You charged both balls. They pushed apart and stopped at 36°, where the twisting wire fought back just as hard. So the push there is 36.",
+    "You wound the top to squeeze them to 18°, half the gap. It took 144 of twist, and 144 ÷ 36 = 4. Half the gap, four times the push.",
+    "You halved it again to 9°. It took 576, and 576 ÷ 144 = 4. Four times again.",
+    "Why four? The push spreads out like light from a bulb. Twice as far away, the patch is twice as wide and twice as tall, so 2 × 2 = 4 tiles share it.",
+    "Three times as far away, it’s 3 wide and 3 tall. 3 × 3 = 9 tiles share it, so each gets a ninth.",
+    "Going closer runs that backwards. From 36° to 12° is 36 ÷ 12 = 3 times closer, so the push should be 3 × 3 = 9 times bigger.",
+    "9 × 36 = 324. You wound it to 12°, and the wire read 324.",
+  ],
   chain: {
     line: "A push too small to feel became a number.",
     links: [

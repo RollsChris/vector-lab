@@ -147,6 +147,13 @@ export const hooke: Experiment = {
   },
   book: { x: "Weights", y: "Stretch", rows: [1, 2, 3, 5].map((n) => [n, stretch(n)]), curve: (n) => n * PER_WEIGHT, from: 0, to: 6, top: 62 },
   build,
+  recap: [
+    "One weight stretched the spring 10 mm.",
+    "The second added another 10, and so did the third. Every weight adds the same stretch.",
+    "So five weights should give 5 × 10 = 50 mm, and they did.",
+    "You used it backwards. The stone stretched the spring 35 mm, and 35 ÷ 10 = 3½, so it weighs 3½ weights.",
+    "You pulled too far and the wire stayed bent. The rule only works up to a limit.",
+  ],
   chain: {
     line: "Once you can measure a stretch, you can measure any pull.",
     links: [

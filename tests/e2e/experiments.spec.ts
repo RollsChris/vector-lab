@@ -22,7 +22,11 @@ test("you run Coulomb's experiment, test his rule and see what it led to", async
   await press(page, "Write it down");
   await page.locator("#dial").fill("567");
   await expect(line(page)).toHaveText("Four times again. It wasn’t a fluke.");
-  await press(page, "Write it down");
+  // Where 3 × 3 comes from is shown before anyone is asked to use it.
+  await press(page, "Show me why");
+  await press(page, "3× away");
+  await expect(page.locator(".sum")).toContainText("3 wide × 3 tall = 9 tiles");
+  await press(page, "Now go closer instead");
 
   // Coming back later carries on from here, with the readings still in the notebook.
   await page.reload();
@@ -30,12 +34,13 @@ test("you run Coulomb's experiment, test his rule and see what it led to", async
   await expect(page.locator("#book tbody tr")).toHaveCount(3);
   await page.locator("#dial").fill("312");
   await expect(line(page)).toHaveText("324, just as the rule said.");
-  await press(page, "But why 3 × 3?");
-  await press(page, "3× away");
   await press(page, "See what Coulomb got");
   await expect(page.locator(".his")).toContainText("8½° → 575½");
   await press(page, "So what did it change?");
-  await expect(page.locator("#chain li")).toHaveCount(4);
+  // The end runs through every step again, including where 3 × 3 comes from.
+  await expect(page.locator("#chain .recap li")).toHaveCount(7);
+  await expect(page.locator("#chain .recap")).toContainText("3 × 3 = 9 tiles share it");
+  await expect(page.locator("#chain .links li")).toHaveCount(4);
   await expect(page.getByRole("link", { name: "Next: Faraday, 1840s" })).toHaveAttribute("href", "/electronics/discovery.html#field");
   expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
   await press(page, "Start again");
@@ -83,7 +88,7 @@ async function open(page: Page, id: string) {
   return errors;
 }
 async function finish(page: Page, errors: string[]) {
-  await expect(page.locator("#chain li")).toHaveCount(4);
+  await expect(page.locator("#chain .links li")).toHaveCount(4);
   expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
   expect(errors).toEqual([]);
 }
@@ -204,20 +209,15 @@ test("the timeline has every stop, and picks up where you left off", async ({ pa
   await page.setViewportSize({ width: 390, height: 844 });
   await page.addInitScript(() => localStorage.setItem("ink.path.v1", JSON.stringify({ beats: { gilbert: 5 }, done: ["gilbert"] })));
   await page.goto("/electronics/experiment.html");
-  await expect(page.locator("#road li.play")).toHaveCount(10);
+  await expect(page.locator("#road li")).toHaveCount(26);
   await expect(page.locator("#stop-gilbert")).toContainText("Done");
+  // A finished stop says what it settled, so the timeline reads as one story.
+  await expect(page.locator("#stop-gilbert .leaves")).toContainText("you need a way to measure a pull");
   expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
   await expect(page.locator("#path header")).toContainText("1 of 26 stops done");
-  // Reading a lesson to the end is enough, and brings you to the next stop in turn.
   await page.getByRole("link", { name: "Carry on: Egypt’s builders" }).click();
-  await expect(page.locator("#stop")).toContainText("Equal steps");
-  await page.getByRole("button", { name: "Show all" }).click();
-  await page.getByRole("link", { name: "Next · Weight" }).click();
-  await expect(page.locator("article")).toHaveAttribute("data-key", "weight");
-  await page.getByRole("button", { name: "Show all" }).click();
+  await expect(line(page)).toContainText("you need something to count");
   await page.getByRole("link", { name: "← Timeline" }).click();
-  await expect(page.locator("#stop-rods")).toContainText("Done");
-  await expect(page.locator("#path header")).toContainText("2 of 26 stops done");
   await page.locator("#stop-galileo a").click();
   await expect(line(page)).toContainText("Drop a stone");
   await page.getByRole("link", { name: "← Timeline" }).click();
@@ -353,4 +353,44 @@ test("Faraday: only a moving magnet makes a current", async ({ page }) => {
   await press(page, "Disconnect it");
   await press(page, "So what did it change?");
   await finish(page, errors);
+});
+
+test("Egypt’s builders: a pull gets a number, and pulls add up", async ({ page }) => {
+  const errors = await open(page, "rods"), dial = page.locator("#dial");
+  await expect(page.locator("#sofar")).toContainText("After Gilbert:");
+  await press(page, "Measure a block");
+  await expect(page.locator("#sofar")).toBeHidden();
+  await dial.fill("7");
+  await press(page, "Weigh something");
+  await dial.fill("3");
+  await press(page, "Is it a rule?");
+  await dial.fill("6");
+  await expect(line(page)).toHaveText("Six. Pulls add up.");
+  await press(page, "So what did it change?");
+  await expect(page.locator("#chain .recap li")).toHaveCount(5);
+  expect(errors).toEqual([]);
+});
+
+test("Archimedes: weight times distance is 48 every time", async ({ page }) => {
+  const errors = await open(page, "lever"), dial = page.locator("#dial");
+  await press(page, "Try it");
+  for (const [out, next] of [["48", "Write it down"], ["12", "Is it a rule?"], ["8", "So what did it change?"]]) {
+    await dial.fill(out);
+    await expect(page.locator(".sum")).toContainText("= 48");
+    await press(page, next);
+  }
+  await expect(page.locator("#chain .recap li")).toHaveCount(5);
+  expect(errors).toEqual([]);
+});
+
+test("Stevin: four on the long slope balance two on the short one", async ({ page }) => {
+  const errors = await open(page, "wedge");
+  await press(page, "Try it");
+  await page.locator("#dial").fill("4");
+  await press(page, "Why exactly double?");
+  await press(page, "Let the four win");
+  await press(page, "Let it be real");
+  await press(page, "So what did it change?");
+  await expect(page.locator("#chain .recap li")).toHaveCount(5);
+  expect(errors).toEqual([]);
 });
