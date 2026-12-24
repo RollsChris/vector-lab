@@ -36,7 +36,7 @@ button:hover{border-color:var(--blue)}button:disabled{opacity:.4;cursor:default}
 const $ = (id) => document.getElementById(id), canvas = document.querySelector("canvas"), pen = canvas.getContext("2d");
 const LOW = 20, HIGH = 160, STEP = 4, NEW_BY = 15;
 const saved = (() => { try { return JSON.parse(localStorage.getItem("radar.v2")) || {}; } catch { return {}; } })();
-let sound = saved.sound !== false, target = null, rings = [], nextPing = 0, audio = null;
+let sound = saved.sound !== false, rings = [], run = null, audio = null;
 const trim = saved.trim || { q: 0, f: 0 };         // half the gap at each pace: how far the servo trails the angle it was asked for
 let gaps = [], turns = 0;
 let fast = !!saved.fast, FADE = 0, pass = [], way = 0, last = null;
@@ -63,17 +63,23 @@ function heard(line) {
     if (turns >= 3) { room = learning; learning = null; say("Got it. Anything new shows up in amber.", "live"); }
   } else say(room ? "Watching for anything new." : "Sweeping.", "live");
   if (now - lastSent > 700) send("g" + pace());
-  nearest();
+  crossing(angle, cm, now); nearest();
 }
 /** Starts the measuring again, after anything that changes how it sweeps. */
 function again(words) { pass = []; way = 0; last = null; gaps = []; $("gap").textContent = "–"; $("lag").textContent = words; $("line").disabled = !trim[pace()]; }
-/** The middle of the nearest thing in one pass across. */
-function middleOf(list) {
-  const seen = list.filter((e) => e.cm !== null); if (!seen.length) return null;
-  const near = seen.reduce((a, b) => (b.cm < a.cm ? b : a)), i = list.indexOf(near), same = (e) => e && e.cm !== null && e.cm < near.cm + 5;
-  let a = i, b = i; while (same(list[a - 1])) a--; while (same(list[b + 1])) b++;
-  return { angle: (list[a].angle + list[b].angle) / 2, cm: near.cm };
+/** Neighbouring echoes at much the same distance are one thing. One missed echo doesn't split it. */
+function grouped(list) {
+  const groups = [];
+  for (const e of list) {
+    const group = groups.at(-1), end = group?.at(-1);
+    if (end && e.angle - end.angle <= STEP * 2 && Math.abs(e.cm - end.cm) < 6) group.push(e); else groups.push([e]);
+  }
+  return groups.map((g) => ({ angle: (g[0].angle + g.at(-1).angle) / 2, cm: Math.min(...g.map((e) => e.cm)), at: Math.max(...g.map((e) => e.at)), wide: g.length }));
 }
+/** The nearest one, leaving out strays that only gave a single echo. */
+const closest = (list) => list.filter((t) => t.wide > 1).reduce((a, b) => (!a || b.cm < a.cm ? b : a), null);
+/** The middle of the nearest thing in one pass across. */
+const middleOf = (list) => closest(grouped(list.filter((e) => e.cm !== null).sort((a, b) => a.angle - b.angle)));
 /** Sees whether the same thing lands in the same place on the way left and the way right. */
 function compare(angle, cm) {
   const before = pass.at(-1)?.angle, now = before === undefined ? way : Math.sign(angle - before);
@@ -92,18 +98,10 @@ function compare(angle, cm) {
   if (now) way = now; pass.push({ angle, cm });
 }
 const isNew = (angle, cm) => !!room && cm !== null && cm < (room.get(angle) ?? 250) - NEW_BY;
-/** Neighbouring echoes at much the same distance are one thing, so they get one blip. */
-function things(now) {
-  const list = [...echoes].filter(([angle, e]) => e.cm !== null && now - e.at < FADE && (!room || isNew(angle, e.cm))).sort((a, b) => a[0] - b[0]), groups = [];
-  for (const [angle, e] of list) {
-    const group = groups.at(-1), end = group?.at(-1);
-    if (end && angle - end.angle <= STEP * 2 && Math.abs(e.cm - end.cm) < 6) group.push({ angle, ...e }); else groups.push([{ angle, ...e }]);
-  }
-  return groups.map((g) => ({ angle: (g[0].angle + g.at(-1).angle) / 2, cm: Math.min(...g.map((e) => e.cm)), at: Math.max(...g.map((e) => e.at)), wide: g.length }));
-}
+/** What is on the screen now, one blip each. */
+const things = (now) => grouped([...echoes].filter(([angle, e]) => e.cm !== null && now - e.at < FADE && (!room || isNew(angle, e.cm))).sort((a, b) => a[0] - b[0]).map(([angle, e]) => ({ angle, ...e })));
 function nearest() {
-  const best = things(performance.now()).reduce((a, b) => (!a || b.cm < a.cm ? b : a), null);
-  target = best;
+  const best = closest(things(performance.now()));
   $("near").className = best && room ? "new" : "";
   $("cm").textContent = best ? `${Math.round(best.cm)} cm` : "–";
   const side = best ? (best.angle - 90) * (flip ? -1 : 1) : 0;
@@ -156,28 +154,30 @@ function pretend() {
 }
 
 /* ---- the ping ---- */
-/** Seconds between pings: about 5 a second when it is almost touching, one every 1.8 seconds at 1.5 m or more. */
-const pingEvery = (cm) => Math.min(1.8, Math.max(.2, .1 + cm * .0115));
 function ping(cm) {
   if (!sound || !audio) return;
-  const t = audio.currentTime, close = Math.max(0, 1 - cm / 150), long = Math.min(.9, pingEvery(cm) * 1.5);
-  for (const [wait, loud] of [[0, .22], [.17, .06]]) {              // the ping, then a faint echo of it
+  const t = audio.currentTime, close = Math.max(0, 1 - cm / 150), long = .9;       // nearer is higher and louder
+  for (const [wait, loud] of [[0, .08 + .2 * close], [.17, .02 + .05 * close]]) {              // the ping, then a faint echo of it
     const tone = audio.createOscillator(), level = audio.createGain();
     tone.type = "sine"; tone.frequency.setValueAtTime(980 + 420 * close, t + wait); tone.frequency.exponentialRampToValueAtTime(900 + 380 * close, t + wait + long);
     level.gain.setValueAtTime(.0001, t + wait); level.gain.exponentialRampToValueAtTime(loud, t + wait + .008); level.gain.exponentialRampToValueAtTime(.0001, t + wait + long);
     tone.connect(level).connect(audio.destination); tone.start(t + wait); tone.stop(t + wait + long + .02);
   }
 }
-setInterval(() => {
-  const now = performance.now(); if (!going || !target || target.cm > range || now < nextPing) return;
-  nextPing = now + pingEvery(target.cm) * 1000; rings.push({ ...target, born: now }); ping(target.cm);
-}, 30);
+/** One ping for each thing, as the beam comes onto it. Two echoes in a row count, so a stray one stays silent, and one missed echo doesn't end it. */
+function crossing(angle, cm, now) {
+  const seen = cm !== null && cm <= range && (!room || isNew(angle, cm)), same = seen && run && Math.abs(cm - run.cm) < 6;
+  if (same) { run.cm = cm; run.missed = 0; run.count++; } else if (run && !seen && ++run.missed < 2) return; else run = seen ? { cm, count: 1, missed: 0 } : null;
+  if (run?.count !== 2) return;
+  const spot = things(now).reduce((a, b) => (!a || Math.abs(b.angle - angle) < Math.abs(a.angle - angle) ? b : a), null);
+  rings.push({ angle: spot?.angle ?? angle, cm: spot?.cm ?? cm, born: now }); ping(cm);
+}
 const wake = () => { audio ??= new AudioContext(); audio.resume(); };           // browsers only allow sound after a click
 
 /* ---- buttons ---- */
 function setGoing(on) {
   middle = false; $("mid").setAttribute("aria-pressed", "false");
-  going = on; target = null; rings = []; if (link) send(on ? "g" + pace() : "s"); again("Keep one thing still in front");
+  going = on; run = null; rings = []; if (link) send(on ? "g" + pace() : "s"); again("Keep one thing still in front");
   $("go").textContent = on ? "Stop" : "Start"; $("go").className = on ? "on" : "";
   $("learn").disabled = !on; if (!on) { learning = null; $("learn").setAttribute("aria-pressed", String(!!room)); }
 }
