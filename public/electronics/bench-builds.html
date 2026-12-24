@@ -81,7 +81,7 @@ const esc=s=>String(s).replace(/[&<>"']/g,c=>`&#${c.charCodeAt(0)};`);
 // One line per wire, drawn from the same table the reader follows.
 function drawing(b){
  const h=30+b.wires.length*34;
- return `<div class="drawing"><svg${b.wires.length>12?' style="height:auto"':''} viewBox="0 0 610 ${h}" role="img" aria-label="${esc(b.name)} wiring: ${esc(b.wires.map(w=>`${w[0]} to ${w[1]}${w[2]?' through '+w[2]:''}`).join('; '))}">${b.wires.map(([from,to,via],i)=>{
+ return `<div class="drawing"><svg${b.wires.length>12?' style="height:auto;max-height:none"':''} viewBox="0 0 610 ${h}" role="img" aria-label="${esc(b.name)} wiring: ${esc(b.wires.map(w=>`${w[0]} to ${w[1]}${w[2]?' through '+w[2]:''}`).join('; '))}">${b.wires.map(([from,to,via],i)=>{
   const y=32+i*34;
   return `<text class="l" x="228" y="${y+5}">${esc(from)}</text><circle class="junction" cx="244" cy="${y}" r="4"/><path d="M244 ${y}H362"/>${via?`<rect x="272" y="${y-12}" width="62" height="24"/><text class="m" x="303" y="${y+5}">${esc(via)}</text>`:''}<circle class="junction" cx="362" cy="${y}" r="4"/><text class="r" x="378" y="${y+5}">${esc(to)}</text>`}).join('')}</svg></div>`;
 }
