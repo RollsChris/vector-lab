@@ -186,41 +186,43 @@ tryFirst:{title:'Test it first: the distance needle',
 intro:'The sweep looks the same whether the sensor works or not. This sketch lets you see that it does, with no computer needed: the servo becomes a needle that shows the distance. The wiring stays the same.',
 steps:['Keep the sensor off the servo for this. Lay it flat, facing out, with nothing in front.','Upload this sketch, then turn the supply on. The needle should rest at the far end.','Bring your hand slowly from 45 cm to 5 cm in front of the silver cans. The needle should swing right across, and follow your hand back.','If it never leaves the far end, nothing is coming back. Check VCC is on 5V, GND on GND, Trig on 9 and Echo on 10.','When it follows your hand, upload the radar code and carry on.'],
 code:`const int TRIG = 9, ECHO = 10, SERVO = 5;
+const int END = 102;                             // 68 degrees each side of the middle
 char mode = 's';                                 // g = sweep, m = hold the middle, s = still
-unsigned long lastHeard = 0;
-int angle = 90, way = 4;
-int pause = 4;                                   // pulses at each step: 4 is quick, 12 is steady
+unsigned long lastHeard = 0, nextPulse = 0;
+int place = 0, way = 1;                          // place counts in two-thirds of a degree
+int glide = 2, wantGlide = 2;                    // how far each pulse moves it: 2 is smooth, 3 is fast
 
-// One pulse every 20 ms. Its width sets the angle: about 1.5 ms is the middle.
-void point(int degrees, int pulses) {
-  int width = map(degrees, 0, 180, 544, 2400);   // microseconds
-  for (int i = 0; i < pulses; i++) {
-    digitalWrite(SERVO, HIGH); delayMicroseconds(width);
-    digitalWrite(SERVO, LOW);  delay(18);
-  }
+// One pulse, exactly 20 ms after the last one. Its width sets the angle: 1.47 ms is the middle.
+void pulse(int where) {
+  int width = 1472 + where * 6.874;              // microseconds
+  while ((long)(micros() - nextPulse) < 0) {}
+  nextPulse = micros() + 20000;
+  digitalWrite(SERVO, HIGH); delayMicroseconds(width);
+  digitalWrite(SERVO, LOW);
 }
 
+// Has to finish before the next pulse is due, so it listens for 13 ms: about 2 m.
 float distanceCm() {
   digitalWrite(TRIG, LOW);  delayMicroseconds(2);
   digitalWrite(TRIG, HIGH); delayMicroseconds(10);
   digitalWrite(TRIG, LOW);
-  unsigned long echo = pulseIn(ECHO, HIGH, 15000);
+  unsigned long echo = pulseIn(ECHO, HIGH, 13000);
   return echo ? echo / 58.0 : -1;                // -1 means nothing came back
 }
 
 // The radar screen sends g once a second to sweep, m to hold the middle, s to stop.
-// q and w pick a short or a long wait at each step.
+// q and f pick a smooth or a fast sweep.
 // With nothing for 3 seconds it stops by itself, so closing the screen is safe.
 void listen() {
   while (Serial.available()) {
     char c = Serial.read();
-    if (c == 'q') pause = 4;
-    if (c == 'w') pause = 12;
+    if (c == 'q') wantGlide = 2;
+    if (c == 'f') wantGlide = 3;
     if (c != 'g' && c != 'm' && c != 's') continue;
     lastHeard = millis();
     if (c == mode) continue;
     mode = c;
-    if (c == 'g') { angle = 90; way = 4; point(90, 50); }   // start from the middle
+    if (c == 'g') { place = 0; way = 1; for (int i = 0; i < 50; i++) pulse(0); }   // start from the middle
     if (c == 'm') Serial.println("middle");
   }
   if (millis() - lastHeard > 3000) mode = 's';
@@ -237,13 +239,18 @@ void setup() {
 void loop() {
   listen();
   if (mode == 's') return;                       // no pulses, so the servo rests
-  if (mode == 'm') { point(90, 10); return; }
-  point(angle, pause);                           // about 20 ms a pulse, time to get there
-  Serial.print("angle:");  Serial.print(angle);
-  Serial.print(",cm:");    Serial.println(distanceCm(), 1);
-  Serial.flush();                                // finish sending, so it can't disturb the next pulse
-  if (angle + way > 160 || angle + way < 20) way = -way;
-  angle += way;
+  if (mode == 'm') { pulse(0); return; }
+  pulse(place);                                  // a little further each time, never stopping
+  if (place % 6 == 0) {                          // every 4 degrees, look while it moves
+    float cm = distanceCm();
+    Serial.print("angle:");  Serial.print(90 + place / 6 * 4);
+    Serial.print(",cm:");    Serial.println(cm, 1);
+    Serial.flush();                              // finish sending, so it can't disturb the next pulse
+    glide = wantGlide;
+    if (place >= END) way = -1;
+    if (place <= -END) way = 1;
+  }
+  place += way * glide;
 }
 `},
 screen:['radar.html','Open the radar screen'],
