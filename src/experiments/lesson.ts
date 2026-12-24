@@ -118,6 +118,16 @@ export function createKit(go: (step: number) => void) {
       readouts.push({ node, draw: () => { a.data = big(); b.textContent = small(); } });
       return node;
     },
+    /** A moving strip of lines, each a list of heights from -1 to 1. `of` is how many will fill the strip, for a line still being drawn. */
+    trace(lines: () => { color: string; at: number[]; of?: number }[], note: string) {
+      const node = el("div", { className: "strip" }), svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+      svg.setAttribute("viewBox", "0 0 300 90");
+      node.append(svg, el("small", { textContent: note }));
+      readouts.push({ node, draw: () => {
+        svg.innerHTML = `<path d="M0 45H300" stroke="#35506a"/>${lines().map((l) => `<polyline fill="none" stroke="${l.color}" stroke-width="2" points="${l.at.map((v, i) => `${((i / Math.max(1, (l.of ?? l.at.length) - 1)) * 300).toFixed(1)},${(45 - v * 40).toFixed(1)}`).join(" ")}"/>`).join("")}`;
+      } });
+      return node;
+    },
     /** Says which way to go until `off` is within `near`, then calls back once it has stayed there. */
     aim(o: { off: () => number; near: number; calm: () => boolean; high: string; low: string; done: () => void }) {
       const node = el("p", { id: "nudge" });
@@ -212,7 +222,8 @@ export function runLesson(id: string, experiment: Experiment, makeStage: () => S
 
   let before = performance.now();
   function frame(now: number) {
-    const dt = Math.min((now - before) / 1000, 0.05);
+    // The first frame can carry a time from just before the page was ready, so never step backwards.
+    const dt = Math.min(Math.max(now - before, 0) / 1000, 0.05);
     before = now;
     stage.frame(dt);
     kit.tick(dt);

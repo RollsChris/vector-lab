@@ -2,6 +2,19 @@ import { coulomb } from "./coulomb";
 import { dufay } from "./dufay";
 import { faradayCoil } from "./faradayCoil";
 import { galileo } from "./galileo";
+import { faradayLines } from "./faradayLines";
+import { rumford } from "./rumford";
+import { schweigger } from "./schweigger";
+import { pixii } from "./pixii";
+import { faradayWeigh } from "./faradayWeigh";
+import { jars } from "./jars";
+import { kirchhoff } from "./kirchhoff";
+import { poggendorff } from "./poggendorff";
+import { wheatstone } from "./wheatstone";
+import { cable } from "./cable";
+import { braun } from "./braun";
+import { millikan } from "./millikan";
+import { black } from "./black";
 import { gilbert } from "./gilbert";
 import { hooke } from "./hooke";
 import { runLesson, type Experiment } from "./lesson";
@@ -15,7 +28,7 @@ import { createStage } from "./stage";
 import { volta } from "./volta";
 import { wedge } from "./wedge";
 
-const EXPERIMENTS: Record<string, Experiment> = { gilbert, rods, lever, wedge, galileo, hooke, newton, dufay, coulomb, volta, orsted, ohm: ohmsWire, "faraday-coil": faradayCoil };
+const EXPERIMENTS: Record<string, Experiment> = { gilbert, rods, lever, wedge, galileo, hooke, newton, dufay, coulomb, volta, orsted, ohm: ohmsWire, "faraday-lines": faradayLines, rumford, schweigger, pixii, "faraday-weigh": faradayWeigh, jars, kirchhoff, poggendorff, wheatstone, cable, braun, millikan, black, "faraday-coil": faradayCoil };
 const id = location.hash.slice(1), $ = (name: string) => document.getElementById(name)!;
 // One experiment to a page load, so moving between them never leaves an old scene running.
 addEventListener("hashchange", () => location.reload());

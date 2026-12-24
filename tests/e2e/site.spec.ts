@@ -21,8 +21,8 @@ test("home shows both subjects, and progress saved before it existed", async ({ 
   await expect(maths).toContainText("1 of 78 lessons");
   await expect(maths.getByRole("link", { name: /^Continue/ })).toHaveAttribute("href", "/maths/index.html#quadratics");
   const electronics = page.locator(".subject", { hasText: "Electronics" });
-  await expect(electronics).toContainText("2 of 26 stops");
-  await expect(electronics.getByRole("link", { name: /^Continue/ })).toHaveAttribute("href", "/electronics/discovery.html#weight");
+  await expect(electronics).toContainText("1 of 26 stops");
+  await expect(electronics.getByRole("link", { name: /^Continue/ })).toHaveAttribute("href", "/electronics/experiment.html#rods");
   await expect(page.locator(".bridge")).toHaveCount(7);
   expect(errors).toEqual([]);
 });

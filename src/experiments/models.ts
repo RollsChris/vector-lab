@@ -59,3 +59,57 @@ export const turning = (weights: number, out: number) => weights * out;
 export const WEDGE = { high: 4, long: 10, short: 5 };
 /** How hard a string of balls pulls down its slope. The same drop spread over a longer slope pulls less. */
 export const slide = (balls: number, slope: number) => (balls * WEDGE.high) / slope;
+
+/** Faraday's lines: the push on one unit of charge this far from the ball. The same thinning out as Coulomb's. */
+export const field = (away: number) => 36 / away ** 2;
+
+/** Rumford, 1798: his thermometer readings, minutes against degrees Fahrenheit. The water boiled at the last one. */
+export const BORING: [number, number][] = [[0, 60], [60, 107], [90, 142], [120, 178], [140, 200], [150, 212]];
+export const warmth = (minutes: number) => {
+  const i = Math.max(1, BORING.findIndex(([m]) => m >= minutes)), [m0, f0] = BORING[i - 1], [m1, f1] = BORING[i];
+  return f0 + ((f1 - f0) * (minutes - m0)) / (m1 - m0);
+};
+
+/** Schweigger: every loop gives the needle one more nudge. Twenty of them match the Earth's pull. */
+export const looped = (loops: number) => swing(loops / 20);
+
+/** Pixii: the push from a spinning magnet, this many seconds in. Faster turning gives more waves, and taller ones. */
+export const dynamo = (time: number, turnsEach: number) => Math.sin(2 * Math.PI * turnsEach * time) * turnsEach;
+
+/** Faraday, 1833: milligrams of metal laid down by each coulomb of charge. */
+export const METAL = { silver: 1.118, copper: 0.329 };
+export const laid = (amps: number, seconds: number, each = METAL.silver) => amps * seconds * each;
+
+/** Two plates: the charge held on each one. Nearer plates hold more, and so does a filler between them. */
+export const held = (volts: number, gap = 2, filler = 1) => (volts * 10 * filler * 2) / gap;
+
+/** Poggendorff: the volts at a point on a metre of wire with 2 volts across it. */
+export const tapped = (cm: number) => (2 * cm) / 100;
+
+/** Wheatstone: the current through equal 1,000 ohm paths side by side, in thousandths of an amp. */
+export const paths = (count: number, volts = 2) => count * volts;
+/** How far the bridge is from balance. Zero when both pairs share the volts in the same way. */
+export const bridge = (a: number, b: number, dial: number, unknown: number) => b / (a + b) - unknown / (dial + unknown);
+
+/** The Atlantic cable: how full it is `along` it (0 to 1), after this many seconds. Long cables fill with the square of their length. */
+export const HALF = 0.8;
+export const filled = (along: number, seconds: number, length: number) => {
+  const t = (0.3794 * seconds) / (HALF * length ** 2);
+  if (t <= 0) return along <= 0 ? 1 : 0;
+  let sum = 0;
+  for (let k = 0; k < 40; k++) { const n = (2 * k + 1) * Math.PI / 2; sum += (2 / n) * Math.sin(n * along) * Math.exp(-n * n * t); }
+  return Math.min(1, Math.max(0, 1 - sum));
+};
+/** How long until the far end is half full. */
+export const crawl = (length: number) => HALF * length ** 2;
+
+/** Braun: the current through the crystal, in thousandths of an amp. Every extra 0.05 volts triples it, and backwards gives almost nothing. */
+export const crystal = (volts: number) => (volts <= 0 ? 0 : 0.1 * 3 ** ((volts - 0.5) / 0.05));
+
+/** Millikan: the charge on a drop held still by this many volts, in tenths of a billionth of a billionth of a coulomb. */
+export const LUMP = 1.6;
+export const dropCharge = (volts: number) => 1920 / volts;
+export const hover = (lumps: number) => 1200 / lumps;
+
+/** Black: the gain once a share of the output is fed back and taken off the input. */
+export const steadied = (gain: number, share = 0.1) => gain / (1 + gain * share);

@@ -1,6 +1,6 @@
 import fs from "node:fs";
 import { describe, expect, it } from "vitest";
-import { STICK, beatAt, fallen, felt, gain, kick, leafPush, leftOver, ohm, OHM_READ, pile, rolled, slide, stretch, swing, tug, turning, WEDGE } from "../src/experiments/models";
+import { STICK, beatAt, fallen, felt, gain, kick, leafPush, leftOver, ohm, OHM_READ, pile, rolled, slide, stretch, swing, tug, turning, WEDGE, bridge, crawl, crystal, dropCharge, dynamo, field, filled, held, hover, laid, looped, METAL, paths, steadied, tapped, warmth } from "../src/experiments/models";
 import vm from "node:vm";
 import type { Stop } from "../src/experiments/path";
 
@@ -119,4 +119,45 @@ describe("before electricity", () => {
     expect(slide(3, WEDGE.long)).toBeLessThan(slide(2, WEDGE.short));
     expect(slide(5, WEDGE.long)).toBeGreaterThan(slide(2, WEDGE.short));
   });
+});
+
+describe("the rest of the story", () => {
+  it("Faraday's lines: 36, 9 and 1 at one, two and six steps", () => expect([1, 2, 6].map(field)).toEqual([36, 9, 1]));
+  it("Rumford: his own thermometer readings", () => expect([0, 60, 90, 120, 140, 150].map(warmth)).toEqual([60, 107, 142, 178, 200, 212]));
+  it("Schweigger: 3 degrees for one loop, 45 for twenty", () => {
+    expect(looped(1)).toBeCloseTo(2.86, 1);
+    expect(looped(20)).toBeCloseTo(45);
+  });
+  it("Pixii: one wave to a turn, and taller when it's faster", () => {
+    const tops = (n: number) => { const v = Array.from({ length: 1001 }, (_, i) => dynamo(i / 1000, n)); return v.filter((x, i) => i > 0 && i < 1000 && x > v[i - 1] && x >= v[i + 1]).length; };
+    expect([1, 4, 5].map(tops)).toEqual([1, 4, 5]);
+    expect(dynamo(1 / 16, 4)).toBeCloseTo(4);
+  });
+  it("Faraday's silver: 112, 224 and 112 again, with 33 of copper", () => {
+    expect([laid(1, 100), laid(1, 200), laid(0.5, 200), laid(1, 100, METAL.copper)].map(Math.round)).toEqual([112, 224, 112, 33]);
+  });
+  it("two plates: 10 for each volt, and double for half the gap or for shellac", () => {
+    expect([held(2), held(5), held(4), held(4, 1), held(4, 2, 2)]).toEqual([20, 50, 40, 80, 80]);
+  });
+  it("Poggendorff: 1, 0.5 and 1.1 volts", () => expect([50, 25, 55].map(tapped)).toEqual([1, 0.5, 1.1]));
+  it("Wheatstone: 2, 4 and 8 mA, and a needle that sits still at 600 and 400 ohms", () => {
+    expect([1, 2, 4].map((n) => paths(n))).toEqual([2, 4, 8]);
+    expect(bridge(1, 1, 6, 6)).toBeCloseTo(0);
+    expect(bridge(1, 2, 4, 8)).toBeCloseTo(0);
+    expect(Math.sign(bridge(1, 1, 2, 6))).toBe(-Math.sign(bridge(1, 1, 9, 6)));
+  });
+  it("the cable: the far end is half full after 1, 4 and 9 beats", () => {
+    expect([1, 2, 3].map((n) => crawl(n) / crawl(1))).toEqual([1, 4, 9].map((n) => expect.closeTo(n, 6)));
+    for (const n of [1, 2, 3]) expect(filled(1, crawl(n), n)).toBeCloseTo(0.5, 2);
+    expect(filled(0.1, 0.2, 2)).toBeGreaterThan(filled(0.9, 0.2, 2));
+  });
+  it("Braun: 0.1, 0.3, 0.9 and 2.7, and nothing backwards", () => {
+    expect([0.5, 0.55, 0.6, 0.65].map(crystal)).toEqual([0.1, 0.3, 0.9, 2.7].map((n) => expect.closeTo(n, 6)));
+    expect(crystal(-0.55)).toBe(0);
+  });
+  it("Millikan: 1, 2, 3 and 4 lumps of 1.6", () => {
+    expect([1, 2, 3, 4].map(hover)).toEqual([1200, 600, 400, 300]);
+    expect([1, 2, 3, 4].map((n) => dropCharge(hover(n)))).toEqual([1.6, 3.2, 4.8, 6.4].map((n) => expect.closeTo(n, 6)));
+  });
+  it("Black: 9.9 fresh and 9.8 half worn out", () => expect([1000, 500].map((g) => steadied(g).toFixed(1))).toEqual(["9.9", "9.8"]));
 });

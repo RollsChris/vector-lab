@@ -41,7 +41,7 @@ test("you run Coulomb's experiment, test his rule and see what it led to", async
   await expect(page.locator("#chain .recap li")).toHaveCount(7);
   await expect(page.locator("#chain .recap")).toContainText("3 × 3 = 9 tiles share it");
   await expect(page.locator("#chain .links li")).toHaveCount(4);
-  await expect(page.getByRole("link", { name: "Next: Faraday, 1840s" })).toHaveAttribute("href", "/electronics/discovery.html#field");
+  await expect(page.getByRole("link", { name: "Next: Faraday, 1840s" })).toHaveAttribute("href", "/electronics/experiment.html#faraday-lines");
   expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
   await press(page, "Start again");
   await expect(line(page)).toContainText("How much harder?");
