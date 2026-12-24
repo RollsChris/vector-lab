@@ -36,7 +36,7 @@ test("you run Coulomb's experiment, test his rule and see what it led to", async
   await expect(page.locator(".his")).toContainText("8½° → 575½");
   await press(page, "So what did it change?");
   await expect(page.locator("#chain li")).toHaveCount(4);
-  await expect(page.getByRole("link", { name: "Next: Volta, 1800" })).toHaveAttribute("href", "#volta");
+  await expect(page.getByRole("link", { name: "Next: Faraday, 1840s" })).toHaveAttribute("href", "/electronics/discovery.html#field");
   expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
   await press(page, "Start again");
   await expect(line(page)).toContainText("How much harder?");
@@ -207,10 +207,39 @@ test("the timeline has every stop, and picks up where you left off", async ({ pa
   await expect(page.locator("#road li.play")).toHaveCount(10);
   await expect(page.locator("#stop-gilbert")).toContainText("Done");
   expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
-  await page.getByRole("link", { name: "Carry on: Galileo" }).click();
+  await expect(page.locator("#path header")).toContainText("1 of 26 stops done");
+  // Reading a lesson to the end is enough, and brings you to the next stop in turn.
+  await page.getByRole("link", { name: "Carry on: Egypt’s builders" }).click();
+  await expect(page.locator("#stop")).toContainText("Equal steps");
+  await page.getByRole("button", { name: "Show all" }).click();
+  await page.getByRole("link", { name: "Next · Weight" }).click();
+  await expect(page.locator("article")).toHaveAttribute("data-key", "weight");
+  await page.getByRole("button", { name: "Show all" }).click();
+  await page.getByRole("link", { name: "← Timeline" }).click();
+  await expect(page.locator("#stop-rods")).toContainText("Done");
+  await expect(page.locator("#path header")).toContainText("2 of 26 stops done");
+  await page.locator("#stop-galileo a").click();
   await expect(line(page)).toContainText("Drop a stone");
   await page.getByRole("link", { name: "← Timeline" }).click();
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("How we worked out electricity");
+});
+
+test("a lesson leads to the next experiment, and an experiment to its sums", async ({ page }) => {
+  await page.goto("/electronics/discovery.html#balance");
+  await page.getByRole("link", { name: "Next · Galileo, early 1600s" }).click();
+  await expect(page).toHaveURL(/experiment\.html#galileo$/);
+  await expect(line(page)).toContainText("Drop a stone");
+  await page.goto("/electronics/discovery.html#speedup");
+  await expect(page.locator("#stop a[aria-current]")).toHaveText("Speeding up");
+  await expect(page.getByRole("link", { name: "Run the experiment" })).toHaveAttribute("href", "experiment.html#galileo");
+});
+
+test("the old Discovery address opens the timeline, and old lesson links still work", async ({ page }) => {
+  await page.goto("/electronics/discovery.html");
+  await expect(page).toHaveURL(/experiment\.html$/);
+  await expect(page.locator("#road li")).toHaveCount(26);
+  await page.goto("/electronics/discovery.html#tree");
+  await expect(page.locator("#tree button")).toHaveCount(36);
 });
 
 test("Hooke: every weight adds the same stretch, and too much pull ruins the spring", async ({ page }) => {

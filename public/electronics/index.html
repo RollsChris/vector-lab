@@ -58,7 +58,7 @@ h1{font-size:clamp(44px,6vw,76px);margin:6px 0 14px}h1 span{color:var(--blue)}.l
 @media(max-width:650px){.courses,#results{grid-template-columns:1fr}.body{padding:17px}}
 #sig .art,#analysis .art{display:grid;align-items:center}
 #path{display:grid;grid-template-columns:minmax(0,1fr) 220px;gap:28px;align-items:center;margin:26px 0 14px;padding:clamp(18px,2.4vw,30px);border:1px solid #2f6f9c;border-radius:15px;background:#0b101a}
-#path h2{margin:8px 0;font-size:clamp(24px,3vw,34px)}#path p{max-width:62ch}#path progress{margin:18px 0 12px}
+#path h2{margin:8px 0;font-size:clamp(24px,3vw,34px)}#path p{max-width:62ch;margin-bottom:16px}#path progress{margin:18px 0 12px}
 #path .charge{animation:flow 2s linear infinite}
 .routes{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
 .routes a{border:1px solid #326288;border-radius:7px;text-decoration:none;padding:10px 16px;font-size:14px}
@@ -81,17 +81,17 @@ h1{font-size:clamp(40px,5vw,60px)}main>section{scroll-margin-top:16px}main>secti
 @media(max-width:950px){.jump{grid-template-columns:repeat(3,minmax(0,1fr))}.looks,.three{grid-template-columns:1fr 1fr}.split{grid-template-columns:1fr}}
 @media(max-width:650px){.jump{grid-template-columns:1fr 1fr}.looks,.three,.stages,#lessons .courses{grid-template-columns:1fr}main>section[data-section]{margin-top:40px}}
 </style></head><body><script src="/site-bar.js"></script>
-<header><div class="brand"><svg viewBox="0 0 44 32"><path d="M1 17H9L14 4L22 28L29 10L34 17H43" stroke="#49ace9" fill="none" stroke-width="2.6"/></svg>Electronics <span>lab</span></div><span class="tag">Home workshop &nbsp; / &nbsp; 7 courses &nbsp; · &nbsp; 36 discoveries</span><button id="equations" aria-haspopup="dialog">ƒx · Equations</button></header>
+<header><div class="brand"><svg viewBox="0 0 44 32"><path d="M1 17H9L14 4L22 28L29 10L34 17H43" stroke="#49ace9" fill="none" stroke-width="2.6"/></svg>Electronics <span>lab</span></div><span class="tag">Home workshop &nbsp; / &nbsp; 7 courses &nbsp; · &nbsp; 26 discovery stops</span><button id="equations" aria-haspopup="dialog">ƒx · Equations</button></header>
 <main><div class="tag">Your workshop library</div><h1>Electronics<span>.</span></h1>
 <nav class="jump" aria-label="Sections"><a href="#path"><b>Discovery path</b><span>Run the real experiments</span></a><a href="#components"><b>Components</b><span>Every part, one list</span></a><a href="#lessons"><b>Lessons</b><span>One page each</span></a><a href="#courses"><b>Courses</b><span>Several labs each</span></a><a href="#projects"><b>Projects</b><span>Things to build</span></a><a href="#tools"><b>Tools</b><span>Use your own readings</span></a><a href="#lookups"><b>Quick lookups</b><span>Common sums</span></a></nav>
 <section id="directory" class="search"><div class="row"><input type="search" id="find" placeholder="Search everything: dropout, coil, LED resistor…" aria-label="Search everything"><small id="matches" role="status"></small></div><div id="results"></div></section>
 <section id="path" data-section aria-label="Discovery path">
 <div><span class="tag">Start from nothing &nbsp; / &nbsp; Real experiments, in order</span>
 <h2>Discovery path</h2>
-<p>Run the experiments that worked electricity out, in the order they happened, from Gilbert’s needle in 1600 to Faraday’s magnet in 1831. The 36 lessons behind them are still here to read.</p>
-<div class="row"><span class="routes"><a class="go" href="experiment.html">Open the timeline →</a></span></div>
-<progress id="pathBar" max="36" value="0" aria-label="Discovery lessons explored"></progress>
-<div class="row"><small id="pathCount">Not started · progress is kept in this browser</small><span class="routes"><a href="discovery.html#tree">Tree map</a><a id="pathGo" href="discovery.html#static">Read from the start →</a></span></div></div>
+<p>Follow how electricity was worked out, from Egypt’s measuring rods to the first clean amplifier in 1927. Ten of the 26 stops are experiments you run. The rest are short lessons.</p>
+<div class="row"><span class="routes"><a class="go" id="pathGo" href="experiment.html">Open the timeline →</a></span></div>
+<progress id="pathBar" max="26" value="0" aria-label="Discovery stops done"></progress>
+<small id="pathCount">Not started · progress is kept in this browser</small></div>
 <svg viewBox="0 0 220 150" aria-hidden="true">
 <path class="wire" d="M40 22V52M40 52C40 70 90 62 90 82M150 22V52M150 52C150 70 90 62 90 82M90 100V118M150 52C150 84 170 92 170 118"/>
 <path class="charge" stroke-dasharray=".1 16" d="M40 22V52C40 70 90 62 90 82M150 22V52C150 70 90 62 90 82M90 100V128"/>
@@ -205,6 +205,7 @@ h1{font-size:clamp(40px,5vw,60px)}main>section{scroll-margin-top:16px}main>secti
 <section id="tools" data-section><div class="shead"><h2>Tools</h2><p>Put your own readings or parts in.</p></div><div class="list three"><a href="inside-the-transient.html#scope"><b>Compare a scope CSV</b><span>Load a trace from your scope and lay it over the theory.</span></a><a href="inside-a-diode.html#lab-2"><b>Plot a diode curve</b><span>Type in volts and current and see the curve.</span></a><a href="inside-a-diode.html#worked"><b>Attach a load through a diode</b><span>Protect a circuit from a backwards supply, with every volt, amp and watt worked out.</span></a><a href="inside-an-led.html#lab-4"><b>Identify a mystery LED</b><span>Work out what a spare LED is without a datasheet.</span></a><a href="inside-an-led.html#worked"><b>Attach an LED</b><span>Pick a supply and LED, then get the resistor and every volt, amp and watt.</span></a><a href="inside-the-transient.html#fault"><b>Solve a mystery circuit</b><span>Find the hidden part from its trace.</span></a><a href="breadboard-power-module.html#lab-5"><b>Attach a load</b><span>Any resistor, LED or other load on the power board, worked out in full.</span></a><a href="breadboard-power-module.html#lab-2"><b>Power board current limit</b><span>How much current you can take before it gets too hot.</span></a></div></section>
 <section id="lookups" data-section><div class="shead"><h2>Quick lookups</h2><p>Type your numbers and read the answer.</p></div><div id="looks" class="looks"></div><div class="tools"><button id="allEq">ƒx · All 19 equations, with the reasoning</button></div></section>
 </main>
+<script src="discovery-path.js"></script>
 <script>
 const find=document.querySelector('#find');
 function search(){
@@ -251,17 +252,14 @@ for(const [id,,,fields,sum] of looks){
 document.querySelector('#allEq').onclick=()=>document.querySelector('#equations').click();
 // Everything the search can find lives in catalogue.json, shared with the site home page.
 let catalogue=[];find.oninput=search;fetch('catalogue.json').then(r=>r.json()).then(list=>{catalogue=list;search()});
-// Discovery leaves a small summary of its progress for this page to show.
-try{
- const seen=JSON.parse(localStorage.getItem('ink.discovery.v1.summary'));
- if(seen?.done){
-  document.querySelector('#pathBar').value=seen.done;
-  document.querySelector('#pathCount').textContent=`${seen.done} / ${seen.total} explored`;
-  const go=document.querySelector('#pathGo');
-  go.href=seen.next?'discovery.html#'+seen.next.id:'discovery.html#tree';
-  go.textContent=seen.next?`Continue · ${seen.next.name} →`:'All explored · see the tree →';
- }
-}catch{}
+// One count for the whole path, shared with the timeline.
+const path=window.discoveryPath.state();
+document.querySelector('#pathBar').max=path.total;
+document.querySelector('#pathBar').value=path.count;
+if(path.started){
+ document.querySelector('#pathCount').textContent=`${path.count} of ${path.total} stops done`;
+ if(path.next)document.querySelector('#pathGo').textContent=`Carry on: ${path.next.who} →`;
+}
 </script><style>
 #equations{font:14px var(--mono);color:#8dd4ff;border-color:#326288;background:#0a2032}
 #eqDrawer{position:fixed;inset:0 0 0 auto;margin:0;width:min(100%,470px);max-width:100%;height:100dvh;max-height:100dvh;border:0;border-left:1px solid #32506a;border-radius:0;padding:0 20px 30px;background:#060a12;color:var(--fg);overflow:auto;overscroll-behavior:contain}

@@ -75,7 +75,8 @@ function build(stage: Stage, kit: Kit): Rig & { beats: Beat[] } {
     vx = (vx + ax * dt) * air;
     vy = (vy + ay * dt) * air;
     x += vx * dt;
-    y = Math.max(0.3, y + vy * dt);
+    // A fast lift must carry the leaf up, not jump past it and push it down to the table.
+    y = Math.max(0.3, y + vy * dt, charged && kind > 0 ? shownY + TOUCH : 0);
   }
   function frame(dt: number) {
     clock += dt;

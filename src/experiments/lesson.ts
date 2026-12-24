@@ -1,4 +1,3 @@
-import { nextPlayable } from "./path";
 import type { Rig, Shot, Stage } from "./stage";
 
 /** Runs an experiment: one line at a time beside the scene, with things to do and no questions to answer. */
@@ -167,11 +166,11 @@ export function runLesson(id: string, experiment: Experiment, makeStage: () => S
   const last = rig.beats.length; // the step after the beats is the chain
 
   function showChain() {
-    const { line: text, links, sources, note } = experiment.chain, after = nextPlayable(id);
+    const { line: text, links, sources, note } = experiment.chain, path = window.discoveryPath, after = path.after(id), sums = path.stops.find((s) => s.id === id)!.lessons[0];
     chain.replaceChildren(
       Object.assign(el("h2", { textContent: text }), { tabIndex: -1 }),
       el("ol", {}, ...links.map((l) => el("li", { className: l.here ? "here" : "" }, el("time", { textContent: l.when }), el("h3", { textContent: l.who }), el("p", { textContent: l.what }), ...(l.link ? [el("a", { textContent: `${l.link[0]} →`, href: l.link[1] })] : [])))),
-      el("div", { className: "do" }, ...(after ? [el("a", { className: "go", href: `#${after.id}`, textContent: `Next: ${after.who}, ${after.when.toLowerCase()}` })] : []), el("a", { href: "#", className: after ? "plain" : "go", textContent: "Back to the timeline" })),
+      el("div", { className: "do" }, ...(after ? [el("a", { className: "go", href: path.state().href(after), textContent: `Next: ${after.who}, ${after.when.replace("Early", "early")}` })] : []), el("a", { href: "#", className: after ? "plain" : "go", textContent: "Back to the timeline" }), el("a", { href: path.lesson(sums), className: "plain", textContent: "The sums behind it" })),
       el("footer", {}, "Drawn from ", ...sources.flatMap(([name, href], i) => [i ? (i === sources.length - 1 ? " and " : ", ") : "", el("a", { href, textContent: name })]), `. ${note}`));
   }
   function go(to: number, jump = false) {

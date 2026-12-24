@@ -13,15 +13,16 @@ test("home shows both subjects, and progress saved before it existed", async ({ 
   const errors = trackErrors(page);
   await page.addInitScript(() => {
     localStorage.setItem("vector-lab:progress:v1", JSON.stringify({ completed: ["pythagoras"], last: "quadratics" }));
-    localStorage.setItem("ink.discovery.v1.summary", JSON.stringify({ done: 4, total: 36, next: { id: "push", name: "What a push does" } }));
+    localStorage.setItem("ink.path.v1", JSON.stringify({ beats: { gilbert: 8 }, done: ["gilbert"] }));
+    localStorage.setItem("ink.discovery.v1", JSON.stringify({ scale: { done: true }, lever: { done: true } }));
   });
   await page.goto("/");
   const maths = page.locator(".subject", { hasText: "Maths" });
   await expect(maths).toContainText("1 of 78 lessons");
   await expect(maths.getByRole("link", { name: /^Continue/ })).toHaveAttribute("href", "/maths/index.html#quadratics");
   const electronics = page.locator(".subject", { hasText: "Electronics" });
-  await expect(electronics).toContainText("4 of 36 discoveries");
-  await expect(electronics.getByRole("link", { name: /^Continue/ })).toHaveAttribute("href", "/electronics/discovery.html#push");
+  await expect(electronics).toContainText("2 of 26 stops");
+  await expect(electronics.getByRole("link", { name: /^Continue/ })).toHaveAttribute("href", "/electronics/discovery.html#weight");
   await expect(page.locator(".bridge")).toHaveCount(7);
   expect(errors).toEqual([]);
 });
@@ -82,7 +83,8 @@ const pages = fs.readdirSync("public/electronics").filter((name) => name.endsWit
 for (const name of pages) {
   test(`electronics/${name} runs cleanly and fits a phone`, async ({ page }) => {
     const errors = trackErrors(page);
-    await page.goto(`/electronics/${name}`);
+    // Discovery lessons open from the timeline, so on its own that address moves on.
+    await page.goto(`/electronics/${name}${name === "discovery.html" ? "#static" : ""}`);
     await expect(page.locator(".site-bar")).toBeVisible();
     await expect(page.locator("h1").first()).not.toBeEmpty();
     await page.setViewportSize({ width: 390, height: 844 });

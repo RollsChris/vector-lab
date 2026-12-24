@@ -1,4 +1,5 @@
 import { test, expect } from "@playwright/test";
+import type {} from "../../src/experiments/path";
 
 const url = (id: string) => `/electronics/discovery.html#${id}`;
 
@@ -21,11 +22,12 @@ test("the maths is on the page from the start and builds one line at a time", as
 
 test("each page ends on the words the next one starts with", async ({ page }) => {
   await page.goto(url("static"));
-  for (let i = 0; i < 35; i++) {
-    const id = await page.locator("article").getAttribute("data-key");
+  const trail = await page.evaluate(() => window.discoveryPath.stops.flatMap((s) => s.lessons));
+  expect(trail).toHaveLength(36);
+  for (const id of trail.slice(1)) {
     const ending = await page.locator("#onward").innerText();
-    await page.locator(".foot a", { hasText: "Next" }).click();
-    await expect(page.locator("article")).not.toHaveAttribute("data-key", id!);
+    await page.evaluate((hash) => { location.hash = hash; }, id);
+    await expect(page.locator("article")).toHaveAttribute("data-key", id);
     expect(await page.locator("#brief .why").innerText()).toBe(ending);
   }
   await expect(page.locator("article")).toHaveAttribute("data-key", "gain");
@@ -67,7 +69,7 @@ test("every lesson opens, reaches its click and draws a picture for each step", 
   const errors: string[] = [];
   page.on("pageerror", (e) => errors.push(e.message));
   await page.goto(url("static"));
-  const ids = await page.locator("#map a[href^='#']:not([href='#tree'])").evaluateAll((links) => links.map((a) => a.getAttribute("href")!.slice(1)));
+  const ids = await page.evaluate(() => window.discoveryPath.stops.flatMap((s) => s.lessons));
   expect(ids).toHaveLength(36);
   for (const id of ids) {
     await page.evaluate((hash) => { location.hash = hash; }, id);

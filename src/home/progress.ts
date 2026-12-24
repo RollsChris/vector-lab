@@ -1,4 +1,5 @@
 import { Progress } from "../core/Progress";
+import type {} from "../experiments/path";
 import type { Hit } from "./search";
 import type { Subject } from "./types";
 
@@ -28,14 +29,8 @@ const READERS: Record<string, (entries: readonly Hit[]) => SubjectProgress> = {
     return { done, total, unit: "lessons", next: at(entries, `/maths/index.html#${progress.lastVisited}`) };
   },
   electronics() {
-    const seen = stored<{ done: number; total: number; next: { id: string; name: string } }>("ink.discovery.v1.summary");
-    const next = seen.done ? seen.next : undefined;
-    return {
-      done: seen.done ?? 0,
-      total: seen.total ?? 36,
-      unit: "discoveries",
-      next: next && { name: next.name, href: `/electronics/discovery.html#${next.id}` },
-    };
+    const { count, total, next, started, href } = window.discoveryPath.state();
+    return { done: count, total, unit: "stops", next: started && next ? { name: next.who, href: href(next) } : undefined };
   },
 };
 

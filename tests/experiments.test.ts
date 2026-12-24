@@ -1,7 +1,17 @@
 import fs from "node:fs";
 import { describe, expect, it } from "vitest";
 import { STICK, beatAt, fallen, felt, gain, kick, leafPush, leftOver, ohm, OHM_READ, pile, rolled, stretch, swing, tug } from "../src/experiments/models";
-import { STOPS } from "../src/experiments/path";
+import vm from "node:vm";
+import type { Stop } from "../src/experiments/path";
+
+/** The real path script, with whatever the browser had saved. */
+function loadPath(saved: Record<string, unknown> = {}) {
+  const window = {} as Pick<Window, "discoveryPath">;
+  const localStorage = { getItem: (key: string) => (key in saved ? JSON.stringify(saved[key]) : null) };
+  vm.runInNewContext(fs.readFileSync("public/electronics/discovery-path.js", "utf8"), { window, localStorage });
+  return window.discoveryPath;
+}
+const STOPS: Stop[] = loadPath().stops;
 
 describe("the sums behind the experiments", () => {
   it("Ohm's rule lands within 1.5% of every reading he took on 8 January 1826", () => {
@@ -32,6 +42,33 @@ describe("the timeline", () => {
     expect(new Set(lessons).size).toBe(36);
     expect(lessons).toHaveLength(36);
     for (const id of lessons) expect(page, id).toMatch(new RegExp(`(^|[\\s{,'"])${id}['"]?\\s*:`, "m"));
+  });
+  it("only leaves date order where a stop says why", () => {
+    const year = (s: Stop) => (/BC/.test(s.when) ? -1 : 1) * (s.id === "lever" ? 250 : +/\d+/.exec(s.when)![0]);
+    let latest = -Infinity;
+    for (const s of STOPS) {
+      if (s.early) continue;
+      expect(year(s), s.id).toBeGreaterThanOrEqual(latest);
+      latest = year(s);
+    }
+    expect(STOPS.filter((s) => s.early).map((s) => s.id)).toEqual(["gilbert", "faraday-lines", "kirchhoff"]);
+  });
+  it("keeps one count for experiments and lessons", () => {
+    const fresh = loadPath().state();
+    expect([fresh.count, fresh.total, fresh.started, fresh.next?.id]).toEqual([0, 26, false, "gilbert"]);
+    const some = loadPath({
+      "ink.path.v1": { beats: { gilbert: 8 }, done: ["gilbert"] },
+      // Old ticks came from `done`. Reading a lesson to the end now counts too.
+      "ink.discovery.v1": { last: "lever", lever: { done: true }, scale: { read: true }, motion: { done: true } },
+    }).state();
+    expect([some.count, some.next?.id]).toEqual([2, "rods"]);
+    expect(some.href(some.next!)).toBe("/electronics/discovery.html#weight");
+    expect(some.begun(some.next!)).toBe(true);
+  });
+  it("copes with broken saved progress", () => {
+    const window = {} as Pick<Window, "discoveryPath">;
+    vm.runInNewContext(fs.readFileSync("public/electronics/discovery-path.js", "utf8"), { window, localStorage: { getItem: () => "{oops" } });
+    expect(window.discoveryPath.state().count).toBe(0);
   });
   it("has a picture for every stop you can run", () => {
     for (const s of STOPS.filter((x) => x.play)) expect(fs.existsSync(`public/electronics/path/${s.id}.jpg`), s.id).toBe(true);
