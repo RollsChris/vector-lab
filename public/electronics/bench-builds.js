@@ -186,6 +186,73 @@ tryFirst:{title:'Test it first: the distance needle',
 intro:'The sweep looks the same whether the sensor works or not. This sketch lets you see that it does, with no computer needed: the servo becomes a needle that shows the distance. The wiring stays the same.',
 steps:['Keep the sensor off the servo for this. Lay it flat, facing out, with nothing in front.','Upload this sketch, then turn the supply on. The needle should rest at the far end.','Bring your hand slowly from 45 cm to 5 cm in front of the silver cans. The needle should swing right across, and follow your hand back.','If it never leaves the far end, nothing is coming back. Check VCC is on 5V, GND on GND, Trig on 9 and Echo on 10.','When it follows your hand, upload the radar code and carry on.'],
 code:`const int TRIG = 9, ECHO = 10, SERVO = 5;
+float angle = 160;
+
+// One pulse every 20 ms. Its width sets the angle: about 1.5 ms is the middle.
+void point(int degrees, int pulses) {
+  int width = map(degrees, 0, 180, 544, 2400);   // microseconds
+  for (int i = 0; i < pulses; i++) {
+    digitalWrite(SERVO, HIGH); delayMicroseconds(width);
+    digitalWrite(SERVO, LOW);  delay(18);
+  }
+}
+
+float distanceCm() {
+  digitalWrite(TRIG, LOW);  delayMicroseconds(2);
+  digitalWrite(TRIG, HIGH); delayMicroseconds(10);
+  digitalWrite(TRIG, LOW);
+  unsigned long echo = pulseIn(ECHO, HIGH, 15000);
+  return echo ? echo / 58.0 : 250;               // 250 means nothing came back
+}
+
+void setup() {
+  pinMode(TRIG, OUTPUT);
+  pinMode(ECHO, INPUT);
+  pinMode(SERVO, OUTPUT);
+  Serial.begin(9600);
+}
+
+void loop() {
+  float cm = distanceCm();
+  // 5 cm away is 20 degrees, 45 cm or more is 160 degrees.
+  int target = map(constrain((int)cm, 5, 45), 5, 45, 20, 160);
+  angle += (target - angle) / 3;                 // glide there, so one odd reading can't jerk it
+  point(angle, 3);
+  Serial.print("cm:");     Serial.print(cm);
+  Serial.print(",angle:"); Serial.println((int)angle);
+}
+`},
+screen:['radar.html','Open the radar screen'],
+learned:{title:'What we found when we ran it',
+intro:'Four things that weren’t obvious until the real one was turning.',
+steps:['The first version moved 4 degrees, stopped, listened and moved again. It worked, but it was jerky. Moving about 1 degree with every pulse and never stopping is smoother, and faster too: about 2 seconds a pass instead of 3.5.','The same object landed in two places, further left on the way left and further right on the way right. The servo trails behind the angle it is asked for, and it can’t report where it really is. A longer wait at each step made the gap smaller, which is how we knew.','The cure is on the radar screen. With one thing standing still in front, press “Line them up”. It measures the gap between the two passes and shifts each one back by half of it. Do it again if you change speed.','Something small still looks wide, because the sensor hears a cone and not a thin beam. Echoes at the edges of things also come and go.'],
+note:'No bench supply to hand? For a short try-out, the servo’s red wire can go to the Uno’s 5V, with the supply’s two wires taken right off the board and no big capacitor. Ours ran like that from a computer’s USB. If the arm keeps jumping back to the middle, the Uno is restarting, and the servo needs its own 5 V.'},
+mount:{title:'Fix the sensor to the servo',
+picture:'radar-assembled.png',alt:'The servo sits in a printed stand with a tray round it. The printed bracket is screwed to the servo’s arm and holds the sensor upright, silver cans facing out and pins at the top.',
+intro:'The servo is light, and its arm lies flat, so two printed parts do the work. A stand holds the servo still, and a bracket on the arm holds the sensor upright.',
+check:'Supply off and USB unplugged whenever you are handling it, except while you find the middle. Don’t twist the arm round by hand: it can strip the servo’s small gears.',
+steps:['Print the two fit tests first, then the bracket and the stand. They lie the right way up and need no supports.','Put the servo in the middle. With the radar code on the Uno, connect the radar screen and press “Hold the middle”. When the servo settles, press it again, turn the supply off, then unplug the USB. It stays where it stopped.','Feed the servo’s plug down through the stand’s pocket and out of the small window. Lower the servo in until its two ears rest on top. Fill the tray with coins or nuts so it can’t tip.','Push the straight, two-ended arm onto the shaft so it runs front to back. The nearest notch is close enough. Do up the smallest screw, through the middle and into the shaft.','Sit the bracket on the arm, with the tall plate at the front. The arm drops into the groove underneath.','Put the two small pointed screws down through the slots and into the outermost holes in the arm. Stop when they are snug. Up to 8 mm long is safe there. 12 mm would scrape the servo.','Push the sensor’s two silver cans through the holes from behind, with the pins at the top. Push on the edges of the board, not on the parts. It is upside down, but it measures just the same.','Give the four wires plenty of slack. Hold them to the slots in the stand’s back edge with a cable tie.','Upload the radar code. Turn the supply on, keep a hand on its output button, and press Start on the radar screen. Watch one full sweep. If a wire pulls tight or anything scrapes, turn it off and put that right first.'],
+note:'The pocket fits a servo body of 23.5 × 12.5 mm, and the groove fits an arm 5 mm wide. Measure yours first. No screws that fit? Use a thin layer of hot glue or foam tape in the groove, and keep glue off the shaft.',
+link:['/electronics/radar-bracket.html','Get the four print files, and see it go together step by step in 3D']},
+fitting:{
+title:'The capacitor: which one, and which way round',
+picture:'capacitor-legs.svg',alt:'A can-shaped capacitor. The striped side and shorter leg are minus, and go to 0 V. The longer leg is plus, and goes to 5 V.',
+intro:'A servo grabs a gulp of current each time it starts to move, and the 5 V dips. A capacitor beside it is a small store of charge that fills the gap.',
+check:'Backwards, it can burst. Check the stripe is on 0 V before you turn the supply on.',
+steps:['Pick a can-shaped one with a stripe down one side. The little flat or bead-shaped ones are far too small.','Read its value. The best fit is 4700 µF, but anything from 470 µF up will help one small servo.','Read its voltage. It needs to be 10 V or more. Don’t use a 6.3 V one.','Striped side to the supply’s 0 V.','The other leg to the supply’s +5 V. Keep it close to the servo’s wires.'],
+note:'Tried on this build: with the capacitor taken out, the servo looked no different by eye. A good bench supply on short wires can cope with one small servo. Fit it anyway if you have one: it matters more with a weaker supply, long wires or a second servo. Turn the supply off before you take it out or put it back.',
+link:['sensors.html#capacitor','Why it only works one way round, how it works, and how to test one']},
+needs:[{part:'uno-elegoo',qty:1},{part:'hcsr04',qty:1},{part:'servo',qty:1},{part:'bench-psu',qty:1,name:'Bench power supply, for the servo'},{part:'cap4700',qty:1,note:'Across the servo’s 5 V, striped leg to 0 V. Helps when it starts moving.'},{part:'bb-elegoo',qty:1},{part:'jumpers',qty:10},{part:'usb',qty:1}],
+wires:[['Uno 5V','HC-SR04 VCC'],['Uno GND','HC-SR04 GND'],['Uno 9','HC-SR04 Trig'],['Uno 10','HC-SR04 Echo'],['Uno 5','Servo orange'],['Bench +5 V','Servo red'],['Bench 0 V','Servo brown'],['Bench 0 V','Uno GND']],
+caption:'The servo gets its own 5 V. The two grounds must be joined, or the Uno’s signal means nothing to the servo. Never join bench +5 V to Uno 5V.',
+steps:[
+['Set the supply','Output off. Set 5.0 V and an 800 mA limit. Check 5 V with the meter before anything is connected, then turn it off again.'],
+['Wire the servo','Unplug USB and keep the supply’s output off. Red to bench +5 V, brown to bench 0 V, orange to Uno pin 5. On some servos orange is yellow or white, and brown is black. Put the 4700 µF capacitor across bench +5 V and 0 V, striped leg to 0 V. Run one wire from bench 0 V to Uno GND.'],
+['Wire the sensor','The same as the parking sensor: VCC to 5V, GND to GND, Trig 9, Echo 10. Leave enough slack for the sweep.'],
+['Test the sweep bare','Upload the sketch, then turn the supply on. Nothing should move yet. Open the radar screen in Chrome or Edge, connect by USB and press Start. The servo should go to the middle, then sweep back and forth without buzzing at the ends.'],
+['Mount the sensor','Supply off. Drop the servo into the printed stand and screw the printed bracket to its arm, facing forward when the servo is in the middle. “Fix the sensor to the servo” on this page has the picture and the steps.'],
+['Watch it','On the radar screen, stand a box in front of the sweep and look for the bright bar. Then try “Show only what’s new” and walk past. If left and right are the wrong way round, swap them.']],
+code:`const int TRIG = 9, ECHO = 10, SERVO = 5;
 const int END = 102;                             // 68 degrees each side of the middle
 char mode = 's';                                 // g = sweep, m = hold the middle, s = still
 unsigned long lastHeard = 0, nextPulse = 0;
@@ -252,74 +319,7 @@ void loop() {
   }
   place += way * glide;
 }
-`},
-screen:['radar.html','Open the radar screen'],
-learned:{title:'What we found when we ran it',
-intro:'Four things that weren’t obvious until the real one was turning.',
-steps:['The first version moved 4 degrees, stopped, listened and moved again. It worked, but it was jerky. Moving about 1 degree with every pulse and never stopping is smoother, and faster too: about 2 seconds a pass instead of 3.5.','The same object landed in two places, further left on the way left and further right on the way right. The servo trails behind the angle it is asked for, and it can’t report where it really is. A longer wait at each step made the gap smaller, which is how we knew.','The cure is on the radar screen. With one thing standing still in front, press “Line them up”. It measures the gap between the two passes and shifts each one back by half of it. Do it again if you change speed.','Something small still looks wide, because the sensor hears a cone and not a thin beam. Echoes at the edges of things also come and go.'],
-note:'No bench supply to hand? For a short try-out, the servo’s red wire can go to the Uno’s 5V, with the supply’s two wires taken right off the board and no big capacitor. Ours ran like that from a computer’s USB. If the arm keeps jumping back to the middle, the Uno is restarting, and the servo needs its own 5 V.'},
-mount:{title:'Fix the sensor to the servo',
-picture:'radar-assembled.png',alt:'The servo sits in a printed stand with a tray round it. The printed bracket is screwed to the servo’s arm and holds the sensor upright, silver cans facing out and pins at the top.',
-intro:'The servo is light, and its arm lies flat, so two printed parts do the work. A stand holds the servo still, and a bracket on the arm holds the sensor upright.',
-check:'Supply off and USB unplugged whenever you are handling it, except while you find the middle. Don’t twist the arm round by hand: it can strip the servo’s small gears.',
-steps:['Print the two fit tests first, then the bracket and the stand. They lie the right way up and need no supports.','Put the servo in the middle. With the radar code on the Uno, connect the radar screen and press “Hold the middle”. When the servo settles, press it again, turn the supply off, then unplug the USB. It stays where it stopped.','Feed the servo’s plug down through the stand’s pocket and out of the small window. Lower the servo in until its two ears rest on top. Fill the tray with coins or nuts so it can’t tip.','Push the straight, two-ended arm onto the shaft so it runs front to back. The nearest notch is close enough. Do up the smallest screw, through the middle and into the shaft.','Sit the bracket on the arm, with the tall plate at the front. The arm drops into the groove underneath.','Put the two small pointed screws down through the slots and into the outermost holes in the arm. Stop when they are snug. Up to 8 mm long is safe there. 12 mm would scrape the servo.','Push the sensor’s two silver cans through the holes from behind, with the pins at the top. Push on the edges of the board, not on the parts. It is upside down, but it measures just the same.','Give the four wires plenty of slack. Hold them to the slots in the stand’s back edge with a cable tie.','Upload the radar code. Turn the supply on, keep a hand on its output button, and press Start on the radar screen. Watch one full sweep. If a wire pulls tight or anything scrapes, turn it off and put that right first.'],
-note:'The pocket fits a servo body of 23.5 × 12.5 mm, and the groove fits an arm 5 mm wide. Measure yours first. No screws that fit? Use a thin layer of hot glue or foam tape in the groove, and keep glue off the shaft.',
-link:['/electronics/radar-bracket.html','Get the four print files, and see it go together step by step in 3D']},
-fitting:{
-title:'The capacitor: which one, and which way round',
-picture:'capacitor-legs.svg',alt:'A can-shaped capacitor. The striped side and shorter leg are minus, and go to 0 V. The longer leg is plus, and goes to 5 V.',
-intro:'A servo grabs a gulp of current each time it starts to move, and the 5 V dips. A capacitor beside it is a small store of charge that fills the gap.',
-check:'Backwards, it can burst. Check the stripe is on 0 V before you turn the supply on.',
-steps:['Pick a can-shaped one with a stripe down one side. The little flat or bead-shaped ones are far too small.','Read its value. The best fit is 4700 µF, but anything from 470 µF up will help one small servo.','Read its voltage. It needs to be 10 V or more. Don’t use a 6.3 V one.','Striped side to the supply’s 0 V.','The other leg to the supply’s +5 V. Keep it close to the servo’s wires.'],
-note:'Tried on this build: with the capacitor taken out, the servo looked no different by eye. A good bench supply on short wires can cope with one small servo. Fit it anyway if you have one: it matters more with a weaker supply, long wires or a second servo. Turn the supply off before you take it out or put it back.',
-link:['sensors.html#capacitor','Why it only works one way round, how it works, and how to test one']},
-needs:[{part:'uno-elegoo',qty:1},{part:'hcsr04',qty:1},{part:'servo',qty:1},{part:'bench-psu',qty:1,name:'Bench power supply, for the servo'},{part:'cap4700',qty:1,note:'Across the servo’s 5 V, striped leg to 0 V. Helps when it starts moving.'},{part:'bb-elegoo',qty:1},{part:'jumpers',qty:10},{part:'usb',qty:1}],
-wires:[['Uno 5V','HC-SR04 VCC'],['Uno GND','HC-SR04 GND'],['Uno 9','HC-SR04 Trig'],['Uno 10','HC-SR04 Echo'],['Uno 5','Servo orange'],['Bench +5 V','Servo red'],['Bench 0 V','Servo brown'],['Bench 0 V','Uno GND']],
-caption:'The servo gets its own 5 V. The two grounds must be joined, or the Uno’s signal means nothing to the servo. Never join bench +5 V to Uno 5V.',
-steps:[
-['Set the supply','Output off. Set 5.0 V and an 800 mA limit. Check 5 V with the meter before anything is connected, then turn it off again.'],
-['Wire the servo','Unplug USB and keep the supply’s output off. Red to bench +5 V, brown to bench 0 V, orange to Uno pin 5. On some servos orange is yellow or white, and brown is black. Put the 4700 µF capacitor across bench +5 V and 0 V, striped leg to 0 V. Run one wire from bench 0 V to Uno GND.'],
-['Wire the sensor','The same as the parking sensor: VCC to 5V, GND to GND, Trig 9, Echo 10. Leave enough slack for the sweep.'],
-['Test the sweep bare','Upload the sketch, then turn the supply on. Nothing should move yet. Open the radar screen in Chrome or Edge, connect by USB and press Start. The servo should go to the middle, then sweep back and forth without buzzing at the ends.'],
-['Mount the sensor','Supply off. Drop the servo into the printed stand and screw the printed bracket to its arm, facing forward when the servo is in the middle. “Fix the sensor to the servo” on this page has the picture and the steps.'],
-['Watch it','On the radar screen, stand a box in front of the sweep and look for the bright bar. Then try “Show only what’s new” and walk past. If left and right are the wrong way round, swap them.']],
-code:`const int TRIG = 9, ECHO = 10, SERVO = 5;
-
-// One pulse every 20 ms. Its width sets the angle: about 1.5 ms is the middle.
-void point(int angle, int pulses) {
-  int width = map(angle, 0, 180, 544, 2400);   // microseconds
-  for (int i = 0; i < pulses; i++) {
-    digitalWrite(SERVO, HIGH); delayMicroseconds(width);
-    digitalWrite(SERVO, LOW);  delay(18);
-  }
-}
-
-float distanceCm() {
-  digitalWrite(TRIG, LOW);  delayMicroseconds(2);
-  digitalWrite(TRIG, HIGH); delayMicroseconds(10);
-  digitalWrite(TRIG, LOW);
-  unsigned long echo = pulseIn(ECHO, HIGH, 15000);
-  return echo ? echo / 58.0 : 250;          // nothing within about 2.5 m
-}
-
-void look(int angle) {
-  point(angle, 4);                          // about 80 ms, time to get there
-  Serial.print("angle:");  Serial.print(angle);
-  Serial.print(",cm:");    Serial.println(distanceCm());
-}
-
-void setup() {
-  pinMode(TRIG, OUTPUT);
-  pinMode(ECHO, INPUT);
-  pinMode(SERVO, OUTPUT);
-  Serial.begin(9600);
-  point(90, 100);                           // hold the middle for 2 seconds
-}
-
-void loop() {
-  for (int a = 20; a <= 160; a += 4) look(a);
-  for (int a = 160; a >= 20; a -= 4) look(a);
-}`,
+`,
 test:'You should see the angle rise and fall as a triangle, with the distance dipping at the same angle on each pass. The sensor sees a cone about 15° wide, so edges look blurred.',
 fault:'The servo twitches or the Uno restarts: the grounds aren’t joined, or the servo is taking more power from the Uno than it can give. If the supply hits its limit and stays there, turn it off and look for a jammed horn.',
 vary:['Step size · degrees',1,20,1,4,x=>`${Math.floor(140/x)+1} readings a sweep · at least ${((Math.floor(140/x)+1)*0.08).toFixed(1)} s each way`]
