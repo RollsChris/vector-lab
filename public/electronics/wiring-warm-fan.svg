@@ -1,0 +1,50 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 780" font-family="Segoe UI,Arial,sans-serif" role="img" aria-label="Wiring picture: Uno, DHT11 and relay module on one side, fan motor and bench supply on the other"><rect width="1200" height="780" fill="#05070d"/>
+<path d="M250 120H480" fill="none" stroke="#ff6b6b" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M330 120V370H480" fill="none" stroke="#ff6b6b" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M250 170H480" fill="none" stroke="#ffd84d" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M250 220H480" fill="none" stroke="#b98a5e" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M400 220V470H480" fill="none" stroke="#b98a5e" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M250 420H480" fill="none" stroke="#49ace9" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="330" cy="120" r="7" fill="#ff6b6b"/>
+<circle cx="400" cy="220" r="7" fill="#b98a5e"/>
+<rect x="40" y="70" width="210" height="430" rx="12" fill="#0d1826" stroke="#3a536b" stroke-width="3"/>
+<text x="120" y="300" font-size="32" fill="#eaf6ff" text-anchor="middle" font-weight="600">Uno</text>
+<text x="236" y="128" font-size="22" fill="#eaf6ff" text-anchor="end" font-weight="600">5V</text>
+<text x="236" y="178" font-size="22" fill="#eaf6ff" text-anchor="end" font-weight="600">A1</text>
+<text x="236" y="228" font-size="22" fill="#eaf6ff" text-anchor="end" font-weight="600">GND</text>
+<text x="236" y="428" font-size="22" fill="#eaf6ff" text-anchor="end" font-weight="600">7</text>
+<rect x="480" y="70" width="260" height="190" rx="12" fill="#0d1826" stroke="#3a536b" stroke-width="3"/>
+<text x="496" y="128" font-size="22" fill="#eaf6ff" text-anchor="start" font-weight="600">+</text>
+<text x="496" y="178" font-size="22" fill="#eaf6ff" text-anchor="start" font-weight="600">S</text>
+<text x="496" y="228" font-size="22" fill="#eaf6ff" text-anchor="start" font-weight="600">−</text>
+<text x="630" y="175" font-size="26" fill="#eaf6ff" text-anchor="middle" font-weight="600">DHT11</text>
+<rect x="480" y="320" width="280" height="230" rx="12" fill="#0d1826" stroke="#3a536b" stroke-width="3"/>
+<text x="496" y="378" font-size="22" fill="#eaf6ff" text-anchor="start" font-weight="600">VCC</text>
+<text x="496" y="428" font-size="22" fill="#eaf6ff" text-anchor="start" font-weight="600">IN1</text>
+<text x="496" y="478" font-size="22" fill="#eaf6ff" text-anchor="start" font-weight="600">GND</text>
+<text x="744" y="408" font-size="22" fill="#eaf6ff" text-anchor="end" font-weight="600">NO</text>
+<text x="744" y="458" font-size="22" fill="#eaf6ff" text-anchor="end" font-weight="600">COM</text>
+<text x="744" y="508" font-size="22" fill="#eaf6ff" text-anchor="end" font-weight="600">NC</text>
+<text x="620" y="350" font-size="20" fill="#8dd4ff" text-anchor="middle" font-weight="600">Relay module</text>
+<text x="620" y="530" font-size="17" fill="#9cb4c6" text-anchor="middle" font-weight="400">NC stays empty</text>
+<path d="M760 400H960" fill="none" stroke="#ff9a3d" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M760 450H840V650H900" fill="none" stroke="#ff6b6b" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M1110 430H1160V700H1120" fill="none" stroke="#b98a5e" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M900 400V320H1160V430" fill="none" stroke="#ff9a3d" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="900" cy="400" r="7" fill="#ff9a3d"/>
+<circle cx="1160" cy="430" r="7" fill="#b98a5e"/>
+<rect x="960" y="370" width="150" height="120" rx="12" fill="#0d1826" stroke="#3a536b" stroke-width="3"/>
+<text x="1035" y="438" font-size="21" fill="#eaf6ff" text-anchor="middle" font-weight="600">Fan motor</text>
+<path d="M1050 302V338L1018 320ZM1018 302V338" fill="#eaf6ff" stroke="#eaf6ff" stroke-width="4"/>
+<text x="1034" y="288" font-size="18" fill="#eaf6ff" text-anchor="middle" font-weight="600">Diode: stripe on the NO side</text>
+<rect x="900" y="600" width="220" height="140" rx="12" fill="#0d1826" stroke="#3a536b" stroke-width="3"/>
+<text x="916" y="658" font-size="22" fill="#eaf6ff" text-anchor="start" font-weight="600">+5 V</text>
+<text x="916" y="708" font-size="22" fill="#eaf6ff" text-anchor="start" font-weight="600"></text>
+<text x="1104" y="708" font-size="22" fill="#eaf6ff" text-anchor="end" font-weight="600">0 V</text>
+<text x="1010" y="632" font-size="18" fill="#9cb4c6" text-anchor="middle" font-weight="400">Bench supply</text>
+<text x="1010" y="732" font-size="17" fill="#9cb4c6" text-anchor="middle" font-weight="400">800 mA limit</text>
+<text x="60" y="610" font-size="22" fill="#eaf6ff" text-anchor="start" font-weight="600">The two halves never touch.</text>
+<text x="60" y="642" font-size="19" fill="#9cb4c6" text-anchor="start" font-weight="400">The relay is the only thing between them, so the grounds aren’t joined.</text>
+<text x="60" y="690" font-size="21" fill="#ff6b6b" text-anchor="start" font-weight="600">5 V only. Never wire mains to this.</text>
+<text x="60" y="724" font-size="18" fill="#9cb4c6" text-anchor="start" font-weight="400">Dots are joins. Wires that cross without a dot don’t touch.</text>
+</svg>

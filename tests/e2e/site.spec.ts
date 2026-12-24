@@ -240,7 +240,7 @@ test("the Components tile leads to every part, and each link opens a real page",
     expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
   }
   const links = await page.locator("#components .list a").evaluateAll((all) => all.map((a) => (a as HTMLAnchorElement).href));
-  expect(new Set(links).size).toBe(19);
+  expect(new Set(links).size).toBe(23);
   for (const link of new Set(links.map((l) => l.split("#")[0]))) expect((await request.get(link)).ok(), link).toBe(true);
   await page.locator("#components").getByRole("link", { name: /^Capacitor/ }).click();
   await expect(page.locator("h1")).toHaveText("Electrolytic capacitor");
@@ -342,4 +342,22 @@ test("every lab link opens its own lab", async ({ page }) => {
     seen.add(`${file} ${heading}`);
   }
   expect(seen.size).toBe(new Set(labs).size);
+});
+
+test("the no-code dice and the warm fan guides open, and their parts explain themselves", async ({ page }) => {
+  const errors = trackErrors(page);
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/electronics/bench-builds.html#dice");
+  await expect(page.locator("#mainCode")).toHaveCount(0);
+  // 1.44 / ((1k + 2 x 1M) x 660 nF) is 1.1 a second.
+  await expect(page.locator("#prediction")).toContainText("1.1 ticks");
+  await page.goto("/electronics/bench-builds.html#warm-fan");
+  await expect(page.locator("#mainCode pre")).toContainText("ON_AT = 26");
+  for (const [part, says] of [["ne555", "1.1 ticks"], ["ls90", "Count 7"], ["nand", "output is low"], ["relay", "71 mA"], ["esp32", "3.3 V"]]) {
+    await page.goto(`/electronics/sensors.html#${part}`);
+    await expect(page.locator("#says")).toContainText(says);
+    await expect.poll(() => page.locator("img").first().evaluate((img: HTMLImageElement) => img.naturalWidth)).toBeGreaterThan(0);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth), part).toBeLessThanOrEqual(0);
+  }
+  expect(errors).toEqual([]);
 });

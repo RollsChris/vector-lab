@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 330" font-family="Segoe UI,Arial,sans-serif" role="img" aria-label="Inside a relay: a coil pulls a metal arm from the NC contact to the NO contact"><rect width="960" height="330" fill="#05070d"/>
+<rect x="40" y="60" width="250" height="230" rx="12" fill="#0d1826" stroke="#3a536b" stroke-width="3"/>
+<text x="165" y="100" font-size="22" fill="#8dd4ff" text-anchor="middle" font-weight="600">Coil</text>
+<ellipse cx="165" cy="130" rx="60" ry="14" fill="none" stroke="#ff9a3d" stroke-width="6"/>
+<ellipse cx="165" cy="150" rx="60" ry="14" fill="none" stroke="#ff9a3d" stroke-width="6"/>
+<ellipse cx="165" cy="170" rx="60" ry="14" fill="none" stroke="#ff9a3d" stroke-width="6"/>
+<ellipse cx="165" cy="190" rx="60" ry="14" fill="none" stroke="#ff9a3d" stroke-width="6"/>
+<ellipse cx="165" cy="210" rx="60" ry="14" fill="none" stroke="#ff9a3d" stroke-width="6"/>
+<ellipse cx="165" cy="230" rx="60" ry="14" fill="none" stroke="#ff9a3d" stroke-width="6"/>
+<text x="165" y="280" font-size="18" fill="#9cb4c6" text-anchor="middle" font-weight="400">5 V, about 71 mA</text>
+<path d="M310 180H390" stroke="#9cb4c6" stroke-width="4" stroke-dasharray="8 7"/>
+<text x="350" y="165" font-size="18" fill="#9cb4c6" text-anchor="middle" font-weight="400">pulls</text>
+<path d="M420 180H520" fill="none" stroke="#ff6b6b" stroke-width="7" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M520 180L640 120" fill="none" stroke="#ff6b6b" stroke-width="9" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="520" cy="180" r="7" fill="#eaf6ff"/>
+<circle cx="650" cy="115" r="7" fill="#eaf6ff"/>
+<circle cx="650" cy="245" r="7" fill="#eaf6ff"/>
+<path d="M650 115H740M650 245H740" fill="none" stroke="#85b5d2" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="430" y="160" font-size="24" fill="#eaf6ff" text-anchor="start" font-weight="600">COM</text>
+<text x="750" y="122" font-size="24" fill="#eaf6ff" text-anchor="start" font-weight="600">NC</text>
+<text x="750" y="252" font-size="24" fill="#eaf6ff" text-anchor="start" font-weight="600">NO</text>
+<text x="750" y="146" font-size="17" fill="#9cb4c6" text-anchor="start" font-weight="400">joined at rest</text>
+<text x="750" y="276" font-size="17" fill="#9cb4c6" text-anchor="start" font-weight="400">joined when it clicks</text>
+</svg>

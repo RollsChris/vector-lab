@@ -363,7 +363,7 @@ steps:[
 ['Test the bare board','Do “Blink over Wi-Fi” below before you wire anything.'],
 ['Check VU','Board on USB, nothing else attached. Meter on 20 V DC, black on G, red on VU. Expect about 5 V. Don’t let a probe touch two pins at once. If it reads 0 V, this version doesn’t use that pin: try VIN, and use whichever gives about 5 V.'],
 ['Leave it off the breadboard','This board is so wide that it covers every hole beside its pins. Rest it on something that doesn’t conduct, not bare metal, and push socket-ended wires onto its pins. The resistors go on the breadboard.'],
-['Build the three resistors','USB unplugged. Meter each one first: about 1 kΩ. Put R1 from the Echo row to an empty row. Put R2 from that same row to another empty row, and R3 from there to ground. The row where R1 and R2 meet goes to D5.'],
+['Build the three resistors','USB unplugged. Meter each one first: about 1 kΩ. Put R1 from the Echo row to an empty row. Put R2 from that same row to another empty row, and R3 from there to ground. The row where R1 and R2 meet goes to D5. A small logic level converter board can do this job instead, once pins are soldered onto it: Echo to RXI, RXO on the same channel to D5, and GND to G.'],
 ['Check it before D5 goes on','Leave the D5 wire off. Unplugged, measure from the Echo row to the join: about 1 kΩ. From the join to ground: about 2 kΩ. If those are swapped, the pin would get only 1.7 V. If R2 or R3 is loose, it would get the full 5 V.'],
 ['Wire the sensor','USB unplugged. VCC to VU, GND to G, Trig to D6, and the join to D5.'],
 ['Set the supply and wire the servo','Output off. Set 5.0 V and an 800 mA limit. Red to bench +5 V, brown to bench 0 V, orange to D1. Capacitor across the supply, stripe to 0 V. One wire from bench 0 V to the board’s G.'],
@@ -474,6 +474,98 @@ void loop() {
 test:'Your browser shows the same radar as before, with no cable to the computer. Close the page and the servo should stop within about 3 seconds.',
 fault:'No port called radar: check the Wi-Fi name and password, and that it is 2.4 GHz. radar.local won’t open: use the number address instead. Never sees anything: check the join goes to D5, not Echo itself. Servo twitches all the time: check the grounds are joined. A small twitch now and then is likely, because this chip times the pulses while it runs the Wi-Fi. Page won’t load: the computer needs the same Wi-Fi, and internet. Anyone on that Wi-Fi can send the board code, so only use it on one you trust.',
 vary:['Resistance below D5 · kΩ',0.5,5,0.5,2,x=>{const v=5*x/(1+x);return `D5 sees ${v.toFixed(1)} V. `+(v>3.4?'Too much: the pin is made for 3.3 V.':v<2.5?'Too little: it may miss the echo.':'Safe, and high enough to count as on.')}]
+},
+{
+id:'dice',sensor:['ne555','555 timer'],also:[['sensors.html#ls90','74LS90 counter'],['sensors.html#nand','NAND gates'],['inside-an-led.html','LED']],name:'Dice with no code',picture:'dice-chips.svg',time:'90 min',level:'Intermediate',board:'No Arduino',topic:'Logic chips',
+status:'New, and not built yet. It is worked out from the chips’ pins and limits, but nobody has wired this one up.',
+goal:'Hold a button and three lights race. Let go and they stop on a number from 1 to 6.',
+why:'The 555 makes a steady tick. While you hold the button, a NAND gate lets the ticks through to the counter. The counter goes 0, 1, 2, 3, 4, 5, then resets itself. It runs so fast that you can’t aim, so where it stops is luck. The other three NAND gates switch the lights.',
+schematic:{title:'The schematic',picture:'schematic-dice.svg',alt:'A 555 with RA, RB and C feeds gate A. The button feeds gate A’s other input, with a 1 kilohm resistor to ground. Gate A feeds the counter’s pin 14. Pins 12, 9 and 8 each feed a NAND gate that lights an LED. Pins 9 and 8 also feed the resets.',
+intro:'Read it from left to right: tick, gate, count, lights.',
+steps:['Tick: C fills through RA and RB, then empties through RB. The 555’s pin 3 flips each time, over and over.','Gate: a NAND’s output is low only when both inputs are high. So the ticks only get past while the button is held.','Count: each time pin 14 drops, the 74LS90 adds one. Pins 12, 9 and 8 are worth 1, 2 and 4.','Join inside the counter: it is really a divide-by-2 and a divide-by-5. The wire from pin 12 to pin 1 makes them one counter.','Stop at five: six is 4 + 2, so pins 8 and 9 both go high. They are wired to the two reset pins, so it jumps straight back to 0.','Lights: these outputs can pull down well but push up weakly. So each one drives a NAND gate with its inputs joined, which flips the signal. The gate pulls its LED’s short leg low, and it lights.','LED current: 5 V, less about 2 V for a red LED and 0.3 V for the gate, leaves 2.7 V. 2.7 V ÷ 1000 Ω = 2.7 mA. That is easy for either NAND chip.']},
+needs:[{part:'ne555',qty:1},{part:'ls90',qty:1},{part:'ls00',qty:1,note:'The CD74HCT00E works here too. Same pins.'},{part:'leds',qty:3,name:'Red LEDs'},{part:'buttons',qty:1},{part:'res-box',qty:5,name:'1 kΩ resistors',value:true},{part:'res-box',qty:1,name:'1 MΩ resistor',value:true,note:'RB for the slow test.'},{part:'res-box',qty:1,name:'10 kΩ resistor',value:true,note:'RB for the fast roll.'},{part:'capset',qty:3,name:'220 nF capacitors, side by side',note:'Three make 660 nF. Marked 224.'},{part:'capset',qty:3,name:'100 nF capacitors',note:'One across each chip’s power. Marked 104.'},{part:'bb-elegoo',qty:1},{part:'jumpers',qty:30},{part:'bench-psu',qty:1}],
+wires:[['+5 V','555 pins 4 and 8'],['0 V','555 pin 1'],['+5 V','555 pin 7','RA 1k'],['555 pin 7','555 pin 6','RB'],['555 pin 6','555 pin 2'],['555 pin 6','0 V','660 nF'],['555 pin 3','NAND 1'],['+5 V','NAND 2','button'],['NAND 2','0 V','1 kΩ'],['NAND 3','Counter 14'],['Counter 12','Counter 1'],['Counter 12','NAND 4 and 5'],['Counter 9','Counter 2'],['Counter 9','NAND 9 and 10'],['Counter 8','Counter 3'],['Counter 8','NAND 12, 13'],['+5 V','Counter 5'],['0 V','Counter 6, 7, 10'],['+5 V','NAND 14'],['0 V','NAND 7'],['+5 V','LED “1” long leg','1 kΩ'],['LED “1” short','NAND 6'],['+5 V','LED “2” long leg','1 kΩ'],['LED “2” short','NAND 8'],['+5 V','LED “4” long leg','1 kΩ'],['LED “4” short','NAND 11']],
+caption:'“Button” means the wire goes through the button. Watch the counter: its power is on pins 5 and 10, not at the corners like most chips. Swapped power can kill a chip.',
+steps:[
+['Set the supply','Output off. Set 5.0 V and a 100 mA limit. The whole thing should take roughly 30 to 45 mA. More than 5.25 V is too much for these chips.'],
+['Fit the chips','Put all three across the middle gap, notches the same way. The legs are often splayed: roll them gently on the table until they are straight. Put a 100 nF capacitor across each chip’s power pins, close to the chip.'],
+['Make it tick','Wire the 555 only, with 1 MΩ for RB. For a test, run an LED and a 1 kΩ resistor from pin 3 to 0 V. Supply on. Expect about one blink a second. Supply off, then take the test LED out.'],
+['Add the lights','Wire the NAND chip’s power, the three LEDs and their resistors. For now, join pins 4, 5, 9, 10, 12 and 13 to +5 V, and pins 1 and 2 to 0 V. Supply on. All three should light. Supply off, then take those temporary wires out.'],
+['Add the counter','Wire the counter, the button and everything else. Check pin 5 is on +5 V and pin 10 is on 0 V before you turn it on.'],
+['Watch it count slowly','Hold the button. About once a second the lights should step: off, 1, 2, 2 and 1, 4, 4 and 1, then off again.'],
+['Speed it up','Supply off. Swap RB for 10 kΩ. Now it ticks about 100 times a second.'],
+['Roll it','Hold, then let go. Add up the lights that are on: 1, 2 and 4. All off means 6.'],
+['Check it is fair','Roll it 60 times and tally each number. Expect somewhere around 10 of each, but not exactly. A longer hold makes it more random.']],
+test:'While you hold the button the lights blur. Let go and they freeze. You should never see 4 and 2 lit together: that is the six that makes it reset.',
+fault:'Nothing at all: check the counter’s power, pins 5 and 10. Lights but no counting: check pin 14, and that pins 6 and 7 are on 0 V. Counts past 5: the resets, pins 2 and 3, aren’t reaching 9 and 8. Counts oddly: check the wire from 12 to 1, and the three 100 nF capacitors. Counts with no button pressed: the 1 kΩ from NAND 2 to 0 V is missing.',
+vary:['RB · kΩ',10,1000,10,1000,x=>{const f=1440/((1+2*x)*.66);return `${f<10?f.toFixed(1):f.toFixed(0)} ticks a second. `+(f<4?'Slow enough to follow.':f<25?'Hard to follow.':'Too fast to see.')}]
+},
+{
+id:'warm-fan',sensor:['relay','Relay module'],also:[['sensors.html#dht11','DHT11 sensor'],['inside-a-diode.html','Diode']],name:'Fan that knows it’s warm',picture:'wiring-warm-fan.svg',time:'45 min',level:'Starter',board:'Uno',topic:'Switching with a relay',
+status:'New, and not built yet. The code compiles for the Uno, but it hasn’t run on the real parts.',
+goal:'Switch a small fan on when the air warms up, and off again when it cools.',
+why:'An Uno pin can give about 20 mA. A motor wants far more. So the pin tells a relay what to do, and the relay does the heavy switching with a real metal contact. The fan has its own supply, and nothing electrical joins the two sides.',
+needs:[{part:'uno-elegoo',qty:1},{part:'dht11',qty:1},{part:'relay2',qty:1},{part:'fan',qty:1},{part:'diode',qty:1,name:'Rectifier diode',note:'Across the motor. Its stripe goes to the NO side.'},{part:'bench-psu',qty:1,name:'Bench power supply, for the fan'},{part:'bb-elegoo',qty:1},{part:'jumpers',qty:12},{part:'usb',qty:1}],
+wires:[['Uno 5V','DHT11 +'],['Uno A1','DHT11 S'],['Uno GND','DHT11 −'],['Uno 5V','Relay VCC'],['Uno 7','Relay IN1'],['Uno GND','Relay GND'],['Bench +5 V','Relay COM'],['Relay NO','Motor'],['Motor','Bench 0 V'],['Bench 0 V','Relay NO','diode']],
+caption:'The diode’s striped end goes to NO. The other end goes to 0 V. Leave the little cap on JD-VCC and VCC where it is.',
+steps:[
+['Find COM and NO','Nothing powered. Each relay has three screw terminals, and many boards don’t label them. Meter on its beep test. The two that beep are COM and NC. The third is NO.'],
+['Tell COM from NC','COM is usually the middle one. You will prove it once the relay clicks: COM and NO should beep together then.'],
+['Wire the Uno’s side','USB unplugged. Join the sensor and the relay to the Uno as in the picture. Go by the letters printed on your sensor, because the order varies.'],
+['Hear it click','Upload the code and open Serial Monitor at 9600. Pinch the sensor’s blue case between two fingers. When it reaches 26 °C, the relay should click and its light should come on.'],
+['Prove NO','While it is on, with nothing in the screw terminals, check COM to NO: it should beep. Now you are sure.'],
+['Wire the fan’s side','USB unplugged, supply off. Bench +5 V to COM. NO to one motor wire. The other motor wire to bench 0 V. Diode across the motor, stripe to NO.'],
+['Set the supply','5.0 V and an 800 mA limit. Keep fingers and wires clear of the blade.'],
+['Try it','Supply on, USB in. Warm the sensor, and the fan should start. Let it cool to 24 °C, and it should stop.']],
+code:`const int SENSOR = A1, RELAY = 7;
+const float ON_AT = 26, OFF_AT = 24;         // the gap stops it clicking on and off
+float t, h;
+bool fan = false;
+
+// The DHT11 sends 40 bits. A short high pulse is 0, a long one is 1.
+bool readSensor() {
+  byte data[5] = {0}, width[40];
+  pinMode(SENSOR, OUTPUT);
+  digitalWrite(SENSOR, LOW);
+  delay(20);                                 // wake it up
+  pinMode(SENSOR, INPUT_PULLUP);
+  noInterrupts();
+  bool answered = pulseIn(SENSOR, HIGH, 1000) > 0;
+  for (int i = 0; answered && i < 40; i++) width[i] = pulseIn(SENSOR, HIGH, 1000);
+  interrupts();
+  if (!answered) return false;
+  for (int i = 0; i < 40; i++) {
+    if (width[i] == 0) return false;
+    data[i / 8] = (data[i / 8] << 1) | (width[i] > 45);
+  }
+  if ((byte)(data[0] + data[1] + data[2] + data[3]) != data[4]) return false;
+  h = data[0] + data[1] * 0.1;
+  t = data[2] + (data[3] & 0x7F) * 0.1;
+  if (data[3] & 0x80) t = -t;
+  return true;
+}
+
+void setup() {
+  digitalWrite(RELAY, HIGH);                 // HIGH is off on this module
+  pinMode(RELAY, OUTPUT);
+  Serial.begin(9600);
+}
+
+void loop() {
+  bool ok = readSensor();
+  if (!ok) fan = false;                      // no reading, so play safe
+  else if (t >= ON_AT) fan = true;
+  else if (t <= OFF_AT) fan = false;
+  digitalWrite(RELAY, fan ? LOW : HIGH);
+  if (ok) { Serial.print(t, 1); Serial.print(" C  "); }
+  else Serial.print("no sensor  ");
+  Serial.println(fan ? "fan on" : "fan off");
+  delay(2000);                               // the DHT11 is slow
+}
+`,
+test:'A click, then the fan starts. It should stay on until the sensor cools to 24 °C. If the room is already over 24 °C, raise both numbers near the top of the code by the same amount.',
+fault:'Clicks but no fan: you have NC and NO mixed up, or the supply is off. The fan runs when it should be off: move the wire from NC to NO. Fan blows backwards: swap the two motor wires, and leave the diode where it is. Supply drops to nothing when the relay clicks: the diode is the wrong way round. No click at all: check the cap is on JD-VCC and VCC.',
+vary:['Gap between on and off · °C',0,5,1,2,x=>x===0?'No gap. At the edge, tiny wobbles in the reading would click it on and off every 2 seconds.':`On at 26 °C, off at ${26-x} °C. `+(x<2?'It may still chatter: the sensor is only good to about 2 °C.':'Steady: it has to cool properly before it stops.')]
 },
 {
 id:'door-alarm',name:'Door alarm',time:'50 min',level:'Starter',board:'Uno',topic:'A magnetic switch',

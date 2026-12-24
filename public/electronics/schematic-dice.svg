@@ -1,0 +1,90 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 680" font-family="Segoe UI,Arial,sans-serif" role="img" aria-label="Schematic: a 555 ticks into a NAND gate with a button, which feeds a 74LS90 counter. Three more NAND gates drive three lights"><rect width="1200" height="680" fill="#05070d"/>
+<path d="M90 80V100M90 170V230M90 300V390M90 404V430" fill="none" stroke="#85b5d2" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
+<rect x="75" y="100" width="30" height="70" fill="#05070d" stroke="#eaf6ff" stroke-width="4"/>
+<rect x="75" y="230" width="30" height="70" fill="#05070d" stroke="#eaf6ff" stroke-width="4"/>
+<text x="116" y="142" font-size="19" fill="#eaf6ff" text-anchor="start" font-weight="600">RA</text>
+<text x="116" y="164" font-size="17" fill="#9cb4c6" text-anchor="start" font-weight="600">1 kΩ</text>
+<text x="116" y="262" font-size="19" fill="#eaf6ff" text-anchor="start" font-weight="600">RB</text>
+<text x="116" y="284" font-size="17" fill="#9cb4c6" text-anchor="start" font-weight="600">see steps</text>
+<path d="M60 390H120M60 404H120" fill="none" stroke="#eaf6ff" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="20" y="470" font-size="1" fill="#eaf6ff" text-anchor="start" font-weight="600"></text>
+<text x="100" y="484" font-size="19" fill="#eaf6ff" text-anchor="middle" font-weight="600">C 660 nF</text>
+
+<path d="M90 404V430" fill="none" stroke="#85b5d2" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M90 430V444M70 444H110M77 452H103M84 460H96" stroke="#eaf6ff" stroke-width="4" fill="none"/>
+<text x="90" y="66" font-size="19" fill="#ff6b6b" text-anchor="middle" font-weight="600">+5 V</text>
+<path d="M90 200H210M90 340H210M170 340V390H210" fill="none" stroke="#85b5d2" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="90" cy="200" r="7" fill="#85b5d2"/>
+<circle cx="90" cy="340" r="7" fill="#85b5d2"/>
+<circle cx="170" cy="340" r="7" fill="#85b5d2"/>
+<rect x="210" y="130" width="150" height="330" rx="12" fill="#0d1826" stroke="#3a536b" stroke-width="3"/>
+<text x="285" y="310" font-size="30" fill="#eaf6ff" text-anchor="middle" font-weight="600">555</text>
+<text x="222" y="207" font-size="22" fill="#eaf6ff" text-anchor="start" font-weight="600">7</text>
+<text x="222" y="347" font-size="22" fill="#eaf6ff" text-anchor="start" font-weight="600">6</text>
+<text x="222" y="397" font-size="22" fill="#eaf6ff" text-anchor="start" font-weight="600">2</text>
+<text x="348" y="277" font-size="22" fill="#eaf6ff" text-anchor="end" font-weight="600">3</text>
+<text x="285" y="162" font-size="17" fill="#ff6b6b" text-anchor="middle" font-weight="600">4, 8 to +5 V</text>
+<text x="285" y="446" font-size="17" fill="#b98a5e" text-anchor="middle" font-weight="600">1 to 0 V</text>
+<path d="M360 270H430M430 310H410V420M497 290H600" fill="none" stroke="#85b5d2" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M430 260H460A30 30 0 0 1 460 320H430Z" fill="#0d1826" stroke="#eaf6ff" stroke-width="4"/><circle cx="497" cy="290" r="7" fill="#05070d" stroke="#eaf6ff" stroke-width="3"/>
+<text x="462" y="297" font-size="18" fill="#eaf6ff" text-anchor="middle" font-weight="600">A</text>
+<text x="566" y="280" font-size="18" fill="#9cb4c6" text-anchor="end" font-weight="600">14</text>
+<circle cx="410" cy="420" r="7" fill="#85b5d2"/>
+<path d="M410 420V440" fill="none" stroke="#85b5d2" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
+<rect x="395" y="440" width="30" height="70" fill="#05070d" stroke="#eaf6ff" stroke-width="4"/>
+<path d="M410 510V516" fill="none" stroke="#85b5d2" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M410 516V530M390 530H430M397 538H423M404 546H416" stroke="#eaf6ff" stroke-width="4" fill="none"/>
+<text x="436" y="480" font-size="19" fill="#eaf6ff" text-anchor="start" font-weight="600">1 kΩ</text>
+<path d="M410 420H450M500 420H540V400" fill="none" stroke="#85b5d2" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M450 420L498 396" fill="none" stroke="#eaf6ff" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="450" cy="420" r="7" fill="#eaf6ff"/>
+<circle cx="500" cy="420" r="7" fill="#eaf6ff"/>
+<text x="475" y="452" font-size="18" fill="#9cb4c6" text-anchor="middle" font-weight="400">button</text>
+<text x="540" y="390" font-size="19" fill="#ff6b6b" text-anchor="middle" font-weight="600">+5 V</text>
+<rect x="600" y="130" width="170" height="380" rx="12" fill="#0d1826" stroke="#3a536b" stroke-width="3"/>
+<text x="685" y="300" font-size="26" fill="#eaf6ff" text-anchor="middle" font-weight="600">74LS90</text>
+<text x="685" y="328" font-size="17" fill="#9cb4c6" text-anchor="middle" font-weight="400">counter</text>
+<text x="612" y="297" font-size="22" fill="#eaf6ff" text-anchor="start" font-weight="600">14</text>
+<text x="612" y="207" font-size="22" fill="#eaf6ff" text-anchor="start" font-weight="600">1</text>
+<text x="758" y="207" font-size="22" fill="#eaf6ff" text-anchor="end" font-weight="600">12</text>
+<text x="758" y="307" font-size="22" fill="#eaf6ff" text-anchor="end" font-weight="600">9</text>
+<text x="758" y="407" font-size="22" fill="#eaf6ff" text-anchor="end" font-weight="600">8</text>
+<text x="650" y="500" font-size="20" fill="#eaf6ff" text-anchor="middle" font-weight="600">2</text>
+<text x="720" y="500" font-size="20" fill="#eaf6ff" text-anchor="middle" font-weight="600">3</text>
+<text x="685" y="162" font-size="17" fill="#ff6b6b" text-anchor="middle" font-weight="600">5 to +5 V</text>
+<text x="685" y="460" font-size="17" fill="#b98a5e" text-anchor="middle" font-weight="600">6, 7, 10 to 0 V</text>
+<path d="M770 200H880M800 200V96H575V200H600" fill="none" stroke="#5ce39a" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="800" cy="200" r="7" fill="#5ce39a"/>
+<path d="M770 300H880M820 300V570H650V510" fill="none" stroke="#49ace9" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="820" cy="300" r="7" fill="#49ace9"/>
+<path d="M770 400H880M845 400V600H720V510" fill="none" stroke="#ff9a3d" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="845" cy="400" r="7" fill="#ff9a3d"/>
+<path d="M880 200V184H900M880 200V216H900" fill="none" stroke="#5ce39a" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="880" cy="200" r="7" fill="#5ce39a"/>
+<path d="M900 174.5H925.5A25.5 25.5 0 0 1 925.5 225.5H900Z" fill="#0d1826" stroke="#eaf6ff" stroke-width="4"/><circle cx="958.0" cy="200" r="7" fill="#05070d" stroke="#eaf6ff" stroke-width="3"/>
+<path d="M965 200H1130" fill="none" stroke="#85b5d2" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M1030 184V216L1000 200ZM1000 184V216" fill="#ff6b6b" stroke="#eaf6ff" stroke-width="3"/>
+<text x="1015" y="176" font-size="20" fill="#eaf6ff" text-anchor="middle" font-weight="600">“1”</text>
+<rect x="1050" y="185" width="70" height="30" fill="#05070d" stroke="#eaf6ff" stroke-width="4"/>
+<text x="1085" y="176" font-size="17" fill="#9cb4c6" text-anchor="middle" font-weight="600">1 kΩ</text>
+<text x="1138" y="207" font-size="19" fill="#ff6b6b" text-anchor="start" font-weight="600">+5 V</text>
+<path d="M880 300V284H900M880 300V316H900" fill="none" stroke="#49ace9" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="880" cy="300" r="7" fill="#49ace9"/>
+<path d="M900 274.5H925.5A25.5 25.5 0 0 1 925.5 325.5H900Z" fill="#0d1826" stroke="#eaf6ff" stroke-width="4"/><circle cx="958.0" cy="300" r="7" fill="#05070d" stroke="#eaf6ff" stroke-width="3"/>
+<path d="M965 300H1130" fill="none" stroke="#85b5d2" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M1030 284V316L1000 300ZM1000 284V316" fill="#ff6b6b" stroke="#eaf6ff" stroke-width="3"/>
+<text x="1015" y="276" font-size="20" fill="#eaf6ff" text-anchor="middle" font-weight="600">“2”</text>
+<rect x="1050" y="285" width="70" height="30" fill="#05070d" stroke="#eaf6ff" stroke-width="4"/>
+<text x="1085" y="276" font-size="17" fill="#9cb4c6" text-anchor="middle" font-weight="600">1 kΩ</text>
+<text x="1138" y="307" font-size="19" fill="#ff6b6b" text-anchor="start" font-weight="600">+5 V</text>
+<path d="M880 400V384H900M880 400V416H900" fill="none" stroke="#ff9a3d" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="880" cy="400" r="7" fill="#ff9a3d"/>
+<path d="M900 374.5H925.5A25.5 25.5 0 0 1 925.5 425.5H900Z" fill="#0d1826" stroke="#eaf6ff" stroke-width="4"/><circle cx="958.0" cy="400" r="7" fill="#05070d" stroke="#eaf6ff" stroke-width="3"/>
+<path d="M965 400H1130" fill="none" stroke="#85b5d2" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M1030 384V416L1000 400ZM1000 384V416" fill="#ff6b6b" stroke="#eaf6ff" stroke-width="3"/>
+<text x="1015" y="376" font-size="20" fill="#eaf6ff" text-anchor="middle" font-weight="600">“4”</text>
+<rect x="1050" y="385" width="70" height="30" fill="#05070d" stroke="#eaf6ff" stroke-width="4"/>
+<text x="1085" y="376" font-size="17" fill="#9cb4c6" text-anchor="middle" font-weight="600">1 kΩ</text>
+<text x="1138" y="407" font-size="19" fill="#ff6b6b" text-anchor="start" font-weight="600">+5 V</text>
+<text x="600" y="650" font-size="19" fill="#9cb4c6" text-anchor="middle" font-weight="400">Dots are joins. Lines that cross without a dot don’t touch. Each chip also has a 100 nF capacitor across its power.</text>
+</svg>

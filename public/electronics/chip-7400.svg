@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 700 520" font-family="Segoe UI,Arial,sans-serif" role="img" aria-label="74LS00 pins, seen from above"><rect width="700" height="520" fill="#05070d"/>
+<rect x="285" y="70" width="130" height="412" rx="8" fill="#1a222d" stroke="#9cb4c6" stroke-width="3"/>
+<path d="M334 71A16 16 0 0 0 366 71" fill="#05070d" stroke="#9cb4c6" stroke-width="3"/>
+<text x="350" y="54" font-size="24" fill="#8dd4ff" text-anchor="middle" font-weight="600">74LS00 and 74HCT00</text>
+<rect x="263" y="100" width="22" height="16" fill="#ffd84d"/>
+<text x="298" y="115" font-size="20" fill="#eaf6ff" text-anchor="start" font-weight="600">1</text>
+<text x="253" y="115" font-size="19" fill="#ffd84d" text-anchor="end" font-weight="600">gate 1 in</text>
+<rect x="263" y="156" width="22" height="16" fill="#ffd84d"/>
+<text x="298" y="171" font-size="20" fill="#eaf6ff" text-anchor="start" font-weight="600">2</text>
+<text x="253" y="171" font-size="19" fill="#ffd84d" text-anchor="end" font-weight="600">gate 1 in</text>
+<rect x="263" y="212" width="22" height="16" fill="#ffd84d"/>
+<text x="298" y="227" font-size="20" fill="#eaf6ff" text-anchor="start" font-weight="600">3</text>
+<text x="253" y="227" font-size="19" fill="#ffd84d" text-anchor="end" font-weight="600">gate 1 out</text>
+<rect x="263" y="268" width="22" height="16" fill="#5ce39a"/>
+<text x="298" y="283" font-size="20" fill="#eaf6ff" text-anchor="start" font-weight="600">4</text>
+<text x="253" y="283" font-size="19" fill="#5ce39a" text-anchor="end" font-weight="600">gate 2 in</text>
+<rect x="263" y="324" width="22" height="16" fill="#5ce39a"/>
+<text x="298" y="339" font-size="20" fill="#eaf6ff" text-anchor="start" font-weight="600">5</text>
+<text x="253" y="339" font-size="19" fill="#5ce39a" text-anchor="end" font-weight="600">gate 2 in</text>
+<rect x="263" y="380" width="22" height="16" fill="#5ce39a"/>
+<text x="298" y="395" font-size="20" fill="#eaf6ff" text-anchor="start" font-weight="600">6</text>
+<text x="253" y="395" font-size="19" fill="#5ce39a" text-anchor="end" font-weight="600">gate 2 out</text>
+<rect x="263" y="436" width="22" height="16" fill="#b98a5e"/>
+<text x="298" y="451" font-size="20" fill="#eaf6ff" text-anchor="start" font-weight="600">7</text>
+<text x="253" y="451" font-size="19" fill="#b98a5e" text-anchor="end" font-weight="600">0 V</text>
+<rect x="415" y="436" width="22" height="16" fill="#49ace9"/>
+<text x="402" y="451" font-size="20" fill="#eaf6ff" text-anchor="end" font-weight="600">8</text>
+<text x="447" y="451" font-size="19" fill="#49ace9" text-anchor="start" font-weight="600">gate 3 out</text>
+<rect x="415" y="380" width="22" height="16" fill="#49ace9"/>
+<text x="402" y="395" font-size="20" fill="#eaf6ff" text-anchor="end" font-weight="600">9</text>
+<text x="447" y="395" font-size="19" fill="#49ace9" text-anchor="start" font-weight="600">gate 3 in</text>
+<rect x="415" y="324" width="22" height="16" fill="#49ace9"/>
+<text x="402" y="339" font-size="20" fill="#eaf6ff" text-anchor="end" font-weight="600">10</text>
+<text x="447" y="339" font-size="19" fill="#49ace9" text-anchor="start" font-weight="600">gate 3 in</text>
+<rect x="415" y="268" width="22" height="16" fill="#ff9a3d"/>
+<text x="402" y="283" font-size="20" fill="#eaf6ff" text-anchor="end" font-weight="600">11</text>
+<text x="447" y="283" font-size="19" fill="#ff9a3d" text-anchor="start" font-weight="600">gate 4 out</text>
+<rect x="415" y="212" width="22" height="16" fill="#ff9a3d"/>
+<text x="402" y="227" font-size="20" fill="#eaf6ff" text-anchor="end" font-weight="600">12</text>
+<text x="447" y="227" font-size="19" fill="#ff9a3d" text-anchor="start" font-weight="600">gate 4 in</text>
+<rect x="415" y="156" width="22" height="16" fill="#ff9a3d"/>
+<text x="402" y="171" font-size="20" fill="#eaf6ff" text-anchor="end" font-weight="600">13</text>
+<text x="447" y="171" font-size="19" fill="#ff9a3d" text-anchor="start" font-weight="600">gate 4 in</text>
+<rect x="415" y="100" width="22" height="16" fill="#ff6b6b"/>
+<text x="402" y="115" font-size="20" fill="#eaf6ff" text-anchor="end" font-weight="600">14</text>
+<text x="447" y="115" font-size="19" fill="#ff6b6b" text-anchor="start" font-weight="600">+5 V</text>
+</svg>

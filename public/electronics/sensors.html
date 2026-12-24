@@ -93,6 +93,46 @@ worked.esp32={
 
 worked.esp8266=worked.esp32;
 
+worked.ne555={
+ html:`<h2>Worked example: how fast does it tick?</h2><p>A bigger resistor fills the capacitor more slowly. A bigger capacitor takes longer to fill. Either one slows the tick.</p>
+<div class="pair"><div>${dial('a','RB, kΩ',10,1000,10,1000)}${dial('b','220 nF capacitors side by side',1,7,1,3)}<output id="says" role="status"></output></div><ol id="sums"></ol></div><h3>The capacitor and the output</h3><div class="chart" id="chart"></div><div class="key"><span><i style="border-color:#b48cff"></i>Capacitor, pin 6</span><span><i style="border-color:#ffd84d"></i>Output, pin 3</span></div>`,
+ run(rb,n){
+  const c=n*220,hi=.693*(1+rb)*c/1000,lo=.693*rb*c/1000,f=1000/(hi+lo),T=hi+lo,x=v=>50+v*660/(2*T),y=v=>150-v*26,cap=[],out=[];
+  for(const k of [0,T]){for(let i=0;i<=20;i++)cap.push([x(k+hi*i/20),y(5-3.333*Math.exp(-.693*i/20))]);for(let i=0;i<=20;i++)cap.push([x(k+hi+lo*i/20),y(3.333*Math.exp(-.693*i/20))]);out.push([x(k),180],[x(k+hi),180],[x(k+hi),220],[x(k+T),220])}
+  const ms=v=>v<10?v.toFixed(1):v.toFixed(0);
+  get('aNow').textContent=rb+' kΩ';get('bNow').textContent=n+', making '+c+' nF';
+  get('sums').innerHTML=['RA is 1 kΩ throughout.',`Filling takes 0.693 × (RA + RB) × C = ${ms(hi)} ms.`,`Emptying takes 0.693 × RB × C = ${ms(lo)} ms.`,`One tick is both: ${ms(T)} ms. 1000 ÷ ${ms(T)} = ${ms(f)} ticks a second.`].map(s=>`<li>${s}</li>`).join('');
+  get('says').textContent=`${ms(f)} ticks a second.`;
+  get('chart').innerHTML=`<svg viewBox="0 0 740 260" style="min-width:520px" role="img" aria-label="Two ticks, ${ms(T)} milliseconds each">${path([[50,y(3.333)],[710,y(3.333)]],'stroke="#26384c"')}${path([[50,y(1.667)],[710,y(1.667)]],'stroke="#26384c"')}${path(cap,'stroke="#b48cff" stroke-width="3"')}${path(out,'stroke="#ffd84d" stroke-width="3"')}<text x="50" y="${y(3.333)-8}">3.3 V</text><text x="380" y="250" text-anchor="middle">Two ticks, ${ms(2*T)} ms</text></svg>`;
+ }};
+worked.ls90={
+ html:`<h2>Worked example: which outputs are high?</h2><p>Send it ticks and read the count. The lights here are the outputs that are high.</p>
+<div class="pair"><div>${dial('a','Ticks sent',0,30,1,7)}${dial('b','Resets when it reaches',2,10,1,10)}<output id="says" role="status"></output></div><ol id="sums"></ol></div><div class="chart" id="chart"></div>`,
+ run(ticks,top){
+  const n=ticks%top,on=[8,4,2,1].filter(v=>n&v);
+  get('aNow').textContent=ticks;get('bNow').textContent=top+(top===10?', by itself':'');
+  get('sums').innerHTML=[`It has been round ${Math.floor(ticks/top)} times.`,`${ticks} − ${Math.floor(ticks/top)} × ${top} = ${n}.`,on.length?`${n} is ${on.join(' + ')}.`:'0 is no outputs at all.'].map(s=>`<li>${s}</li>`).join('');
+  get('says').textContent=`Count ${n}. `+(top===10?'It goes back to 0 after 9 without any help.':[3,5,6,9].includes(top)?`${top} is made of two outputs, so wire those to the two resets.`:top===7?'7 needs three outputs, and there are only two resets. You would need an extra gate.':`${top} is one output, so wire it to both resets.`);
+  get('chart').innerHTML=`<svg viewBox="0 0 740 130" style="min-width:520px" role="img" aria-label="Outputs high: ${on.join(', ')||'none'}">${[8,4,2,1].map((v,i)=>`<circle cx="${130+i*160}" cy="50" r="28" fill="${n&v?'#ff6b6b':'#16283b'}" stroke="#9cb4c6" stroke-width="3"/><text x="${130+i*160}" y="110" text-anchor="middle">${v} · pin ${[11,8,9,12][i]}</text>`).join('')}</svg>`;
+ }};
+worked.nand={
+ html:`<h2>Worked example: one gate, all four cases</h2><p>Set each input to 0 (low) or 1 (high).</p>
+<div class="pair"><div>${dial('a','Input 1',0,1,1,1)}${dial('b','Input 2',0,1,1,1)}<output id="says" role="status"></output></div><table><thead><tr><th scope="col">Input 1</th><th scope="col">Input 2</th><th scope="col">Output</th></tr></thead><tbody id="sums"></tbody></table></div>`,
+ run(a,b){
+  get('aNow').textContent=a?'high':'low';get('bNow').textContent=b?'high':'low';
+  get('sums').innerHTML=[[0,0],[0,1],[1,0],[1,1]].map(([p,q])=>`<tr${p===a&&q===b?' style="background:#10293d"':''}><td>${p}</td><td>${q}</td><td>${p&&q?0:1}</td></tr>`).join('');
+  get('says').textContent=a&&b?'Both are high, so the output is low.':'They aren’t both high, so the output is high.';
+ }};
+worked.relay={
+ html:`<h2>Worked example: what do the coils take?</h2><p>Each coil is a long wire of about 70 Ω. Volts divided by ohms gives the current.</p>
+<div class="pair"><div>${dial('a','Supply, volts',3,6,.1,5)}${dial('b','Relays switched on',0,2,1,1)}<output id="says" role="status"></output></div><ol id="sums"></ol></div>`,
+ run(v,n){
+  const one=v/70*1000;
+  get('aNow').textContent=v.toFixed(1)+' V';get('bNow').textContent=n;
+  get('sums').innerHTML=[`One coil: ${v.toFixed(1)} ÷ 70 = ${(v/70).toFixed(3)} A, or ${one.toFixed(0)} mA.`,`${n} on: ${n} × ${one.toFixed(0)} = ${(n*one).toFixed(0)} mA.`,'An Uno pin gives about 20 mA. That is why the module has its own transistors.'].map(s=>`<li>${s}</li>`).join('');
+  get('says').textContent=v<3.8?'Too low: the coil may not pull hard enough to click.':v>5.5?'More than it is made for. The coil runs hot.':`${(n*one).toFixed(0)} mA from the 5 V supply. `+(n?'It should click.':'Nothing is on.');
+ }};
+
 function index(){
  document.title='Parts, one at a time · Electronics lab';
  main.innerHTML=`<div class="tag">Components</div><h1>Parts, one at a time.</h1><p>What each part does inside, and how to test it with nothing else attached.</p><div class="pair">${all.map(s=>`<a class="card" href="#${s.id}"><h2>${esc(s.name)}</h2><p>${esc(s.lead)}</p><b>Open breakdown →</b></a>`).join('')}</div>`;

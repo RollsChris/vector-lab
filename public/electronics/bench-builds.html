@@ -81,7 +81,7 @@ const esc=s=>String(s).replace(/[&<>"']/g,c=>`&#${c.charCodeAt(0)};`);
 // One line per wire, drawn from the same table the reader follows.
 function drawing(b){
  const h=30+b.wires.length*34;
- return `<div class="drawing"><svg viewBox="0 0 610 ${h}" role="img" aria-label="${esc(b.name)} wiring: ${esc(b.wires.map(w=>`${w[0]} to ${w[1]}${w[2]?' through '+w[2]:''}`).join('; '))}">${b.wires.map(([from,to,via],i)=>{
+ return `<div class="drawing"><svg${b.wires.length>12?' style="height:auto"':''} viewBox="0 0 610 ${h}" role="img" aria-label="${esc(b.name)} wiring: ${esc(b.wires.map(w=>`${w[0]} to ${w[1]}${w[2]?' through '+w[2]:''}`).join('; '))}">${b.wires.map(([from,to,via],i)=>{
   const y=32+i*34;
   return `<text class="l" x="228" y="${y+5}">${esc(from)}</text><circle class="junction" cx="244" cy="${y}" r="4"/><path d="M244 ${y}H362"/>${via?`<rect x="272" y="${y-12}" width="62" height="24"/><text class="m" x="303" y="${y+5}">${esc(via)}</text>`:''}<circle class="junction" cx="362" cy="${y}" r="4"/><text class="r" x="378" y="${y+5}">${esc(to)}</text>`}).join('')}</svg></div>`;
 }
@@ -159,7 +159,7 @@ ${b.tryFirst?`<div class="module" id="tryFirst"><div class="tag">Before the main
 ${b.mount?`<div class="module" id="mount"><div class="tag">Putting it together</div><h2>${esc(b.mount.title)}</h2><p>${esc(b.mount.intro)}</p>
 <div class="pair"><div><a href="${b.mount.picture}"><img class="wiring" src="${b.mount.picture}" alt="${esc(b.mount.alt)}"></a><small>Select the picture to see it full size</small></div>
 <div><div class="notice">${esc(b.mount.check)}</div><ol>${b.mount.steps.map(s=>`<li>${esc(s)}</li>`).join('')}</ol><p>${esc(b.mount.note)}</p>${b.mount.link?`<p class="notice"><a href="${b.mount.link[0]}">${esc(b.mount.link[1])} →</a></p>`:''}</div></div></div>`:''}
-<div class="module" id="mainCode"><div class="row" style="margin:0"><h2>The code</h2><button id="copy">Copy</button></div><pre tabindex="0" aria-label="Code"></pre></div>
+${b.code?`<div class="module" id="mainCode"><div class="row" style="margin:0"><h2>The code</h2><button id="copy">Copy</button></div><pre tabindex="0" aria-label="Code"></pre></div>`:''}
 <div class="pair"><div class="module"><h2>What you should see</h2><p>${esc(b.test)}</p></div><div class="module"><h2>If it looks wrong</h2><p>${esc(b.fault)}</p></div></div>
 ${b.circuit?circuit(b.circuit):''}
 ${b.learned?`<div class="module" id="learned"><div class="tag">From the real build</div><h2>${esc(b.learned.title)}</h2><p>${esc(b.learned.intro)}</p><ol style="margin:14px 0;padding-left:24px;line-height:1.7">${b.learned.steps.map(s=>`<li>${esc(s)}</li>`).join('')}</ol><div class="notice">${esc(b.learned.note)}</div></div>`:''}
@@ -169,8 +169,8 @@ ${b.scope?`<div class="module" id="scope"><div class="tag">Go further</div><h2>$
 <div class="pair"><ol>${b.scope.steps.map(s=>`<li>${esc(s)}</li>`).join('')}</ol><table><tbody>${b.scope.settings.map(([k,v])=>`<tr><th scope="row">${esc(k)}</th><td>${esc(v)}</td></tr>`).join('')}</tbody></table></div>${b.sensor&&!b.scope.own?`<p style="margin:14px 0 0"><a href="sensors.html#${b.sensor[0]}">See real results and how to read them →</a></p>`:''}</div>`:''}
 <nav><a href="${i?'#'+all[i-1].id:'projects.html'}">← ${i?esc(all[i-1].name):'All projects'}</a><a href="${i<all.length-1?'#'+all[i+1].id:'projects.html'}">${i<all.length-1?esc(all[i+1].name):'All projects'} →</a></nav>`;
  const get=id=>document.getElementById(id),fields=[...main.querySelectorAll('input,textarea')];
- main.querySelector('#mainCode pre').textContent=b.code;
- get('copy').onclick=async()=>{try{await navigator.clipboard.writeText(b.code);get('copy').textContent='Copied'}catch{get('copy').textContent='Select it and press Ctrl+C'}};
+ if(b.code){main.querySelector('#mainCode pre').textContent=b.code;
+ get('copy').onclick=async()=>{try{await navigator.clipboard.writeText(b.code);get('copy').textContent='Copied'}catch{get('copy').textContent='Select it and press Ctrl+C'}}}
  const update=()=>{const x=+get('vary').value;get('setting').textContent=x;get('prediction').textContent=result(x);if(b.circuit)flow(b.circuit);
   get('progress').textContent=`${main.querySelectorAll('#steps input:checked').length} / ${b.steps.length} steps checked`};
  try{const saved=JSON.parse(localStorage.getItem(key)||'{}');for(const f of fields)if(f.id in saved)f[f.type==='checkbox'?'checked':'value']=saved[f.id];get('saved').textContent='Saved in this browser'}catch{get('saved').textContent='Could not read browser storage.'}
