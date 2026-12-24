@@ -1,0 +1,183 @@
+<!doctype html>
+<html lang="en-GB"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Live radar · Electronics lab</title>
+<style>
+:root{color-scheme:dark;--bg:#010107;--fg:#becfda;--dim:#8fa6b7;--blue:#49ace9;--line:#25303d;--amber:#ffc35c;--mono:"JetBrains Mono",Consolas,monospace}
+*{box-sizing:border-box}html,body{height:100%}body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.55 Inter,"Segoe UI",sans-serif;display:flex;flex-direction:column}a{color:var(--blue)}
+main{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1fr) 300px}
+#scope{position:relative;min-height:0;overflow:hidden;background:radial-gradient(ellipse at 50% 100%,#071523,#010107 70%)}#scope canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+#tip{position:absolute;pointer-events:none;font:12px var(--mono);background:#05070de6;border:1px solid #35506a;border-radius:6px;padding:3px 8px;color:#edf7ff;white-space:nowrap}
+#panel{border-left:1px solid var(--line);padding:22px 20px;display:flex;flex-direction:column;gap:16px;overflow:auto;background:#05070d}
+h1{font-size:22px;line-height:1.2;margin:0;color:#edf7ff}p{margin:0}
+.row{display:flex;flex-wrap:wrap;gap:8px}button{font:inherit;font-size:14px;color:inherit;background:#101722;border:1px solid #304154;border-radius:6px;padding:8px 13px;cursor:pointer}
+button:hover{border-color:var(--blue)}button:disabled{opacity:.4;cursor:default}button[aria-pressed=true]{background:#0f3350;border-color:var(--blue);color:#fff}#go{flex:1;background:var(--blue);border-color:var(--blue);color:#01121e;font-weight:600}#go.on{background:none;color:#ffb3b3;border-color:#b85c5c}
+#says{padding:10px 14px;border-left:3px solid var(--blue);background:#091b2a;font-size:14px}#says.bad{border-color:#ff7b7b}#says.live{border-color:#6fd6a4}
+.big{font:600 40px/1 var(--mono);color:#edf7ff;font-variant-numeric:tabular-nums}.tag{font:12px/1.5 var(--mono);color:var(--dim);display:block}#near.new .big{color:var(--amber)}
+#help{font-size:14px;color:var(--dim);border-top:1px solid var(--line);padding-top:14px;display:grid;gap:8px}:focus-visible{outline:2px solid var(--blue);outline-offset:2px}[hidden]{display:none!important}
+@media(max-width:820px){body{height:auto}main{display:block}#scope{height:min(62vw,60vh);min-height:260px}#panel{border-left:0;border-top:1px solid var(--line)}}
+</style></head><body><script src="/site-bar.js"></script>
+<main>
+<div id="scope"><canvas role="img" aria-label="Radar screen. The sensor is at the bottom, looking up the screen."></canvas><div id="tip" hidden></div></div>
+<div id="panel">
+<h1>Live radar</h1>
+<p id="says" role="status"></p>
+<div class="row" id="join"><button id="usb">Connect by USB</button><button id="demo">Try a pretend room</button></div>
+<div class="row"><button id="go" disabled>Start</button></div>
+<div id="near"><span class="tag">Nearest thing</span><div class="big" id="cm">–</div><span class="tag" id="where">&nbsp;</span></div>
+<div><span class="tag">How far to show</span><div class="row" id="ranges"><button data-cm="50">50 cm</button><button data-cm="100">1 m</button><button data-cm="200">2 m</button></div></div>
+<div class="row"><button id="learn" disabled aria-pressed="false">Show only what’s new</button><button id="flip" aria-pressed="false">Swap left and right</button></div>
+<div id="help"><p>The blue area is clear space. Each bright bar is an echo. It’s wide because the sensor hears a cone, not a thin beam.</p><p>Soft things, thin things and walls at a slant can send no echo back, so a gap doesn’t prove nothing is there.</p><p><a href="/electronics/bench-builds.html#radar">Wiring and the Uno’s code →</a></p></div>
+</div></main>
+<script>
+"use strict";
+// Readings come in as lines, "angle:92,cm:134.5" (cm:-1 when nothing answers). Going out: "g" to keep sweeping, "s" to stop.
+// The board stops by itself if it hears no "g" for 3 seconds, so closing this page stops the servo.
+const $ = (id) => document.getElementById(id), canvas = document.querySelector("canvas"), pen = canvas.getContext("2d");
+const LOW = 20, HIGH = 160, STEP = 4, FADE = 7000, NEW_BY = 15;
+const saved = (() => { try { return JSON.parse(localStorage.getItem("radar.v1")) || {}; } catch { return {}; } })();
+let range = saved.range || 100, flip = !!saved.flip, room = null, learning = null;
+let link = null, going = false, lastSent = 0, lastHeard = 0, beam = 90, shown = 90;
+const echoes = new Map();                          // angle -> {cm, at}
+const keep = () => { try { localStorage.setItem("radar.v1", JSON.stringify({ range, flip })); } catch { /* private window */ } };
+const say = (text, mood = "") => { $("says").textContent = text; $("says").className = mood; };
+
+/* ---- what comes in ---- */
+function heard(line) {
+  const m = /^angle:(\d+),cm:(-?[\d.]+)$/.exec(line.trim());
+  if (!m) { if (/^ready/.test(line)) { lastHeard = performance.now(); if (!going) say("Connected. Press Start when nothing is in the way of the arm.", "live"); } return; }
+  const angle = +m[1], far = +m[2], cm = far >= 2 && far < 250 ? far : null, now = performance.now();
+  if (angle > 180) return;
+  lastHeard = now; beam = angle;
+  if (!going) return;
+  echoes.set(angle, { cm, at: now });
+  if (learning) {
+    learning.set(angle, Math.min(cm ?? 250, learning.get(angle) ?? 250));
+    if (learning.has(ends(1)) && learning.has(ends(-1))) { room = learning; learning = null; say("Got it. Anything new shows up in amber.", "live"); }
+  } else say(room ? "Watching for anything new." : "Sweeping.", "live");
+  if (now - lastSent > 700) send("g");
+  nearest();
+}
+/** The last angle the sweep reaches each way. It steps out from 90, so that isn't quite 20 or 160. */
+const ends = (way) => 90 + way * Math.floor((HIGH - 90) / STEP) * STEP;
+const isNew = (angle, cm) => !!room && cm !== null && cm < (room.get(angle) ?? 250) - NEW_BY;
+function nearest() {
+  let best = null; const now = performance.now();
+  for (const [angle, e] of echoes) if (e.cm !== null && now - e.at < FADE && (!room || isNew(angle, e.cm)) && (!best || e.cm < best.cm)) best = { angle, cm: e.cm };
+  $("near").className = best && room ? "new" : "";
+  $("cm").textContent = best ? `${Math.round(best.cm)} cm` : "–";
+  const side = best ? (best.angle - 90) * (flip ? -1 : 1) : 0;
+  $("where").textContent = !best ? (going ? (room ? "Nothing new" : "No echoes yet") : "\u00a0") : Math.abs(side) < 6 ? "Straight ahead" : `${Math.abs(side)}° to the ${side > 0 ? "left" : "right"}`;
+}
+
+/* ---- the three ways to get readings ---- */
+function send(text) { lastSent = performance.now(); link?.send(text); }
+function lines() { let rest = ""; return (text) => { const parts = (rest + text).split("\n"); rest = parts.pop().slice(-80); parts.forEach(heard); }; }
+function joined(next) { link = next; lastHeard = 0; $("join").hidden = true; $("go").disabled = false; }
+function lost(why) { setGoing(false); link = null; $("join").hidden = false; $("go").disabled = true; say(why, "bad"); }
+
+async function overUsb() {
+  let port;
+  try { port = await navigator.serial.requestPort(); } catch { return; }          // closed the list without picking
+  try { await port.open({ baudRate: 115200 }); }
+  catch { return say("That port is busy. Close the Arduino IDE’s Serial Monitor or Plotter, then try again.", "bad"); }
+  const writer = port.writable.getWriter(), ink = new TextEncoder(), text = new TextDecoder(), take = lines();
+  joined({ send: (t) => writer.write(ink.encode(t)).catch(() => {}) });
+  $("go").disabled = true; say("Waking the board up…");
+  const reader = port.readable.getReader();
+  const quiet = setTimeout(() => { if (!lastHeard) say("The port opened, but the radar code isn’t answering. Is it on the board?", "bad"); }, 5000);
+  try { for (;;) { const { value, done } = await reader.read(); if (done) break; take(text.decode(value, { stream: true })); if (lastHeard) $("go").disabled = false; } } catch { /* unplugged */ }
+  clearTimeout(quiet); lost("The USB cable came out, or the board stopped answering.");
+}
+function overWifi() {
+  say("Looking for the radar on your Wi-Fi…"); $("join").hidden = true;
+  const socket = new WebSocket(`ws://${location.host}/ws`), take = lines();
+  socket.onopen = () => joined({ send: (t) => { if (socket.readyState === 1) socket.send(t); } });
+  socket.onmessage = (e) => take(e.data);
+  socket.onclose = () => { lost("Lost the radar. Trying again…"); $("join").hidden = true; setTimeout(overWifi, 2000); };
+}
+/** A 2.4 × 1.6 m corner of a room, a box, and somebody walking about. The nearest thing in a 24° cone wins, like the real sensor. */
+function pretend() {
+  let angle = 90, way = 1, last = 0;
+  const cast = (deg, t) => {
+    const a = deg * Math.PI / 180, x = Math.cos(a), y = Math.sin(a); let d = Math.min(y > 0 ? 160 / y : 999, x ? 120 / Math.abs(x) : 999);
+    for (const [cx, cy, r] of [[-62, 58, 11], [48 * Math.sin(t / 5200), 82 + 14 * Math.sin(t / 3100), 12]]) { const b = cx * x + cy * y, c = b * b - (cx * cx + cy * cy - r * r); if (c > 0 && b > 0) d = Math.min(d, b - Math.sqrt(c)); }
+    return d;
+  };
+  const timer = setInterval(() => {
+    if (!going || performance.now() - last > 3000) return;
+    let d = 999; for (let o = -12; o <= 12; o += 3) d = Math.min(d, cast(angle + o, performance.now()));
+    heard(`angle:${angle},cm:${(d + Math.random() - .5).toFixed(1)}`);
+    if (angle + way * STEP > HIGH || angle + way * STEP < LOW) way = -way; angle += way * STEP;
+  }, 95);
+  joined({ send: (t) => { last = t === "g" ? performance.now() : 0; }, close: () => clearInterval(timer) });
+  $("panel").dataset.demo = "1"; setGoing(true); say("A pretend room. Somebody is walking about in it.", "live");
+}
+
+/* ---- buttons ---- */
+function setGoing(on) {
+  going = on; if (link) send(on ? "g" : "s");
+  $("go").textContent = on ? "Stop" : "Start"; $("go").className = on ? "on" : "";
+  $("learn").disabled = !on; if (!on) { learning = null; $("learn").setAttribute("aria-pressed", String(!!room)); }
+}
+$("go").onclick = () => { if (going) { setGoing(false); say("Stopped. The servo is resting."); } else { echoes.clear(); setGoing(true); say("Starting from the middle…", "live"); nearest(); } };
+$("usb").onclick = overUsb; $("demo").onclick = pretend;
+$("learn").onclick = () => {
+  const on = !(room || learning); room = null; learning = on ? new Map() : null;
+  $("learn").setAttribute("aria-pressed", String(on)); say(on ? "Learning the empty room. Keep still, out of its way, for one sweep." : "Showing everything.", "live"); nearest();
+};
+const marks = () => { for (const b of $("ranges").children) b.setAttribute("aria-pressed", String(+b.dataset.cm === range)); $("flip").setAttribute("aria-pressed", String(flip)); };
+$("ranges").onclick = (e) => { const cm = +e.target.dataset.cm; if (cm) { range = cm; keep(); marks(); } };
+$("flip").onclick = () => { flip = !flip; keep(); marks(); nearest(); };
+setInterval(() => {
+  if (going && link) send("g");
+  if (going && lastHeard && performance.now() - lastHeard > 3000) say("Nothing has come in for a few seconds. Check the cable and the power.", "bad");
+}, 1000);
+
+/* ---- the picture ---- */
+let W = 0, H = 0, cx = 0, cy = 0, R = 1;
+const at = (angle, cm) => { const a = (flip ? 180 - angle : angle) * Math.PI / 180, r = Math.min(cm / range, 1) * R; return [cx + Math.cos(a) * r, cy - Math.sin(a) * r]; };
+const turn = (angle) => -(flip ? 180 - angle : angle) * Math.PI / 180;
+function size() { const box = canvas.parentElement.getBoundingClientRect(), k = Math.min(devicePixelRatio || 1, 2); W = box.width; H = box.height; canvas.width = W * k; canvas.height = H * k; pen.setTransform(k, 0, 0, k, 0, 0); R = Math.min(W / 2 - 34, H - 62); cx = W / 2; cy = (H + R) / 2 + 4; }
+new ResizeObserver(size).observe(canvas.parentElement);
+const calm = matchMedia("(prefers-reduced-motion: reduce)");
+let before = performance.now();
+function draw(now) {
+  const dt = Math.min(now - before, 100); before = now;
+  shown += (beam - shown) * (calm.matches ? 1 : 1 - Math.exp(-dt / 60));
+  pen.clearRect(0, 0, W, H); pen.lineWidth = 1; pen.font = '12px "JetBrains Mono",Consolas,monospace'; pen.textAlign = "center";
+  for (let i = 1; i <= 4; i++) {
+    pen.strokeStyle = i === 4 ? "#2f5573" : "#16293a"; pen.beginPath(); pen.arc(cx, cy, R * i / 4, Math.PI, 0); pen.stroke();
+    pen.fillStyle = "#8fa6b7"; pen.fillText(range * i / 4 >= 100 ? `${range * i / 400} m` : `${range * i / 4}`, cx + R * i / 4, cy + 18);
+  }
+  for (const a of [0, 30, 60, 90, 120, 150, 180]) { const [x, y] = at(a, range); pen.strokeStyle = "#16293a"; pen.beginPath(); pen.moveTo(cx, cy); pen.lineTo(x, y); pen.stroke(); }
+  const list = [...echoes].sort((a, b) => a[0] - b[0]);
+  const wedge = (angle, cm, half) => { const [a, b] = [turn(angle - half), turn(angle + half)]; pen.arc(cx, cy, Math.min(cm / range, 1) * R, Math.min(a, b), Math.max(a, b)); };
+  for (const [angle, e] of list) {                                   // clear space, then the echo at the end of it
+    const life = Math.max(0, 1 - (now - e.at) / FADE), far = e.cm ?? range; if (!life) continue;
+    pen.fillStyle = `rgba(73,172,233,${.05 + .13 * life})`; pen.beginPath(); pen.moveTo(cx, cy); wedge(angle, far, STEP / 2 + .1); pen.fill();
+  }
+  pen.lineCap = "round";
+  for (const [angle, e] of list) {
+    const life = Math.max(0, 1 - (now - e.at) / FADE); if (!life || e.cm === null || e.cm > range) continue;
+    const fresh = isNew(angle, e.cm); pen.globalAlpha = room && !fresh ? life * .25 : .25 + .75 * life;
+    pen.strokeStyle = pen.shadowColor = fresh ? "#ffc35c" : "#9adcff"; pen.shadowBlur = 14 * life; pen.lineWidth = 5; pen.beginPath(); wedge(angle, e.cm, STEP / 2 - .4); pen.stroke();
+  }
+  pen.globalAlpha = 1; pen.shadowBlur = 0; pen.lineWidth = 2;
+  const [bx, by] = at(shown, range), ray = pen.createLinearGradient(cx, cy, bx, by); ray.addColorStop(0, going ? "#d9f3ff" : "#35506a"); ray.addColorStop(1, going ? "#49ace955" : "#35506a22");
+  pen.strokeStyle = ray; pen.beginPath(); pen.moveTo(cx, cy); pen.lineTo(bx, by); pen.stroke();
+  pen.fillStyle = "#edf7ff"; pen.beginPath(); pen.arc(cx, cy, 4, 0, 7); pen.fill();
+  requestAnimationFrame(draw);
+}
+canvas.onpointermove = (e) => {
+  const x = e.offsetX - cx, y = cy - e.offsetY, r = Math.hypot(x, y), tip = $("tip"); let a = Math.atan2(y, x) * 180 / Math.PI; if (flip) a = 180 - a;
+  let best = null; for (const [angle, echo] of echoes) if (Math.abs(angle - a) <= STEP / 2 + .1 && performance.now() - echo.at < FADE) best = [angle, echo];
+  tip.hidden = !best || y < 0 || r > R; if (tip.hidden) return;
+  tip.textContent = best[1].cm === null ? "No echo here" : `Echo at ${Math.round(best[1].cm)} cm`; tip.style.left = `${Math.min(e.offsetX + 14, W - 130)}px`; tip.style.top = `${Math.max(e.offsetY - 30, 4)}px`;
+};
+canvas.onpointerleave = () => { $("tip").hidden = true; };
+
+marks(); size(); requestAnimationFrame(draw);
+if (location.protocol === "http:" && !/^(localhost|127\.|\[::1\])/.test(location.hostname)) overWifi();       // the radar itself is serving this page
+else if (!("serial" in navigator)) { $("usb").disabled = true; say("This browser can’t talk to USB. Use Chrome or Edge on a computer, or try the pretend room."); }
+else say("Plug the board in and connect, or try it with a pretend room.");
+</script></body></html>

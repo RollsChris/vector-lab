@@ -167,7 +167,7 @@ test("the radar explains its capacitor and links to a page about it", async ({ p
 test("the radar has a needle test before its main code", async ({ page }) => {
   await page.goto("/electronics/bench-builds.html#radar");
   await expect(page.locator("#tryFirst pre")).toContainText("glide there");
-  await expect(page.locator("#mainCode pre")).toContainText("point(90, 100)");
+  await expect(page.locator("#mainCode pre")).toContainText("closing the screen is safe");
 });
 
 test("the radar shows how to fix the sensor to the servo", async ({ page }) => {
