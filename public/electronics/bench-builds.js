@@ -174,7 +174,7 @@ vary:['Distance · cm',5,200,5,50,x=>`Echo lasts ${(x*58/1000).toFixed(2)} ms ·
 {
 id:'radar',sensor:['hcsr04','HC-SR04 sensor'],name:'Sweeping radar',picture:'wiring-radar.svg',time:'60 min',level:'Intermediate',board:'Uno',topic:'Moving and measuring',
 goal:'Put the distance sensor on a servo, sweep it across the room and plot what it sees.',
-why:'A servo listens to the width of a pulse sent 50 times a second. About 1.5 ms means the middle. Stepping the angle and measuring at each stop turns one distance sensor into a rough map. A small servo takes a few hundred milliamps while it moves, and more if it jams, so it gets its own supply.',
+why:'A servo listens to the width of a pulse sent 50 times a second. About 1.5 ms means the middle. Changing it a little with every pulse makes the servo glide, and listening on the way turns one distance sensor into a rough map. A small servo takes a few hundred milliamps while it moves, and more if it jams, so it gets its own supply.',
 scope:{own:true,
 title:'Watch the servo’s signal on the scope',
 picture:'scope-servo.svg',alt:'With a hand at 5 centimetres the pulse is 0.75 milliseconds wide. At 25 centimetres it is 1.47. At 45 or more it is 2.19.',
@@ -254,6 +254,10 @@ void loop() {
 }
 `},
 screen:['radar.html','Open the radar screen'],
+learned:{title:'What we found when we ran it',
+intro:'Four things that weren’t obvious until the real one was turning.',
+steps:['The first version moved 4 degrees, stopped, listened and moved again. It worked, but it was jerky. Moving about 1 degree with every pulse and never stopping is smoother, and faster too: about 2 seconds a pass instead of 3.5.','The same object landed in two places, further left on the way left and further right on the way right. The servo trails behind the angle it is asked for, and it can’t report where it really is. A longer wait at each step made the gap smaller, which is how we knew.','The cure is on the radar screen. With one thing standing still in front, press “Line them up”. It measures the gap between the two passes and shifts each one back by half of it. Do it again if you change speed.','Something small still looks wide, because the sensor hears a cone and not a thin beam. Echoes at the edges of things also come and go.'],
+note:'No bench supply to hand? For a short try-out, the servo’s red wire can go to the Uno’s 5V, with the supply’s two wires taken right off the board and no big capacitor. Ours ran like that from a computer’s USB. If the arm keeps jumping back to the middle, the Uno is restarting, and the servo needs its own 5 V.'},
 mount:{title:'Fix the sensor to the servo',
 picture:'radar-assembled.png',alt:'The servo sits in a printed stand with a tray round it. The printed bracket is screwed to the servo’s arm and holds the sensor upright, silver cans facing out and pins at the top.',
 intro:'The servo is light, and its arm lies flat, so two printed parts do the work. A stand holds the servo still, and a bracket on the arm holds the sensor upright.',
@@ -317,7 +321,7 @@ void loop() {
   for (int a = 160; a >= 20; a -= 4) look(a);
 }`,
 test:'You should see the angle rise and fall as a triangle, with the distance dipping at the same angle on each pass. The sensor sees a cone about 15° wide, so edges look blurred.',
-fault:'The servo twitches or the Uno restarts: the grounds aren’t joined, or the servo is taking its power from the Uno. If the supply hits its limit and stays there, turn it off and look for a jammed horn.',
+fault:'The servo twitches or the Uno restarts: the grounds aren’t joined, or the servo is taking more power from the Uno than it can give. If the supply hits its limit and stays there, turn it off and look for a jammed horn.',
 vary:['Step size · degrees',1,20,1,4,x=>`${Math.floor(140/x)+1} readings a sweep · at least ${((Math.floor(140/x)+1)*0.08).toFixed(1)} s each way`]
 },
 {

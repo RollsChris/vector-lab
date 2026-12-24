@@ -159,6 +159,7 @@ ${b.mount?`<div class="module" id="mount"><div class="tag">Putting it together</
 <div class="module" id="mainCode"><div class="row" style="margin:0"><h2>The code</h2><button id="copy">Copy</button></div><pre tabindex="0" aria-label="Code"></pre></div>
 <div class="pair"><div class="module"><h2>What you should see</h2><p>${esc(b.test)}</p></div><div class="module"><h2>If it looks wrong</h2><p>${esc(b.fault)}</p></div></div>
 ${b.circuit?circuit(b.circuit):''}
+${b.learned?`<div class="module" id="learned"><div class="tag">From the real build</div><h2>${esc(b.learned.title)}</h2><p>${esc(b.learned.intro)}</p><ol style="margin:14px 0;padding-left:24px;line-height:1.7">${b.learned.steps.map(s=>`<li>${esc(s)}</li>`).join('')}</ol><div class="notice">${esc(b.learned.note)}</div></div>`:''}
 ${b.scope?`<div class="module" id="scope"><div class="tag">Go further</div><h2>${esc(b.scope.title||'See it on an oscilloscope')}</h2><p>${esc(b.scope.intro)}</p>
 <a href="${b.scope.picture}" title="Open full size"><img class="wiring" src="${b.scope.picture}" alt="${esc(b.scope.alt)}"></a>
 <div class="notice">${esc(b.scope.warning)} <a href="safe-oscilloscope-use.html#lab-1">Scope setup →</a></div>
