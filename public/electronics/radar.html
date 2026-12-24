@@ -26,7 +26,7 @@ button:hover{border-color:var(--blue)}button:disabled{opacity:.4;cursor:default}
 <div id="near"><span class="tag">Nearest thing</span><div class="big" id="cm">–</div><span class="tag" id="where">&nbsp;</span></div>
 <div id="gaps"><span class="tag">Gap between left and right passes</span><div class="row" style="align-items:baseline"><b id="gap" style="font:600 22px var(--mono);color:#edf7ff">–</b><span class="tag" id="lag">Keep one thing still in front</span></div><div class="row" id="pace" style="margin-top:8px"><button data-pace="q">Quick</button><button data-pace="w">Steady</button></div></div>
 <div><span class="tag">How far to show</span><div class="row" id="ranges"><button data-cm="50">50 cm</button><button data-cm="100">1 m</button><button data-cm="200">2 m</button></div></div>
-<div class="row"><button id="learn" disabled aria-pressed="false">Show only what’s new</button><button id="flip" aria-pressed="false">Swap left and right</button></div>
+<div class="row"><button id="learn" disabled aria-pressed="false">Show only what’s new</button><button id="sound">Ping sound</button><button id="flip" aria-pressed="false">Swap left and right</button></div>
 <div id="help"><p>The blue area is clear space. Each bright bar is an echo. It’s wide because the sensor hears a cone, not a thin beam.</p><p>Soft things, thin things and walls at a slant can send no echo back, so a gap doesn’t prove nothing is there.</p><p><a href="/electronics/bench-builds.html#radar">Wiring and the Uno’s code →</a></p></div>
 </div></main>
 <script>
@@ -36,11 +36,12 @@ button:hover{border-color:var(--blue)}button:disabled{opacity:.4;cursor:default}
 const $ = (id) => document.getElementById(id), canvas = document.querySelector("canvas"), pen = canvas.getContext("2d");
 const LOW = 20, HIGH = 160, STEP = 4, NEW_BY = 15;
 const saved = (() => { try { return JSON.parse(localStorage.getItem("radar.v1")) || {}; } catch { return {}; } })();
+let sound = saved.sound !== false, target = null, rings = [], nextPing = 0, audio = null;
 let steady = !!saved.steady, FADE = 0, pass = [], way = 0, last = null;
 let range = saved.range || 100, flip = !!saved.flip, room = null, learning = null;
 let link = null, going = false, middle = false, lastSent = 0, lastHeard = 0, beam = 90, shown = 90;
 const echoes = new Map();                          // angle -> {cm, at}
-const keep = () => { try { localStorage.setItem("radar.v1", JSON.stringify({ range, flip, steady })); } catch { /* private window */ } };
+const keep = () => { try { localStorage.setItem("radar.v1", JSON.stringify({ range, flip, steady, sound })); } catch { /* private window */ } };
 const say = (text, mood = "") => { $("says").textContent = text; $("says").className = mood; };
 
 /* ---- what comes in ---- */
@@ -84,13 +85,22 @@ function compare(angle, cm) {
   if (now) way = now; pass.push({ angle, cm });
 }
 const isNew = (angle, cm) => !!room && cm !== null && cm < (room.get(angle) ?? 250) - NEW_BY;
+/** Neighbouring echoes at much the same distance are one thing, so they get one blip. */
+function things(now) {
+  const list = [...echoes].filter(([angle, e]) => e.cm !== null && now - e.at < FADE && (!room || isNew(angle, e.cm))).sort((a, b) => a[0] - b[0]), groups = [];
+  for (const [angle, e] of list) {
+    const group = groups.at(-1), end = group?.at(-1);
+    if (end && angle - end.angle <= STEP * 2 && Math.abs(e.cm - end.cm) < 6) group.push({ angle, ...e }); else groups.push([{ angle, ...e }]);
+  }
+  return groups.map((g) => ({ angle: (g[0].angle + g.at(-1).angle) / 2, cm: Math.min(...g.map((e) => e.cm)), at: Math.max(...g.map((e) => e.at)), wide: g.length }));
+}
 function nearest() {
-  let best = null; const now = performance.now();
-  for (const [angle, e] of echoes) if (e.cm !== null && now - e.at < FADE && (!room || isNew(angle, e.cm)) && (!best || e.cm < best.cm)) best = { angle, cm: e.cm };
+  const best = things(performance.now()).reduce((a, b) => (!a || b.cm < a.cm ? b : a), null);
+  target = best;
   $("near").className = best && room ? "new" : "";
   $("cm").textContent = best ? `${Math.round(best.cm)} cm` : "–";
   const side = best ? (best.angle - 90) * (flip ? -1 : 1) : 0;
-  $("where").textContent = !best ? (going ? (room ? "Nothing new" : "No echoes yet") : "\u00a0") : Math.abs(side) < 6 ? "Straight ahead" : `${Math.abs(side)}° to the ${side > 0 ? "left" : "right"}`;
+  $("where").textContent = !best ? (going ? (room ? "Nothing new" : "No echoes yet") : "\u00a0") : Math.abs(side) < 6 ? "Straight ahead" : `${Math.round(Math.abs(side))}° to the ${side > 0 ? "left" : "right"}`;
 }
 
 /* ---- the three ways to get readings ---- */
@@ -121,6 +131,7 @@ function overWifi() {
 }
 /** A 2.4 × 1.6 m corner of a room, a box, and somebody walking about. The nearest thing in a 24° cone wins, like the real sensor. */
 function pretend() {
+  wake();
   let angle = 90, way = 1, last = 0;
   const cast = (deg, t) => {
     const a = deg * Math.PI / 180, x = Math.cos(a), y = Math.sin(a); let d = Math.min(y > 0 ? 160 / y : 999, x ? 120 / Math.abs(x) : 999);
@@ -137,14 +148,33 @@ function pretend() {
   $("mid").hidden = $("gaps").hidden = true; setGoing(true); say("A pretend room. Somebody is walking about in it.", "live");
 }
 
+/* ---- the ping ---- */
+/** Seconds between pings: about 5 a second when it is almost touching, one every 1.8 seconds at 1.5 m or more. */
+const pingEvery = (cm) => Math.min(1.8, Math.max(.2, .1 + cm * .0115));
+function ping(cm) {
+  if (!sound || !audio) return;
+  const t = audio.currentTime, close = Math.max(0, 1 - cm / 150), long = Math.min(.9, pingEvery(cm) * 1.5);
+  for (const [wait, loud] of [[0, .22], [.17, .06]]) {              // the ping, then a faint echo of it
+    const tone = audio.createOscillator(), level = audio.createGain();
+    tone.type = "sine"; tone.frequency.setValueAtTime(980 + 420 * close, t + wait); tone.frequency.exponentialRampToValueAtTime(900 + 380 * close, t + wait + long);
+    level.gain.setValueAtTime(.0001, t + wait); level.gain.exponentialRampToValueAtTime(loud, t + wait + .008); level.gain.exponentialRampToValueAtTime(.0001, t + wait + long);
+    tone.connect(level).connect(audio.destination); tone.start(t + wait); tone.stop(t + wait + long + .02);
+  }
+}
+setInterval(() => {
+  const now = performance.now(); if (!going || !target || target.cm > range || now < nextPing) return;
+  nextPing = now + pingEvery(target.cm) * 1000; rings.push({ ...target, born: now }); ping(target.cm);
+}, 30);
+const wake = () => { audio ??= new AudioContext(); audio.resume(); };           // browsers only allow sound after a click
+
 /* ---- buttons ---- */
 function setGoing(on) {
   middle = false; $("mid").setAttribute("aria-pressed", "false");
-  going = on; if (link) send(on ? "g" + pace() : "s"); pass = []; way = 0; last = null; $("gap").textContent = "–"; $("lag").textContent = "Keep one thing still in front";
+  going = on; target = null; rings = []; if (link) send(on ? "g" + pace() : "s"); pass = []; way = 0; last = null; $("gap").textContent = "–"; $("lag").textContent = "Keep one thing still in front";
   $("go").textContent = on ? "Stop" : "Start"; $("go").className = on ? "on" : "";
   $("learn").disabled = !on; if (!on) { learning = null; $("learn").setAttribute("aria-pressed", String(!!room)); }
 }
-$("go").onclick = () => { if (going) { setGoing(false); say("Stopped. The servo is resting."); } else { echoes.clear(); setGoing(true); say("Starting from the middle…", "live"); nearest(); } };
+$("go").onclick = () => { wake(); if (going) { setGoing(false); say("Stopped. The servo is resting."); } else { echoes.clear(); setGoing(true); say("Starting from the middle…", "live"); nearest(); } };
 $("mid").onclick = () => { const on = !middle; setGoing(false); if (!on) return say("Resting."); middle = true; $("mid").setAttribute("aria-pressed", "true"); send("m"); say("Moving to the middle…", "live"); };
 $("usb").onclick = overUsb; $("demo").onclick = pretend;
 $("learn").onclick = () => {
@@ -152,8 +182,9 @@ $("learn").onclick = () => {
   $("learn").setAttribute("aria-pressed", String(on)); say(on ? "Learning the empty room. Keep still, out of its way, for one sweep." : "Showing everything.", "live"); nearest();
 };
 const pace = () => (steady ? "w" : "q");
-const marks = () => { FADE = steady ? 19000 : 7000; for (const b of $("pace").children) b.setAttribute("aria-pressed", String(b.dataset.pace === pace())); for (const b of $("ranges").children) b.setAttribute("aria-pressed", String(+b.dataset.cm === range)); $("flip").setAttribute("aria-pressed", String(flip)); };
+const marks = () => { FADE = steady ? 19000 : 7000; for (const b of $("pace").children) b.setAttribute("aria-pressed", String(b.dataset.pace === pace())); for (const b of $("ranges").children) b.setAttribute("aria-pressed", String(+b.dataset.cm === range)); $("flip").setAttribute("aria-pressed", String(flip)); $("sound").setAttribute("aria-pressed", String(sound)); };
 $("ranges").onclick = (e) => { const cm = +e.target.dataset.cm; if (cm) { range = cm; keep(); marks(); } };
+$("sound").onclick = () => { sound = !sound; wake(); keep(); marks(); };
 $("pace").onclick = (e) => { const p = e.target.dataset.pace; if (!p) return; steady = p === "w"; keep(); marks(); if (going) { send("g" + pace()); pass = []; way = 0; last = null; $("gap").textContent = "–"; $("lag").textContent = "Measuring…"; } };
 $("flip").onclick = () => { flip = !flip; keep(); marks(); nearest(); };
 setInterval(() => {
@@ -187,8 +218,17 @@ function draw(now) {
   pen.lineCap = "round";
   for (const [angle, e] of list) {
     const life = Math.max(0, 1 - (now - e.at) / FADE); if (!life || e.cm === null || e.cm > range) continue;
-    const fresh = isNew(angle, e.cm); pen.globalAlpha = room && !fresh ? life * .25 : .25 + .75 * life;
-    pen.strokeStyle = pen.shadowColor = fresh ? "#ffc35c" : "#9adcff"; pen.shadowBlur = 14 * life; pen.lineWidth = 5; pen.beginPath(); wedge(angle, e.cm, STEP / 2 - .4); pen.stroke();
+    const fresh = isNew(angle, e.cm); pen.globalAlpha = room && !fresh ? life * .25 : .12 + .33 * life;
+    pen.strokeStyle = pen.shadowColor = fresh ? "#ffc35c" : "#9adcff"; pen.shadowBlur = 6 * life; pen.lineWidth = 3; pen.beginPath(); wedge(angle, e.cm, STEP / 2 - .4); pen.stroke();
+  }
+  rings = rings.filter((ring) => now - ring.born < 900);
+  for (const thing of things(now)) if (thing.cm <= range) {           // one glowing blip for each thing
+    const life = Math.max(0, 1 - (now - thing.at) / FADE), [x, y] = at(thing.angle, thing.cm), big = Math.min(7 + thing.wide * .7, 14) * (.7 + .3 * life), tint = room ? "255,195,92" : "154,220,255";
+    const glow = pen.createRadialGradient(x, y, 0, x, y, big * 2.6); glow.addColorStop(0, "#fff"); glow.addColorStop(.22, `rgba(${tint},.95)`); glow.addColorStop(.5, `rgba(${tint},.3)`); glow.addColorStop(1, `rgba(${tint},0)`);
+    pen.globalAlpha = .2 + .8 * life; pen.shadowBlur = 0; pen.fillStyle = glow; pen.beginPath(); pen.arc(x, y, big * 2.6, 0, 7); pen.fill();
+  }
+  if (!calm.matches) for (const ring of rings) {
+    const age = (now - ring.born) / 900, [x, y] = at(ring.angle, ring.cm); pen.globalAlpha = (1 - age) ** 2; pen.shadowBlur = 0; pen.lineWidth = 2; pen.strokeStyle = room ? "#ffc35c" : "#9adcff"; pen.beginPath(); pen.arc(x, y, 10 + 46 * age, 0, 7); pen.stroke();
   }
   pen.globalAlpha = 1; pen.shadowBlur = 0; pen.lineWidth = 2;
   const [bx, by] = at(shown, range), ray = pen.createLinearGradient(cx, cy, bx, by); ray.addColorStop(0, going ? "#d9f3ff" : "#35506a"); ray.addColorStop(1, going ? "#49ace955" : "#35506a22");
