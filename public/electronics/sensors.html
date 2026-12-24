@@ -79,6 +79,18 @@ worked.capacitor={
 ${path(line(4700),'stroke="#9cb4c6" stroke-width="2" stroke-dasharray="7 6"')}${path(line(C),'stroke="#49ace9" stroke-width="3"')}${path([[x(1),y(0)],[x(1),y(volts(1,C))]],'stroke="#ffd84d" stroke-width="2"')}<circle cx="${x(1)}" cy="${y(volts(1,C))}" r="6" fill="#ffd84d"/></svg>`;
  }};
 
+worked.esp32={
+ html:`<h2>Worked example: bring 5 V down to 3.3 V</h2><p>Some parts answer with 5 V, which is too much for these pins. Two resistors in a row share the 5 V between them. The pin listens at the join, so it only sees the lower one’s share.</p>
+<div class="pair"><div>${dial('a','Top resistor, kΩ',1,10,1,1)}${dial('b','Bottom resistor, kΩ',1,20,1,2)}<output id="says" role="status"></output></div><ol id="sums"></ol></div>
+<h3>What the pin sees</h3><div class="chart" id="chart"></div><div class="key"><span><i style="border-color:#49ace9"></i>Voltage at the pin</span><span><i style="border-color:#5ce39a"></i>Safe, and read as on</span></div>`,
+ run(top,bottom){
+  const v=5*bottom/(top+bottom),x=n=>40+n*130,good=v>=2.5&&v<=3.4;
+  get('aNow').textContent=top+' kΩ';get('bNow').textContent=bottom+' kΩ';
+  get('sums').innerHTML=[`Together they are ${top} + ${bottom} = ${top+bottom} kΩ.`,`The bottom one is ${bottom} of those ${top+bottom}, so it gets that share of the 5 V.`,`5 × ${bottom} ÷ ${top+bottom} = ${v.toFixed(1)} V.`,`Current through both: 5 V ÷ ${(top+bottom)*1000} Ω = ${(5/(top+bottom)).toFixed(1)} mA.`].map(s=>`<li>${s}</li>`).join('');
+  get('says').textContent=`The pin sees ${v.toFixed(1)} V. `+(good?'Safe, and high enough to count as on.':v>3.4?'Too much for a 3.3 V pin.':'Too low: the pin may not notice it.');
+  get('chart').innerHTML=`<svg viewBox="0 0 740 130" style="min-width:520px" role="img" aria-label="The pin sees ${v.toFixed(1)} volts. Between 2.5 and 3.4 is right."><rect x="${x(2.5)}" y="30" width="${.9*130}" height="50" fill="#5ce39a" opacity=".25"/><rect x="${x(0)}" y="42" width="${v*130}" height="26" rx="4" fill="#49ace9"/>${[0,1,2,3,4,5].map(n=>`<text x="${x(n)}" y="112" text-anchor="middle">${n} V</text>`).join('')}</svg>`;
+ }};
+
 function index(){
  document.title='Parts, one at a time · Electronics lab';
  main.innerHTML=`<div class="tag">Components</div><h1>Parts, one at a time.</h1><p>What each part does inside, and how to test it with nothing else attached.</p><div class="pair">${all.map(s=>`<a class="card" href="#${s.id}"><h2>${esc(s.name)}</h2><p>${esc(s.lead)}</p><b>Open breakdown →</b></a>`).join('')}</div>`;

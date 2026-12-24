@@ -27,7 +27,7 @@ button:hover{border-color:var(--blue)}button:disabled{opacity:.4;cursor:default}
 <div id="gaps"><span class="tag">Gap between left and right passes</span><div class="row" style="align-items:baseline"><b id="gap" style="font:600 22px var(--mono);color:#edf7ff">–</b><span class="tag" id="lag">Keep one thing still in front</span></div><div class="row" id="pace" style="margin-top:8px"><button data-pace="q">Smooth</button><button data-pace="f">Fast</button><button id="line" disabled aria-pressed="false">Line them up</button></div></div>
 <div><span class="tag">How far to show</span><div class="row" id="ranges"><button data-cm="50">50 cm</button><button data-cm="100">1 m</button><button data-cm="200">2 m</button></div></div>
 <div class="row"><button id="learn" disabled aria-pressed="false">Show only what’s new</button><button id="sound">Ping sound</button><button id="flip" aria-pressed="false">Swap left and right</button></div>
-<div id="help"><p>The blue area is clear space. Each bright bar is an echo. It’s wide because the sensor hears a cone, not a thin beam.</p><p>Soft things, thin things and walls at a slant can send no echo back, so a gap doesn’t prove nothing is there.</p><p><a href="/electronics/bench-builds.html#radar">Wiring and the Uno’s code →</a></p></div>
+<div id="help"><p>The blue area is clear space. Each bright bar is an echo. It’s wide because the sensor hears a cone, not a thin beam.</p><p>Soft things, thin things and walls at a slant can send no echo back, so a gap doesn’t prove nothing is there.</p><p><a href="/electronics/bench-builds.html#radar">Wiring and the Uno’s code →</a> <a href="/electronics/bench-builds.html#wifi-radar">Do it over Wi-Fi →</a></p></div>
 </div></main>
 <script>
 "use strict";
@@ -129,7 +129,7 @@ async function overUsb() {
 }
 function overWifi() {
   say("Looking for the radar on your Wi-Fi…"); $("join").hidden = true;
-  const socket = new WebSocket(`ws://${location.host}/ws`), take = lines();
+  const socket = new WebSocket(`ws://${location.hostname}:81/`), take = lines();
   socket.onopen = () => joined({ send: (t) => { if (socket.readyState === 1) socket.send(t); } });
   socket.onmessage = (e) => take(e.data);
   socket.onclose = () => { lost("Lost the radar. Trying again…"); $("join").hidden = true; setTimeout(overWifi, 2000); };

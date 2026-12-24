@@ -325,6 +325,196 @@ fault:'The servo twitches or the Uno restarts: the grounds aren’t joined, or t
 vary:['Step size · degrees',1,20,1,4,x=>`${Math.floor(140/x)+1} readings a sweep · at least ${((Math.floor(140/x)+1)*0.08).toFixed(1)} s each way`]
 },
 {
+id:'wifi-radar',sensor:['esp32','ESP32 board'],also:[['sensors.html#hcsr04','HC-SR04 sensor'],['sensors.html#capacitor','Capacitor'],['bench-builds.html#radar','Servo, on the first radar']],name:'Radar over Wi-Fi',picture:'wiring-wifi-radar.svg',time:'2 hours',level:'Intermediate',board:'ESP32',topic:'No cable to the computer',
+status:'New, and not built yet. The wiring and the sums are worked out, but this code hasn’t been compiled or run on a real board.',
+goal:'Move the radar onto an ESP32, so it sends its readings, and takes new code, over Wi-Fi.',
+why:'The ESP32 is a small computer with Wi-Fi built in. It hands your browser the radar screen, then streams the readings to it. It also listens for new code, so the USB cable is only needed once. Its pins work at 3.3 V, and the sensor answers with 5 V, so three resistors bring that down first.',
+fitting:{title:'Solder one row of pins',
+picture:'solder-pins.svg',alt:'Seen from the side. The pin strip stands in a breadboard with its long ends down. The board sits on top, screen side up. The iron touches the pin and the metal ring together, and the solder is fed into the joint.',
+intro:'Do the Wi-Fi test further down first: it needs no soldering, and it proves the board works. New boards come with loose pin strips. Every pin this project uses is in one row, the one that runs from 21 to GND.',
+check:'USB unplugged while you solder. The tip is about 350 °C: stand it in its holder, let fresh air in, and wash your hands afterwards.',
+steps:['Find the row. The names are printed on the back only, so turn the board over and look for the row that starts at 21 and ends 3.3, 5V, GND. With the screen facing you and USB on the right, it is the bottom row.','The strip needs 18 pins. If it is longer, snap it to length.','Push the strip’s long ends into the breadboard. Stand the other strip where the other row goes, just to keep the board level.','Lower the board on, screen side up, so the short ends poke through the holes. If the battery socket underneath touches the breadboard, don’t force it down.','Solder one pin at each end first. Check the board sits flat, then do the rest.','For each one: hold the iron on the pin and its metal ring for about 2 seconds, feed in a little solder, take the solder away, then the iron.','Look for a small shiny cone round each pin. No blobs should join two pins.','Meter on its beep test, USB still unplugged. Check each pin against its neighbour: no beep.'],
+note:'Leave the other row unsoldered. The screen’s ribbon runs over it, and heat would spoil the ribbon.',
+link:['sensors.html#esp32','What every pin does, and which to avoid']},
+schematic:{title:'The schematic',picture:'schematic-wifi-radar.svg',alt:'The ESP32’s 5V feeds the sensor. Pin 17 drives Trig. Echo goes through R1 to pin 18, and R2 and R3 in a row join pin 18 to ground. Pin 23 drives the servo’s signal. The bench supply feeds the servo, with a 4700 microfarad capacitor across it. All grounds are joined.',
+intro:'The same circuit as the wiring picture, drawn the way engineers draw it. Follow one path at a time.',
+steps:['Power for the sensor: the charger’s 5 V comes in at the USB socket and out of the 5V pin to VCC.','The question: pin 17 puts 3.3 V on Trig. That is lower than the Uno’s 5 V, but these sensors normally accept it.','The answer: Echo gives 5 V. It passes through R1, then R2 and R3 in a row, to ground. Pin 18 listens at the join after R1.','The sum: all three are 1 kΩ, so each takes a third of the 5 V. Two are below pin 18, so it sees 5 × 2 ÷ 3 = 3.3 V.','The current through them: 5 V ÷ 3000 Ω = 1.7 mA. That is easy for the sensor.','The servo: its power comes from the bench supply, never from the ESP32. Pin 23 only sends the signal.','Ground: everything shares it. Without that, the servo can’t make sense of pin 23.']},
+tryFirst:{title:'Test it first: blink over Wi-Fi',
+intro:'Nothing attached, only a USB cable. The first upload goes down the cable. The second goes through the air.',
+steps:['In the Arduino IDE, open File, Preferences, and paste this into Additional boards manager URLs: https://espressif.github.io/arduino-esp32/package_esp32_index.json','Open Boards Manager, search for esp32 and pick the one by Espressif. Then choose the board called Heltec WiFi Kit 32, not V3.','Make a second tab in the sketch called wifi_name.h. Put two lines in it: #define WIFI_NAME "your Wi-Fi" and #define WIFI_PASSWORD "your password". Never share that tab. The Wi-Fi has to be 2.4 GHz: this chip can’t use 5 GHz.','Plug the board in. If no port appears, try another cable first: many only charge. If it still doesn’t, install the CP210x driver from Silicon Labs.','Upload. If it sticks at “Connecting…”, hold the PRG button until it carries on. Open Serial Monitor at 115200 and wait for the board’s address.','Unplug it and plug it into a phone charger at the bench. Back at the computer, look in the port list for “radar”. If Windows asks about the network, allow it on private networks.','Change 500 to 100, choose the radar port and upload. If the light blinks faster, you have changed its code with no cable.'],
+code:`#include <WiFi.h>
+#include <ArduinoOTA.h>
+#include "wifi_name.h"                           // your Wi-Fi name and password, in a tab of its own
+
+const int LED = 25;                              // the small white light on the board
+
+void setup() {
+  pinMode(LED, OUTPUT);
+  Serial.begin(115200);
+  WiFi.mode(WIFI_STA);
+  WiFi.begin(WIFI_NAME, WIFI_PASSWORD);
+  while (WiFi.status() != WL_CONNECTED) { delay(500); Serial.print("."); }
+  Serial.println();
+  Serial.println(WiFi.localIP());                // the board's address on your Wi-Fi
+  ArduinoOTA.setHostname("radar");
+  ArduinoOTA.begin();
+}
+
+void loop() {
+  ArduinoOTA.handle();                           // keeps the door open for the next upload
+  digitalWrite(LED, millis() / 500 % 2);         // half a second on, half a second off
+}
+`},
+needs:[{part:'heltec',qty:1},{part:'hcsr04',qty:1},{part:'servo',qty:1},{part:'res-box',qty:3,name:'1 kΩ resistors',value:true},{part:'bench-psu',qty:1,name:'Bench power supply, for the servo'},{part:'cap4700',qty:1,note:'Across the servo’s 5 V, striped leg to 0 V.'},{part:'bb-elegoo',qty:1},{part:'jumpers',qty:12},{qty:1,name:'Micro USB cable that carries data',note:'An old phone’s cable may do. Some only charge.'},{qty:1,name:'USB phone charger, 1 A or more',note:'Runs the board at the bench.'},{qty:1,name:'Soldering iron and solder',note:'For one row of 18 pins.'},{qty:1,name:'Pin strip, 18 pins',note:'Usually loose in the board’s box.'}],
+wires:[['ESP32 5V','HC-SR04 VCC'],['ESP32 GND','HC-SR04 GND'],['ESP32 17','HC-SR04 Trig'],['ESP32 18','HC-SR04 Echo','1 kΩ'],['ESP32 18','ESP32 GND','2 kΩ'],['ESP32 23','Servo orange'],['Bench +5 V','Servo red'],['Bench 0 V','Servo brown'],['Bench 0 V','ESP32 GND']],
+caption:'The board runs from a phone charger, and the servo from the bench supply. Join the grounds, but never join bench +5 V to the board’s 5V. The 2 kΩ is two 1 kΩ resistors in a row, end to end.',
+steps:[
+['Test the bare board','Do “Blink over Wi-Fi” below before you solder or wire anything.'],
+['Solder the pins','One row, 21 to GND. The pictures and steps are at the top of this page.'],
+['Build the three resistors','Meter each one first: about 1 kΩ. Put R1 from the Echo row to an empty row. Put R2 from that same row to another empty row, and R3 from there to ground. The row where R1 and R2 meet goes to pin 18.'],
+['Check it before pin 18 goes on','Leave the pin 18 wire off. Unplugged, measure from the Echo row to the join: about 1 kΩ. From the join to ground: about 2 kΩ. If those are swapped, the pin would get only 1.7 V. If R2 or R3 is loose, it would get the full 5 V.'],
+['Wire the sensor','USB unplugged. VCC to 5V, GND to GND, Trig to 17, and the join to 18.'],
+['Set the supply and wire the servo','Output off. Set 5.0 V and an 800 mA limit. Red to bench +5 V, brown to bench 0 V, orange to 23. Capacitor across the supply, stripe to 0 V. One wire from bench 0 V to the board’s GND.'],
+['Send the radar code','In Library Manager, install “WebSockets” by Markus Sattler and “Adafruit SSD1306”. Add the same wifi_name.h tab to this sketch. Upload to the radar port, over Wi-Fi.'],
+['Open the radar','The board’s own screen shows an address. Type it into a browser on the same Wi-Fi, turn the bench supply on, and press Start.']],
+code:`#include <WiFi.h>
+#include <ArduinoOTA.h>
+#include <WebServer.h>
+#include <WebSocketsServer.h>
+#include <Wire.h>
+#include <Adafruit_SSD1306.h>
+#include "wifi_name.h"                           // your Wi-Fi name and password, in a tab of its own
+
+const int TRIG = 17, ECHO = 18, SERVO = 23;
+const int SDA_PIN = 4, SCL_PIN = 15, SCREEN_RESET = 16, SCREEN_POWER = 21;
+const int END = 102;                             // 68 degrees each side of the middle
+
+char mode = 's';                                 // g = sweep, m = hold the middle, s = still
+unsigned long lastHeard = 0, nextMove = 0;
+int place = 0, way = 1;                          // place counts in two-thirds of a degree
+int glide = 2, wantGlide = 2;                    // 2 is smooth, 3 is fast
+
+Adafruit_SSD1306 display(128, 64, &Wire, SCREEN_RESET);
+WebServer web(80);                               // hands out the radar screen
+WebSocketsServer readings(81);                   // carries the readings
+
+// The board only holds this small page. It fetches the real radar screen from the website.
+const char PAGE[] = R"(<!doctype html><meta charset="utf-8"><body>Loading the radar...<script>
+fetch("https://math-lab-delta.vercel.app/electronics/radar.html").then(r => r.text())
+  .then(t => { document.open(); document.write(t); document.close(); })
+  .catch(() => { document.body.textContent = "This needs the internet to load the radar screen."; });
+</script>)";
+
+// The chip makes the servo's pulses by itself, 50 a second, so Wi-Fi can't disturb them.
+// It counts each 20 ms in 65536 steps. No width means no pulses, and the servo rests.
+void servoStart() {
+#if ESP_ARDUINO_VERSION_MAJOR >= 3
+  ledcAttach(SERVO, 50, 16);
+#else
+  ledcSetup(0, 50, 16);
+  ledcAttachPin(SERVO, 0);
+#endif
+}
+void servoWidth(int us) {
+  uint32_t steps = (uint32_t)us * 65536 / 20000;
+#if ESP_ARDUINO_VERSION_MAJOR >= 3
+  ledcWrite(SERVO, steps);
+#else
+  ledcWrite(0, steps);
+#endif
+}
+void point(int where) { servoWidth(1472 + where * 6.874); }   // 1.47 ms is the middle
+
+float distanceCm() {
+  digitalWrite(TRIG, LOW);  delayMicroseconds(2);
+  digitalWrite(TRIG, HIGH); delayMicroseconds(10);
+  digitalWrite(TRIG, LOW);
+  unsigned long echo = pulseIn(ECHO, HIGH, 13000);
+  return echo ? echo / 58.0 : -1;                // -1 means nothing came back
+}
+
+void show(const String &top, const String &bottom) {
+  display.clearDisplay();
+  display.setTextColor(SSD1306_WHITE);
+  display.setTextSize(2); display.setCursor(0, 0);  display.println(top);
+  display.setTextSize(1); display.setCursor(0, 40); display.println(bottom);
+  display.display();
+}
+
+// The radar screen sends g once a second to sweep, m to hold the middle, s to stop.
+void command(char c) {
+  if (c == 'q') wantGlide = 2;
+  if (c == 'f') wantGlide = 3;
+  if (c != 'g' && c != 'm' && c != 's') return;
+  lastHeard = millis();
+  if (c == mode) return;
+  mode = c;
+  if (c == 's') { servoWidth(0); return; }
+  point(0);                                      // both others begin in the middle
+  place = 0; way = 1;
+  nextMove = millis() + 1000;                    // give it a second to get there
+  if (c == 'm') readings.broadcastTXT("middle\\n");
+}
+
+void heard(uint8_t who, WStype_t type, uint8_t *text, size_t length) {
+  if (type == WStype_CONNECTED) readings.sendTXT(who, "ready\\n");
+  if (type == WStype_TEXT) for (size_t i = 0; i < length; i++) command(text[i]);
+}
+
+void setup() {
+  pinMode(TRIG, OUTPUT);
+  pinMode(ECHO, INPUT);
+  servoStart();
+  servoWidth(0);
+  Serial.begin(115200);
+
+  pinMode(SCREEN_POWER, OUTPUT);
+  digitalWrite(SCREEN_POWER, LOW);               // LOW turns the screen's power on
+  delay(50);
+  Wire.begin(SDA_PIN, SCL_PIN);
+  display.begin(SSD1306_SWITCHCAPVCC, 0x3C, true, false);
+  show("Radar", "Joining Wi-Fi...");
+
+  WiFi.mode(WIFI_STA);
+  WiFi.begin(WIFI_NAME, WIFI_PASSWORD);
+  while (WiFi.status() != WL_CONNECTED) delay(250);
+  String address = "http://" + WiFi.localIP().toString();
+  Serial.println(address);
+  show("Radar", address);
+
+  ArduinoOTA.setHostname("radar");
+  ArduinoOTA.onStart([]() { mode = 's'; servoWidth(0); });   // hold still while new code arrives
+  ArduinoOTA.begin();
+  web.on("/", []() { web.send(200, "text/html", PAGE); });
+  web.begin();
+  readings.begin();
+  readings.onEvent(heard);
+}
+
+void loop() {
+  ArduinoOTA.handle();                           // keep this, or the next upload needs the cable
+  web.handleClient();
+  readings.loop();
+  if (mode != 's' && millis() - lastHeard > 3000) { mode = 's'; servoWidth(0); }
+  if (mode != 'g' || (long)(millis() - nextMove) < 0) return;
+  nextMove = millis() + 20;
+  point(place);                                  // a little further each time, never stopping
+  if (place % 6 == 0) {                          // every 4 degrees, look while it moves
+    char line[40];
+    snprintf(line, sizeof line, "angle:%d,cm:%.1f\\n", 90 + place / 6 * 4, distanceCm());
+    readings.broadcastTXT(line);
+    glide = wantGlide;
+    if (place >= END) way = -1;
+    if (place <= -END) way = 1;
+  }
+  place += way * glide;
+}
+`,
+test:'The board’s screen shows its address. Your browser shows the same radar as before, with no cable to the computer. Close the page and the servo should stop within about 3 seconds.',
+fault:'Stuck on “Joining Wi-Fi”: check the name and password, and that it is 2.4 GHz. Never sees anything: check the join goes to 18, not Echo itself. Servo twitches at random: the grounds aren’t joined. Page won’t load: the computer has to be on the same Wi-Fi, with internet. Anyone on that Wi-Fi can send the board code, so only use it on one you trust.',
+vary:['Resistance below pin 18 · kΩ',0.5,5,0.5,2,x=>{const v=5*x/(1+x);return `Pin 18 sees ${v.toFixed(1)} V. `+(v>3.4?'Too much: the pin is made for 3.3 V.':v<2.5?'Too little: it may miss the echo.':'Safe, and high enough to count as on.')}]
+},
+{
 id:'door-alarm',name:'Door alarm',time:'50 min',level:'Starter',board:'Uno',topic:'A magnetic switch',
 goal:'Sound a buzzer when a door or lid opens, and silence it with a button.',
 why:'Inside a reed switch are two thin metal strips that a magnet pulls together. The magnet sits on the door and the switch on the frame, so opening the door lets the strips spring apart. Nothing touches, so nothing wears.',

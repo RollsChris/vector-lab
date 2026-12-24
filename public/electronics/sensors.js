@@ -91,6 +91,20 @@ void loop() {
   Serial.print(d[0]); Serial.println(" %");
 }
 `},
+{id:'esp32',name:'ESP32 board, Heltec WiFi Kit 32',project:'wifi-radar',projectName:'Radar over Wi-Fi',picture:'esp32-pins.svg',alt:'Pin map, screen side up with USB on the right. Free pins are green, listen-only pins are purple, pins that affect starting up are yellow, and taken pins are grey.',
+lead:'A small computer with Wi-Fi, Bluetooth and a screen. It does the Uno’s job, runs far faster, and needs no cable to talk to your computer.',
+inside:[['Run','The square chip runs your code, like the chip on an Uno, but at 240 MHz instead of 16.'],['Talk','A radio in the same chip joins your Wi-Fi. The squiggle of metal at the end of the board is its aerial.'],['Load','A second chip turns USB into the signals the ESP32 loads code with.'],['Power','USB brings in 5 V. A regulator drops it to the 3.3 V that the chip runs on.']],
+pinHead:['Pins','What they are','What to do'],pinTag:'Before you connect anything',pinTitle:'Which pins to use',
+pins:[['13, 14, 17, 18, 19, 22, 23, 25, 26, 27, 32, 33','Free','Use these first. 25 also drives the LED'],['34 to 39','Listen only','Fine for inputs, can’t switch anything on'],['0, 2, 5, 12','Checked as the board starts','Avoid them if you can'],['4, 15, 16','Wired to the screen','Leave alone'],['21','Turns the screen’s power on','Leave alone'],['RX, TX','Used by USB','Leave alone'],['5V','5 V from USB','Power for 5 V parts'],['3.3','3.3 V from the regulator','Power for small 3.3 V parts']],
+pinNote:'The names are printed on the back only. The picture above shows them from the screen side.',
+wireNote:'Never put 5 V on a numbered pin. They are made for 3.3 V. Unplug USB before you move a wire.',
+specs:[['Pin voltage','What a pin gives, and the most it should be given','3.3 V'],['Pin current','What one pin should drive','12 mA or less, to be gentle'],['Wi-Fi','Which networks it can join','2.4 GHz only'],['Current on Wi-Fi','Short peaks while it sends','about 240 mA'],['Speed','How fast it runs','up to 240 MHz'],['Screen','Built in','0.96", 128 × 64 dots']],
+tests:[
+['Power it','Plug it into USB. A light should come on. If the board gets hot, unplug it.'],
+['See if the computer finds it','In the Arduino IDE, a new port should appear in the list. If not, try another cable: many only charge.'],
+['Check its 5 V','Needs pins soldered on. Meter on 20 V DC, black on GND, red on 5V. Expect a little under 5 V.'],
+['Check its 3.3 V','Move the red probe to 3.3. Expect about 3.3 V.'],
+['Blink over Wi-Fi','Follow “Test it first” on the project page. It needs no soldering.']]},
 {id:'capacitor',lesson:['choosing-capacitors.html','Not sure which one you need? How to choose a capacitor'],name:'Electrolytic capacitor',project:'radar',projectName:'Sweeping radar',picture:'capacitor-legs.svg',alt:'A can-shaped capacitor. A stripe with minus signs marks the minus side. The shorter leg is minus and goes to 0 V. The longer leg is plus and goes to 5 V.',
 lead:'A small store of charge. Put one beside something that grabs current in gulps, such as a servo, and it stops the supply voltage dipping.',
 inside:[['Fill','Two rolled-up metal foils sit very close together without touching. Connect 5 V and charge piles up on them.'],['Hold','Take the supply away and the charge stays for a while.'],['Give','If the voltage starts to drop, the charge flows back out at once and holds it up.'],['One way round','The layer between the foils is only safe with plus on the plus leg. Backwards, it breaks down, heats up and can burst.']],

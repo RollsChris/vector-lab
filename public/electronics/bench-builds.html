@@ -141,7 +141,8 @@ function guide(b){
  document.title=b.name+' · Electronics lab';main.id='guide';
  main.innerHTML=`<nav><a href="projects.html">← All projects</a><small>${esc(b.level)} · ${esc(b.time)} · ${esc(b.board)}</small></nav>
 <h1>${esc(b.name)}</h1><p>${esc(b.goal)}</p>
-${b.sensor?`<p id="sensorLink"><a href="sensors.html#${b.sensor[0]}">${esc(b.sensor[1])}: how it works, and how to test it on its own →</a></p>`:''}
+${b.sensor?`<p id="sensorLink"><a href="sensors.html#${b.sensor[0]}">${esc(b.sensor[1])}: how it works, and how to test it on its own →</a>${(b.also||[]).map(([href,name])=>` &nbsp; <a href="${href}">${esc(name)} →</a>`).join('')}</p>`:''}
+${b.status?`<div class="notice" id="status">${esc(b.status)}</div>`:''}
 <div class="notice">Low-voltage DC only. Unplug the power before you move a wire, and check + and − before you plug it back in.</div>
 ${b.fitting?`<div class="module" id="fitting"><div class="tag">Before you wire anything</div><h2>${esc(b.fitting.title)}</h2><p>${esc(b.fitting.intro)}</p>
 <div class="pair"><div><a href="${b.fitting.picture}"><img class="wiring" src="${b.fitting.picture}" alt="${esc(b.fitting.alt)}"></a><small>Select the picture to see it full size</small></div>
@@ -152,6 +153,8 @@ ${b.fitting?`<div class="module" id="fitting"><div class="tag">Before you wire a
 <div class="pair"><div><div class="module" id="kit"><div class="tag">Checked against the parts list</div><h2>What you need</h2>${kitCheck.list(b.id)}<p style="margin:14px 0 0"><a href="parts.html">See the parts list →</a></p></div>
 <div class="module"><div class="tag">Record the result</div><textarea id="notes" aria-label="Measurements" placeholder="What you predicted, what you got, what changed…"></textarea><small id="saved" role="status"></small></div></div>
 <div class="module" id="steps"><div class="tag" id="progress"></div><h2>Build & test</h2>${b.steps.map((s,j)=>`<label class="check"><input id="step${j}" type="checkbox"><span><b>${number(j)} · ${esc(s[0])}</b>${esc(s[1])}</span></label>`).join('')}${b.screen?`<p class="notice"><a href="${b.screen[0]}">${esc(b.screen[1])} →</a></p>`:''}</div></div>
+${b.schematic?`<div class="module" id="schematic"><div class="tag">Understand it</div><h2>${esc(b.schematic.title)}</h2><p>${esc(b.schematic.intro)}</p>
+<a href="${b.schematic.picture}" title="Open full size"><img class="wiring" src="${b.schematic.picture}" alt="${esc(b.schematic.alt)}"></a><small>Select the picture to see it full size</small><ol style="margin:14px 0;padding-left:24px;line-height:1.7">${b.schematic.steps.map(s=>`<li>${esc(s)}</li>`).join('')}</ol></div>`:''}
 ${b.tryFirst?`<div class="module" id="tryFirst"><div class="tag">Before the main code</div><h2>${esc(b.tryFirst.title)}</h2><p>${esc(b.tryFirst.intro)}</p><ol style="margin:14px 0;padding-left:24px;line-height:1.7">${b.tryFirst.steps.map(s=>`<li>${esc(s)}</li>`).join('')}</ol><pre tabindex="0" aria-label="Test code">${esc(b.tryFirst.code)}</pre></div>`:''}
 ${b.mount?`<div class="module" id="mount"><div class="tag">Putting it together</div><h2>${esc(b.mount.title)}</h2><p>${esc(b.mount.intro)}</p>
 <div class="pair"><div><a href="${b.mount.picture}"><img class="wiring" src="${b.mount.picture}" alt="${esc(b.mount.alt)}"></a><small>Select the picture to see it full size</small></div>

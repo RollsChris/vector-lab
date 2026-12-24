@@ -1,0 +1,64 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 640" font-family="Segoe UI,Arial,sans-serif" role="img" aria-label="The pin strips stand in a breadboard with the board on top. The iron touches the pin and the ring together"><rect width="1200" height="640" fill="#05070d"/>
+<rect x="60" y="430" width="1080" height="150" rx="10" fill="#d9dfe4"/>
+<rect x="150" y="430" width="14" height="110" fill="#5d6d79"/>
+<rect x="210" y="430" width="14" height="110" fill="#5d6d79"/>
+<rect x="270" y="430" width="14" height="110" fill="#5d6d79"/>
+<rect x="330" y="430" width="14" height="110" fill="#5d6d79"/>
+<rect x="390" y="430" width="14" height="110" fill="#5d6d79"/>
+<rect x="450" y="430" width="14" height="110" fill="#5d6d79"/>
+<rect x="510" y="430" width="14" height="110" fill="#5d6d79"/>
+<rect x="570" y="430" width="14" height="110" fill="#5d6d79"/>
+<rect x="630" y="430" width="14" height="110" fill="#5d6d79"/>
+<rect x="690" y="430" width="14" height="110" fill="#5d6d79"/>
+<rect x="750" y="430" width="14" height="110" fill="#5d6d79"/>
+<rect x="810" y="430" width="14" height="110" fill="#5d6d79"/>
+<rect x="870" y="430" width="14" height="110" fill="#5d6d79"/>
+<rect x="930" y="430" width="14" height="110" fill="#5d6d79"/>
+<rect x="990" y="430" width="14" height="110" fill="#5d6d79"/>
+<rect x="130" y="330" width="900" height="26" rx="4" fill="#eef3f7" stroke="#9cb4c6" stroke-width="3"/>
+<rect x="153" y="306" width="8" height="220" fill="#d5b64f"/>
+<rect x="133" y="358" width="48" height="40" fill="#10151d" stroke="#3a536b" stroke-width="2"/>
+<path d="M137 330Q151 322 153 306H161Q163 322 177 330Z" fill="#c9d3da"/>
+<rect x="213" y="306" width="8" height="220" fill="#d5b64f"/>
+<rect x="193" y="358" width="48" height="40" fill="#10151d" stroke="#3a536b" stroke-width="2"/>
+<path d="M197 330Q211 322 213 306H221Q223 322 237 330Z" fill="#c9d3da"/>
+<rect x="273" y="306" width="8" height="220" fill="#d5b64f"/>
+<rect x="253" y="358" width="48" height="40" fill="#10151d" stroke="#3a536b" stroke-width="2"/>
+<path d="M257 330Q271 322 273 306H281Q283 322 297 330Z" fill="#c9d3da"/>
+<rect x="333" y="306" width="8" height="220" fill="#d5b64f"/>
+<rect x="313" y="358" width="48" height="40" fill="#10151d" stroke="#3a536b" stroke-width="2"/>
+<path d="M317 330Q331 322 333 306H341Q343 322 357 330Z" fill="#c9d3da"/>
+<rect x="393" y="306" width="8" height="220" fill="#d5b64f"/>
+<rect x="373" y="358" width="48" height="40" fill="#10151d" stroke="#3a536b" stroke-width="2"/>
+<path d="M377 330Q391 322 393 306H401Q403 322 417 330Z" fill="#c9d3da"/>
+<rect x="453" y="306" width="8" height="220" fill="#d5b64f"/>
+<rect x="433" y="358" width="48" height="40" fill="#10151d" stroke="#3a536b" stroke-width="2"/>
+<rect x="513" y="306" width="8" height="220" fill="#d5b64f"/>
+<rect x="493" y="358" width="48" height="40" fill="#10151d" stroke="#3a536b" stroke-width="2"/>
+<rect x="573" y="306" width="8" height="220" fill="#d5b64f"/>
+<rect x="553" y="358" width="48" height="40" fill="#10151d" stroke="#3a536b" stroke-width="2"/>
+<rect x="633" y="306" width="8" height="220" fill="#d5b64f"/>
+<rect x="613" y="358" width="48" height="40" fill="#10151d" stroke="#3a536b" stroke-width="2"/>
+<rect x="693" y="306" width="8" height="220" fill="#d5b64f"/>
+<rect x="673" y="358" width="48" height="40" fill="#10151d" stroke="#3a536b" stroke-width="2"/>
+<rect x="753" y="306" width="8" height="220" fill="#d5b64f"/>
+<rect x="733" y="358" width="48" height="40" fill="#10151d" stroke="#3a536b" stroke-width="2"/>
+<rect x="813" y="306" width="8" height="220" fill="#d5b64f"/>
+<rect x="793" y="358" width="48" height="40" fill="#10151d" stroke="#3a536b" stroke-width="2"/>
+<rect x="873" y="306" width="8" height="220" fill="#d5b64f"/>
+<rect x="853" y="358" width="48" height="40" fill="#10151d" stroke="#3a536b" stroke-width="2"/>
+<rect x="933" y="306" width="8" height="220" fill="#d5b64f"/>
+<rect x="913" y="358" width="48" height="40" fill="#10151d" stroke="#3a536b" stroke-width="2"/>
+<rect x="993" y="306" width="8" height="220" fill="#d5b64f"/>
+<rect x="973" y="358" width="48" height="40" fill="#10151d" stroke="#3a536b" stroke-width="2"/>
+<path d="M977 330Q991 322 993 306H1001Q1003 322 1017 330Z" fill="#c9d3da"/>
+<rect x="560" y="272" width="330" height="56" rx="6" fill="#0a0d14" stroke="#4c6072" stroke-width="3"/>
+<text x="725" y="308" font-size="20" fill="#8dd4ff" text-anchor="middle" font-weight="600">Screen</text>
+<path d="M470 316L330 130" stroke="#c98b4a" stroke-width="18" stroke-linecap="round"/><path d="M338 140L270 50" stroke="#49ace9" stroke-width="40" stroke-linecap="round"/><path d="M462 306L470 318" stroke="#eaf6ff" stroke-width="12" stroke-linecap="round"/>
+<path d="M405 316Q300 250 60 250" stroke="#c9d3da" stroke-width="7" fill="none" stroke-linecap="round"/>
+<text x="400" y="80" font-size="22" fill="#eaf6ff" text-anchor="start" font-weight="600">Iron: touch the pin and the ring together</text>
+<text x="60" y="190" font-size="22" fill="#eaf6ff" text-anchor="start" font-weight="600">Solder: feed it</text><text x="60" y="220" font-size="22" fill="#eaf6ff" text-anchor="start" font-weight="600">into the joint</text>
+<text x="905" y="300" font-size="20" fill="#ff6b6b" text-anchor="start" font-weight="600">Keep the iron off</text>
+<text x="1045" y="350" font-size="20" fill="#9cb4c6" text-anchor="start" font-weight="600">Board</text>
+<text x="600" y="614" font-size="22" fill="#9cb4c6" text-anchor="middle" font-weight="400">The breadboard holds the strips straight while you solder.</text>
+</svg>

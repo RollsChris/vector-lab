@@ -1,0 +1,56 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 750" font-family="Segoe UI,Arial,sans-serif" role="img" aria-label="Schematic: an ESP32, an HC-SR04 with three resistors on Echo, and a servo on its own 5 volt supply, all grounds joined"><rect width="1200" height="750" fill="#05070d"/>
+<path d="M720 170H950" fill="none" stroke="#85b5d2" stroke-width="4" stroke-linejoin="round"/>
+<path d="M720 260H950" fill="none" stroke="#85b5d2" stroke-width="4" stroke-linejoin="round"/>
+<path d="M720 350H950" fill="none" stroke="#85b5d2" stroke-width="4" stroke-linejoin="round"/>
+<path d="M780 350V560" fill="none" stroke="#85b5d2" stroke-width="4" stroke-linejoin="round"/>
+<path d="M950 440H910V560" fill="none" stroke="#85b5d2" stroke-width="4" stroke-linejoin="round"/>
+<path d="M220 260H500" fill="none" stroke="#85b5d2" stroke-width="4" stroke-linejoin="round"/>
+<path d="M220 350H290V180" fill="none" stroke="#85b5d2" stroke-width="4" stroke-linejoin="round"/>
+<path d="M290 350V382M290 402V440" fill="none" stroke="#85b5d2" stroke-width="4" stroke-linejoin="round"/>
+<path d="M220 440H290V470" fill="none" stroke="#85b5d2" stroke-width="4" stroke-linejoin="round"/>
+<path d="M610 560V590" fill="none" stroke="#85b5d2" stroke-width="4" stroke-linejoin="round"/>
+<path d="M262 382H318M262 402H318" stroke="#eaf6ff" stroke-width="5"/><path d="M276 180L290 156L304 180Z" fill="#ff6b6b"/>
+<text x="290" y="142" font-size="20" fill="#ff6b6b" text-anchor="middle" font-weight="600">+5 V, bench supply</text>
+<text x="328" y="378" font-size="22" fill="#eaf6ff" text-anchor="start" font-weight="600">+</text>
+<text x="334" y="404" font-size="20" fill="#eaf6ff" text-anchor="start" font-weight="600">C1 4700 µF</text>
+<circle cx="290" cy="350" r="8" fill="#85b5d2"/>
+<circle cx="290" cy="440" r="8" fill="#85b5d2"/>
+<circle cx="780" cy="350" r="8" fill="#85b5d2"/>
+<path d="M280 260H300" stroke="#05070d" stroke-width="12"/><path d="M276 260A14 14 0 0 1 304 260" fill="none" stroke="#85b5d2" stroke-width="4"/>
+<path d="M290 246V180" fill="none" stroke="#85b5d2" stroke-width="4" stroke-linejoin="round"/>
+<rect x="500" y="110" width="220" height="450" rx="12" fill="#0d1826" stroke="#3a536b" stroke-width="3"/>
+<text x="610" y="320" font-size="30" fill="#eaf6ff" text-anchor="middle" font-weight="600">ESP32</text>
+<text x="610" y="350" font-size="17" fill="#9cb4c6" text-anchor="middle" font-weight="400">Heltec WiFi</text>
+<text x="610" y="372" font-size="17" fill="#9cb4c6" text-anchor="middle" font-weight="400">Kit 32</text>
+<text x="706" y="178" font-size="22" fill="#eaf6ff" text-anchor="end" font-weight="600">5V</text>
+<text x="706" y="268" font-size="22" fill="#eaf6ff" text-anchor="end" font-weight="600">17</text>
+<text x="706" y="358" font-size="22" fill="#eaf6ff" text-anchor="end" font-weight="600">18</text>
+<text x="514" y="268" font-size="22" fill="#eaf6ff" text-anchor="start" font-weight="600">23</text>
+<text x="610" y="546" font-size="22" fill="#eaf6ff" text-anchor="middle" font-weight="600">GND</text>
+<rect x="950" y="110" width="220" height="390" rx="12" fill="#0d1826" stroke="#3a536b" stroke-width="3"/>
+<text x="1080" y="306" font-size="24" fill="#eaf6ff" text-anchor="middle" font-weight="600">HC-SR04</text>
+<text x="964" y="178" font-size="22" fill="#eaf6ff" text-anchor="start" font-weight="600">VCC</text>
+<text x="964" y="268" font-size="22" fill="#eaf6ff" text-anchor="start" font-weight="600">Trig</text>
+<text x="964" y="358" font-size="22" fill="#eaf6ff" text-anchor="start" font-weight="600">Echo</text>
+<text x="964" y="448" font-size="22" fill="#eaf6ff" text-anchor="start" font-weight="600">GND</text>
+<rect x="20" y="200" width="200" height="290" rx="12" fill="#0d1826" stroke="#3a536b" stroke-width="3"/>
+<text x="80" y="350" font-size="24" fill="#eaf6ff" text-anchor="middle" font-weight="600">Servo</text>
+<text x="206" y="268" font-size="22" fill="#eaf6ff" text-anchor="end" font-weight="600">Signal</text>
+<text x="206" y="358" font-size="22" fill="#eaf6ff" text-anchor="end" font-weight="600">+5 V</text>
+<text x="206" y="448" font-size="22" fill="#eaf6ff" text-anchor="end" font-weight="600">0 V</text>
+<rect x="815" y="335" width="70" height="30" fill="#05070d" stroke="#eaf6ff" stroke-width="4"/>
+<text x="850" y="322" font-size="19" fill="#eaf6ff" text-anchor="middle" font-weight="600">R1 1 kΩ</text>
+<rect x="765" y="385" width="30" height="70" fill="#05070d" stroke="#eaf6ff" stroke-width="4"/>
+<text x="806" y="416" font-size="19" fill="#eaf6ff" text-anchor="start" font-weight="600">R2</text>
+<text x="806" y="438" font-size="19" fill="#eaf6ff" text-anchor="start" font-weight="600">1 kΩ</text>
+<rect x="765" y="475" width="30" height="70" fill="#05070d" stroke="#eaf6ff" stroke-width="4"/>
+<text x="806" y="506" font-size="19" fill="#eaf6ff" text-anchor="start" font-weight="600">R3</text>
+<text x="806" y="528" font-size="19" fill="#eaf6ff" text-anchor="start" font-weight="600">1 kΩ</text>
+<path d="M780 560V576M758 576H802M766 585H794M774 594H786" stroke="#eaf6ff" stroke-width="4" fill="none"/>
+<path d="M910 560V576M888 576H932M896 585H924M904 594H916" stroke="#eaf6ff" stroke-width="4" fill="none"/>
+<path d="M610 590V606M588 606H632M596 615H624M604 624H616" stroke="#eaf6ff" stroke-width="4" fill="none"/>
+<path d="M290 470V486M268 486H312M276 495H304M284 504H296" stroke="#eaf6ff" stroke-width="4" fill="none"/>
+<text x="835" y="152" font-size="18" fill="#ff6b6b" text-anchor="middle" font-weight="600">5 V, from USB</text>
+<text x="600" y="680" font-size="20" fill="#9cb4c6" text-anchor="middle" font-weight="400">Every ground symbol is the same place. Join them all, and the bench supply’s 0 V too.</text>
+<text x="600" y="716" font-size="20" fill="#eaf6ff" text-anchor="middle" font-weight="400">R1 on top, R2 and R3 in a row below: 5 V × 2 ÷ 3 = 3.3 V at pin 18.</text>
+</svg>
