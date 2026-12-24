@@ -24,21 +24,23 @@ button:hover{border-color:var(--blue)}button:disabled{opacity:.4;cursor:default}
 <div class="row" id="join"><button id="usb">Connect by USB</button><button id="demo">Try a pretend room</button></div>
 <div class="row"><button id="go" disabled>Start</button><button id="mid" disabled aria-pressed="false">Hold the middle</button></div>
 <div id="near"><span class="tag">Nearest thing</span><div class="big" id="cm">–</div><span class="tag" id="where">&nbsp;</span></div>
+<div id="gaps"><span class="tag">Gap between left and right passes</span><div class="row" style="align-items:baseline"><b id="gap" style="font:600 22px var(--mono);color:#edf7ff">–</b><span class="tag" id="lag">Keep one thing still in front</span></div><div class="row" id="pace" style="margin-top:8px"><button data-pace="q">Quick</button><button data-pace="w">Steady</button></div></div>
 <div><span class="tag">How far to show</span><div class="row" id="ranges"><button data-cm="50">50 cm</button><button data-cm="100">1 m</button><button data-cm="200">2 m</button></div></div>
 <div class="row"><button id="learn" disabled aria-pressed="false">Show only what’s new</button><button id="flip" aria-pressed="false">Swap left and right</button></div>
 <div id="help"><p>The blue area is clear space. Each bright bar is an echo. It’s wide because the sensor hears a cone, not a thin beam.</p><p>Soft things, thin things and walls at a slant can send no echo back, so a gap doesn’t prove nothing is there.</p><p><a href="/electronics/bench-builds.html#radar">Wiring and the Uno’s code →</a></p></div>
 </div></main>
 <script>
 "use strict";
-// Readings come in as lines, "angle:92,cm:134.5" (cm:-1 when nothing answers). Going out: "g" to keep sweeping, "m" to hold the middle, "s" to stop.
+// Readings come in as lines, "angle:92,cm:134.5" (cm:-1 when nothing answers). Going out: "g" to keep sweeping, "m" to hold the middle, "s" to stop, and "q" or "w" for a short or a long wait at each step.
 // The board stops by itself if it hears nothing for 3 seconds, so closing this page stops the servo.
 const $ = (id) => document.getElementById(id), canvas = document.querySelector("canvas"), pen = canvas.getContext("2d");
-const LOW = 20, HIGH = 160, STEP = 4, FADE = 7000, NEW_BY = 15;
+const LOW = 20, HIGH = 160, STEP = 4, NEW_BY = 15;
 const saved = (() => { try { return JSON.parse(localStorage.getItem("radar.v1")) || {}; } catch { return {}; } })();
+let steady = !!saved.steady, FADE = 0, pass = [], way = 0, last = null;
 let range = saved.range || 100, flip = !!saved.flip, room = null, learning = null;
 let link = null, going = false, middle = false, lastSent = 0, lastHeard = 0, beam = 90, shown = 90;
 const echoes = new Map();                          // angle -> {cm, at}
-const keep = () => { try { localStorage.setItem("radar.v1", JSON.stringify({ range, flip })); } catch { /* private window */ } };
+const keep = () => { try { localStorage.setItem("radar.v1", JSON.stringify({ range, flip, steady })); } catch { /* private window */ } };
 const say = (text, mood = "") => { $("says").textContent = text; $("says").className = mood; };
 
 /* ---- what comes in ---- */
@@ -50,16 +52,37 @@ function heard(line) {
   if (angle > 180) return;
   lastHeard = now; beam = angle;
   if (!going) return;
-  echoes.set(angle, { cm, at: now });
+  echoes.set(angle, { cm, at: now }); compare(angle, cm);
   if (learning) {
     learning.set(angle, Math.min(cm ?? 250, learning.get(angle) ?? 250));
     if (learning.has(ends(1)) && learning.has(ends(-1))) { room = learning; learning = null; say("Got it. Anything new shows up in amber.", "live"); }
   } else say(room ? "Watching for anything new." : "Sweeping.", "live");
-  if (now - lastSent > 700) send("g");
+  if (now - lastSent > 700) send("g" + pace());
   nearest();
 }
 /** The last angle the sweep reaches each way. It steps out from 90, so that isn't quite 20 or 160. */
 const ends = (way) => 90 + way * Math.floor((HIGH - 90) / STEP) * STEP;
+/** The middle of the nearest thing in one pass across. */
+function middleOf(list) {
+  const seen = list.filter((e) => e.cm !== null); if (!seen.length) return null;
+  const near = seen.reduce((a, b) => (b.cm < a.cm ? b : a)), i = list.indexOf(near), same = (e) => e && e.cm !== null && e.cm < near.cm + 5;
+  let a = i, b = i; while (same(list[a - 1])) a--; while (same(list[b + 1])) b++;
+  return { angle: (list[a].angle + list[b].angle) / 2, cm: near.cm };
+}
+/** Sees whether the same thing lands in the same place on the way left and the way right. */
+function compare(angle, cm) {
+  const before = pass.at(-1)?.angle, now = before === undefined ? way : Math.sign(angle - before);
+  if (now && way && now !== way) {
+    const found = pass.length > 20 ? middleOf(pass) : null;
+    if (found && last && Math.abs(found.cm - last.cm) < 5) {
+      const gap = (found.angle - last.angle) * way;
+      $("gap").textContent = Math.abs(gap) > 40 ? "–" : `${Math.abs(gap).toFixed(0)}°`;
+      $("lag").textContent = Math.abs(gap) > 40 ? "Two things are equally near" : gap > 2 ? "Drawn ahead: the servo is behind" : gap < -2 ? "Drawn behind, so not a lagging servo" : "The two passes agree";
+    }
+    last = found; pass = [];
+  }
+  if (now) way = now; pass.push({ angle, cm });
+}
 const isNew = (angle, cm) => !!room && cm !== null && cm < (room.get(angle) ?? 250) - NEW_BY;
 function nearest() {
   let best = null; const now = performance.now();
@@ -110,14 +133,14 @@ function pretend() {
     heard(`angle:${angle},cm:${(d + Math.random() - .5).toFixed(1)}`);
     if (angle + way * STEP > HIGH || angle + way * STEP < LOW) way = -way; angle += way * STEP;
   }, 95);
-  joined({ send: (t) => { last = t === "g" ? performance.now() : 0; }, close: () => clearInterval(timer) });
-  $("mid").hidden = true; setGoing(true); say("A pretend room. Somebody is walking about in it.", "live");
+  joined({ send: (t) => { last = t.includes("g") ? performance.now() : 0; }, close: () => clearInterval(timer) });
+  $("mid").hidden = $("gaps").hidden = true; setGoing(true); say("A pretend room. Somebody is walking about in it.", "live");
 }
 
 /* ---- buttons ---- */
 function setGoing(on) {
   middle = false; $("mid").setAttribute("aria-pressed", "false");
-  going = on; if (link) send(on ? "g" : "s");
+  going = on; if (link) send(on ? "g" + pace() : "s"); pass = []; way = 0; last = null; $("gap").textContent = "–"; $("lag").textContent = "Keep one thing still in front";
   $("go").textContent = on ? "Stop" : "Start"; $("go").className = on ? "on" : "";
   $("learn").disabled = !on; if (!on) { learning = null; $("learn").setAttribute("aria-pressed", String(!!room)); }
 }
@@ -128,11 +151,13 @@ $("learn").onclick = () => {
   const on = !(room || learning); room = null; learning = on ? new Map() : null;
   $("learn").setAttribute("aria-pressed", String(on)); say(on ? "Learning the empty room. Keep still, out of its way, for one sweep." : "Showing everything.", "live"); nearest();
 };
-const marks = () => { for (const b of $("ranges").children) b.setAttribute("aria-pressed", String(+b.dataset.cm === range)); $("flip").setAttribute("aria-pressed", String(flip)); };
+const pace = () => (steady ? "w" : "q");
+const marks = () => { FADE = steady ? 19000 : 7000; for (const b of $("pace").children) b.setAttribute("aria-pressed", String(b.dataset.pace === pace())); for (const b of $("ranges").children) b.setAttribute("aria-pressed", String(+b.dataset.cm === range)); $("flip").setAttribute("aria-pressed", String(flip)); };
 $("ranges").onclick = (e) => { const cm = +e.target.dataset.cm; if (cm) { range = cm; keep(); marks(); } };
+$("pace").onclick = (e) => { const p = e.target.dataset.pace; if (!p) return; steady = p === "w"; keep(); marks(); if (going) { send("g" + pace()); pass = []; way = 0; last = null; $("gap").textContent = "–"; $("lag").textContent = "Measuring…"; } };
 $("flip").onclick = () => { flip = !flip; keep(); marks(); nearest(); };
 setInterval(() => {
-  if (link && (going || middle)) send(going ? "g" : "m");
+  if (link && (going || middle)) send(going ? "g" + pace() : "m");
   if (going && lastHeard && performance.now() - lastHeard > 3000) say("Nothing has come in for a few seconds. Check the cable and the power.", "bad");
 }, 1000);
 

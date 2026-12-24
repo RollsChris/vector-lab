@@ -189,6 +189,7 @@ code:`const int TRIG = 9, ECHO = 10, SERVO = 5;
 char mode = 's';                                 // g = sweep, m = hold the middle, s = still
 unsigned long lastHeard = 0;
 int angle = 90, way = 4;
+int pause = 4;                                   // pulses at each step: 4 is quick, 12 is steady
 
 // One pulse every 20 ms. Its width sets the angle: about 1.5 ms is the middle.
 void point(int degrees, int pulses) {
@@ -208,10 +209,13 @@ float distanceCm() {
 }
 
 // The radar screen sends g once a second to sweep, m to hold the middle, s to stop.
+// q and w pick a short or a long wait at each step.
 // With nothing for 3 seconds it stops by itself, so closing the screen is safe.
 void listen() {
   while (Serial.available()) {
     char c = Serial.read();
+    if (c == 'q') pause = 4;
+    if (c == 'w') pause = 12;
     if (c != 'g' && c != 'm' && c != 's') continue;
     lastHeard = millis();
     if (c == mode) continue;
@@ -234,7 +238,7 @@ void loop() {
   listen();
   if (mode == 's') return;                       // no pulses, so the servo rests
   if (mode == 'm') { point(90, 10); return; }
-  point(angle, 4);                               // about 80 ms, time to get there
+  point(angle, pause);                           // about 20 ms a pulse, time to get there
   Serial.print("angle:");  Serial.print(angle);
   Serial.print(",cm:");    Serial.println(distanceCm(), 1);
   Serial.flush();                                // finish sending, so it can't disturb the next pulse
