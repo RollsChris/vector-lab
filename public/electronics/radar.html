@@ -22,7 +22,7 @@ button:hover{border-color:var(--blue)}button:disabled{opacity:.4;cursor:default}
 <h1>Live radar</h1>
 <p id="says" role="status"></p>
 <div class="row" id="join"><button id="usb">Connect by USB</button><button id="demo">Try a pretend room</button></div>
-<div class="row"><button id="go" disabled>Start</button></div>
+<div class="row"><button id="go" disabled>Start</button><button id="mid" disabled aria-pressed="false">Hold the middle</button></div>
 <div id="near"><span class="tag">Nearest thing</span><div class="big" id="cm">–</div><span class="tag" id="where">&nbsp;</span></div>
 <div><span class="tag">How far to show</span><div class="row" id="ranges"><button data-cm="50">50 cm</button><button data-cm="100">1 m</button><button data-cm="200">2 m</button></div></div>
 <div class="row"><button id="learn" disabled aria-pressed="false">Show only what’s new</button><button id="flip" aria-pressed="false">Swap left and right</button></div>
@@ -30,13 +30,13 @@ button:hover{border-color:var(--blue)}button:disabled{opacity:.4;cursor:default}
 </div></main>
 <script>
 "use strict";
-// Readings come in as lines, "angle:92,cm:134.5" (cm:-1 when nothing answers). Going out: "g" to keep sweeping, "s" to stop.
-// The board stops by itself if it hears no "g" for 3 seconds, so closing this page stops the servo.
+// Readings come in as lines, "angle:92,cm:134.5" (cm:-1 when nothing answers). Going out: "g" to keep sweeping, "m" to hold the middle, "s" to stop.
+// The board stops by itself if it hears nothing for 3 seconds, so closing this page stops the servo.
 const $ = (id) => document.getElementById(id), canvas = document.querySelector("canvas"), pen = canvas.getContext("2d");
 const LOW = 20, HIGH = 160, STEP = 4, FADE = 7000, NEW_BY = 15;
 const saved = (() => { try { return JSON.parse(localStorage.getItem("radar.v1")) || {}; } catch { return {}; } })();
 let range = saved.range || 100, flip = !!saved.flip, room = null, learning = null;
-let link = null, going = false, lastSent = 0, lastHeard = 0, beam = 90, shown = 90;
+let link = null, going = false, middle = false, lastSent = 0, lastHeard = 0, beam = 90, shown = 90;
 const echoes = new Map();                          // angle -> {cm, at}
 const keep = () => { try { localStorage.setItem("radar.v1", JSON.stringify({ range, flip })); } catch { /* private window */ } };
 const say = (text, mood = "") => { $("says").textContent = text; $("says").className = mood; };
@@ -44,7 +44,8 @@ const say = (text, mood = "") => { $("says").textContent = text; $("says").class
 /* ---- what comes in ---- */
 function heard(line) {
   const m = /^angle:(\d+),cm:(-?[\d.]+)$/.exec(line.trim());
-  if (!m) { if (/ready/.test(line)) { lastHeard = performance.now(); if (!going) say("Connected. Press Start when nothing is in the way of the arm.", "live"); } return; }
+  if (!m) { if (/middle/.test(line)) { lastHeard = performance.now(); beam = 90; say("Holding the middle. The sensor should face straight out. If it doesn’t, press the button again, pull the power, then lift the arm off and refit it straight.", "live"); }
+    else if (/ready/.test(line)) { lastHeard = performance.now(); if (!going && !middle) say("Connected. Press Hold the middle to check the arm is straight, then Start.", "live"); } return; }
   const angle = +m[1], far = +m[2], cm = far >= 2 && far < 250 ? far : null, now = performance.now();
   if (angle > 180) return;
   lastHeard = now; beam = angle;
@@ -72,8 +73,8 @@ function nearest() {
 /* ---- the three ways to get readings ---- */
 function send(text) { lastSent = performance.now(); link?.send(text); }
 function lines() { let rest = ""; return (text) => { const parts = (rest + text).split("\n"); rest = parts.pop().slice(-80); parts.forEach(heard); }; }
-function joined(next) { link = next; lastHeard = 0; $("join").hidden = true; $("go").disabled = false; }
-function lost(why) { setGoing(false); link = null; $("join").hidden = false; $("go").disabled = true; say(why, "bad"); }
+function joined(next) { link = next; lastHeard = 0; $("join").hidden = true; $("go").disabled = $("mid").disabled = false; }
+function lost(why) { setGoing(false); link = null; $("join").hidden = false; $("go").disabled = $("mid").disabled = true; say(why, "bad"); }
 
 async function overUsb() {
   let port;
@@ -82,10 +83,10 @@ async function overUsb() {
   catch { return say("That port is busy. Close the Arduino IDE’s Serial Monitor or Plotter, then try again.", "bad"); }
   const writer = port.writable.getWriter(), ink = new TextEncoder(), text = new TextDecoder(), take = lines();
   joined({ send: (t) => writer.write(ink.encode(t)).catch(() => {}) });
-  $("go").disabled = true; say("Waking the board up…");
+  $("go").disabled = $("mid").disabled = true; say("Waking the board up…");
   const reader = port.readable.getReader();
   const quiet = setTimeout(() => { if (!lastHeard) say("The port opened, but the radar code isn’t answering. Is it on the board?", "bad"); }, 5000);
-  try { for (;;) { const { value, done } = await reader.read(); if (done) break; take(text.decode(value, { stream: true })); if (lastHeard) $("go").disabled = false; } } catch { /* unplugged */ }
+  try { for (;;) { const { value, done } = await reader.read(); if (done) break; take(text.decode(value, { stream: true })); if (lastHeard) $("go").disabled = $("mid").disabled = false; } } catch { /* unplugged */ }
   clearTimeout(quiet); lost("The USB cable came out, or the board stopped answering.");
 }
 function overWifi() {
@@ -110,16 +111,18 @@ function pretend() {
     if (angle + way * STEP > HIGH || angle + way * STEP < LOW) way = -way; angle += way * STEP;
   }, 95);
   joined({ send: (t) => { last = t === "g" ? performance.now() : 0; }, close: () => clearInterval(timer) });
-  $("panel").dataset.demo = "1"; setGoing(true); say("A pretend room. Somebody is walking about in it.", "live");
+  $("mid").hidden = true; setGoing(true); say("A pretend room. Somebody is walking about in it.", "live");
 }
 
 /* ---- buttons ---- */
 function setGoing(on) {
+  middle = false; $("mid").setAttribute("aria-pressed", "false");
   going = on; if (link) send(on ? "g" : "s");
   $("go").textContent = on ? "Stop" : "Start"; $("go").className = on ? "on" : "";
   $("learn").disabled = !on; if (!on) { learning = null; $("learn").setAttribute("aria-pressed", String(!!room)); }
 }
 $("go").onclick = () => { if (going) { setGoing(false); say("Stopped. The servo is resting."); } else { echoes.clear(); setGoing(true); say("Starting from the middle…", "live"); nearest(); } };
+$("mid").onclick = () => { const on = !middle; setGoing(false); if (!on) return say("Resting."); middle = true; $("mid").setAttribute("aria-pressed", "true"); send("m"); say("Moving to the middle…", "live"); };
 $("usb").onclick = overUsb; $("demo").onclick = pretend;
 $("learn").onclick = () => {
   const on = !(room || learning); room = null; learning = on ? new Map() : null;
@@ -129,7 +132,7 @@ const marks = () => { for (const b of $("ranges").children) b.setAttribute("aria
 $("ranges").onclick = (e) => { const cm = +e.target.dataset.cm; if (cm) { range = cm; keep(); marks(); } };
 $("flip").onclick = () => { flip = !flip; keep(); marks(); nearest(); };
 setInterval(() => {
-  if (going && link) send("g");
+  if (link && (going || middle)) send(going ? "g" : "m");
   if (going && lastHeard && performance.now() - lastHeard > 3000) say("Nothing has come in for a few seconds. Check the cable and the power.", "bad");
 }, 1000);
 

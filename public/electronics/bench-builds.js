@@ -186,8 +186,8 @@ tryFirst:{title:'Test it first: the distance needle',
 intro:'The sweep looks the same whether the sensor works or not. This sketch lets you see that it does, with no computer needed: the servo becomes a needle that shows the distance. The wiring stays the same.',
 steps:['Keep the sensor off the servo for this. Lay it flat, facing out, with nothing in front.','Upload this sketch, then turn the supply on. The needle should rest at the far end.','Bring your hand slowly from 45 cm to 5 cm in front of the silver cans. The needle should swing right across, and follow your hand back.','If it never leaves the far end, nothing is coming back. Check VCC is on 5V, GND on GND, Trig on 9 and Echo on 10.','When it follows your hand, upload the radar code and carry on.'],
 code:`const int TRIG = 9, ECHO = 10, SERVO = 5;
-bool going = false;
-unsigned long lastGo = 0;
+char mode = 's';                                 // g = sweep, m = hold the middle, s = still
+unsigned long lastHeard = 0;
 int angle = 90, way = 4;
 
 // One pulse every 20 ms. Its width sets the angle: about 1.5 ms is the middle.
@@ -207,18 +207,19 @@ float distanceCm() {
   return echo ? echo / 58.0 : -1;                // -1 means nothing came back
 }
 
-// The radar screen sends g once a second to keep it sweeping, and s to stop.
-// With no g for 3 seconds it stops by itself, so closing the screen is safe.
+// The radar screen sends g once a second to sweep, m to hold the middle, s to stop.
+// With nothing for 3 seconds it stops by itself, so closing the screen is safe.
 void listen() {
   while (Serial.available()) {
     char c = Serial.read();
-    if (c == 'g') {
-      lastGo = millis();
-      if (!going) { going = true; angle = 90; way = 4; point(90, 50); }   // start from the middle
-    }
-    if (c == 's') going = false;
+    if (c != 'g' && c != 'm' && c != 's') continue;
+    lastHeard = millis();
+    if (c == mode) continue;
+    mode = c;
+    if (c == 'g') { angle = 90; way = 4; point(90, 50); }   // start from the middle
+    if (c == 'm') Serial.println("middle");
   }
-  if (going && millis() - lastGo > 3000) going = false;
+  if (millis() - lastHeard > 3000) mode = 's';
 }
 
 void setup() {
@@ -231,7 +232,8 @@ void setup() {
 
 void loop() {
   listen();
-  if (!going) return;                            // no pulses, so the servo rests
+  if (mode == 's') return;                       // no pulses, so the servo rests
+  if (mode == 'm') { point(90, 10); return; }
   point(angle, 4);                               // about 80 ms, time to get there
   Serial.print("angle:");  Serial.print(angle);
   Serial.print(",cm:");    Serial.println(distanceCm(), 1);
@@ -245,7 +247,7 @@ mount:{title:'Fix the sensor to the servo',
 picture:'radar-assembled.png',alt:'The servo sits in a printed stand with a tray round it. The printed bracket is screwed to the servo’s arm and holds the sensor upright, silver cans facing out and pins at the top.',
 intro:'The servo is light, and its arm lies flat, so two printed parts do the work. A stand holds the servo still, and a bracket on the arm holds the sensor upright.',
 check:'Supply off and USB unplugged whenever you are handling it, except while you find the middle. Don’t twist the arm round by hand: it can strip the servo’s small gears.',
-steps:['Print the two fit tests first, then the bracket and the stand. They lie the right way up and need no supports.','Put the servo in the middle. With the distance needle sketch running, hold a flat box 25 cm in front of the sensor. When the servo settles, turn the supply off, then unplug the USB. It stays where it stopped.','Feed the servo’s plug down through the stand’s pocket and out of the small window. Lower the servo in until its two ears rest on top. Fill the tray with coins or nuts so it can’t tip.','Push the straight, two-ended arm onto the shaft so it runs front to back. The nearest notch is close enough. Do up the smallest screw, through the middle and into the shaft.','Sit the bracket on the arm, with the tall plate at the front. The arm drops into the groove underneath.','Put the two small pointed screws down through the slots and into the outermost holes in the arm. Stop when they are snug. Up to 8 mm long is safe there. 12 mm would scrape the servo.','Push the sensor’s two silver cans through the holes from behind, with the pins at the top. Push on the edges of the board, not on the parts. It is upside down, but it measures just the same.','Give the four wires plenty of slack. Hold them to the slots in the stand’s back edge with a cable tie.','Upload the radar code. Turn the supply on, keep a hand on its output button, and press Start on the radar screen. Watch one full sweep. If a wire pulls tight or anything scrapes, turn it off and put that right first.'],
+steps:['Print the two fit tests first, then the bracket and the stand. They lie the right way up and need no supports.','Put the servo in the middle. With the radar code on the Uno, connect the radar screen and press “Hold the middle”. When the servo settles, press it again, turn the supply off, then unplug the USB. It stays where it stopped.','Feed the servo’s plug down through the stand’s pocket and out of the small window. Lower the servo in until its two ears rest on top. Fill the tray with coins or nuts so it can’t tip.','Push the straight, two-ended arm onto the shaft so it runs front to back. The nearest notch is close enough. Do up the smallest screw, through the middle and into the shaft.','Sit the bracket on the arm, with the tall plate at the front. The arm drops into the groove underneath.','Put the two small pointed screws down through the slots and into the outermost holes in the arm. Stop when they are snug. Up to 8 mm long is safe there. 12 mm would scrape the servo.','Push the sensor’s two silver cans through the holes from behind, with the pins at the top. Push on the edges of the board, not on the parts. It is upside down, but it measures just the same.','Give the four wires plenty of slack. Hold them to the slots in the stand’s back edge with a cable tie.','Upload the radar code. Turn the supply on, keep a hand on its output button, and press Start on the radar screen. Watch one full sweep. If a wire pulls tight or anything scrapes, turn it off and put that right first.'],
 note:'The pocket fits a servo body of 23.5 × 12.5 mm, and the groove fits an arm 5 mm wide. Measure yours first. No screws that fit? Use a thin layer of hot glue or foam tape in the groove, and keep glue off the shaft.',
 link:['/electronics/radar-bracket.html','Get the four print files, and see it go together step by step in 3D']},
 fitting:{
