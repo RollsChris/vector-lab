@@ -1,10 +1,11 @@
 // Written by scripts/sync-parts.mjs. Don't edit: change the vault list and run it again.
-window.partsUpdated = "2026-12-22";
+window.partsUpdated = "2026-12-24";
 window.partsList = [
-  {"id":"scope","name":"Oscilloscope, Siglent SDS800X HD","type":"Test gear","qty":1,"seen":true,"words":"probe"},
+  {"id":"scope","name":"Oscilloscope, Siglent SDS804X HD","type":"Test gear","qty":1,"seen":true,"note":"4 channels, 70 MHz, 12-bit.","words":"probe"},
   {"id":"bench-psu","name":"Bench power supply","type":"Test gear","qty":1,"seen":true,"words":"psu"},
   {"id":"sig-gen","name":"Signal generator","type":"Test gear","qty":1,"seen":true,"words":"function generator"},
   {"id":"printer","name":"Bambu Lab P2S 3D printer","type":"Test gear","qty":1,"seen":true},
+  {"id":"meter","name":"Multimeter, N73CG","type":"Test gear","qty":1,"seen":true,"note":"Has an E B C E transistor socket, a beep test and °C. No diode test.","words":"dmm hfe continuity maplin"},
   {"id":"uno-elegoo","name":"Elegoo Uno R3","type":"Boards","qty":1,"seen":true,"note":"One comes in the Elegoo kit.","words":"arduino"},
   {"id":"uno-arduino","name":"Arduino Uno R3","type":"Boards","qty":1,"seen":true},
   {"id":"pi3","name":"Raspberry Pi 3 Model B v1.2","type":"Boards","qty":1,"seen":true},
@@ -18,7 +19,7 @@ window.partsList = [
   {"id":"lcd-shield","name":"Arduino LCD keypad shield","type":"Displays","qty":1,"seen":true,"note":"16 × 2 screen with buttons. Plugs onto an Uno.","words":"display 1602"},
   {"id":"seg4","name":"4-digit 7-segment display","type":"Displays","qty":1,"seen":true,"words":"kit number"},
   {"id":"unicorn","name":"Pimoroni Unicorn HAT Mini (PIM498)","type":"Displays","qty":1,"seen":false,"note":"17 × 7 colour LEDs and four buttons, for a Raspberry Pi.","words":"rgb matrix"},
-  {"id":"heltec","name":"Heltec WiFi Kit 32","type":"Boards","qty":1,"seen":false,"note":"Wi-Fi and Bluetooth, 0.96\" OLED screen, battery charging.","words":"esp32 wifi ble"},
+  {"id":"heltec","name":"Heltec WiFi Kit 32","type":"Boards","qty":1,"seen":true,"note":"A complete ESP32 board, marked HTIT-WB32, with micro USB. Wi-Fi and Bluetooth, 0.96\" OLED screen, battery charging. Its pins take 3.3 V, not 5 V. The pin strips need soldering on.","words":"esp32 wifi ble"},
   {"id":"fezhat","name":"GHI FEZ HAT, Rev 1.1","type":"Boards","qty":1,"seen":true,"note":"For a Raspberry Pi. Two motor outputs, thermometer, accelerometer and two buttons.","words":"motor driver sensor"},
   {"id":"stamp","name":"BASIC Stamp 2 carrier board","type":"Boards","qty":1,"seen":true,"note":"Has its own breadboard and a 9-pin serial socket. The Stamp chip is missing.","words":"parallax"},
   {"id":"proto","name":"Prototype shield v.5 for Uno","type":"Boards","qty":1,"seen":true,"words":"kit expansion arduino"},
