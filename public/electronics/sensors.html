@@ -91,6 +91,8 @@ worked.esp32={
   get('chart').innerHTML=`<svg viewBox="0 0 740 130" style="min-width:520px" role="img" aria-label="The pin sees ${v.toFixed(1)} volts. Between 2.5 and 3.4 is right."><rect x="${x(2.5)}" y="30" width="${.9*130}" height="50" fill="#5ce39a" opacity=".25"/><rect x="${x(0)}" y="42" width="${v*130}" height="26" rx="4" fill="#49ace9"/>${[0,1,2,3,4,5].map(n=>`<text x="${x(n)}" y="112" text-anchor="middle">${n} V</text>`).join('')}</svg>`;
  }};
 
+worked.esp8266=worked.esp32;
+
 function index(){
  document.title='Parts, one at a time · Electronics lab';
  main.innerHTML=`<div class="tag">Components</div><h1>Parts, one at a time.</h1><p>What each part does inside, and how to test it with nothing else attached.</p><div class="pair">${all.map(s=>`<a class="card" href="#${s.id}"><h2>${esc(s.name)}</h2><p>${esc(s.lead)}</p><b>Open breakdown →</b></a>`).join('')}</div>`;
@@ -98,7 +100,7 @@ function index(){
 function show(s){
  const key='ink.sensor.'+s.id+'.v1',w=worked[s.id],build='bench-builds.html#'+s.project;
  document.title=s.name+' · Electronics lab';
- main.innerHTML=`<nav><a href="index.html#components">← All components</a><a href="${build}">Used in: ${esc(s.projectName)} →</a></nav><h1>${esc(s.name)}</h1><p>${esc(s.lead)}</p>${s.lesson?`<p><a href="${s.lesson[0]}">${esc(s.lesson[1])} →</a></p>`:''}
+ main.innerHTML=`<nav><a href="index.html#components">← All components</a>${s.project?`<a href="${build}">Used in: ${esc(s.projectName)} →</a>`:''}</nav><h1>${esc(s.name)}</h1><p>${esc(s.lead)}</p>${s.lesson?`<p><a href="${s.lesson[0]}">${esc(s.lesson[1])} →</a></p>`:''}
 <section class="card"><div class="tag">What happens inside</div><h2>How it works</h2><div class="stages">${s.inside.map(([t,x],i)=>`<div><b>${i+1} · ${esc(t)}</b><p>${esc(x)}</p></div>`).join('')}</div>
 <a href="${s.picture}"><img src="${s.picture}" alt="${esc(s.alt)}"></a><small>Select the picture to see it full size</small></section>
 <div class="pair"><section class="card"><div class="tag">${esc(s.pinTag||'Nothing else attached')}</div><h2>${esc(s.pinTitle||'Wire it by itself')}</h2><table id="pins"><thead><tr>${(s.pinHead||['Sensor','Goes to','Job']).map(h=>`<th scope="col">${h}</th>`).join('')}</tr></thead><tbody>${rows(s.pins)}</tbody></table>${s.pinNote?`<div class="notice">${esc(s.pinNote)}</div>`:''}<div class="notice">${esc(s.wireNote||'Unplug USB before you move a wire. Check VCC and GND twice: swapped, they can kill the sensor.')}</div></section>
@@ -110,7 +112,7 @@ ${s.deeper?`<section class="card" id="deeper"><div class="tag">In more depth</di
 ${s.seen?`<section class="card" id="seen"><div class="tag">Seen on the bench</div><h2>${esc(s.seen.title)}</h2><p>${esc(s.seen.intro)}</p>${s.seen.picture?`<a href="${s.seen.picture}"><img src="${s.seen.picture}" alt="${esc(s.seen.alt)}"></a><small>Select the picture to see it full size</small>`:''}
 <div class="pair" style="margin-top:14px"><div><h3>How to read it</h3><ol>${s.seen.steps.map(x=>`<li>${esc(x)}</li>`).join('')}</ol></div><div><h3>What was measured</h3><table><tbody>${rows(s.seen.results)}</tbody></table></div></div></section>`:''}
 ${s.code?`<section class="card"><nav><h2>Test code</h2><button id="copy">Copy</button></nav><p>Just the sensor and the Serial Monitor. It replaces whatever is on the Uno, so upload the project’s code again afterwards.</p><pre tabindex="0" aria-label="Test code"></pre></section>`:''}
-<section class="card"><div class="tag">Use it for real</div><h2>Build something with it</h2><p><a href="${build}">${esc(s.projectName)} →</a>${s.also?` &nbsp; <a href="bench-builds.html#${s.also[0]}">${esc(s.also[1])} →</a>`:''}</p></section>`;
+${s.project?`<section class="card"><div class="tag">Use it for real</div><h2>Build something with it</h2><p><a href="${build}">${esc(s.projectName)} →</a>${s.also?` &nbsp; <a href="bench-builds.html#${s.also[0]}">${esc(s.also[1])} →</a>`:''}</p></section>`:''}`;
  if(s.code){
  main.querySelector('pre').textContent=s.code;
  get('copy').onclick=async()=>{try{await navigator.clipboard.writeText(s.code);get('copy').textContent='Copied'}catch{get('copy').textContent='Select it and press Ctrl+C'}};

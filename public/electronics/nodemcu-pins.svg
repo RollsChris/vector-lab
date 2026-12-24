@@ -1,0 +1,83 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 430" font-family="Segoe UI,Arial,sans-serif" role="img" aria-label="Pin map of the NodeMCU board, seen from the top with USB on the left"><rect width="1200" height="430" fill="#05070d"/>
+<rect x="100" y="50" width="1000" height="230" rx="12" fill="#1a222d" stroke="#9cb4c6" stroke-width="3"/>
+<rect x="70" y="122" width="90" height="86" rx="6" fill="#b9c4cd" stroke="#6d7d8a" stroke-width="3"/>
+<text x="115" y="172" font-size="22" fill="#0b1220" text-anchor="middle" font-weight="600">USB</text>
+<rect x="700" y="116" width="290" height="98" rx="6" fill="#c5ced6"/>
+<text x="845" y="172" font-size="24" fill="#0b1220" text-anchor="middle" font-weight="600">ESP-12N</text>
+<path d="M1010 122h50v18h-50v18h50v18h-50v18h50" fill="none" stroke="#d5b64f" stroke-width="5"/>
+<text x="420" y="172" font-size="22" fill="#8dd4ff" text-anchor="middle" font-weight="600">NodeMCU, seen from the top</text>
+<circle cx="160" cy="66" r="11" fill="#ff6b6b"/>
+<text x="160" y="98" font-size="20" fill="#eaf6ff" text-anchor="middle" font-weight="700">VIN</text>
+<circle cx="222" cy="66" r="11" fill="#b98a5e"/>
+<text x="222" y="98" font-size="20" fill="#eaf6ff" text-anchor="middle" font-weight="700">G</text>
+<circle cx="284" cy="66" r="11" fill="#8494a2"/>
+<text x="284" y="98" font-size="20" fill="#eaf6ff" text-anchor="middle" font-weight="700">RST</text>
+<circle cx="346" cy="66" r="11" fill="#8494a2"/>
+<text x="346" y="98" font-size="20" fill="#eaf6ff" text-anchor="middle" font-weight="700">EN</text>
+<circle cx="408" cy="66" r="11" fill="#ff9a3d"/>
+<text x="408" y="98" font-size="20" fill="#eaf6ff" text-anchor="middle" font-weight="700">3V</text>
+<circle cx="470" cy="66" r="11" fill="#b98a5e"/>
+<text x="470" y="98" font-size="20" fill="#eaf6ff" text-anchor="middle" font-weight="700">G</text>
+<circle cx="532" cy="66" r="11" fill="#8494a2"/>
+<text x="532" y="98" font-size="20" fill="#eaf6ff" text-anchor="middle" font-weight="700">SK</text>
+<circle cx="594" cy="66" r="11" fill="#8494a2"/>
+<text x="594" y="98" font-size="20" fill="#eaf6ff" text-anchor="middle" font-weight="700">S0</text>
+<circle cx="656" cy="66" r="11" fill="#8494a2"/>
+<text x="656" y="98" font-size="20" fill="#eaf6ff" text-anchor="middle" font-weight="700">SC</text>
+<circle cx="718" cy="66" r="11" fill="#8494a2"/>
+<text x="718" y="98" font-size="20" fill="#eaf6ff" text-anchor="middle" font-weight="700">S1</text>
+<circle cx="780" cy="66" r="11" fill="#8494a2"/>
+<text x="780" y="98" font-size="20" fill="#eaf6ff" text-anchor="middle" font-weight="700">S2</text>
+<circle cx="842" cy="66" r="11" fill="#8494a2"/>
+<text x="842" y="98" font-size="20" fill="#eaf6ff" text-anchor="middle" font-weight="700">S3</text>
+<circle cx="904" cy="66" r="11" fill="#ff6b6b"/>
+<text x="904" y="98" font-size="20" fill="#eaf6ff" text-anchor="middle" font-weight="700">VU</text>
+<circle cx="966" cy="66" r="11" fill="#b98a5e"/>
+<text x="966" y="98" font-size="20" fill="#eaf6ff" text-anchor="middle" font-weight="700">G</text>
+<circle cx="1028" cy="66" r="11" fill="#b48cff"/>
+<text x="1028" y="98" font-size="20" fill="#eaf6ff" text-anchor="middle" font-weight="700">A0</text>
+<circle cx="160" cy="264" r="11" fill="#ff9a3d"/>
+<text x="160" y="244" font-size="20" fill="#eaf6ff" text-anchor="middle" font-weight="700">3V</text>
+<circle cx="222" cy="264" r="11" fill="#b98a5e"/>
+<text x="222" y="244" font-size="20" fill="#eaf6ff" text-anchor="middle" font-weight="700">G</text>
+<circle cx="284" cy="264" r="11" fill="#8494a2"/>
+<text x="284" y="244" font-size="20" fill="#eaf6ff" text-anchor="middle" font-weight="700">TX</text>
+<circle cx="346" cy="264" r="11" fill="#8494a2"/>
+<text x="346" y="244" font-size="20" fill="#eaf6ff" text-anchor="middle" font-weight="700">RX</text>
+<circle cx="408" cy="264" r="11" fill="#ffd84d"/>
+<text x="408" y="244" font-size="20" fill="#eaf6ff" text-anchor="middle" font-weight="700">D8</text>
+<circle cx="470" cy="264" r="11" fill="#5ce39a"/>
+<text x="470" y="244" font-size="20" fill="#eaf6ff" text-anchor="middle" font-weight="700">D7</text>
+<circle cx="532" cy="264" r="11" fill="#5ce39a"/>
+<text x="532" y="244" font-size="20" fill="#eaf6ff" text-anchor="middle" font-weight="700">D6</text>
+<circle cx="594" cy="264" r="11" fill="#5ce39a"/>
+<text x="594" y="244" font-size="20" fill="#eaf6ff" text-anchor="middle" font-weight="700">D5</text>
+<circle cx="656" cy="264" r="11" fill="#b98a5e"/>
+<text x="656" y="244" font-size="20" fill="#eaf6ff" text-anchor="middle" font-weight="700">G</text>
+<circle cx="718" cy="264" r="11" fill="#ff9a3d"/>
+<text x="718" y="244" font-size="20" fill="#eaf6ff" text-anchor="middle" font-weight="700">3V</text>
+<circle cx="780" cy="264" r="11" fill="#ffd84d"/>
+<text x="780" y="244" font-size="20" fill="#eaf6ff" text-anchor="middle" font-weight="700">D4</text>
+<circle cx="842" cy="264" r="11" fill="#ffd84d"/>
+<text x="842" y="244" font-size="20" fill="#eaf6ff" text-anchor="middle" font-weight="700">D3</text>
+<circle cx="904" cy="264" r="11" fill="#5ce39a"/>
+<text x="904" y="244" font-size="20" fill="#eaf6ff" text-anchor="middle" font-weight="700">D2</text>
+<circle cx="966" cy="264" r="11" fill="#5ce39a"/>
+<text x="966" y="244" font-size="20" fill="#eaf6ff" text-anchor="middle" font-weight="700">D1</text>
+<circle cx="1028" cy="264" r="11" fill="#ffd84d"/>
+<text x="1028" y="244" font-size="20" fill="#eaf6ff" text-anchor="middle" font-weight="700">D0</text>
+<circle cx="120" cy="343" r="10" fill="#5ce39a"/>
+<text x="142" y="350" font-size="20" fill="#eaf6ff" text-anchor="start" font-weight="400">Free to use</text>
+<circle cx="120" cy="383" r="10" fill="#b48cff"/>
+<text x="142" y="390" font-size="20" fill="#eaf6ff" text-anchor="start" font-weight="400">Measures a voltage</text>
+<circle cx="450" cy="343" r="10" fill="#ffd84d"/>
+<text x="472" y="350" font-size="20" fill="#eaf6ff" text-anchor="start" font-weight="400">Has a catch: see the table</text>
+<circle cx="450" cy="383" r="10" fill="#8494a2"/>
+<text x="472" y="390" font-size="20" fill="#eaf6ff" text-anchor="start" font-weight="400">Leave alone</text>
+<circle cx="850" cy="343" r="10" fill="#ff6b6b"/>
+<text x="872" y="350" font-size="20" fill="#eaf6ff" text-anchor="start" font-weight="400">5 V</text>
+<circle cx="850" cy="383" r="10" fill="#ff9a3d"/>
+<text x="872" y="390" font-size="20" fill="#eaf6ff" text-anchor="start" font-weight="400">3.3 V</text>
+<circle cx="970" cy="343" r="10" fill="#b98a5e"/>
+<text x="992" y="350" font-size="20" fill="#eaf6ff" text-anchor="start" font-weight="400">G: ground</text>
+</svg>

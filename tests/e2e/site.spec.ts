@@ -240,7 +240,7 @@ test("the Components tile leads to every part, and each link opens a real page",
     expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
   }
   const links = await page.locator("#components .list a").evaluateAll((all) => all.map((a) => (a as HTMLAnchorElement).href));
-  expect(new Set(links).size).toBe(18);
+  expect(new Set(links).size).toBe(19);
   for (const link of new Set(links.map((l) => l.split("#")[0]))) expect((await request.get(link)).ok(), link).toBe(true);
   await page.locator("#components").getByRole("link", { name: /^Capacitor/ }).click();
   await expect(page.locator("h1")).toHaveText("Electrolytic capacitor");

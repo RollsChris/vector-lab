@@ -10,7 +10,7 @@ window.partsList = [
   {"id":"uno-arduino","name":"Arduino Uno R3","type":"Boards","qty":1,"seen":true},
   {"id":"pi3","name":"Raspberry Pi 3 Model B v1.2","type":"Boards","qty":1,"seen":true},
   {"id":"pi1","name":"Raspberry Pi Model B, 2011.12","type":"Boards","qty":1,"seen":true,"note":"The original Pi."},
-  {"id":"esp12n","name":"ESP-12N (ESP8266)","type":"Boards","qty":1,"seen":true,"note":"Wi-Fi. A bare module: it needs an adapter board and a 3.3 V programming lead.","words":"wifi"},
+  {"id":"esp12n","name":"NodeMCU Wi-Fi board (ESP8266)","type":"Boards","qty":1,"seen":true,"note":"ESP-12N on a full board with micro USB and pins already soldered. CH340G USB chip. Its pins take 3.3 V, not 5 V. Too wide for one breadboard.","words":"wifi esp8266 esp-12n nodemcu"},
   {"id":"freenove","name":"Freenove two-legged robot kit, with Pico W","type":"Boards","qty":1,"seen":true,"note":"Built and working from the phone app.","words":"raspberry pi pico servo"},
   {"id":"screen","name":"Adafruit 2.0\" 320×240 IPS screen (ST7789)","type":"Displays","qty":1,"seen":true,"note":"Arrived. Runs on 3.3 to 5 V and has a microSD slot. Its row of holes needs header pins soldered on.","words":"display tft lcd"},
   {"id":"power-mb","name":"Elegoo Power MB V2 breadboard power module","type":"Power","qty":1,"seen":true,"note":"5 V and 3.3 V rails.","words":"mb102 regulator"},
