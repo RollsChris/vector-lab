@@ -140,6 +140,12 @@ export function createKit(go: (step: number) => void) {
       });
       return node;
     },
+    /** A line saying what to do next, for a task with more than one part. */
+    hint(text: () => string) {
+      const node = el("p", { id: "nudge" });
+      readouts.push({ node, draw: () => { const t = text(); if (node.textContent !== t) node.textContent = t; } });
+      return node;
+    },
     /** Calls back once, as soon as something is true. */
     when(ready: () => boolean, done: () => void) {
       let fired = false;

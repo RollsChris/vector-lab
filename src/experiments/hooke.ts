@@ -36,11 +36,12 @@ function build(stage: Stage, kit: Kit): Rig & { beats: Beat[] } {
 
   // --- The spring, the pan and the weights -------------------------------------------
   const helix = (bottom: number) => {
-    const points = Array.from({ length: TURNS * 14 + 1 }, (_, i) => {
-      const t = i / (TURNS * 14), a = t * TURNS * Math.PI * 2;
-      return new THREE.Vector3(Math.cos(a) * 0.62, TOP - 0.3 - t * (TOP - 0.7 - bottom), Math.sin(a) * 0.62);
+    const last = TURNS * 14, points = Array.from({ length: last + 1 }, (_, i) => {
+      // The wire curls in to the middle at each end, so it meets the hook above and the pointer below.
+      const t = i / last, a = t * TURNS * Math.PI * 2, r = 0.62 * Math.sin(Math.min(1, i / 7, (last - i) / 7) * Math.PI / 2);
+      return new THREE.Vector3(Math.cos(a) * r, TOP + 0.05 - t * (TOP - 0.3 - bottom), Math.sin(a) * r);
     });
-    return new THREE.TubeGeometry(new THREE.CatmullRomCurve3(points), TURNS * 16, 0.085, 6);
+    return new THREE.TubeGeometry(new THREE.CatmullRomCurve3(points), TURNS * 20, 0.085, 6);
   };
   const spring = mesh(scene, helix(REST), looks.iron);
   const low = new THREE.Group();
@@ -128,7 +129,8 @@ function build(stage: Stage, kit: Kit): Rig & { beats: Beat[] } {
     } },
     { shot: "close", enter: start({ byHand: true }), play: () => {
       const s = kit.slider({ label: "Pull it by hand", min: 0, max: 100, value: 0, show: (v) => `${v} mm`, input: (v) => (pull = v) });
-      tell("Pull it down by hand, past 90 mm, then let it all the way back.", para("We’ve taken the pan off, so you can go further than the weights could."), mm(), s.node);
+      const hint = kit.hint(() => (pull > 90 ? "That’s far enough. Now let go." : pull > 2 ? "Keep pulling, past 90." : furthest <= 2 || at > leftOver(furthest) + 1 ? "" : furthest <= LIMIT ? "It came all the way back. Pull harder, past 90." : "It didn’t quite come back. Pull harder, past 90."));
+      tell("Pull it down by hand, past 90 mm, then let go.", para("We’ve taken the pan off, so you can go further than the weights could."), mm(), hint, s.node, row(button("Let go", () => s.set(0))));
       s.input.focus({ preventScroll: true });
       kit.when(() => furthest > 90 && pull <= 2 && at < leftOver(furthest) + 1, () =>
         found("It didn’t come back to 0. The wire is bent for good.", para(`Up to about ${LIMIT} mm, this spring always came home. Past that the metal gives, and the rule stops working. Every spring has a limit like that, so every scale has a “don’t overload” label.`), onward("So what did it change?")));

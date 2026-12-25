@@ -255,9 +255,14 @@ test("Hooke: every weight adds the same stretch, and too much pull ruins the spr
   await dial.fill("3.5");
   await expect(line(page)).toContainText("The spring weighed the stone");
   await press(page, "Does it ever go wrong?");
-  await dial.fill("95");
-  await expect(page.locator("#gapNow")).toContainText("95 mm");
-  await dial.fill("0");
+  // Letting go early shows it still springs back, and never leaves you stuck.
+  await dial.fill("50");
+  await expect(page.locator("#nudge")).toContainText("Keep pulling");
+  await press(page, "Let go");
+  await expect(page.locator("#nudge")).toContainText("came all the way back");
+  await dial.fill("100");
+  await expect(page.locator("#nudge")).toContainText("Now let go");
+  await press(page, "Let go");
   await expect(line(page)).toContainText("It didn’t come back to 0");
   await press(page, "So what did it change?");
   await finish(page, errors);

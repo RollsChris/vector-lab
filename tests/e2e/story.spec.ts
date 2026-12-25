@@ -40,6 +40,15 @@ for (const [id, steps] of Object.entries(RUNS)) test(`${id} plays through to the
   expect(errors).toEqual([]);
 });
 
+test("Black: half done tells you what is left", async ({ page }) => {
+  await page.goto("/electronics/experiment.html#black");
+  await page.getByRole("button", { name: "Work the grid" }).click();
+  await page.locator("#dial").fill("10");
+  await expect(page.locator("#nudge")).toHaveText("They’re pouring through. Now shut it.");
+  await page.locator("#dial").fill("0");
+  await expect(page.locator("#line")).toContainText("controls the whole crowd");
+});
+
 test("a scene with movement on keeps running from its first frame", async ({ page }) => {
   const errors: string[] = [];
   page.on("pageerror", (e) => errors.push(e.message));

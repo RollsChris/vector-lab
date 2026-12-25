@@ -56,7 +56,7 @@ function build(stage: Stage, kit: Kit): Rig & { beats: Beat[] } {
     { shot: "whole", enter: start({ grid: 5 }), labels: [["grid", "The grid"]], play: () => {
       const s = kit.slider({ label: "The grid", min: 0, max: 10, value: 5, show: (v) => (v === 0 ? "shut" : v === 10 ? "wide open" : `${v} out of 10`), input: (v) => (grid = v) });
       let shut = false, open = false;
-      tell("Shut the grid, then open it wide.", para("A little minus charge on the grid pushes the electrons back. It’s Du Fay’s rule: same kinds push."), kit.reading(() => `${grid * 10} mA`, () => "reaching the plate"), s.node);
+      tell("Shut the grid, then open it wide.", para("A little minus charge on the grid pushes the electrons back. It’s Du Fay’s rule: same kinds push."), kit.reading(() => `${grid * 10} mA`, () => "reaching the plate"), kit.hint(() => (shut && !open ? "Hardly anything gets through. Now open it wide." : open && !shut ? "They’re pouring through. Now shut it." : "")), s.node);
       s.input.focus({ preventScroll: true });
       kit.each(() => { shut ||= grid === 0; open ||= grid === 10; });
       kit.when(() => shut && open, () => found("Hardly any effort on the grid, and it controls the whole crowd.", para("It’s like a tap. You only turn the handle, and the mains pressure does the work. So a weak signal on the grid comes out as a strong copy at the plate. That’s an amplifier."), onward("So what was the problem?")));
