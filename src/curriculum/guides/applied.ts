@@ -818,7 +818,7 @@ export const APPLIED_GUIDES: readonly LessonGuide[] = [
       },
     ],
     tryThis:
-      "Set Far end to fixed, turn on Show reflected wave and Superpose reflection, and press Play. Adjust Frequency until clear stationary nodes appear, then switch Far end to free and compare the reflected wave's orientation.",
+      "Set Far end to fixed, turn on Show reflected wave and Superpose reflection, and press Play. The far end stays still, and so do the other nodes. Change Frequency to move the nodes, then switch Far end to free and watch that end swing furthest.",
   },
   {
     id: "electrical-circuits",

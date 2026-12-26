@@ -362,7 +362,7 @@ window.discoveryClicks = {
       link: ["Ørsted", "https://en.wikipedia.org/wiki/Hans_Christian_%C3%98rsted"],
       note: "Nobody knew about electrons until 1897. We draw them because it’s easier to see." },
     so: 'Voltage is the energy each coulomb gets. That’s the first of our three numbers.',
-    but: 'Join a battery’s ends with a wire and charge moves. That’s the second, current. But how do you count something that’s jiggling both ways?',
+    but: 'Join a battery’s ends through a small bulb and charge moves. (Never just a wire: it can burn you.) That’s the second, current. But how do you count something that’s jiggling both ways?',
     move: 'Subtract two flows.', steps: [
     { say: 'Nine bits of charge cross left, four cross right. Cancel them in pairs.', math: '9 − 4 = 5 ← balance', show: '0.0' },
     { say: 'Nine each way. Eighteen crossings, and nothing got anywhere.', math: '9 − 9 = 0', show: '0.1' },

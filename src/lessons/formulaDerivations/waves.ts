@@ -147,15 +147,16 @@ registerFormulaDerivations("physical-waves", [
   {
     id: "wave-reflection",
     title: "How reflection creates a standing wave",
-    equation: "y = A sin(kx − ωt) ± A sin(kx + ωt)",
-    startingPoint: "A reflected wave travels in the opposite direction, so its temporal sign reverses relative to the incident wave.",
+    equation: "y = A sin(kx − ωt) ± A sin(k(2L − x) − ωt)",
+    startingPoint: "The string ends at x = L. A wave that has bounced back to x has gone L to reach the end and L − x to return, so 2L − x in all.",
     steps: [
       { expression: "yᵢ = A sin(kx − ωt)", reason: "Write the incident wave travelling toward increasing x." },
-      { expression: "yᵣ = ±A sin(kx + ωt)", reason: "Use +ωt for opposite travel; choose minus for an inverted fixed-end reflection and plus for a free end." },
-      { expression: "R=−1: y = −2A cos(kx)sin(ωt); R=+1: y = 2A sin(kx)cos(ωt)", reason: "Apply the sine sum or difference identity to separate a stationary spatial pattern from the time oscillation." },
+      { expression: "yᵣ = ±A sin(k(2L − x) − ωt)", reason: "It is the same wave after travelling 2L − x. Choose minus for a fixed end, which turns it upside down, and plus for a free end." },
+      { expression: "At x = L: yᵣ = ±A sin(kL − ωt)", reason: "At the end, 2L − x is just L, so the two waves match. Minus cancels them, so a fixed end stays still. Plus doubles them, so a free end swings furthest." },
+      { expression: "Fixed: y = 2A sin(k(x − L)) cos(kL − ωt); free: y = 2A cos(k(x − L)) sin(kL − ωt)", reason: "Apply the sine sum or difference identity to separate a stationary spatial pattern from the time oscillation." },
     ],
     result: "The separated spatial factor has permanent zeros: nodes stay fixed while the regions between them oscillate.",
-    assumptions: "The incident and reflected waves have equal frequency and amplitude. The phase origin must be placed consistently with the actual boundary; losses or imperfect boundaries reduce the reflected amplitude.",
+    assumptions: "The two waves have equal frequency and amplitude, and only one bounce is counted. Losses or an imperfect end make the returning wave smaller.",
     diagram: { description: "Oppositely travelling waves meet at the fixed boundary; their sum has stationary nodes.", svg: reflectionSvg },
   },
 ]);

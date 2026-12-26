@@ -169,3 +169,11 @@ export function solveAtwoodMachine(
     tension: (2 * massA * massB * gravity) / totalMass,
   };
 }
+
+/**
+ * A wave A sin(kx − ωt) after it has bounced off the end of a string of length `long`: its height at x.
+ * To get back to x it has gone to the end and returned, 2·long − x in all. A fixed end also turns it upside down.
+ */
+export function bouncedWave(end: "fixed" | "free", amplitude: number, k: number, omega: number, long: number, x: number, t: number): number {
+  return (end === "fixed" ? -1 : 1) * amplitude * Math.sin(k * (2 * long - x) - omega * t);
+}

@@ -4,7 +4,7 @@ import type { Fn1 } from "../math/expr";
 // Transitional: lessons not yet on ctx.drag still import it from here.
 export { createDragControls } from "../core/DragControls";
 
-/** Build a polyline (in the XY plane, z=0) sampling y=f(x) over [a,b]. */
+/** A graph of f from a to b in n steps. It leaves a gap wherever f has no value, so it is drawn as separate bits of line. */
 export function curveXY(
   f: Fn1,
   a: number,
@@ -12,17 +12,14 @@ export function curveXY(
   n: number,
   color: number,
 ): THREE.Line {
-  const pts: THREE.Vector3[] = [];
-  for (let i = 0; i <= n; i++) {
-    const x = a + ((b - a) * i) / n;
-    const y = f(x);
-    pts.push(new THREE.Vector3(x, Number.isFinite(y) ? y : 0, 0));
-  }
-  const geo = new THREE.BufferGeometry().setFromPoints(pts);
-  return new THREE.Line(geo, new THREE.LineBasicMaterial({ color }));
+  const geo = new THREE.BufferGeometry();
+  geo.setAttribute("position", new THREE.BufferAttribute(new Float32Array(n * 6), 3));
+  const line = new THREE.LineSegments(geo, new THREE.LineBasicMaterial({ color }));
+  updateCurveXY(line, f, a, b, n);
+  return line;
 }
 
-/** Update an existing curve line in place (avoids per-frame allocations). */
+/** Redraws a curve made by curveXY, reusing its memory. Use the same n. */
 export function updateCurveXY(
   line: THREE.Line,
   f: Fn1,
@@ -30,13 +27,22 @@ export function updateCurveXY(
   b: number,
   n: number,
 ): void {
-  const pts: THREE.Vector3[] = [];
-  for (let i = 0; i <= n; i++) {
-    const x = a + ((b - a) * i) / n;
-    const y = f(x);
-    pts.push(new THREE.Vector3(x, Number.isFinite(y) ? y : 0, 0));
+  const position = line.geometry.getAttribute("position");
+  let used = 0, x0 = a, y0 = f(a);
+  for (let i = 1; i <= n; i++) {
+    const x = a + ((b - a) * i) / n, y = f(x);
+    if (Number.isFinite(y0) && Number.isFinite(y)) {
+      position.setXYZ(used++, x0, y0, 0);
+      position.setXYZ(used++, x, y, 0);
+    }
+    x0 = x;
+    y0 = y;
   }
-  line.geometry.setFromPoints(pts);
+  // Park the spare points on the last one drawn, so they don't stretch the bounds used for culling.
+  for (let i = used; i < position.count; i++) position.setXYZ(i, used ? position.getX(used - 1) : 0, used ? position.getY(used - 1) : 0, 0);
+  position.needsUpdate = true;
+  line.geometry.setDrawRange(0, used);
+  line.geometry.computeBoundingSphere();
 }
 
 /** A small sphere marker. */

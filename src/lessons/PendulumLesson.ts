@@ -659,11 +659,12 @@ export class PendulumLesson implements Lesson {
         <tr><td>20°</td><td>0.342 vs 0.349</td><td>2.0%</td><td>~0.8%</td></tr>
         <tr><td>45°</td><td>0.707 vs 0.785</td><td>9.9%</td><td>~4%</td></tr>
         <tr><td>90°</td><td>1.000 vs 1.571</td><td>36%</td><td>~18%</td></tr>
-        <tr><td>160°</td><td>0.342 vs 2.793</td><td>88%</td><td>~73%</td></tr>
+        <tr><td>160°</td><td>0.342 vs 2.793</td><td>88%</td><td>~101%</td></tr>
       </table>
       <p class="example">Set θ₀ small (say 5–10°) and the blue (real) and green (ideal) curves
       sit right on top of each other. Crank θ₀ toward 160° and watch the blue curve fall behind:
-      that gap <i>is</i> the sinθ ≈ θ approximation breaking down.</p>
+      that gap <i>is</i> the sinθ ≈ θ approximation breaking down. From 160°, one swing takes about
+      twice as long as a small one.</p>
 
       <h3>The real pendulum is nonlinear</h3>
       <p>Keep the honest <b>sinθ</b> and the equation <b>θ'' = −(g/L)·sinθ</b> can no longer be

@@ -67,7 +67,7 @@ export class ExponentialLogGraphsLesson implements Lesson {
     const expLabel = textSprite("y = bˣ", 0xff7b72, 0.5);
     expLabel.position.set(2.2, 5.5, 0);
     const logLabel = textSprite("y = log_b x", 0x58a6ff, 0.5);
-    logLabel.position.set(-3, 3.4, 0);
+    logLabel.position.set(4.3, 1.1, 0);
     this.group.add(mirror, expLabel, logLabel);
   }
 

@@ -2,6 +2,7 @@ import * as THREE from "three";
 import type GUI from "lil-gui";
 import type { Lesson, LessonContext } from "../core/Lesson";
 import { tryCompile1, type Fn1 } from "../math/expr";
+import { mostTerms, taylorAt, taylorCoefficients } from "../math/taylor";
 import { curveXY, updateCurveXY, tip } from "./helpers";
 import "./formulaDerivations/calculus";
 
@@ -32,6 +33,9 @@ export class TaylorSeriesLesson implements Lesson {
   private gui!: GUI;
 
   private f: Fn1 = Math.sin;
+  /** The formula f was made from. A typing mistake leaves both as they were. */
+  private formula = "sin(x)";
+  private degree!: ReturnType<GUI["add"]>;
   private params = {
     expr: "sin(x)",
     a: 0,
@@ -60,7 +64,7 @@ export class TaylorSeriesLesson implements Lesson {
 
     this.buildAxes();
     this.curveF = curveXY(this.f, this.params.xMin, this.params.xMax, 400, COLORS.f);
-    this.curveT = curveXY((x) => this.taylor(x, this.params.a, this.params.n), this.params.xMin, this.params.xMax, 400, COLORS.taylor);
+    this.curveT = curveXY(() => 0, this.params.xMin, this.params.xMax, 400, COLORS.taylor);
     this.group.add(this.curveF, this.curveT);
 
     this.buildControls();
@@ -83,7 +87,7 @@ export class TaylorSeriesLesson implements Lesson {
     const g = this.gui;
     tip(g.add(this.params, "expr").name("f(x)"), "Function to approximate").onFinishChange(() => this.onEdit());
     tip(g.add(this.params, "a", -5, 5, 0.1).name("Centre a"), "Point around which the Taylor polynomial is built").onChange(() => this.update());
-    tip(g.add(this.params, "n", 0, 12, 1).name("Degree n"), "Highest power of the polynomial").onChange(() => this.update());
+    this.degree = tip(g.add(this.params, "n", 0, mostTerms(this.formula), 1).name("Degree n"), "Highest power of the polynomial").onChange(() => this.update());
     tip(g.add(this.params, "xMin", -10, 10, 0.1).name("Left edge"), "Left edge of the viewing window").onChange(() => this.update());
     tip(g.add(this.params, "xMax", -10, 10, 0.1).name("Right edge"), "Right edge of the viewing window").onChange(() => this.update());
     tip(g.add(this.params, "preset", Object.keys(this.presets)).name("Preset"), "Load a classic Taylor example").onChange((name: string) => {
@@ -99,24 +103,34 @@ export class TaylorSeriesLesson implements Lesson {
 
   private onEdit(): void {
     const r = tryCompile1(this.params.expr);
-    if (r.fn) this.f = r.fn;
-    updateCurveXY(this.curveF, this.f, this.params.xMin, this.params.xMax, 400);
-    updateCurveXY(this.curveT, (x) => this.taylor(x, this.params.a, this.params.n), this.params.xMin, this.params.xMax, 400);
+    if (r.fn) {
+      this.f = r.fn;
+      this.formula = this.params.expr;
+    }
+    const most = mostTerms(this.formula);
+    this.params.n = Math.min(this.params.n, most);
+    this.degree.max(most).updateDisplay();
     this.update();
   }
 
   private update(): void {
-    updateCurveXY(this.curveT, (x) => this.taylor(x, this.params.a, this.params.n), this.params.xMin, this.params.xMax, 400);
+    const { a, n, xMin, xMax } = this.params;
+    const coefficients = taylorCoefficients(this.formula, this.f, a, n);
+    updateCurveXY(this.curveF, this.f, xMin, xMax, 400);
+    updateCurveXY(this.curveT, (x) => taylorAt(coefficients, a, x), xMin, xMax, 400);
 
     const terms: string[] = [];
-    for (let k = 0; k <= this.params.n; k++) {
-      const d = this.nthDerivative(this.f, this.params.a, k);
-      const coeff = d / factorial(k);
-      if (Math.abs(coeff) < 1e-8) continue;
+    for (const [k, coeff] of coefficients.entries()) {
+      if (Math.abs(coeff) < 1e-10) continue;
       const power = k === 0 ? "" : k === 1 ? "(x−a)" : `(x−a)<sup>${k}</sup>`;
-      terms.push(`${coeff.toFixed(3)}${power}`);
+      terms.push(`${size(coeff)}${power}`);
     }
-    const poly = terms.join(" + ") || "0";
+    const poly = coefficients.length ? terms.join(" + ").replaceAll("+ -", "− ") || "0" : "nothing to copy";
+    const note = !coefficients.length
+      ? `<p>f(x) has no value at a = ${a.toFixed(1)}, so there is nothing to copy there. Move the centre.</p>`
+      : mostTerms(this.formula) < 12
+        ? `<p>For a formula you type, the degree stops at 4. The page has to estimate the slopes, and above 4 the estimates go badly wrong. The four presets use exact slopes, so they go up to 12.</p>`
+        : "";
 
     this.setInfo(`
       <h2>Taylor Series</h2>
@@ -126,36 +140,16 @@ export class TaylorSeriesLesson implements Lesson {
         <div class="formula-body">T<sub>n</sub>(x) = Σ<sub>k=0</sub><sup>n</sup> f<sup>(k)</sup>(a)(x−a)<sup>k</sup>/k!<br>f(x) ≈ ${poly}</div>
         <div class="formula-note">The generic coefficients force the polynomial to match f and its first n derivatives at a.</div>
       </div>
+      ${note}
       <p>At x = a the approximation matches f and its first ${this.params.n} derivatives. Increase the degree to capture more of the function's shape; move the centre to change where the approximation is exact.</p>
       <p class="example"><b>Try it:</b> with f(x) = sin(x) and a = 0, add terms one by one. The odd powers (x, x³, x⁵…) gradually build the sine wave.</p>
     `);
   }
-
-  /** Evaluate the degree-n Taylor polynomial of f at x, centred at a. */
-  private taylor(x: number, a: number, n: number): number {
-    let sum = 0;
-    for (let k = 0; k <= n; k++) {
-      const d = this.nthDerivative(this.f, a, k);
-      sum += (d / factorial(k)) * Math.pow(x - a, k);
-    }
-    return sum;
-  }
-
-  /** Numerical kth derivative at x using a central-difference stencil. */
-  private nthDerivative(f: Fn1, x: number, k: number): number {
-    if (k === 0) return f(x);
-    const h = 1e-3;
-    // Recursively apply central difference.
-    const recurse = (g: (x: number) => number, order: number): number => {
-      if (order === 0) return g(x);
-      return (recurse((t) => g(t + h), order - 1) - recurse((t) => g(t - h), order - 1)) / (2 * h);
-    };
-    return recurse(f, k);
-  }
 }
 
-function factorial(n: number): number {
-  let result = 1;
-  for (let i = 2; i <= n; i++) result *= i;
-  return result;
+/** A coefficient to three places, or as a power of ten when that would round it away. */
+function size(c: number): string {
+  if (Math.abs(c) >= 0.001) return c.toFixed(3);
+  const [digits, power] = c.toExponential(2).split("e");
+  return `${digits} × 10<sup>${power.replace("-", "−")}</sup>`;
 }

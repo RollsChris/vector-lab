@@ -31,3 +31,10 @@ export function coil(turns: number): V[] {
   wire.push([end.x, LOW - end.out, LONG + end.out], [end.x, 0.68, 4.2], [-4.9, 0.68, 4.2], [-5.4, 0.35, 3], [-6.2, 0.35, -4], [-9.5, 0.6, -4.6]);
   return wire;
 }
+
+/** Which way the needle's red end swings. North is away from you, and the wire is given in the order the charge meets it.
+ * Ampère's rule: swim with the charge, facing the needle, and the red end goes to your left. Over the needle, heading away, that is left. */
+export function swingsTo(wire: V[]): "left" | "right" {
+  const over = wire.findIndex(([, y, z], i) => i > 0 && y > 2.6 && wire[i - 1][1] > 2.6 && z * wire[i - 1][2] < 0);
+  return wire[over][2] < 0 ? "left" : "right";
+}

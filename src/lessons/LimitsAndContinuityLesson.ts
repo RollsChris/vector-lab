@@ -52,8 +52,8 @@ export class LimitsAndContinuityLesson implements Lesson {
     ctx.viewport.frameCamera(new THREE.Vector3(0, 0.5, 14), new THREE.Vector3(0, 0.5, 0));
 
     this.buildGrid();
-    this.leftCurve = curveXY((x) => this.f(x), this.a, this.b, this.n, 0x5db4ff);
-    this.rightCurve = curveXY((x) => this.f(x), this.a, this.b, this.n, 0x5db4ff);
+    this.leftCurve = curveXY((x) => this.f(x), this.a, this.params.x0, this.n, 0x5db4ff);
+    this.rightCurve = curveXY((x) => this.f(x), this.params.x0, this.b, this.n, 0x5db4ff);
     this.targetLine = segment(new THREE.Vector3(), new THREE.Vector3(), 0x8b949e);
     const bandGeo = new THREE.PlaneGeometry(1, 1);
     this.epsBand = new THREE.Mesh(bandGeo, new THREE.MeshBasicMaterial({
@@ -115,10 +115,11 @@ export class LimitsAndContinuityLesson implements Lesson {
   }
 
   private rebuild(): void {
-    updateCurveXY(this.leftCurve, (x) => this.f(x), this.a, this.b, this.n);
-    updateCurveXY(this.rightCurve, (x) => this.f(x), this.a, this.b, this.n);
-
     const p = this.params;
+    // The left piece stops just short of x₀. With a jump, its height at x₀ belongs to the right piece.
+    updateCurveXY(this.leftCurve, (x) => (p.preset === "jump" && x >= p.x0 ? NaN : this.f(x)), this.a, p.x0, this.n);
+    updateCurveXY(this.rightCurve, (x) => this.f(x), p.x0, this.b, this.n);
+
     const leftLim = oneSidedLimit((x) => this.f(x), p.x0, "left");
     const rightLim = oneSidedLimit((x) => this.f(x), p.x0, "right");
     const limit = Math.abs(leftLim - rightLim) < 1e-3 ? (leftLim + rightLim) / 2 : NaN;

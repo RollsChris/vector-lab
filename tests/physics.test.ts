@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { collide1D, kinematics, solveAtwoodMachine, solveProjectile, timeToDisplacement } from "../src/math/physics";
+import { bouncedWave, collide1D, kinematics, solveAtwoodMachine, solveProjectile, timeToDisplacement } from "../src/math/physics";
 
 describe("kinematics", () => {
   it("computes constant-acceleration motion", () => {
@@ -76,5 +76,26 @@ describe("Atwood machine", () => {
     expect(balanced.tension).toBeCloseTo(29.43);
     expect(() => solveAtwoodMachine(0, 2, 9.81)).toThrow(RangeError);
     expect(() => solveAtwoodMachine(2, 2, 0)).toThrow(RangeError);
+  });
+});
+
+describe("a wave coming back from the end of a string", () => {
+  const LONG = 10, A = 0.5, speed = 2;
+  /** The furthest each place gets from rest, once the wave and its reflection are added. */
+  const furthest = (end: "fixed" | "free", waves: number, x: number) => {
+    const k = (waves * 2 * Math.PI) / LONG;
+    let most = 0;
+    for (let t = 0; t < 40; t += 0.01) most = Math.max(most, Math.abs(A * Math.sin(k * x - k * speed * t) + bouncedWave(end, A, k, k * speed, LONG, x, t)));
+    return most;
+  };
+  it("never moves a fixed end, however many waves fit", () => {
+    for (const waves of [0.2, 0.7, 1, 1.3, 2.5, 4]) expect(furthest("fixed", waves, LONG)).toBeLessThan(1e-9);
+  });
+  it("swings a free end twice as far as one wave alone", () => {
+    for (const waves of [0.2, 0.7, 1, 1.3, 2.5, 4]) expect(furthest("free", waves, LONG)).toBeCloseTo(2 * A, 3);
+  });
+  it("leaves still places half a wavelength apart, counting back from a fixed end", () => {
+    for (const x of [10, 8, 6, 4, 2, 0]) expect(furthest("fixed", 2.5, x)).toBeLessThan(1e-9);
+    expect(furthest("fixed", 2.5, 9)).toBeCloseTo(2 * A, 3);
   });
 });

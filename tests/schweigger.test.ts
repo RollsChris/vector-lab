@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import * as THREE from "three";
-import { coil, THICK } from "../src/experiments/winding";
+import { coil, swingsTo, THICK } from "../src/experiments/winding";
 
 const at = ([x, y, z]: number[]) => new THREE.Vector3(x, y, z);
 /** The closest two straight bits of wire come to each other, to within a small step. */
@@ -41,5 +41,11 @@ describe("Schweigger's coil", () => {
         if (gap < THICK) throw new Error(`${turns} loops: bits ${i} and ${j} are ${gap.toFixed(3)} apart`);
       }
     }
+  });
+  it("swings the red end left, because the charge over the needle runs away from you", () => {
+    // Ampère’s rule: swim with the current, facing the needle, and its north end goes to your left. Over the needle and heading north, that is west.
+    expect(swingsTo([[0, 3, 5], [0, 3, -5]])).toBe("left");
+    expect(swingsTo([[0, 3, -5], [0, 3, 5]])).toBe("right"); // Ørsted’s first try, on the page before
+    for (let turns = 1; turns <= 24; turns++) expect(swingsTo(coil(turns))).toBe("left");
   });
 });

@@ -2,9 +2,11 @@ import * as THREE from "three";
 import { type Rig, type Stage } from "./stage";
 import { type Beat, type Experiment, type Kit } from "./lesson";
 import { looped } from "./models";
-import { coil, THICK } from "./winding";
+import { coil, swingsTo, THICK } from "./winding";
 
 const MOST = 24, RAD = Math.PI / 180;
+/** Turning by a positive angle takes the red end left. */
+const WAY = swingsTo(coil(1)) === "left" ? 1 : -1;
 
 function build(stage: Stage, kit: Kit): Rig & { beats: Beat[] } {
   const { scene, still, looks, plain, mesh, rod, ring, box, cord, table, needle } = stage;
@@ -82,7 +84,7 @@ function build(stage: Stage, kit: Kit): Rig & { beats: Beat[] } {
   const calm = () => still || (Math.abs(speed) < 3 && Math.abs(angle - goal()) < 1);
   function frame(dt: number) {
     if (still) angle = goal(); else for (let i = 0; i < 4; i++) { speed += ((goal() - angle) * 30 - speed * 4) * (dt / 4); angle += speed * (dt / 4); }
-    pointer.rotation.y = -angle * RAD;
+    pointer.rotation.y = WAY * angle * RAD;
     if (wound !== turns) wind((wound = turns));
     beads.visible = on;
     if (on) gone += dt * RATE;
