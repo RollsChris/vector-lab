@@ -188,10 +188,22 @@ test("Ohm: your readings follow his rule, beside the ones he wrote down", async 
   await dial.fill("241");
   await press(page, "Try a longer one");
   await dial.fill("134");
+  // Both numbers in the rule are found from the three readings, before the rule is used.
+  await expect(page.locator("#body")).not.toContainText("7285");
+  await press(page, "Work it out");
+  await dial.fill("5");
+  await expect(page.locator(".his")).toContainText("2289");
+  await expect(page.locator("#nudge")).toContainText("Add more");
+  await dial.fill("30");
+  await expect(page.locator("#nudge")).toContainText("Take some off");
+  await dial.fill("20.25");
+  await expect(line(page)).toHaveText("20¼ extra inches, and all three nearly match.");
+  for (const answer of ["7276", "7290", "7270"]) await expect(page.locator(".his")).toContainText(answer);
+  await expect(page.locator("#body")).toContainText("Ohm used 7285");
   await press(page, "Put that on trial");
   await dial.fill("84");
   await expect(line(page)).toContainText("The rule knew before the needle did");
-  await press(page, "What’s the 7285?");
+  await press(page, "What does 7285 mean?");
   await dial.fill("50");
   await expect(line(page)).toHaveText("Half the push, half the current.");
   await press(page, "See Ohm’s own numbers");

@@ -149,10 +149,16 @@ function build(stage: Stage, kit: Kit): Rig & { beats: Beat[] } {
   const go = (b: { ask: string; node: Node[] }) => { tell(b.ask, ...b.node); dial!.input.focus({ preventScroll: true }); };
   /** Two bars: the wire you put in, and the rest of the loop, which never goes away. */
   const bars = (list: number[]) => el("div", { className: "bars" }, ...list.map((n) => {
-    const bar = el("div", {}, el("i", { textContent: String(n) }), el("i", { className: "rest", textContent: "20¼" }), el("span", { textContent: String(Math.round(ohm(n))) }));
+    const bar = el("div", {}, el("i", { textContent: String(n) }), el("i", { className: "rest", textContent: "?" }), el("span", { textContent: String(Math.round(ohm(n))) }));
     (bar.children[0] as HTMLElement).style.flexBasis = `${(n / (66 + REST)) * 78}%`;
     (bar.children[1] as HTMLElement).style.flexBasis = `${(REST / (66 + REST)) * 78}%`;
     return bar;
+  }));
+  const quarters = (n: number) => `${Math.floor(n) || (n % 1 ? "" : 0)}${["", "¼", "½", "¾"][(n % 1) * 4]}`;
+  /** Length × current for the three readings in the notebook, once this much extra wire is added to each. */
+  const products = (extra: number) => readings(["Wire + extra", "Current", "Multiplied"], [2, 10, 34].map((n) => {
+    const read = Math.round(ohm(n));
+    return [`${n} + ${quarters(extra)} = ${quarters(n + extra)}`, `× ${read}`, `= ${Math.round((n + extra) * read)}`];
   }));
   const beats: Beat[] = [
     { shot: "whole", enter: start({ inches: 2, on: false }), labels: [["hot", "Boiling water"], ["ice", "Crushed ice"]], play: () =>
@@ -169,10 +175,18 @@ function build(stage: Stage, kit: Kit): Rig & { beats: Beat[] } {
         found("241. That’s nowhere near a fifth.", para("Something else must be holding the current back too. The short wire was never the only thing in its way."), onward("Try a longer one")))) },
     { shot: "meter", inset: true, enter: start({ inches: 34, on: true, turn: 241 }), book: 2, play: () =>
       go(balance("34 inches this time.", "Keep going until the needle is on its line.", () =>
-        found("134. Now look at the whole loop, not just your wire.", bars([2, 10, 34]), para("The rest of the loop holds current back as well, just as if it were another 20¼ inches of wire. Add that on, and every reading fits: 7285 ÷ total length."), onward("Put that on trial")))) },
+        found("134. Now look at the whole loop, not just your wire.", bars([2, 10, 34]), para("The rest of the loop holds current back as well, just as if it were some extra wire. But how much extra?"), onward("Work it out")))) },
+    { shot: "meter", inset: true, enter: start({ inches: 34, on: true, turn: 134 }), book: 3, play: () => {
+      let extra = 0, table = products(extra);
+      const s = kit.slider({ label: "Extra inches", min: 0, max: 40, step: 0.25, value: extra, show: quarters, input: (v) => { extra = v; const next = products(v); table.replaceWith(next); table = next; } });
+      tell("How many inches of wire is the rest of the loop worth?", para("Twice the length should mean half the current. That’s like 2 × 6 and 4 × 3: both make 12. So add extra inches until all three answers nearly match."), table,
+        kit.aim({ off: () => extra - REST, near: 0.3, calm: () => true, high: "Now the 2 inch wire’s answer is biggest. Take some off.", low: "The 34 inch wire’s answer is biggest. Add more.", done: () =>
+          found("20¼ extra inches, and all three nearly match.", products(REST), para("They’re a few out because we rounded the readings. Ohm used 7285. So total length × current = 7285. Turn that round to get the current: 7285 ÷ total length."), onward("Put that on trial")) }), s.node);
+      s.input.focus({ preventScroll: true });
+    } },
     { shot: "meter", inset: true, enter: start({ inches: 66, on: true, turn: 134 }), book: 3, play: () =>
       go(balance("66 inches, a wire we haven’t tried. The rule says 7285 ÷ 86¼ = 84.", "Turn the top back and see if the rule is right.", () =>
-        found("84. The rule knew before the needle did.", sum("66 + 20¼ = 86¼, and 7285 ÷ 86¼ = ", "84", "Everything in the way, added up. Ohm’s own needle said 83¼."), onward("What’s the 7285?")))) },
+        found("84. The rule knew before the needle did.", sum("66 + 20¼ = 86¼, and 7285 ÷ 86¼ = ", "84", "Everything in the way, added up. Ohm’s own needle said 83¼."), onward("What does 7285 mean?")))) },
     { shot: "whole", enter: start({ inches: 2, on: true, turn: 327 }), book: 4, curve: true, play: () => {
       const s = kit.slider({ label: "How hot, compared with boiling", min: 0, max: 100, value: 100, show: (v) => `${v}%`, input: (v) => { heat = v / 100; turn = Math.round(reading()); } });
       tell("7285 is the push. Let the water cool until the hot end is only half as hot, and watch.", para("The top is turning itself now, to keep the needle on its line."), kit.reading(() => String(Math.round(ohm(inches, heat))), () => "current"),
@@ -202,7 +216,7 @@ export const ohmsWire: Experiment = {
     "A 2 inch wire let through a current of 327.",
     "A 10 inch wire is five times as long, but the current only fell to 241, not to a fifth.",
     "That’s because the rest of the loop is in the way too. It counts as another 20¼ inches of wire.",
-    "Add it on and every reading fits: current = 7285 ÷ the total length.",
+    "Add it on, and total length × current comes to about 7285 every time. So current = 7285 ÷ the total length.",
     "You tested 66 inches. 66 + 20¼ = 86¼, and 7285 ÷ 86¼ = 84. The needle agreed.",
     "You halved the heat, which halved the push, and the current halved too.",
     "So current = push ÷ everything in the way. Today that’s volts ÷ ohms.",
