@@ -17,8 +17,13 @@ test("you run Coulomb's experiment, test his rule and see what it led to", async
   await expect(page.locator("#labels")).toContainText("This end is held still: 0°");
   await expect(page.locator("#labels")).toContainText("This end swung 36°");
   await press(page, "Write it down");
+  // The two ends turn opposite ways, which is why their angles add.
+  await expect(page.locator("#body")).toContainText("the opposite way to the ball, like wringing out a towel");
   await page.locator("#dial").fill("126");
   await expect(line(page)).toHaveText("Half the gap took four times the push.");
+  await expect(page.locator(".sum")).toContainText("126 + 18 = 144");
+  await expect(page.locator("#labels")).toContainText("↻ Top: 126° this way");
+  await expect(page.locator("#labels")).toContainText("↺ Ball: 18° the other way");
   await press(page, "Write it down");
   await page.locator("#dial").fill("567");
   await expect(line(page)).toHaveText("Four times again. It wasn’t a fluke.");
@@ -34,6 +39,9 @@ test("you run Coulomb's experiment, test his rule and see what it led to", async
   await expect(page.locator("#book tbody tr")).toHaveCount(3);
   await page.locator("#dial").fill("312");
   await expect(line(page)).toHaveText("324, just as the rule said.");
+  // On a phone the notebook is at its tallest here, and it must not cover the label on the wire.
+  const book = (await page.locator("#book").boundingBox())!, top = (await page.locator("#labels span", { hasText: "Top: 312°" }).boundingBox())!;
+  expect(top.y).toBeGreaterThan(book.y + book.height);
   await press(page, "See what Coulomb got");
   await expect(page.locator(".his")).toContainText("8½° → 575½");
   await press(page, "So what did it change?");

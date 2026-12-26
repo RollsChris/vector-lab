@@ -220,7 +220,8 @@ function build(stage: Stage, kit: Kit): Rig & { beats: Beat[] } {
       kit.aim({ off: () => swing.gap - gap, near: 0.3, calm, high: "Still too far apart. Wind it up more.", low: "Too close now. Turn it back a bit.", done: () => {
         turn = top;
         live = false;
-        found(result, sum(`${top} + ${gap} = `, String(top + gap), "Turned at the top + swung at the bottom = all the twist in the wire"), para(meaning), onward(on));
+        found(result, sum(`${top} + ${gap} = `, String(top + gap), "The two ends turned opposite ways, so add them: that’s all the twist in the wire"), para(meaning), onward(on));
+        label([["wire", `↻ Top: ${top}° this way`], ["hanging", `↺ Ball: ${gap}° the other way`]]);
       } }),
       dial.node);
     dial.input.focus({ preventScroll: true });
@@ -240,7 +241,7 @@ function build(stage: Stage, kit: Kit): Rig & { beats: Beat[] } {
           });
         }))) },
     { shot: "turn", enter: start(true, 0), book: 1, inset: true, labels: [["top", "Turn this to twist the wire"]], play: squeeze(18,
-      "Now squeeze them to half the gap. Turn the top until it reads 18°.", "You’re winding up the wire to force the balls together. Watch how much twist it takes.",
+      "Now squeeze them to half the gap. Turn the top until it reads 18°.", "You’re turning the top the opposite way to the ball, like wringing out a towel. Both turns wind the wire tighter, so they add up.",
       "Half the gap took four times the push.", "You might expect half the gap to take twice the push, which is 72. It took 144.", "Write it down") },
     { shot: "turn", enter: start(true, 126), book: 2, inset: true, play: squeeze(9,
       "Was that a fluke? Halve the gap again, to 9°.", "Keep winding. You’ll need more than one full turn this time.",
@@ -272,7 +273,7 @@ function build(stage: Stage, kit: Kit): Rig & { beats: Beat[] } {
         para("Yours are neater because this one is a model that follows the rule exactly. His charge slowly leaked away, so he had to be quick. He published with just three readings."), onward("So what did it change?")) },
   ];
   const at = (x: number, y: number, z: number) => () => new THREE.Vector3(x, y, z);
-  return { frame, beats, inset: above, spots: { neck: at(0, TOP - 2.6, 0), fixed: at(0, BALLS, REACH), hanging: () => hanging.getWorldPosition(new THREE.Vector3()), top: at(0, TOP + 1, 0) } };
+  return { frame, beats, inset: above, spots: { neck: at(0, TOP - 2.6, 0), wire: at(0, 16.5, 0), fixed: at(0, BALLS, REACH), hanging: () => hanging.getWorldPosition(new THREE.Vector3()), top: at(0, TOP + 1, 0) } };
 }
 
 export const coulomb: Experiment = {
