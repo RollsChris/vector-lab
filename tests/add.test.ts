@@ -22,22 +22,22 @@ describe("npm run add", () => {
   });
 
   it("adds searchable pages to a subject", () => {
-    add(dir, "Programming", "Recursion");
-    add(dir, "Programming", "Big O");
-    expect(JSON.parse(read("programming/catalogue.json"))).toEqual([
+    add(dir, "Woodwork", "Recursion");
+    add(dir, "Woodwork", "Big O");
+    expect(JSON.parse(read("woodwork/catalogue.json"))).toEqual([
       { kind: "Lesson", name: "Recursion", words: "", href: "recursion.html" },
       { kind: "Lesson", name: "Big O", words: "", href: "big-o.html" },
     ]);
-    expect(read("programming/recursion.html")).toContain('id="got-it"');
-    expect(read("site-bar.js").match(/id: "programming"/g)).toHaveLength(1);
+    expect(read("woodwork/recursion.html")).toContain('id="got-it"');
+    expect(read("site-bar.js").match(/id: "woodwork"/g)).toHaveLength(1);
   });
 
   it("never overwrites a page", () => {
-    add(dir, "Programming", "Recursion");
-    fs.writeFileSync(path.join(dir, "programming/recursion.html"), "my work");
-    expect(() => add(dir, "Programming", "Recursion")).toThrow(/already exists/);
-    expect(read("programming/recursion.html")).toBe("my work");
-    expect(JSON.parse(read("programming/catalogue.json"))).toHaveLength(1);
+    add(dir, "Woodwork", "Recursion");
+    fs.writeFileSync(path.join(dir, "woodwork/recursion.html"), "my work");
+    expect(() => add(dir, "Woodwork", "Recursion")).toThrow(/already exists/);
+    expect(read("woodwork/recursion.html")).toBe("my work");
+    expect(JSON.parse(read("woodwork/catalogue.json"))).toHaveLength(1);
   });
 
   it("explains itself when it can't help", () => {

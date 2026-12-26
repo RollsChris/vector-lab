@@ -153,7 +153,7 @@ export const volta: Experiment = {
   chain: {
     line: "Electricity stopped being a spark and became something you could switch on.",
     links: [
-      { when: "1785 · before", who: "Coulomb measures still charge", what: "He knows exactly how hard charges push. But his charge sits there and leaks away.", link: ["Back to Coulomb’s balance", "#coulomb"] },
+      { when: "1785 · before", who: "Coulomb measures the push", what: "He knows how the push changes with distance: half the gap, four times the push. But his charge sits there and leaks away.", link: ["Back to Coulomb’s balance", "#coulomb"] },
       { when: "1800 · you are here", who: "Volta keeps it moving", what: "The first battery. Now anyone with some coins and salt water can have a steady current to experiment with.", here: true },
       { when: "1820 · next", who: "Ørsted tries it on a compass", what: "With a current that lasts, you can hold a wire over a compass and see what happens.", link: ["Run Ørsted’s experiment", "#orsted"] },
       { when: "Today", who: "A 9 V battery", what: "Open one up and there are six small cells inside, one after another, 1.5 volts each. It’s still Volta’s stack." },
