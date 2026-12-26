@@ -407,3 +407,18 @@ test("Stevin: four on the long slope balance two on the short one", async ({ pag
   await expect(page.locator("#chain .recap li")).toHaveCount(5);
   expect(errors).toEqual([]);
 });
+
+test("Schweigger: it says what is being counted, and that nobody could count it then", async ({ page }) => {
+  await page.addInitScript(() => localStorage.setItem("ink.path.v1", JSON.stringify({ beats: { schweigger: 3 }, done: [] })));
+  const errors = await open(page, "schweigger"), body = page.locator("#body");
+  await expect(body).toContainText("Nobody could see charge in 1820");
+  await expect(body).toContainText("Each blue bead stands for one bit of it");
+  await press(page, "Count for 2 seconds");
+  await expect(line(page)).toHaveText("10 bits in 2 seconds.");
+  await press(page, "Count for 4 seconds");
+  await expect(page.locator(".sum")).toContainText("5 a second");
+  await expect(body).toContainText("6 billion billion electrons every second");
+  await expect(body).toContainText("weighing the metal");
+  await press(page, "So what did it change?");
+  await finish(page, errors);
+});
