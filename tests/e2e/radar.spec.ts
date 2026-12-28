@@ -48,9 +48,12 @@ test("the Wi-Fi radar guide shows its schematic, and what a wrong resistor does"
   await expect(page.locator("#prediction")).toContainText("4.2 V. Too much");
   await page.locator("#sensorLink a").first().click();
   await expect(page.locator("h1")).toContainText("ESP8266");
+  // The same sum is on that page's Divider tab, with a way back to the radar.
+  await page.getByRole("tab", { name: "Divider" }).click();
+  await page.getByRole("button", { name: /With 1 kΩ resistors/ }).click();
   await expect(page.locator("#says")).toContainText("3.3 V");
-  await expect(page.getByRole("link", { name: "Used in: Radar over Wi-Fi →" })).toBeVisible();
-  await page.locator("#b").fill("1");
+  await expect(page.getByRole("link", { name: "Used in radar over Wi-Fi →" })).toBeVisible();
+  await page.locator("#low").fill("1");
   await expect(page.locator("#says")).toContainText("2.5 V");
   expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
 });

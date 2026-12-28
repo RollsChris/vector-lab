@@ -173,11 +173,9 @@ test("the radar explains its capacitor and links to a page about it", async ({ p
   await page.getByRole("button", { name: /How long to discharge/ }).click();
   await expect(page.locator("#says")).toContainText("empty in 50 s");
   await expect(page.locator("#panel")).not.toContainText("555");
-  await page.getByRole("tab", { name: "Dip" }).click();
-  // 0.5 A for 1 ms out of 4700 uF is 0.11 V; out of 100 uF it would be 5 V, so it is empty.
-  await expect(page.locator("#says")).toContainText("0.11 V");
-  await page.getByLabel(/Capacitor/).fill("0");
-  await expect(page.locator("#says")).toContainText("empty");
+  // The servo's gulp is the first sum on the Size tab.
+  await page.getByRole("tab", { name: "Size" }).click();
+  await expect(page.locator("#says")).toContainText("0.5 A × 0.001 s ÷ 0.5 V");
   await page.getByRole("tab", { name: "Limits" }).click();
   await expect(page.getByRole("link", { name: /Adafruit 1589/ })).toHaveAttribute("href", "https://www.adafruit.com/product/1589");
   expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
@@ -239,6 +237,59 @@ test("the capacitor example shows where the scope goes and what it draws", async
   await expect(page.locator("#panel")).toContainText("Get these out first");
   await page.getByRole("tab", { name: "Charge" }).click();
   await expect(page.getByRole("button", { name: "Scope", exact: true })).toBeHidden();
+});
+
+test("the capacitor example swaps circuit and size, and keeps the choice", async ({ page }) => {
+  await page.goto("/electronics/sensors.html#capacitor/Example");
+  await page.getByRole("button", { name: "Ceramic" }).click();
+  await page.getByLabel("Capacitor size").selectOption({ label: "440 nF: two 224s side by side" });
+  await expect(page.locator("#panel .kit")).toContainText("220 nF ceramics, printed 224");
+  await page.reload();
+  await expect(page.locator("#panel .kit")).toContainText("220 nF ceramics, printed 224");
+  await page.getByRole("button", { name: "Big can" }).click();
+  await expect(page.locator("#panel .kit")).toContainText("4700 µF 10 V capacitor");
+});
+
+test("the safety page keeps your ticks and works out how long a capacitor takes to empty", async ({ page }) => {
+  await page.goto("/electronics/bench-safety.html");
+  const says = page.locator("#says"), checks = page.getByRole("checkbox");
+  await expect(checks).toHaveCount(6);
+  await checks.nth(0).click();
+  await checks.nth(1).press("Enter");
+  await expect(says).toContainText("2 of 6 ticked");
+  await page.reload();
+  await expect(checks.nth(0)).toBeChecked();
+  for (const i of [2, 3, 4, 5]) await checks.nth(i).click();
+  await expect(says).toContainText("All six done");
+  await page.getByRole("button", { name: "Start the checks again" }).click();
+  await expect(says).toContainText("0 of 6 ticked");
+  // The capacitor page links straight to emptying one. Five lots of 1,000 ohms x 0.0047 F is 23.5 s.
+  await page.goto("/electronics/sensors.html#capacitor/Limits");
+  await page.getByRole("link", { name: /empty one safely/ }).click();
+  await expect(page.getByRole("tab", { name: "Empty" })).toHaveAttribute("aria-selected", "true");
+  await expect(says).toContainText("= 23.5 s");
+  // Half of 0.0047 F x 5 V x 5 V is 0.0588 J.
+  await page.getByRole("tab", { name: "Voltage" }).click();
+  await expect(says).toContainText("= 0.0588 J");
+  await page.getByRole("tab", { name: "Sparks" }).click();
+  await expect(says).toContainText("= 3,000 V");
+});
+
+test("the capacitor page works out a size for each job", async ({ page }) => {
+  await page.goto("/electronics/sensors.html#capacitor/Size");
+  const says = page.locator("#says");
+  // 0.5 A for 1 ms with a 0.5 V dip needs 1000 uF; with a 0.1 V dip it needs 5000 uF.
+  await expect(says).toContainText("Buy 1000 µF, electrolytic");
+  await page.locator("#sag").fill("0.1");
+  await expect(says).toContainText("= 5000 µF. Buy 10000 µF, electrolytic");
+  // 0.22 s through 1 megohm is 220 nF.
+  await page.getByRole("button", { name: /Set a time/ }).click();
+  await expect(says).toContainText("= 220 nF. Nearest you can buy: 220 nF, ceramic");
+  // 8 ohms down to 100 Hz is 199 uF; a 10 kilohm input needs only 159 nF.
+  await page.getByRole("button", { name: /Pass sound/ }).click();
+  await expect(says).toContainText("= 199 µF. Buy 220 µF, electrolytic");
+  await page.locator("#into").fill("2");
+  await expect(says).toContainText("= 159 nF. Buy 220 nF, ceramic");
 });
 
 test("the capacitor lesson picks a part for a job", async ({ page }) => {

@@ -89,6 +89,7 @@ const FOUNDATION_LESSON_IDS = [
   "foundations",
   "number-sense-fractions",
   "arithmetic-operations",
+  "signs-and-order",
   "factors-multiples",
   "decimals-scientific-notation",
   "order-of-operations",
@@ -192,7 +193,7 @@ test("app shell supports deep links, lesson search, and keyboard lesson navigati
   const errors = trackErrors(page);
   await page.goto("/maths/#geometry");
   await expect(page.locator("#info h2")).toHaveText("Geometry");
-  await expect(page.locator(".nav-item.active .nav-title")).toHaveText("24 · Geometry");
+  await expect(page.locator(".nav-item.active .nav-title")).toHaveText("25 · Geometry");
   await expect(page).toHaveTitle("Geometry — Vector Lab");
 
   await page.keyboard.press("/");
@@ -1360,9 +1361,11 @@ test("Markov lesson connects transition matrices to forecasts and absorbing stat
   await expect(page.locator(".cmp-table tbody tr")).toHaveCount(3);
   await expect(page.locator("#lesson-meta")).toContainText("Probability & Distributions");
 
+  await page.getByRole("tab", { name: "Animate" }).click();
   await page.getByRole("combobox", { name: "Application" }).selectOption({
     label: "Customer retention",
   });
+  await page.getByRole("tab", { name: "Lesson", exact: true }).click();
   await expect(page.locator("#info")).toContainText("Churned is an absorbing state");
   await expect(page.locator("#info")).toContainText("Long-run Churned");
 
@@ -2873,8 +2876,10 @@ test("projectile motion: guided course connects components, apex, range, and gra
   await expect(page.locator(".projectile-inertia-note")).toContainText("vₓ stays constant");
   await expect(page.locator(".projectile-resultant")).toContainText("|v| = √(vₓ² + vᵧ²)");
 
+  await page.getByRole("tab", { name: "Animate" }).click();
   await page.getByLabel("Play flight").check();
   await page.waitForTimeout(150);
+  await page.getByRole("tab", { name: "Lesson", exact: true }).click();
   await page.getByRole("button", { name: "2. Two motions, one path" }).click();
   await expect(page.locator(".projectile-progress")).toContainText("2. Two motions, one path");
 
@@ -2931,8 +2936,10 @@ test("momentum and impulse: force-time area changes momentum and internal impuls
   await expect(page.locator(".momentum-core")).toContainText("N·s = kg·m/s");
   await expect(page.locator(".momentum-readout")).toContainText("6.00 kg·m/s");
 
+  await page.getByRole("tab", { name: "Animate" }).click();
   await page.getByLabel("Play", { exact: true }).check();
   await page.waitForTimeout(150);
+  await page.getByRole("tab", { name: "Lesson", exact: true }).click();
   await page.getByRole("button", { name: "2. Impulse changes momentum" }).click();
   await expect(page.locator(".momentum-force-area")).toContainText("8.00 N·s");
   await expect(page.locator(".momentum-readout")).toContainText("Final p = p₀ + J");

@@ -69,13 +69,7 @@ const charge=(step,{res,cap})=>{
  const sum=`${R.toLocaleString('en-GB')} Ω × ${+F.toFixed(7)} F = ${time(rc)}`,says=[`${sum}, so it’s 63% full at ${time(rc)}.`,`${sum}. Five of those: charged in ${time(5*rc)}.`,`${sum}. Five of those: empty in ${time(5*rc)}.`,`${sum}. More of either, and it takes longer.`][step];
  return {svg:frame(emptying?'The voltage falls fast, then slowly.':'The voltage climbs fast, then slowly.',`${[0,1,2,3,4,5].map(v=>L(`M86 ${y(v)}H606`,'#223040',1.5)+T(74,y(v)+5,v+' V','text-anchor:end')+T(x(v),446,v,mid)).join('')}${T(86,52,emptying?'Voltage on it, emptying':'Voltage on it, from a 5 V supply','fill:#edf7ff;font-weight:600;font-size:18px')}${T(346,488,'Time, counted in R × C',mid+'fill:#dbe7ee')}${curve}${spot}`),says};
 };
-// --- How far a gulp of current pulls 5 V down, with the supply giving no help.
 const SIZE=[100,220,470,1000,2200,4700];
-const dip=(_,{gulp,size})=>{
- const c=SIZE[size],fall=gulp/c,x=v=>70+v*108,y=v=>420-v*68,at=(ms,k)=>Math.max(0,5-gulp*ms/k),run=k=>{const end=Math.min(5,5*k/gulp);return `M${x(0)} ${y(5)}L${x(end).toFixed(1)} ${y(at(end,k)).toFixed(1)}${end<5?`L${x(5)} ${y(0)}`:''}`};
- return {svg:frame(`With ${c} microfarads the voltage falls by ${Math.min(5,fall).toFixed(2)} volts in 1 millisecond.`,`${[0,1,2,3,4,5].map(v=>L(`M70 ${y(v)}H610`,'#223040',1.5)+T(60,y(v)+5,v+' V','text-anchor:end')+T(x(v),448,v+' ms',mid)).join('')}${T(70,52,'The 5 V supply during the gulp','fill:#edf7ff;font-weight:600;font-size:18px')}${T(340,490,'Time since the servo started',mid+'fill:#dbe7ee')}${L(run(4700),'#9cb4c6',2.5,'stroke-dasharray="8 7"')}${size<5?T(606,y(5)-10,'dashed: 4700 µF','text-anchor:end'):''}${L(run(c),'#49ace9',4)}${L(`M${x(1)} ${y(0)}V${y(at(1,c))}`,GOLD,2.5)}<circle cx="${x(1)}" cy="${y(at(1,c))}" r="8" fill="${GOLD}"/>${T(x(1)+14,y(at(1,c))+(fall>4?-12:fall>.4?2:28),fall>=5?'empty':(5-fall).toFixed(2)+' V',`fill:${GOLD};font-weight:700;font-size:19px;paint-order:stroke;stroke:#0d141d;stroke-width:6px`)}`),
- says:`${gulp/1000} A × 0.001 s ÷ ${(c/1e6).toFixed(6).replace(/0+$/,'')} F = ${fall.toFixed(2)} V. `+(fall>=5?'It runs empty.':fall<=.5?'The servo won’t notice.':fall<=1?'A noticeable dip.':'Too far: use a bigger one.')};
-};
 // --- The skin on the plus foil. Yellow is the skin, and it isn't to scale.
 const skin=step=>{
  const back=step===3||step===4,bare=step===0,thin=step===1,word=(x,y,s,o='')=>T(x,y,s,mid+o),foil=(x,s)=>`<rect x="${x}" y="80" width="110" height="300" fill="#8a9cab"/>${word(x+55,226,s,'fill:#05070d;font-weight:700;font-size:20px')}${word(x+55,250,'foil','fill:#05070d;font-weight:700;font-size:20px')}`;
@@ -204,10 +198,57 @@ const chooser=()=>{
  box.querySelector('select').onchange=e=>{chosen[chosen.kind?'ceramic':'can']=+e.target.value;keep();window.openTab(view());chooser();document.querySelector('#which select').focus()};
 };
 if(typeof document!=='undefined')new MutationObserver(chooser).observe(document.querySelector('main'),{childList:true,subtree:true});
+// --- Which type, and what size. Sizes are in farads; the ones you can buy go 1, 2.2, 4.7 and then ten times bigger.
+const TWO_PI=2*Math.PI,plain=n=>n.toLocaleString('en-GB',{maximumSignificantDigits:3}),farads=F=>F<.9995e-9?plain(F*1e12)+' pF':F<.9995e-6?plain(F*1e9)+' nF':+(F*1e6).toPrecision(3)+' µF';
+const SHOP=[-12,-11,-10,-9,-8,-7,-6,-5,-4,-3,-2].flatMap(p=>[1,2.2,4.7].map(n=>+(n+'e'+p))),nextUp=F=>SHOP.find(s=>s>=F*.999),nearest=F=>SHOP.reduce((a,b)=>Math.abs(Math.log(b/F))<Math.abs(Math.log(a/F))?b:a);
+const TYPES=[
+ {name:'Ceramic',from:1e-12,to:1e-5,colour:BLUE,good:['Beside a chip’s power pins','Smoothing fast noise','Calming a bouncing button'],bad:'Exact timing, unless marked C0G',art:`<path d="M118 178V262M172 178V262" stroke="#c8d3da" stroke-width="7" stroke-linecap="round"/><circle cx="145" cy="135" r="55" fill="#c9822f" stroke="#ffc07a" stroke-width="3"/>${T(145,145,'104',mid+'fill:#190d00;font-weight:700;font-size:28px')}`},
+ {name:'Electrolytic',from:1e-6,to:1e-2,colour:'#ffb45e',good:['Steadying motors and servos','Smoothing a power supply','Passing sound to a speaker'],bad:'Exact timing, or running on AC',art:`<path d="M122 218V270M168 218V256" stroke="#c8d3da" stroke-width="7" stroke-linecap="round"/><rect x="95" y="66" width="100" height="152" rx="10" fill="#243447" stroke="#ffb45e" stroke-width="3"/><rect x="164" y="69" width="22" height="146" fill="#c4d2dc"/>${[92,132,172].map(y=>`<path d="M169 ${y}h12" stroke="#05070d" stroke-width="4"/>`).join('')}`},
+ {name:'Film',from:1e-9,to:1e-5,colour:'#5fe0a0',good:['Setting an exact time','Filters','Good sound, in audio'],bad:'Tight spaces: it’s big for its value',art:`<path d="M108 190V262M182 190V262" stroke="#c8d3da" stroke-width="7" stroke-linecap="round"/><rect x="85" y="90" width="120" height="100" rx="7" fill="#7a2f3a" stroke="#e58a96" stroke-width="3"/>${T(145,150,'0.1 µF',mid+'fill:#fff;font-weight:700;font-size:24px')}`}];
+const ranges=lit=>{const x=F=>165+(Math.log10(F)+12)*47;return `${[['1 pF',1e-12],['1 nF',1e-9],['1 µF',1e-6],['1000 µF',1e-3]].map(([s,F])=>L(`M${x(F)} 352V466`,'#2b3c4e',1.5)+T(x(F),490,s,mid+'font-size:17px')).join('')}${TYPES.map((t,i)=>{const on=lit===null||lit===i;return T(152,374+i*38,t.name,`text-anchor:end;font-size:19px;fill:${on?'#edf7ff':'#8fa6b7'}`)+`<rect x="${x(t.from)}" y="${356+i*38}" width="${x(t.to)-x(t.from)}" height="24" rx="5" fill="${t.colour}" opacity="${on?1:.25}"/>`}).join('')}`};
+const pickType=()=>{
+ const ask=(y,q,yes,colour)=>`<rect x="36" y="${y}" width="330" height="70" rx="9" fill="#141c27" stroke="#9cb4c6" stroke-width="2.5"/>${word(201,y+43,q)}${L(`M366 ${y+35}h70m-14 -9l14 9l-14 9`,GOLD,4)}${T(398,y+22,'yes',`${mid}fill:${GOLD};font-weight:600`)}<rect x="442" y="${y}" width="196" height="70" rx="9" fill="#0d141d" stroke="${colour}" stroke-width="3"/>${word(540,y+43,yes,`fill:${colour}`)}`,no=y=>L(`M201 ${y}v38m-9 -12l9 12l9 -12`,GOLD,4)+T(220,y+25,'no',`fill:${GOLD};font-weight:600`);
+ return frame('Must the value be exact? Use film. If not, is it 1 microfarad or more? Use electrolytic. If not, use ceramic.',`${ask(34,'Must the value be exact?','Film',TYPES[2].colour)}${no(106)}${ask(148,'Is it 1 µF or more?','Electrolytic',TYPES[1].colour)}${no(220)}<rect x="103" y="262" width="196" height="62" rx="9" fill="#0d141d" stroke="${BLUE}" stroke-width="3"/>${word(201,301,'Ceramic',`fill:${BLUE}`)}${ranges(null)}`);
+};
+const rare=()=>frame('Tantalum packs a lot into a small space, and must go the right way round. A supercapacitor keeps a clock running with the power off.',`${L('M335 40V480','#2b3c4e',2)}${word(168,72,'Tantalum','font-size:27px')}${word(502,72,'Supercapacitor','font-size:27px')}
+<path d="M145 235V320M191 235V300" stroke="#c8d3da" stroke-width="7" stroke-linecap="round"/><path d="M168 110C225 110 228 235 191 240H145C108 235 111 110 168 110Z" fill="#d9a72c" stroke="#ffe08a" stroke-width="3"/>${T(142,218,'+','fill:#190d00;font-weight:700;font-size:34px')}
+<path d="M462 235V320M542 235V320" stroke="#c8d3da" stroke-width="7" stroke-linecap="round"/><rect x="427" y="130" width="150" height="105" rx="16" fill="#243447" stroke="#9cb4c6" stroke-width="3"/>${T(502,192,'1 F 5.5 V',mid+'fill:#fff;font-weight:700;font-size:23px')}
+${word(168,376,'a lot in a small space')}${word(168,410,'+ mark goes to plus',`fill:${GOLD}`)}${word(168,440,'backwards, it can catch fire',`fill:${RED};font-size:19px`)}${word(502,376,'keeps a clock going')}${word(502,410,'with the power off')}${word(502,440,'low voltage only',`fill:${GOLD};font-size:19px`)}`);
+const typePicture=step=>{
+ if(step===0)return {svg:pickType()};
+ if(step===4)return {svg:rare()};
+ const i=step-1,t=TYPES[i];
+ return {svg:frame(`${t.name}. Good for: ${t.good.join(', ')}. Not for: ${t.bad}.`,`${t.art}${T(268,72,'Good for',`fill:${t.colour};font-weight:700;font-size:22px`)}${t.good.map((s,n)=>L(`M270 ${104+n*38}l7 8l13 -17`,'#5fe0a0',4)+T(302,112+n*38,s,'fill:#edf7ff;font-size:22px')).join('')}${T(268,244,'Not for',`fill:${RED};font-weight:700;font-size:22px`)}${L('M271 266l16 16m0 -16l-16 16',RED,4)}${T(302,282,t.bad,'fill:#edf7ff;font-size:19px')}${L('M28 322H642','#223040',1.5)}${ranges(i)}`)};
+};
+// --- Three sums, each with a picture of what the size does.
+const WAIT=[.001,.01,.05,.1,.22,.5,1],THROUGH=[1000,1e4,1e5,1e6],INTO=[8,1000,1e4,1e5],NOTE=[20,50,100,200,500,1000];
+const ohm=n=>n>=1e6?n/1e6+' MΩ':n>=1000?n/1000+' kΩ':n+' Ω',kind=F=>F>=.999e-6?'electrolytic':'ceramic';
+const graph=(alt,up,title,foot,ticks,inside)=>frame(alt,`${up.map(([y,s])=>L(`M86 ${y}H620`,'#223040',1.5)+T(76,y+5,s,'text-anchor:end')).join('')}${T(86,44,title,'fill:#edf7ff;font-weight:600;font-size:19px')}${ticks.map(([x,s])=>T(x,448,s,mid)).join('')}${T(353,490,foot,mid+'fill:#dbe7ee')}${inside}`);
+const sizePicture=(step,{amps:mA,sag,wait,through,into,note})=>{
+ if(step===0){
+  const F=mA/1000*.001/sag,buy=nextUp(F),y=v=>420-v*68,x=t=>86+t*106,fall=mA/1000*.001/buy;
+  return {svg:graph(`With ${farads(buy)} the 5 volts dips by ${fall.toFixed(2)} volts in 1 millisecond.`,[0,1,2,3,4,5].map(v=>[y(v),v+' V']),'The 5 V supply during the gulp','Time since the motor started',[0,1,2,3,4,5].map(t=>[x(t),t+' ms']),
+   `<rect x="86" y="${y(5)}" width="534" height="${sag*68}" fill="#5fe0a0" opacity=".14"/>${T(612,y(5-sag)+22,`the dip you’ll allow: ${sag.toFixed(1)} V`,'text-anchor:end;fill:#5fe0a0;font-size:18px')}${L(`M86 ${y(5)}L${x(1)} ${y(5-fall)}H620`,BLUE,4)}<circle cx="${x(1)}" cy="${y(5-fall)}" r="8" fill="${GOLD}"/>${T(x(1),y(5-fall)+(sag>.6?-16:58),(5-fall).toFixed(2)+' V',`fill:${GOLD};font-weight:700;font-size:20px`)}`),
+  says:`${mA/1000} A × 0.001 s ÷ ${sag.toFixed(1)} V = ${plain(F)} F = ${farads(F)}. Buy ${farads(buy)}, ${kind(buy)}.`};
+ }
+ if(step===1){
+  const t=WAIT[wait],R=THROUGH[through],F=t/R,buy=nearest(F),real=R*buy,span=t*5,y=v=>420-v*68,x=s=>86+s/span*534;
+  return {svg:graph(`With ${farads(buy)} it reaches 3.16 volts after ${near(real)}.`,[0,1,2,3,4,5].map(v=>[y(v),v+' V']),'Voltage on it, filling from 5 V','Time',[0,1,2,3,4,5].map(n=>[x(n*t),n?time(+(n*t).toPrecision(3)):'0']),
+   `${L(`M${Array.from({length:101},(_,i)=>`${x(i/100*span).toFixed(1)} ${y(5*(1-Math.exp(-i/100*span/real))).toFixed(1)}`).join('L')}`,VIOLET,4)}${L(`M86 ${y(3.16)}H${x(real)}V420`,GOLD,2,'stroke-dasharray="6 6"')}<circle cx="${x(real)}" cy="${y(3.16)}" r="8" fill="${GOLD}"/>${T(x(real)+16,y(3.16)+26,'63%, at '+near(real),`fill:${GOLD};font-weight:700;font-size:20px`)}`),
+  says:`${plain(t)} s ÷ ${R.toLocaleString('en-GB')} Ω = ${plain(F)} F = ${farads(F)}. Nearest you can buy: ${farads(buy)}, ${kind(buy)}.`};
+ }
+ if(step===2){
+  const R=INTO[into],f=NOTE[note],F=1/(TWO_PI*R*f),buy=nextUp(F),corner=1/(TWO_PI*R*buy),x=h=>86+Math.log10(h/10)*178,y=g=>420-g*340;
+  return {svg:graph(`With ${farads(buy)}, notes above about ${Math.round(corner)} hertz get through.`,[[y(0),'none'],[y(.5),'half'],[y(1),'all']],'How much of each note gets through','low notes on the left, high notes on the right',[[x(10),'10 Hz'],[x(100),'100 Hz'],[x(1000),'1 kHz'],[x(10000)-14,'10 kHz']],
+   `${L(`M${Array.from({length:101},(_,i)=>{const h=10**(1+i*.03);return `${x(h).toFixed(1)} ${y(1/Math.hypot(1,corner/h)).toFixed(1)}`}).join('L')}`,VIOLET,4)}${L(`M${x(f)} 80V420`,GOLD,2,'stroke-dasharray="6 6"')}<circle cx="${x(f)}" cy="${y(1/Math.hypot(1,corner/f))}" r="8" fill="${GOLD}"/>${T(x(f)+(f>300?-14:14),400,`your lowest: ${f} Hz`,`fill:${GOLD};font-weight:700;font-size:20px;paint-order:stroke;stroke:#0d141d;stroke-width:6px;${f>300?'text-anchor:end':''}`)}`),
+  says:`1 ÷ (6.28 × ${R.toLocaleString('en-GB')} × ${f}) = ${plain(F)} F = ${farads(F)}. Buy ${farads(buy)}, ${kind(buy)}.`};
+ }
+ return {svg:frame('A chip with a 100 nanofarad ceramic capacitor right beside it, from its power pin to its 0 volt pin.',`<rect x="190" y="150" width="190" height="230" rx="8" fill="#1a2430" stroke="#9cb4c6" stroke-width="3"/>${word(285,275,'a chip','font-size:26px')}${[190,240,290,340].map(y=>L(`M190 ${y}h-34`,'#c8d3da',9)+L(`M380 ${y}h34`,'#c8d3da',9)).join('')}${L('M414 190H520V245M414 340H520V285','#b9c6cf',4)}<circle cx="520" cy="265" r="34" fill="#c9822f" stroke="#ffc07a" stroke-width="3"/>${T(520,273,'104',mid+'fill:#190d00;font-weight:700;font-size:23px')}${word(470,170,'power pin',`fill:${RED}`)}${word(470,376,'0 V pin',`fill:${BLUE}`)}${word(585,262,'100 nF','text-anchor:start;font-size:19px').replace('x="585"','x="562"')}${word(335,450,'as close to the chip as you can get it',`fill:${GOLD}`)}`),says:'One for each chip. It’s printed 104.'};
+};
 window.circuits.capacitor={
  lead:'Stores charge, then gives it back when it’s needed.',
- tabs:['Basics','Pins','How','Charge','Dip','Build','Fade','Limits'],after:['Fade','Why does it fade?'],
- links:[['choosing-capacitors.html','How to choose a capacitor →'],['rc-circuit.html','RC circuit →'],['bench-builds.html#radar','Project: sweeping radar →'],['https://www.adafruit.com/product/1589','This one: Adafruit 1589 →']],
+ tabs:['Basics','Pins','How','Charge','Build','Fade','Types','Size','Limits'],after:['Fade','Why does it fade?'],
+ links:[['bench-safety.html#Empty','How to empty one safely →'],['choosing-capacitors.html','How to choose a capacitor →'],['rc-circuit.html','RC circuit →'],['bench-builds.html#radar','Project: sweeping radar →'],['https://www.adafruit.com/product/1589','This one: Adafruit 1589 →']],
  pins,unnumbered:true,pinPicture,
  ...example(),
  specs:[['Value','Charge this one stores for each volt','4700 µF'],['Voltage','The most this one takes','10 V'],['On 5 V','What to choose','10 V or more, not 6.3 V'],['One servo','What helps a small one','470 µF or more'],['Tolerance','How far off it may be','often 20%']],
@@ -230,11 +271,19 @@ window.circuits.capacitor={
     {title:'How long to discharge?',answer:'5 × R × C',lines:['The same sum, but now R is the resistor it empties through. That’s often a different one, so the two times can differ.']},
     {title:'Why it slows down',lines:['Filling, the gap below the supply does the pushing, and it shrinks. Emptying, its own voltage pushes, and that drops too.']}],
    sliders:[{id:'res',name:'Resistor, R',min:0,max:4,step:1,value:2,show:i=>['220 Ω','1 kΩ','10 kΩ','100 kΩ','1 MΩ'][i]},{id:'cap',name:'Capacitor, C',min:0,max:4,step:1,value:2,show:i=>MICRO[i]+' µF'}],picture:charge},
-  Dip:{steps:[
-    {title:'A servo takes a gulp',answer:'0.11 V',set:{gulp:500,size:5},lines:['Say it takes 0.5 A for 1 ms before the supply catches up. The capacitor gives all of it.','Dip = current × time ÷ capacitance.']},
-    {title:'Too small a capacitor',answer:'empty',set:{gulp:500,size:0},lines:['The same gulp out of 100 µF uses up everything it had.']},
-    {title:'On the real radar',set:{gulp:500,size:5},lines:['Tried by eye, the servo looked the same with and without it. The dips haven’t been measured yet.','These sums are the worst case: a real supply helps.']}],
-   sliders:[{id:'gulp',name:'Gulp',min:100,max:800,step:50,value:500,show:n=>n+' mA'},{id:'size',name:'Capacitor',min:0,max:5,step:1,value:5,show:i=>SIZE[i]+' µF'}],picture:dip},
+  Types:{steps:[
+    {title:'Which one do I need?',lines:['Work out the size first, on the Size tab. Then ask these two questions.','Last, the voltage: pick one marked for about twice your supply, so 10 V on 5 V.']},
+    {title:'Ceramic',answer:'small and fast',lines:['The everyday one. It reacts quickest, so it goes right beside chips. It fits either way round. The Velleman set is all ceramic.']},
+    {title:'Electrolytic',answer:'big and cheap',lines:['For when you need lots of charge. Stripe to 0 V. Its value can be 20% out, and it’s too slow for very fast noise.']},
+    {title:'Film',answer:'accurate',lines:['For when the value is the answer, like a timer that has to be right. It hardly drifts, and fits either way round.']},
+    {title:'Two you’ll rarely need',link:['choosing-capacitors.html','Every job and type, side by side →'],lines:['Tantalum and supercapacitors do special jobs. Skip them until a project asks for one.']}],
+   picture:typePicture},
+  Size:{steps:[
+    {title:'Steady a supply',answer:'I × t ÷ dip',set:{amps:500,sag:.5},lines:['A motor grabs current for about 1 ms before the supply catches up. How far may the voltage dip? Multiply current by time, then divide by the dip. Round up.'],sliders:[{id:'amps',name:'Gulp',min:100,max:1000,step:50,value:500,show:n=>n+' mA'},{id:'sag',name:'Dip allowed',min:.1,max:1,step:.1,value:.5,show:n=>n.toFixed(1)+' V'}]},
+    {title:'Set a time',answer:'t ÷ R',set:{wait:4,through:3},lines:['R × C is the time to 63%. So turn it round: divide the time you want by the resistor. That’s how the ceramic example gets 0.22 s. Must it be exact? Use film.'],sliders:[{id:'wait',name:'Time',min:0,max:WAIT.length-1,step:1,value:4,show:i=>time(WAIT[i])},{id:'through',name:'Resistor',min:0,max:THROUGH.length-1,step:1,value:3,show:i=>ohm(THROUGH[i])}]},
+    {title:'Pass sound, block DC',answer:'1 ÷ (6.28 × R × f)',set:{into:0,note:2},lines:['R is what it feeds: 8 Ω for a speaker. f is the lowest note you want. Too small, and you lose the bass. Round up.'],sliders:[{id:'into',name:'Feeds',min:0,max:INTO.length-1,step:1,value:0,show:i=>ohm(INTO[i])},{id:'note',name:'Lowest note',min:0,max:NOTE.length-1,step:1,value:2,show:i=>NOTE[i]+' Hz'}]},
+    {title:'Beside a chip',answer:'100 nF',lines:['No sum needed. A chip takes tiny, very fast sips, and 100 nF ceramic is the usual answer.']}],
+   picture:sizePicture},
   How:{steps:[
     {title:'What’s in the can',lines:['Two strips of aluminium foil, rolled up with paper between them. The paper is soaked in a liquid that conducts.']},
     {title:'The skin is the gap',lines:['Aluminium oxide on the plus foil. It doesn’t conduct. It’s only tens of millionths of a millimetre thick, and a thinner gap holds more charge.']},

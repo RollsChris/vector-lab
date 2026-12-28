@@ -30,6 +30,27 @@ const CONTEXTS: Record<string, LearningContext> = {
     source: { label: "MacTutor: Indian numerals", url: "https://mathshistory.st-andrews.ac.uk/HistTopics/Indian_numerals/" },
     applications: "Arithmetic operations calculate totals, changes, batches, rates, sharing, costs, measurements, computer instructions, and factorial arrangement counts used in probability.",
   },
+  "signs-and-order": {
+    basics: "a number line, positive and negative numbers, and subtracting as adding the opposite",
+    advanced: "collecting terms, rearranging equations, vectors, and knowing which operations can be swapped",
+    discovery: "In 628 the Indian mathematician Brahmagupta wrote out rules for calculating with positive and negative numbers, which he called fortunes and debts. One of them says a debt taken away from zero is a fortune.",
+    source: { label: "MacTutor: Brahmagupta", url: "https://mathshistory.st-andrews.ac.uk/Biographies/Brahmagupta/" },
+    applications: "Signed numbers describe temperatures below zero, money owed, heights below sea level, and voltages or forces that point the other way.",
+  },
+  "factors-multiples": {
+    basics: "times tables, exact division, and sharing into equal groups",
+    advanced: "simplifying fractions, common denominators, ratios, factorising, and prime numbers",
+    discovery: "Book seven of Euclid's Elements, written around 300 BCE, gives a step-by-step method for finding the greatest common divisor of two numbers. It is still taught and used as the Euclidean algorithm.",
+    source: { label: "MacTutor: Euclid", url: "https://mathshistory.st-andrews.ac.uk/Biographies/Euclid/" },
+    applications: "Common factors simplify fractions, ratios and gear sizes; common multiples show when repeating events, such as two bus timetables, line up again.",
+  },
+  "decimals-scientific-notation": {
+    basics: "place value, tenths and hundredths, and fractions as division",
+    advanced: "percentages, powers of ten, scientific notation, significant figures, and unit prefixes",
+    discovery: "Simon Stevin's short book De Thiende, published in 1585, explained decimal fractions and helped bring them into everyday use in Europe. He did not invent them: they had been used earlier in the Arab world and China.",
+    source: { label: "MacTutor: Simon Stevin", url: "https://mathshistory.st-andrews.ac.uk/Biographies/Stevin/" },
+    applications: "Decimals and percentages handle prices, discounts and measurements; scientific notation keeps very large and very small values readable, from star distances to capacitor sizes.",
+  },
   "order-of-operations": {
     basics: "one operation at a time and why an expression needs an agreed reading order",
     advanced: "nested brackets, powers, and left-to-right decisions within equal-precedence operations",
