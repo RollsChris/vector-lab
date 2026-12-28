@@ -79,7 +79,7 @@ select,#code{font:16px var(--mono);color:var(--fg);background:#101722;border:1px
 <details><summary>A timer that has to be accurate.</summary><p>Film, or C0G ceramic if the value is small. Not electrolytic or X7R: their values wander too much.</p></details>
 <details><summary>You need 16 V, but only have a 10 V one.</summary><p>Don’t use it. Over its limit the insulation can break through. The other way round, a 16 V one in a 10 V job, is fine.</p></details></section>
 
-<section class="card" id="tests"><div class="tag" id="done"></div><h2>Check one on its own</h2><p>This finds the value of a 100 nF ceramic with an Uno and a scope. For the 4700 µF, use the <a href="sensors.html#capacitor">tests on its own page</a>.</p><div id="checks"></div>
+<section class="card" id="tests"><div class="tag" id="done"></div><h2>Check one on its own</h2><p>This finds the value of a 100 nF ceramic with an Uno and a scope. To see the 4700 µF fill and empty, <a href="sensors.html#capacitor/Example">build the example on its own page</a>.</p><div id="checks"></div>
 <pre tabindex="0" aria-label="Test code">void setup() { pinMode(8, OUTPUT); }
 void loop() {
   digitalWrite(8, HIGH); delay(10);

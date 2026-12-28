@@ -80,7 +80,7 @@ const el=id=>document.getElementById(id),parts=window.partsList,key='ink.parts.v
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>`&#${c.charCodeAt(0)};`);
 const types=[...new Set(parts.map(p=>p.type))].sort();
 const names={'5-v-supply':'5 V supply','op-amp-preamp':'Op-amp preamp',...Object.fromEntries(window.buildGuides.map(b=>[b.id,b.name]))};
-const own=new Set(window.buildGuides.map(b=>b.id));
+const own=new Set(window.buildGuides.filter(b=>!b.page).map(b=>b.id));
 const used=p=>Object.entries(kitCheck.builds).filter(([,needs])=>needs.some(n=>n.part===p.id)).map(([id])=>`<a href="${own.has(id)?'bench-builds.html#'+id:id+'.html'}">${esc(names[id]??id[0].toUpperCase()+id.slice(1).replaceAll('-',' '))}</a>`);
 let view={type:'All',words:''};
 try{view={...view,...JSON.parse(localStorage.getItem(key))}}catch{}

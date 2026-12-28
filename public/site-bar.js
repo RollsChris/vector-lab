@@ -4,6 +4,7 @@
 window.siteSubjects = [
   { id: "maths", name: "Maths", href: "/maths/index.html", blurb: "From counting to calculus, with a 3D scene to push around in every lesson." },
   { id: "electronics", name: "Electronics", href: "/electronics/index.html", blurb: "Start with a rubbed ruler, end with a speaker amplifier. Labs, builds and calculators." },
+  { id: "programming", name: "Programming", href: "/programming/index.html", blurb: "" },
   // new subjects go above this line
 ];
 {

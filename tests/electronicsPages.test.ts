@@ -12,8 +12,8 @@ const read = (name: string) => fs.readFileSync(path.join(DIR, name), "utf8");
 const catalogue = JSON.parse(read("catalogue.json")) as CatalogueEntry[];
 
 describe("electronics pages", () => {
-  it("has all 24 public pages", () => {
-    expect(pages).toHaveLength(24);
+  it("has all 26 public pages", () => {
+    expect(pages).toHaveLength(26);
   });
 
   it.each(pages)("%s only links to files that exist", (page) => {
@@ -35,7 +35,7 @@ describe("electronics pages", () => {
 
 interface Part { id: string; name: string; type: string; qty: number | null; seen: boolean; note?: string; pic?: boolean }
 interface Need { part?: string; qty: number; name?: string; value?: boolean }
-interface Guide { id: string; name: string; picture?: string; fitting?: { picture: string }; mount?: { picture: string }; scope?: { picture: string }; needs: Need[]; wires: string[][]; vary: [string, number, number, number, number, (x: number) => string] }
+interface Guide { id: string; page?: string; name: string; picture?: string; fitting?: { picture: string }; mount?: { picture: string }; scope?: { picture: string }; needs: Need[]; wires: string[][]; vary: [string, number, number, number, number, (x: number) => string] }
 interface KitCheck { builds: Record<string, Need[]>; state(need: Need): [string, string] }
 
 /** Runs the real data and kit-check scripts against a stub page. */
@@ -99,7 +99,7 @@ describe("parts list and build guides", () => {
   });
 
   it("lists every build guide among the projects on the electronics home page", () => {
-    for (const guide of buildGuides) expect(read("index.html")).toContain(`<a href="bench-builds.html#${guide.id}"><b>${guide.name}</b>`);
+    for (const guide of buildGuides) expect(read("index.html")).toContain(`<a href="${guide.page ?? `bench-builds.html#${guide.id}`}"><b>${guide.name}</b>`);
   });
 
   it("lists every part breakdown under Components on the electronics home page", () => {
@@ -114,7 +114,8 @@ describe("parts list and build guides", () => {
   it("lists every build guide in the search, and each slider gives an answer", () => {
     for (const guide of buildGuides) {
       for (const picture of [guide.picture, guide.fitting?.picture, guide.mount?.picture, guide.scope?.picture]) if (picture) expect(fs.existsSync(path.join(DIR, picture)), picture).toBe(true);
-      expect(catalogue.find((entry) => entry.href === `bench-builds.html#${guide.id}`)?.name).toBe(guide.name);
+      expect(catalogue.find((entry) => entry.href === (guide.page ?? `bench-builds.html#${guide.id}`))?.name).toBe(guide.name);
+      if (guide.page) continue; // It has a page of its own, with its own tests.
       const [, min, max, , start, answer] = guide.vary;
       for (const x of [min, start, max]) expect(answer(x)).not.toMatch(/NaN|undefined|Infinity/);
     }

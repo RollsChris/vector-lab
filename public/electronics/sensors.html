@@ -22,7 +22,7 @@ img{display:block;width:100%;border:1px solid #26384c;border-radius:12px;margin:
 </style></head><body><script src="/site-bar.js"></script>
 <header><a href="index.html">← Electronics</a><span>Parts, one at a time</span><a href="parts.html">Parts list</a></header>
 <main></main>
-<script src="sensors.js"></script>
+<script src="sensors.js"></script><script src="board.js"></script><script src="circuits.js"></script><script src="parts/hcsr04.js"></script><script src="parts/dht11.js"></script><script src="parts/ls90.js"></script><script src="parts/nand.js"></script><script src="parts/relay.js"></script><script src="parts/esp8266.js"></script><script src="parts/esp32.js"></script><script src="parts/capacitor.js"></script>
 <script>
 (()=>{
 const main=document.querySelector('main'),all=window.sensorPages,get=id=>document.getElementById(id);
@@ -93,18 +93,6 @@ worked.esp32={
 
 worked.esp8266=worked.esp32;
 
-worked.ne555={
- html:`<h2>Worked example: how fast does it tick?</h2><p>A bigger resistor fills the capacitor more slowly. A bigger capacitor takes longer to fill. Either one slows the tick.</p>
-<div class="pair"><div>${dial('a','RB, kΩ',10,1000,10,1000)}${dial('b','220 nF capacitors side by side',1,7,1,3)}<output id="says" role="status"></output></div><ol id="sums"></ol></div><h3>The capacitor and the output</h3><div class="chart" id="chart"></div><div class="key"><span><i style="border-color:#b48cff"></i>Capacitor, pin 6</span><span><i style="border-color:#ffd84d"></i>Output, pin 3</span></div>`,
- run(rb,n){
-  const c=n*220,hi=.693*(1+rb)*c/1000,lo=.693*rb*c/1000,f=1000/(hi+lo),T=hi+lo,x=v=>50+v*660/(2*T),y=v=>150-v*26,cap=[],out=[];
-  for(const k of [0,T]){for(let i=0;i<=20;i++)cap.push([x(k+hi*i/20),y(5-3.333*Math.exp(-.693*i/20))]);for(let i=0;i<=20;i++)cap.push([x(k+hi+lo*i/20),y(3.333*Math.exp(-.693*i/20))]);out.push([x(k),180],[x(k+hi),180],[x(k+hi),220],[x(k+T),220])}
-  const ms=v=>v<10?v.toFixed(1):v.toFixed(0);
-  get('aNow').textContent=rb+' kΩ';get('bNow').textContent=n+', making '+c+' nF';
-  get('sums').innerHTML=['RA is 1 kΩ throughout.',`Filling takes 0.693 × (RA + RB) × C = ${ms(hi)} ms.`,`Emptying takes 0.693 × RB × C = ${ms(lo)} ms.`,`One tick is both: ${ms(T)} ms. 1000 ÷ ${ms(T)} = ${ms(f)} ticks a second.`].map(s=>`<li>${s}</li>`).join('');
-  get('says').textContent=`${ms(f)} ticks a second.`;
-  get('chart').innerHTML=`<svg viewBox="0 0 740 260" style="min-width:520px" role="img" aria-label="Two ticks, ${ms(T)} milliseconds each">${path([[50,y(3.333)],[710,y(3.333)]],'stroke="#26384c"')}${path([[50,y(1.667)],[710,y(1.667)]],'stroke="#26384c"')}${path(cap,'stroke="#b48cff" stroke-width="3"')}${path(out,'stroke="#ffd84d" stroke-width="3"')}<text x="50" y="${y(3.333)-8}">3.3 V</text><text x="380" y="250" text-anchor="middle">Two ticks, ${ms(2*T)} ms</text></svg>`;
- }};
 worked.ls90={
  html:`<h2>Worked example: which outputs are high?</h2><p>Send it ticks and read the count. The lights here are the outputs that are high.</p>
 <div class="pair"><div>${dial('a','Ticks sent',0,30,1,7)}${dial('b','Resets when it reaches',2,10,1,10)}<output id="says" role="status"></output></div><ol id="sums"></ol></div><div class="chart" id="chart"></div>`,
@@ -140,6 +128,7 @@ function index(){
 function show(s){
  const key='ink.sensor.'+s.id+'.v1',w=worked[s.id],build='bench-builds.html#'+s.project;
  document.title=s.name+' · Electronics lab';
+ if(circuits[s.id])return partPage(main,s);
  main.innerHTML=`<nav><a href="index.html#components">← All components</a>${s.project?`<a href="${build}">Used in: ${esc(s.projectName)} →</a>`:''}</nav><h1>${esc(s.name)}</h1><p>${esc(s.lead)}</p>${s.lesson?`<p><a href="${s.lesson[0]}">${esc(s.lesson[1])} →</a></p>`:''}
 <section class="card"><div class="tag">What happens inside</div><h2>How it works</h2><div class="stages">${s.inside.map(([t,x],i)=>`<div><b>${i+1} · ${esc(t)}</b><p>${esc(x)}</p></div>`).join('')}</div>
 <a href="${s.picture}"><img src="${s.picture}" alt="${esc(s.alt)}"></a><small>Select the picture to see it full size</small></section>
@@ -162,7 +151,7 @@ ${s.project?`<section class="card"><div class="tag">Use it for real</div><h2>Bui
  main.oninput=()=>{update();try{localStorage.setItem(key,JSON.stringify(Object.fromEntries(fields.map(f=>[f.id,f.type==='checkbox'?f.checked:f.value]))))}catch{}};
  update();
 }
-function route(){main.oninput=null;const s=all.find(s=>s.id===location.hash.slice(1));s?show(s):index();scrollTo(0,0)}
+function route(){main.oninput=null;document.body.classList.remove('fit');const [id,tab]=location.hash.slice(1).split('/'),s=all.find(s=>s.id===id);s?show(s):index();if(s&&tab)openTab(tab);scrollTo(0,0)}
 addEventListener('hashchange',route);route();
 })();
 </script></body></html>

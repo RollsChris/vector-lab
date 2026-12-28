@@ -134,14 +134,14 @@ function flow(c){
 function index(){
  document.title='Arduino and Raspberry Pi builds · Electronics lab';main.id='';
  main.innerHTML=`<div class="tag">Projects / made for the parts here</div><h1>Arduino and Raspberry Pi builds.</h1><p>${all.length} builds chosen around parts that are already on the bench. The badge shows what each one still needs.</p>
- <div id="cards">${all.map(b=>`<a class="module" href="#${b.id}"><div class="tag">${esc(b.level)} · ${esc(b.time)} · ${esc(b.board)}</div><div style="margin:8px 0">${kitCheck.summary(b.id)}</div><h2>${esc(b.name)}</h2><p>${esc(b.goal)}</p><b>Open build guide →</b></a>`).join('')}</div>`;
+ <div id="cards">${all.map(b=>`<a class="module" href="${b.page||'#'+b.id}"><div class="tag">${esc(b.level)} · ${esc(b.time)} · ${esc(b.board)}</div><div style="margin:8px 0">${kitCheck.summary(b.id)}</div><h2>${esc(b.name)}</h2><p>${esc(b.goal)}</p><b>Open build guide →</b></a>`).join('')}</div>`;
 }
 function guide(b){
  const i=all.indexOf(b),key='ink.bench-build.'+b.id+'.v1',[control,min,max,step,value,result]=b.vary;
  document.title=b.name+' · Electronics lab';main.id='guide';
  main.innerHTML=`<nav><a href="projects.html">← All projects</a><small>${esc(b.level)} · ${esc(b.time)} · ${esc(b.board)}</small></nav>
 <h1>${esc(b.name)}</h1><p>${esc(b.goal)}</p>
-${b.sensor?`<p id="sensorLink"><a href="sensors.html#${b.sensor[0]}">${esc(b.sensor[1])}: how it works, and how to test it on its own →</a>${(b.also||[]).map(([href,name])=>` &nbsp; <a href="${href}">${esc(name)} →</a>`).join('')}</p>`:''}
+${b.sensor?`<p id="sensorLink"><a href="sensors.html#${b.sensor[0]}">${esc(b.sensor[1])}: how it works, and a small circuit to try →</a>${(b.also||[]).map(([href,name])=>` &nbsp; <a href="${href}">${esc(name)} →</a>`).join('')}</p>`:''}
 ${b.status?`<div class="notice" id="status">${esc(b.status)}</div>`:''}
 <div class="notice">Low-voltage DC only. Unplug the power before you move a wire, and check + and − before you plug it back in.</div>
 ${b.fitting?`<div class="module" id="fitting"><div class="tag">Before you wire anything</div><h2>${esc(b.fitting.title)}</h2><p>${esc(b.fitting.intro)}</p>
@@ -166,7 +166,7 @@ ${b.learned?`<div class="module" id="learned"><div class="tag">From the real bui
 ${b.scope?`<div class="module" id="scope"><div class="tag">Go further</div><h2>${esc(b.scope.title||'See it on an oscilloscope')}</h2><p>${esc(b.scope.intro)}</p>
 <a href="${b.scope.picture}" title="Open full size"><img class="wiring" src="${b.scope.picture}" alt="${esc(b.scope.alt)}"></a>
 <div class="notice">${esc(b.scope.warning)} <a href="safe-oscilloscope-use.html#lab-1">Scope setup →</a></div>
-<div class="pair"><ol>${b.scope.steps.map(s=>`<li>${esc(s)}</li>`).join('')}</ol><table><tbody>${b.scope.settings.map(([k,v])=>`<tr><th scope="row">${esc(k)}</th><td>${esc(v)}</td></tr>`).join('')}</tbody></table></div>${b.sensor&&!b.scope.own?`<p style="margin:14px 0 0"><a href="sensors.html#${b.sensor[0]}">See real results and how to read them →</a></p>`:''}</div>`:''}
+<div class="pair"><ol>${b.scope.steps.map(s=>`<li>${esc(s)}</li>`).join('')}</ol><table><tbody>${b.scope.settings.map(([k,v])=>`<tr><th scope="row">${esc(k)}</th><td>${esc(v)}</td></tr>`).join('')}</tbody></table></div>${b.sensor&&!b.scope.own&&['dht11','hcsr04'].includes(b.sensor[0])?`<p style="margin:14px 0 0"><a href="sensors.html#${b.sensor[0]}/Bench">See real results and how to read them →</a></p>`:''}</div>`:''}
 <nav><a href="${i?'#'+all[i-1].id:'projects.html'}">← ${i?esc(all[i-1].name):'All projects'}</a><a href="${i<all.length-1?'#'+all[i+1].id:'projects.html'}">${i<all.length-1?esc(all[i+1].name):'All projects'} →</a></nav>`;
  const get=id=>document.getElementById(id),fields=[...main.querySelectorAll('input,textarea')];
  if(b.code){main.querySelector('#mainCode pre').textContent=b.code;
@@ -177,7 +177,7 @@ ${b.scope?`<div class="module" id="scope"><div class="tag">Go further</div><h2>$
  main.oninput=()=>{update();try{localStorage.setItem(key,JSON.stringify(Object.fromEntries(fields.map(f=>[f.id,f.type==='checkbox'?f.checked:f.value]))));get('saved').textContent='Saved in this browser'}catch{get('saved').textContent='Storage unavailable. Copy your readings before leaving.'}};
  update();
 }
-function route(){main.oninput=null;const b=all.find(b=>b.id===location.hash.slice(1));b?guide(b):index();scrollTo(0,0)}
+function route(){main.oninput=null;const b=all.find(b=>b.id===location.hash.slice(1));if(b?.page)return location.replace(b.page);b?guide(b):index();scrollTo(0,0)}
 addEventListener('hashchange',route);route();
 })();
 </script></body></html>

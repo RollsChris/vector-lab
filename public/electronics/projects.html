@@ -187,7 +187,7 @@ if(!n){
  <a class="module" href="breadboard-power-module.html#lab-4"><div class="tag">Next · once 01 and 03 to 06 work</div><h2>Run it from your power board</h2><p>Swap the bench supply and the 5 V regulator for one wall plug.</p><b>Open build guide →</b></a>
  <div class="tag" style="margin-top:42px">Arduino and Raspberry Pi builds</div><h2>Use what’s already on the bench</h2>
  <p>Arduino and Raspberry Pi builds, each checked against the <a href="parts.html">parts list</a>.</p>
- <div class="pair" style="gap:0 18px">${window.buildGuides.map(b=>`<a class="module" data-build="${b.id}" href="bench-builds.html#${b.id}"><div class="tag">${b.level} · ${b.time} · ${b.board}</div><h2>${b.name}</h2><p>${b.goal}</p><b>Open build guide →</b></a>`).join('')}</div>
+ <div class="pair" style="gap:0 18px">${window.buildGuides.map(b=>`<a class="module" data-build="${b.id}" href="${b.page||`bench-builds.html#${b.id}`}"><div class="tag">${b.level} · ${b.time} · ${b.board}</div><h2>${b.name}</h2><p>${b.goal}</p><b>Open build guide →</b></a>`).join('')}</div>
  <div class="tag" style="margin-top:42px">Side builds · standalone, any order</div><h2>Quick experiments</h2>
  <p>One-evening circuits that stand on their own. Each one makes a single idea visible.</p>
  <a class="module" href="ghost-finder.html"><div class="tag">Starter · 30 min · Current gain, stacked</div><h2>Ghost finder</h2><p>Three transistors in a chain light an LED from the charge on a bare wire. Hunt down mains cables, catch static and prove the “ghost” is 50 Hz.</p><b>Open build guide →</b></a>`;

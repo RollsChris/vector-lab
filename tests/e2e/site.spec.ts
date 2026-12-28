@@ -131,11 +131,16 @@ for (const [build, sensor, name] of [["weather", "dht11", "DHT11"], ["parking", 
   await page.locator("#sensorLink a").click();
   await expect(page).toHaveURL(new RegExp(`sensors\\.html#${sensor}$`));
   await expect(page.locator("h1")).toContainText(name);
-  await expect(page.locator("#tests .check")).toHaveCount(8);
+  await expect(page.getByRole("tab", { name: "Basics" })).toHaveAttribute("aria-selected", "true");
   expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
-  await page.locator("#test0").check();
+  // The circuit you're building is still at the same step when you come back.
+  await page.getByRole("tab", { name: "Example" }).click();
+  await page.getByRole("button", { name: "Got them" }).click();
+  await page.getByRole("button", { name: "Next" }).click();
+  await expect(page.locator("#panel")).toContainText("Step 2 of");
   await page.reload();
-  await expect(page.locator("#test0")).toBeChecked();
+  await page.getByRole("tab", { name: "Example" }).click();
+  await expect(page.locator("#panel")).toContainText("Step 2 of");
   expect(errors).toEqual([]);
 });
 
@@ -155,12 +160,25 @@ test("the radar explains its capacitor and links to a page about it", async ({ p
   await expect(page.locator("#fitting")).toContainText("looked no different by eye");
   await page.locator("#fitting").getByRole("link", { name: /only works one way round/ }).click();
   await expect(page.locator("h1")).toHaveText("Electrolytic capacitor");
-  await expect(page.locator("#tests .check")).toHaveCount(5);
-  await expect(page.locator("#deeper")).toContainText("aluminium oxide");
+  await page.getByRole("tab", { name: "How" }).click();
+  await page.getByRole("button", { name: /The skin is the gap/ }).click();
+  await expect(page.locator("#panel")).toContainText("Aluminium oxide");
+  // 10,000 × 0.0001 = 1 s, and five of those is 5 s. With 100,000 it's ten times longer.
+  await page.getByRole("tab", { name: "Charge" }).click();
+  await expect(page.locator("#says")).toContainText("63% full at 1 s");
+  await page.getByRole("button", { name: /How long to charge/ }).click();
+  await expect(page.locator("#says")).toContainText("charged in 5 s");
+  await page.getByLabel(/Resistor/).fill("3");
+  await expect(page.locator("#says")).toContainText("charged in 50 s");
+  await page.getByRole("button", { name: /How long to discharge/ }).click();
+  await expect(page.locator("#says")).toContainText("empty in 50 s");
+  await expect(page.locator("#panel")).not.toContainText("555");
+  await page.getByRole("tab", { name: "Dip" }).click();
   // 0.5 A for 1 ms out of 4700 uF is 0.11 V; out of 100 uF it would be 5 V, so it is empty.
   await expect(page.locator("#says")).toContainText("0.11 V");
-  await page.locator("#b").fill("0");
+  await page.getByLabel(/Capacitor/).fill("0");
   await expect(page.locator("#says")).toContainText("empty");
+  await page.getByRole("tab", { name: "Limits" }).click();
   await expect(page.getByRole("link", { name: /Adafruit 1589/ })).toHaveAttribute("href", "https://www.adafruit.com/product/1589");
   expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
   expect(errors).toEqual([]);
@@ -209,10 +227,25 @@ test("the radar bracket goes together in 3D and warns about long screws", async 
   expect(errors).toEqual([]);
 });
 
+test("the capacitor example shows where the scope goes and what it draws", async ({ page }) => {
+  await page.goto("/electronics/sensors.html#capacitor/Example");
+  await page.getByRole("button", { name: "Scope", exact: true }).click();
+  await expect(page.locator("#picture").getByText("Probe tip")).toBeVisible();
+  await expect(page.locator("#picture").getByText("0 V only")).toBeVisible();
+  await page.getByRole("button", { name: /Measure the fade/ }).click();
+  await expect(page.locator("#picture").getByText("4.4 V", { exact: true })).toBeVisible();
+  await expect(page.locator("#picture").getByText("2.8 V", { exact: true })).toBeVisible();
+  await page.getByRole("button", { name: "Breadboard", exact: true }).click();
+  await expect(page.locator("#panel")).toContainText("Get these out first");
+  await page.getByRole("tab", { name: "Charge" }).click();
+  await expect(page.getByRole("button", { name: "Scope", exact: true })).toBeHidden();
+});
+
 test("the capacitor lesson picks a part for a job", async ({ page }) => {
   const errors = trackErrors(page);
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto("/electronics/sensors.html#capacitor");
+  await page.getByRole("button", { name: /What it’s for/ }).click();
   await page.getByRole("link", { name: /How to choose a capacitor/i }).click();
   await expect(page.locator("h1")).toHaveText("Choosing a capacitor");
   await expect(page.locator("#answer")).toContainText("100 nF");
@@ -246,7 +279,7 @@ test("the Components tile leads to every part, and each link opens a real page",
   for (const link of new Set(links.map((l) => l.split("#")[0]))) expect((await request.get(link)).ok(), link).toBe(true);
   await page.locator("#components").getByRole("link", { name: /^Capacitor/ }).click();
   await expect(page.locator("h1")).toHaveText("Electrolytic capacitor");
-  await page.getByRole("link", { name: "← All components" }).click();
+  await page.getByRole("link", { name: "All components" }).click();
   await expect(page.locator("#components h2")).toBeInViewport();
   expect(errors).toEqual([]);
 });
@@ -260,21 +293,27 @@ test("the radar shows its wiring picture and keeps the two supplies apart", asyn
 test("the sensor breakdowns show what was really measured", async ({ page }) => {
   await page.goto("/electronics/bench-builds.html#parking");
   await page.locator("#scope").getByRole("link", { name: /real results/ }).click();
-  await expect(page.locator("#seen")).toContainText("460 µs");
-  await expect(page.locator("#seen")).toContainText("1180 µs");
-  await expect.poll(() => page.locator("#seen img").evaluate((img: HTMLImageElement) => img.naturalWidth)).toBeGreaterThan(0);
-  await page.goto("/electronics/sensors.html#dht11");
-  await expect(page.locator("#seen")).toContainText("70 µs");
+  await expect(page.getByRole("tab", { name: "Bench" })).toHaveAttribute("aria-selected", "true");
+  await expect(page.locator("#picture")).toContainText("460 µs");
+  await expect(page.locator("#picture")).toContainText("1180 µs");
+  await page.goto("/electronics/bench-builds.html#weather");
+  await page.locator("#scope").getByRole("link", { name: /real results/ }).click();
+  await expect(page.locator("h1")).toHaveText("DHT11 sensor");
+  await expect(page.locator("#panel")).toContainText("24 or 70 µs");
 });
 
 test("the sensor breakdowns work their examples out", async ({ page }) => {
-  await page.goto("/electronics/sensors.html#hcsr04");
+  await page.goto("/electronics/sensors.html#hcsr04/Echo");
+  await page.getByRole("button", { name: /How long is Echo/ }).click();
   // 40 cm there and back at 343 m/s is 1165 us.
   await expect(page.locator("#says")).toContainText("1165 µs");
   await page.goto("/electronics/sensors.html#dht11");
+  await page.getByRole("tab", { name: "Bits" }).click();
+  await page.getByRole("button", { name: /Eight bits each/ }).click();
+  await expect(page.locator("#says")).toContainText("51 is 00110011");
+  await page.getByRole("button", { name: /The check/ }).click();
   // 51 + 0 + 21 + 4 = 76, and 51 is 00110011.
   await expect(page.locator("#says")).toContainText("51 + 0 + 21 + 4 = 76");
-  await expect(page.locator("#sums")).toContainText("00110011");
 });
 
 test("the parking sensor's scope section covers Trig as well as Echo", async ({ page }) => {
@@ -347,29 +386,300 @@ test("every lab link opens its own lab", async ({ page }) => {
   for (const href of new Set(labs)) {
     await page.goto("about:blank");
     await page.goto(`/electronics/${href}`);
-    const [file, lab] = href.split("#");
-    // The power module is one long page; every other course shows one lab at a time.
-    if (file.startsWith("breadboard")) await expect(page.locator(`#${lab}`)).toBeVisible();
-    const heading = file.startsWith("breadboard") ? lab : await page.locator("h1").innerText();
+    const [file] = href.split("#");
+    // A part's page opens at a tab and a choice on it; every other course shows one lab at a time.
+    const tab = page.getByRole("tab", { selected: true });
+    const heading = (await tab.count()) ? `${await tab.innerText()} ${(await page.locator('#panel [aria-pressed="true"]').allInnerTexts()).join()}` : await page.locator("h1").innerText();
     seen.add(`${file} ${heading}`);
   }
   expect(seen.size).toBe(new Set(labs).size);
+});
+
+test("the dice project shows its lights, keeps a tally and ticks off parts", async ({ page }) => {
+  const errors = trackErrors(page), tab = (name: string) => page.getByRole("tab", { name, exact: true }), panel = page.locator("#panel");
+  await page.goto("/electronics/dice.html");
+  await tab("Test").click();
+  await expect(panel.locator("#says")).toContainText("1 tick: 1");
+  await panel.getByRole("button", { name: /Speed it up/ }).click();
+  // 1.44 / ((1k + 2 x 10k) x 220 nF) is 312 a second.
+  await expect(panel.locator("#says")).toContainText("312 ticks a second");
+  await panel.getByRole("button", { name: /Is it fair/ }).click();
+  for (const n of ["3", "6", "3"]) await panel.getByRole("button", { name: n, exact: true }).click();
+  await panel.getByRole("button", { name: "Undo" }).click();
+  await expect(panel.locator("#says")).toContainText("58 to go");
+  await tab("Parts").click();
+  await panel.getByLabel(/555 timer/).check();
+  await page.reload();
+  await tab("Parts").click();
+  await expect(panel.getByLabel(/555 timer/)).toBeChecked();
+  await expect(panel.locator("#says")).toContainText("1 of 12");
+  await tab("Test").click();
+  await panel.getByRole("button", { name: /Is it fair/ }).click();
+  await expect(panel.locator("#says")).toContainText("58 to go");
+  expect(errors).toEqual([]);
 });
 
 test("the no-code dice and the warm fan guides open, and their parts explain themselves", async ({ page }) => {
   const errors = trackErrors(page);
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto("/electronics/bench-builds.html#dice");
-  await expect(page.locator("#mainCode")).toHaveCount(0);
-  // 1.44 / ((1k + 2 x 1M) x 660 nF) is 1.1 a second.
-  await expect(page.locator("#prediction")).toContainText("1.1 ticks");
+  // Old links to the dice still land on it.
+  await expect(page).toHaveURL(/dice\.html/);
+  await expect(page.locator("h1")).toHaveText("Dice with no code");
   await page.goto("/electronics/bench-builds.html#warm-fan");
   await expect(page.locator("#mainCode pre")).toContainText("ON_AT = 26");
-  for (const [part, says] of [["ne555", "1.1 ticks"], ["ls90", "Count 7"], ["nand", "output is low"], ["relay", "71 mA"], ["esp32", "3.3 V"]]) {
+  for (const [part, says] of [["ls90/Count", "Count 7"], ["nand/How", "output is low"], ["esp32/Divider", "3.3 V"]]) {
     await page.goto(`/electronics/sensors.html#${part}`);
     await expect(page.locator("#says")).toContainText(says);
-    await expect.poll(() => page.locator("img").first().evaluate((img: HTMLImageElement) => img.naturalWidth)).toBeGreaterThan(0);
     expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth), part).toBeLessThanOrEqual(0);
   }
+  expect(errors).toEqual([]);
+});
+
+test("the RC page fits on one screen, does its sums, and links both ways with the 555", async ({ page }) => {
+  const errors = trackErrors(page);
+  const tab = (name: string) => page.getByRole("tab", { name, exact: true }), panel = page.locator("#panel"), says = page.locator("#says");
+  const fits = (at: string) => page.evaluate(() => {
+    const box = document.querySelector("[role=tabpanel]")!, root = document.documentElement;
+    return [root.scrollHeight - innerHeight, root.scrollWidth - innerWidth, box.scrollHeight - box.clientHeight].map((n) => Math.max(0, n));
+  }).then((over) => expect(over, at).toEqual([0, 0, 0]));
+  for (const [width, height] of [[1280, 720], [390, 844]]) {
+    await page.setViewportSize({ width, height });
+    await page.goto("/electronics/rc-circuit.html");
+    for (const [name, steps] of [["Basics", 4], ["Uses", 5], ["Filling", 3], ["Curve", 3], ["Equation", 5], ["555", 4], ["Scope", 5]] as const) {
+      await tab(name).click();
+      for (let i = 0; i < steps; i++) {
+        await panel.locator(`[data-pick="${i}"]`).click();
+        await expect(page.locator("#picture svg")).toBeInViewport({ ratio: 0.99 });
+        await fits(`${name} ${i + 1} at ${width}`);
+      }
+    }
+    await tab("Example").click();
+    await page.getByRole("button", { name: "Got them" }).click();
+    for (let i = 1; i <= 6; i++) {
+      await fits(`step ${i} at ${width}`);
+      await page.getByRole("button", { name: i < 6 ? "Next" : "Switched on" }).click();
+    }
+    await expect(panel).toContainText("5 s: 3.3 V");
+    await fits(`finished at ${width}`);
+    await page.evaluate(() => localStorage.clear());
+  }
+  // By hand: 1,000 × 0.0047 = 4.7 s, and 5 × (1 − 0.368) = 3.16 V.
+  // It opens by saying what the thing is, then what it's for.
+  await page.reload();
+  await expect(page.getByRole("tab").first()).toHaveText("Basics");
+  await expect(tab("Basics")).toHaveAttribute("aria-selected", "true");
+  await expect(panel).toContainText("Join them in a row and you have an RC circuit");
+  await tab("Uses").click();
+  await expect(panel.getByRole("link", { name: /555/ })).toHaveAttribute("href", "sensors.html#ne555");
+  for (const use of ["Measure time", "Smooth out noise", "Clean up a button", "Make an in-between voltage", "Let only changes through"]) await expect(panel).toContainText(use);
+  await tab("Filling").click();
+  await panel.getByRole("button", { name: /Half full/ }).click();
+  await expect(says).toContainText("2.5 V + 2.5 V = 5 V");
+  await tab("Curve").click();
+  await expect(says).toContainText("1,000 × 0.0047 = 4.7 s");
+  await page.getByLabel(/Resistor/).fill("3");
+  await expect(says).toContainText("2,200 × 0.0047 = 10.3 s");
+  await tab("Equation").click();
+  await panel.getByRole("button", { name: /Walk it/ }).click();
+  await expect(says).toContainText("0.75 multiplied 4 times = 0.316");
+  await panel.getByRole("button", { name: /The equation/ }).click();
+  await expect(says).toContainText("(1 − 0.368) = 3.16 V");
+  await page.getByLabel(/Time, t/).fill("10");
+  await expect(says).toContainText("4.40 V");
+  // The scope experiment: 10,000 × 0.0000001 = 1 ms, and 0.693 of that from one third to two thirds.
+  await tab("Scope").click();
+  await panel.getByRole("button", { name: /See the curve/ }).click();
+  await expect(says).toContainText("R × C = 1 ms");
+  await panel.getByRole("button", { name: /Time the middle/ }).click();
+  await expect(says).toContainText("0.693 ms");
+  await panel.getByRole("button", { name: /Now the 555/ }).click();
+  await expect(says).toContainText("Low 0.693 ms, high 0.762 ms");
+  await expect(says).toContainText("687 times a second");
+  await page.getByLabel(/Resistor/).fill("1");
+  await expect(says).toContainText("Low 0.568 ms");
+  // There and back. Coming back lands on the tab you left.
+  await tab("555").click();
+  await panel.getByRole("link", { name: /Back to the 555/ }).click();
+  await expect(page.locator("h1")).toHaveText("555 timer");
+  await tab("Waveform").click();
+  await expect(panel.getByRole("link", { name: /555 project/ })).toHaveAttribute("href", "dice.html");
+  await panel.getByRole("link", { name: /RC circuit/ }).click();
+  await expect(page.locator("h1")).toHaveText("RC circuit");
+  await page.goBack();
+  await expect(tab("Waveform")).toHaveAttribute("aria-selected", "true");
+  expect(errors).toEqual([]);
+});
+
+test("the 555 page fits on one screen, with the board beside every tab", async ({ page }) => {
+  const errors = trackErrors(page);
+  const tab = (name: string) => page.getByRole("tab", { name });
+  const fits = (at: string) => page.evaluate(() => {
+    const panel = document.querySelector("[role=tabpanel]")!, root = document.documentElement;
+    return [root.scrollHeight - innerHeight, root.scrollWidth - innerWidth, panel.scrollHeight - panel.clientHeight].map((n) => Math.max(0, n));
+  }).then((over) => expect(over, at).toEqual([0, 0, 0]));
+  for (const [width, height] of [[1280, 720], [1920, 1080], [390, 844]]) {
+    await page.setViewportSize({ width, height });
+    await page.goto("/electronics/sensors.html#ne555");
+    for (const name of ["Basics", "Pins", "How", "Waveform", "Speed", "Example", "Change", "Limits"]) {
+      await tab(name).click();
+      await expect(page.locator("#picture svg")).toBeInViewport({ ratio: 0.99 });
+      await fits(`${name} at ${width}`);
+    }
+    // It opens by saying what the chip does. Then every pin is numbered, named and explained.
+    await page.reload();
+    await expect(page.getByRole("tab").first()).toHaveText("Basics");
+    await expect(tab("Basics")).toHaveAttribute("aria-selected", "true");
+    await tab("Pins").click();
+    for (const [n, name] of ["Ground", "Trigger", "Output", "Reset", "Control", "Threshold", "Discharge", "Supply"].entries()) {
+      await page.locator(`#picture [data-pin="${n + 1}"]`).click();
+      await expect(page.locator("#panel h2")).toHaveText(`Pin ${n + 1}: ${name}`);
+      await fits(`pin ${n + 1} at ${width}`);
+    }
+    await page.getByRole("button", { name: "Pin 1", exact: true }).click();
+    await page.getByRole("button", { name: "Next" }).click();
+    await expect(page.locator("#panel h2")).toHaveText("Pin 2: Trigger");
+    await page.getByRole("button", { name: "Pin 8", exact: true }).click();
+    await page.getByRole("button", { name: "Build it" }).click();
+    await expect(tab("Example")).toHaveAttribute("aria-selected", "true");
+    // Every step has to fit as well, not just the first.
+    await tab("Example").click();
+    await page.getByRole("button", { name: "Got them" }).click();
+    for (let step = 1; step <= 10; step++) {
+      await expect(page.locator("#panel")).toContainText(`Step ${step} of 10`);
+      // A hole's name is spelled out, and marked on the board.
+      if (step === 3) {
+        await expect(page.locator("#panel")).toContainText("j5 means row j, column 5");
+        await expect(page.locator("#picture").getByText("j5", { exact: true })).toHaveCount(1);
+      }
+      await fits(`step ${step} at ${width}`);
+      await page.getByRole("button", { name: step < 10 ? "Next" : "Switched on" }).click();
+    }
+    await expect(page.locator("#panel")).toContainText("It should blink about three times a second");
+    await fits(`finished at ${width}`);
+    // It remembers where you got to, and you can go back to any step.
+    await page.reload();
+    await tab("Example").click();
+    await expect(page.locator("#panel")).toContainText("It should blink about three times a second");
+    await page.getByRole("button", { name: "Step 3", exact: true }).click();
+    await expect(page.locator("#panel")).toContainText("Step 3 of 10");
+    await page.evaluate(() => localStorage.clear());
+    await page.reload();
+  }
+  // The schematic is one press away, follows the same tabs, and stays chosen.
+  await tab("Example").click();
+  await page.getByRole("button", { name: "Schematic" }).click();
+  for (const name of ["Basics", "Pins", "How", "Waveform", "Speed", "Example", "Change", "Limits"]) {
+    await tab(name).click();
+    await expect(page.locator("#picture svg")).toBeInViewport({ ratio: 0.99 });
+    await fits(`${name} with the schematic`);
+  }
+  await page.reload();
+  await tab("Example").click();
+  await expect(page.locator("#picture svg")).toHaveAttribute("aria-label", /Schematic/);
+  await page.getByRole("button", { name: "Breadboard" }).click();
+  // What you pick beside the board changes the board.
+  // Inside the chip, one part at a time, and then all of it running.
+  const says = page.locator("#says"), memory = page.locator("#picture [data-part=memory]"), drain = page.locator("#picture [data-part=drain]");
+  await tab("How").click();
+  for (const name of [/Two marks/, /Two watchers/, /A memory/, /A drain/, /Run it/]) {
+    await page.getByRole("button", { name }).click();
+    await expect(page.locator("#picture svg")).toBeInViewport({ ratio: 0.99 });
+    await fits(`${name} inside the chip`);
+  }
+  await page.locator("#round").fill("0");
+  await expect(says).toContainText("1.7 V");
+  await expect(memory).toContainText("ON");
+  // Half way up and half way down are both between the marks. Only the memory tells them apart.
+  await page.locator("#round").fill("24");
+  await expect(memory).toContainText("ON");
+  await expect(drain).toContainText("not draining");
+  await page.locator("#round").fill("50");
+  await expect(says).toContainText("3.3 V");
+  await expect(memory).toContainText("OFF");
+  await page.locator("#round").fill("76");
+  await expect(memory).toContainText("OFF");
+  await expect(drain).toHaveText("draining");
+  await fits("half way down");
+  // Every current, with the light on and with it off. What goes in comes back out.
+  await tab("Example").click();
+  await page.getByRole("button", { name: "Currents", exact: true }).click();
+  await page.getByRole("button", { name: /Light on/ }).click();
+  await expect(page.locator("#picture svg")).toHaveAttribute("aria-label", /light on.*4 mA/i);
+  await expect(page.locator("#picture").getByText("4 mA", { exact: true })).toHaveCount(2);
+  await fits("light on");
+  await page.getByRole("button", { name: /Light off/ }).click();
+  await expect(page.locator("#picture").getByText("8 mA", { exact: true })).toHaveCount(2);
+  await expect(page.locator("#picture").getByText("5 mA", { exact: true })).toHaveCount(1);
+  await expect(page.locator("#picture").getByText("0 mA", { exact: true })).toHaveCount(1);
+  await fits("light off");
+  // The output wave. Timings by hand: 0.693 × (top + bottom) × C on, 0.693 × bottom × C off.
+  await tab("Waveform").click();
+  const facts = page.locator("#facts"), wave = page.locator("#picture [data-trace=output]"), why = page.locator("#why");
+  await expect(facts).toContainText("On 0.153 s");
+  await expect(facts).toContainText("Off 0.152 s");
+  await expect(facts).toContainText("3.3 a second");
+  const before = await wave.getAttribute("d");
+  await page.getByLabel(/Top resistor/).fill("9");
+  await expect(facts).toContainText("On 0.305 s");
+  await expect(facts).toContainText("Off 0.152 s");
+  await expect(facts).toContainText("On for 67%");
+  await expect(why).toContainText("only the filling");
+  expect(await wave.getAttribute("d")).not.toBe(before);
+  await fits("the wave with a bigger top resistor");
+  await page.getByRole("button", { name: "Back to the one you built" }).click();
+  await expect(facts).toContainText("On 0.153 s");
+  await page.getByLabel(/Bottom resistor/).fill("6");
+  await expect(facts).toContainText("Off 15.2 ms");
+  await fits("the wave with a smaller bottom resistor");
+  // The slowest and the fastest still draw a couple of whole blinks.
+  for (const [top, bottom, cap] of [["9", "9", "6"], ["0", "0", "0"]]) {
+    await page.getByLabel(/Top resistor/).fill(top);
+    await page.getByLabel(/Bottom resistor/).fill(bottom);
+    await page.getByLabel(/Capacitor/).fill(cap);
+    expect((await wave.getAttribute("d"))!.split("L").length).toBeGreaterThan(6);
+    await fits(`the wave at ${top} ${bottom} ${cap}`);
+  }
+  await tab("Change").click();
+  await page.getByRole("button", { name: /Add a second 220 nF/ }).click();
+  await expect(page.locator("#picture [data-id=C2]")).toHaveCount(1);
+  await tab("Limits").click();
+  await expect(page.locator("#picture [data-id=C2]")).toHaveCount(0);
+  await tab("Speed").click();
+  // 1 MΩ and 220 nF: R × C is 0.22 s, it fills through both resistors and empties through one.
+  const panel = page.locator("#panel"), lit = (id: string) => page.locator(`#picture .now[data-id=${id}]`);
+  await page.getByRole("button", { name: /Start with R × C/ }).click();
+  await expect(panel).toContainText("1,000,000 × 0.00000022 = 0.22 s");
+  await page.getByRole("button", { name: /Filling/ }).click();
+  await expect(panel).toContainText("0.693 × 1,001,000 × 0.00000022 = 0.1526 s");
+  await expect(lit("RA")).toHaveCount(1);
+  await expect(lit("RB")).toHaveCount(1);
+  await page.getByRole("button", { name: /Emptying/ }).click();
+  await expect(panel).toContainText("0.693 × 1,000,000 × 0.00000022 = 0.1525 s");
+  await expect(lit("RA")).toHaveCount(0);
+  // Charge drains through the big resistor into pin 7. None goes into pin 2 or 6, so those wires stay dark.
+  await page.getByRole("button", { name: "Schematic" }).click();
+  await expect(lit("drain")).toHaveCount(1);
+  await expect(lit("trig")).toHaveCount(0);
+  await expect(lit("sense")).toHaveCount(0);
+  await expect(lit("RB")).toHaveCount(1);
+  await page.getByRole("button", { name: /One blink/ }).click();
+  await expect(panel).toContainText("0.1526 + 0.1525 = 0.3051 s");
+  await expect(panel).toContainText("3.3 blinks a second");
+  // 1 µF instead: 0.693 × 2,001,000 × 0.000001 = 1.3867 s.
+  await page.locator("#C").fill("4");
+  await expect(panel).toContainText("1.3867 s");
+  await page.getByRole("button", { name: /Filling/ }).click();
+  await expect(page.locator("#picture [data-id=C1]")).toContainText("1 µF");
+  // Every step of the sums has to fit on a phone too.
+  for (const name of [/Start with R × C/, /Filling/, /Emptying/, /One blink/]) {
+    await page.getByRole("button", { name }).click();
+    await fits(`${name} on a phone`);
+  }
+  await tab("Change").click();
+  await page.getByRole("button", { name: /Swap the 1 MΩ for 220 kΩ/ }).click();
+  await expect(page.locator("#picture [data-id=RB]")).toContainText("220 kΩ");
+  await tab("Change").press("ArrowRight");
+  await expect(tab("Limits")).toHaveAttribute("aria-selected", "true");
   expect(errors).toEqual([]);
 });

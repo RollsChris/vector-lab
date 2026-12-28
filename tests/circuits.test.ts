@@ -1,0 +1,97 @@
+import { describe, expect, it } from "vitest";
+import fs from "node:fs";
+import path from "node:path";
+import vm from "node:vm";
+
+/** The breadboard drawings are data, so every connection in them can be traced here. */
+const read = (name: string) => fs.readFileSync(path.resolve(__dirname, "../public/electronics", name), "utf8");
+interface Piece { kind: string; id?: string; legs: Record<string, string> }
+interface Circuit { probe?: { tip: string; clip: string; steps: { answer?: string; title: string }[] }; extra?: { board: Piece[]; schematic: Piece[] }; kit: string[][]; steps: { text: string; add: unknown[] }[] }
+interface Bench { circuits: Record<string, Circuit>; pieces(c: Circuit): Piece[]; joined(c: Circuit): (a: string, b: string) => boolean; symbols(c: Circuit): Piece[]; linked(c: Circuit): (a: string, b: string) => boolean }
+function load() {
+  const window = {} as Bench;
+  const context = vm.createContext({ window });
+  const parts = fs.readdirSync(path.resolve(__dirname, "../public/electronics/parts")).map((name) => `parts/${name}`);
+  for (const file of ["board.js", "circuits.js", "rc.js", "dice.js", ...parts]) vm.runInContext(read(file), context);
+  return window;
+}
+
+describe("circuits to build", () => {
+  const bench = load();
+
+  it.each(Object.keys(bench.circuits))("%s never puts two legs in one hole", (id) => {
+    // A terminal on a box beside the board, such as 'UNO.GND', can take several wires.
+    const holes = bench.pieces(bench.circuits[id]).flatMap((p) => Object.values(p.legs)).filter((h) => !h.includes("."));
+    expect(holes.filter((h, i) => holes.indexOf(h) !== i)).toEqual([]);
+  });
+
+  it.each(Object.keys(bench.circuits))("%s lists as many wires as it draws", (id) => {
+    const drawn = bench.pieces(bench.circuits[id]).filter((p) => p.kind === "wire").length;
+    expect(bench.circuits[id].kit.find(([, name]) => /^wires?$/.test(name))?.[0] ?? "0").toBe(String(drawn));
+  });
+
+  it.each(Object.keys(bench.circuits))("%s has a schematic that joins the same legs as its breadboard", (id) => {
+    const circuit = bench.circuits[id], joined = bench.joined(circuit), linked = bench.linked(circuit);
+    const real = bench.pieces(circuit).filter((p) => p.kind !== "wire"), drawn = bench.symbols(circuit);
+    expect(drawn.map((p) => p.id).sort()).toEqual(real.map((p) => p.id).sort());
+    const legs = real.flatMap((p) => Object.entries(p.legs).map(([leg, hole]) => ({ name: `${p.id} ${leg}`, hole, point: drawn.find((d) => d.id === p.id)!.legs[leg] })));
+    legs.push({ name: "+5 V", hole: "+t1", point: "+" }, { name: "0 V", hole: "-t1", point: "-" });
+    for (const a of legs) for (const b of legs) expect(linked(a.point, b.point), `${a.name} and ${b.name}`).toBe(joined(a.hole, b.hole));
+  });
+
+  it("555: the second capacitor you can add sits beside the first, in both drawings", () => {
+    const circuit = bench.circuits.ne555, joined = bench.joined(circuit);
+    const [first] = bench.pieces(circuit).filter((p) => p.id === "C1"), [second] = circuit.extra!.board;
+    for (const leg of ["a", "b"]) expect(joined(first.legs[leg], second.legs[leg])).toBe(true);
+    const taken = bench.pieces(circuit).flatMap((p) => Object.values(p.legs));
+    for (const hole of Object.values(second.legs)) expect(taken).not.toContain(hole);
+    const with2 = { ...circuit, schematic: [...(circuit as unknown as { schematic: unknown[] }).schematic, ...circuit.extra!.schematic] };
+    const linked = bench.linked(with2), drawn = (id: string) => bench.symbols(with2).find((p) => p.id === id)!.legs;
+    for (const leg of ["a", "b"]) expect(linked(drawn("C1")[leg], drawn("C2")[leg])).toBe(true);
+  });
+
+  it("every scope probe has metal to hold, with its ground clip on 0 V", () => {
+    for (const [id, circuit] of Object.entries(bench.circuits)) {
+      expect(circuit.probe, id).toBeDefined();
+      const joined = bench.joined(circuit), { tip, clip } = circuit.probe!, taken = bench.pieces(circuit).flatMap((p) => Object.values(p.legs));
+      // The tip hooks on a part's bare leg, or on a wire in a free hole.
+      const onTip = bench.pieces(circuit).filter((p) => Object.values(p.legs).includes(tip));
+      expect(onTip.every((p) => p.kind === "resistor"), id).toBe(true);
+      expect(taken, id).not.toContain(clip);
+      expect(joined(clip, "-t1"), id).toBe(true);
+      expect(joined(tip, clip), id).toBe(false);
+    }
+    // Each tip, and each hole a later step moves it to, reaches the leg the page says it does.
+    const reaches: [string, string, string, string][] = [
+      ["capacitor", "d13", "C", "plus"], ["rc", "e12", "C", "plus"], ["ne555", "c7", "U1", "3"], ["ne555", "c6", "U1", "6"], ["relay", "c14", "RELAY", "NO"], ["led", "h7", "LED", "long"],
+      ["diode", "f8", "D", "cathode"], ["power", "+t3", "M", "5V"], ["power", "+b3", "M", "3.3V"], ["hcsr04", "e11", "S", "Echo"], ["dht11", "e9", "S", "S"], ["ls90", "h12", "U1", "12"], ["ls90", "h13", "U1", "11"],
+      ["nand", "e18", "U1", "3"], ["dice", "d13", "U3", "14"], ["esp8266", "h12", "MCU", "D1"], ["esp8266", "h7", "LED", "long"], ["esp32", "h12", "HEL", "26"], ["esp32", "h7", "LED", "long"]];
+    for (const [id, hole, part, leg] of reaches) expect(bench.joined(bench.circuits[id])(hole, bench.pieces(bench.circuits[id]).find((p) => p.id === part)!.legs[leg]), `${id} ${hole}`).toBe(true);
+    for (const id of Object.keys(bench.circuits)) expect(reaches.some(([a, hole]) => a === id && hole === bench.circuits[id].probe!.tip), id).toBe(true);
+  });
+
+  it("RC: the capacitor's plus leg fills through the resistor, and its stripe goes to 0 V", () => {
+    const circuit = bench.circuits.rc, joined = bench.joined(circuit), leg = (id: string) => bench.pieces(circuit).find((p) => p.id === id)!.legs;
+    expect(joined("+t1", leg("R").a)).toBe(true);
+    expect(joined(leg("R").b, leg("C").plus)).toBe(true);
+    expect(joined(leg("C").minus, "-t1")).toBe(true);
+    expect(joined(leg("C").plus, leg("C").minus)).toBe(false);
+    expect(joined(leg("C").plus, "+t1")).toBe(false);
+  });
+
+  it("555: every leg goes where the datasheet's ticking circuit says", () => {
+    const circuit = bench.circuits.ne555, joined = bench.joined(circuit), all = bench.pieces(circuit);
+    const chip = all.find((p) => p.kind === "chip")!.legs, part = (id: string) => all.find((p) => p.id === id)!.legs;
+    const together = (...at: string[]) => at.slice(1).forEach((b) => expect(joined(at[0], b), `${at[0]} to ${b}`).toBe(true));
+    together("+t1", chip[8], chip[4], part("RA").a);
+    together("-t1", chip[1], part("LED").short, part("C1").b);
+    together(chip[7], part("RA").b, part("RB").a);
+    together(chip[6], chip[2], part("RB").b, part("C1").a);
+    together(chip[3], part("R1").a);
+    together(part("R1").b, part("LED").long);
+    // Those are the only joins: no two of these seven groups touch, and pin 5 is left alone.
+    const groups = ["+t1", "-t1", chip[7], chip[6], chip[3], part("LED").long, chip[5]];
+    groups.forEach((a, i) => groups.slice(i + 1).forEach((b) => expect(joined(a, b), `${a} and ${b}`).toBe(false)));
+    expect(all.filter((p) => Object.values(p.legs).some((h) => joined(h, chip[5])))).toHaveLength(1);
+  });
+});
