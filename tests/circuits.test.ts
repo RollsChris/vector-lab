@@ -64,7 +64,7 @@ describe("circuits to build", () => {
     }
     // Each tip, and each hole a later step moves it to, reaches the leg the page says it does.
     const reaches: [string, string, string, string][] = [
-      ["capacitor", "d13", "C", "plus"], ["rc", "e12", "C", "plus"], ["ne555", "c7", "U1", "3"], ["ne555", "c6", "U1", "6"], ["relay", "c14", "RELAY", "NO"], ["led", "h7", "LED", "long"],
+      ["capacitor", "d13", "C", "plus"], ["rc", "e12", "C", "plus"], ["ne555", "c7", "U1", "3"], ["ne555", "c6", "U1", "6"], ["relay", "c14", "RELAY", "NO"], ["fc66", "c8", "LED", "long"], ["led", "h7", "LED", "long"],
       ["diode", "f8", "D", "cathode"], ["power", "+t3", "M", "5V"], ["power", "+b3", "M", "3.3V"], ["hcsr04", "e11", "S", "Echo"], ["dht11", "e9", "S", "S"], ["ls90", "h12", "U1", "12"], ["ls90", "h13", "U1", "11"],
       ["twolights", "c13", "C", "plus"], ["nand", "e18", "U1", "3"], ["dice", "d13", "U3", "14"], ["parking", "b11", "S", "Echo"], ["weather", "UNO.A1", "S", "S"], ["radar", "e10", "SERVO", "orange"], ["wifi-radar", "d8", "MCU", "D5"], ["warm-fan", "f20", "RELAY", "IN1"],
       ["door-alarm", "h8", "UNO", "6"], ["bare-chip", "g14", "U1", "19"], ["wireless", "UB.5", "SERVO", "orange"], ["doorbell-camera", "B1.a", "PI", "GPIO17"], ["esp8266", "h12", "MCU", "D1"], ["esp8266", "h7", "LED", "long"], ["esp32", "h12", "HEL", "26"], ["esp32", "h7", "LED", "long"]];
@@ -88,6 +88,32 @@ describe("circuits to build", () => {
     expect(joined(leg("C").minus, "-t1")).toBe(true);
     expect(joined(leg("C").plus, leg("C").minus)).toBe(false);
     expect(joined(leg("C").plus, "+t1")).toBe(false);
+  });
+
+  it("FC-66: on at once in the dark, off only when the light has been back for the whole time", () => {
+    type Light = (t: number) => number;
+    const run = (bench.circuits.fc66 as unknown as { run(light: Light, trip: number, hold: number): [number, number][] }).run;
+    const near = (bars: [number, number][], want: [number, number][]) => {
+      expect(bars).toHaveLength(want.length);
+      want.forEach(([on, off], i) => { expect(bars[i][0]).toBeCloseTo(on, 0); expect(bars[i][1]).toBeCloseTo(off, 0); });
+    };
+    const dark = (from: number, to: number): Light => (t) => (t >= from && t < to ? 10 : 70);
+    near(run(dark(4, 10), 40, 5), [[4, 15]]);
+    // Two seconds of light is too short to finish a five-second countdown, but enough for a one-second one.
+    const flash: Light = (t) => (t >= 4 && t < 16 && !(t >= 9 && t < 11) ? 10 : 70);
+    near(run(flash, 40, 5), [[4, 21]]);
+    near(run(flash, 40, 1), [[4, 10], [11, 17]]);
+    // The same setting in a dimmer room never lets go, and with the line too low it never comes on.
+    near(run(() => 30, 40, 5), [[0, 30]]);
+    near(run(dark(4, 10), 5, 5), []);
+  });
+
+  it("FC-66: 12 V reaches the light only through COM and NO, and the sensor touches neither rail", () => {
+    const circuit = bench.circuits.fc66, joined = bench.joined(circuit), leg = (id: string) => bench.pieces(circuit).find((p) => p.id === id)!.legs;
+    const board = leg("FC");
+    for (const [a, b] of [["+t1", board["DC+"]], ["-t1", board["DC−"]], ["+t1", board.COM], [board.NO, leg("R1").a], [leg("R1").b, leg("LED").long], ["-t1", leg("LED").short], [board["sensor a"], leg("LDR").a], [board["sensor b"], leg("LDR").b]]) expect(joined(a, b), `${a} to ${b}`).toBe(true);
+    const groups = ["+t1", "-t1", board.NO, board.NC, leg("LDR").a, leg("LDR").b, leg("LED").long];
+    groups.forEach((a, i) => groups.slice(i + 1).forEach((b) => expect(joined(a, b), `${a} and ${b}`).toBe(false)));
   });
 
   it("two lights: one LED fills the capacitor, and only the button lets it empty through the other", () => {

@@ -3,7 +3,7 @@ import { expect, test } from "@playwright/test";
 /** Every one-screen part page: each tab, each choice on it, at laptop, monitor and phone sizes. */
 const PAGES: Record<string, string> = {
   ne555: "sensors.html#ne555", rc: "rc-circuit.html",
-  hcsr04: "sensors.html#hcsr04", dht11: "sensors.html#dht11", ls90: "sensors.html#ls90", nand: "sensors.html#nand", relay: "sensors.html#relay",
+  hcsr04: "sensors.html#hcsr04", dht11: "sensors.html#dht11", ls90: "sensors.html#ls90", nand: "sensors.html#nand", relay: "sensors.html#relay", fc66: "sensors.html#fc66",
   esp8266: "sensors.html#esp8266", esp32: "sensors.html#esp32", capacitor: "sensors.html#capacitor",
   dice: "dice.html", safety: "bench-safety.html", twolights: "two-lights.html",
   parking: "bench-builds.html#parking", weather: "bench-builds.html#weather", radar: "bench-builds.html#radar", "wifi-radar": "bench-builds.html#wifi-radar", "warm-fan": "bench-builds.html#warm-fan",
