@@ -476,6 +476,11 @@ fault:'No port called radar: check the Wi-Fi name and password, and that it is 2
 vary:['Resistance below D5 · kΩ',0.5,5,0.5,2,x=>{const v=5*x/(1+x);return `D5 sees ${v.toFixed(1)} V. `+(v>3.4?'Too much: the pin is made for 3.3 V.':v<2.5?'Too little: it may miss the echo.':'Safe, and high enough to count as on.')}]
 },
 {
+id:'twolights',page:'two-lights.html',name:'Watch a capacitor fill and empty',time:'30 min',level:'Starter',board:'No Arduino',topic:'Capacitors',
+goal:'One light fades as a capacitor fills. Press a button, and a second light shows it emptying.',
+needs:[{part:'cap4700',qty:1},{part:'leds',qty:2,name:'Red LEDs'},{part:'buttons',qty:1},{part:'res-box',qty:2,name:'1 kΩ resistors',value:true,note:'One is for emptying it safely.'},{part:'res-box',qty:1,name:'220 Ω resistor',value:true},{part:'bb-elegoo',qty:1},{part:'jumpers',qty:4},{part:'bench-psu',qty:1}]
+},
+{
 id:'dice',page:'dice.html',name:'Dice with no code',time:'90 min',level:'Intermediate',board:'No Arduino',topic:'Logic chips',
 goal:'Hold a button and three lights race. Let go and they stop on a number from 1 to 6.',
 needs:[{part:'ne555',qty:1},{part:'ls90',qty:1},{part:'ls00',qty:1,note:'The CD74HCT00E works here too. Same pins.'},{part:'leds',qty:3,name:'Red LEDs'},{part:'buttons',qty:1},{part:'res-box',qty:5,name:'1 kΩ resistors',value:true},{part:'res-box',qty:1,name:'1 MΩ resistor',value:true,note:'For the slow test.'},{part:'res-box',qty:1,name:'10 kΩ resistor',value:true,note:'For the fast roll.'},{part:'capset',qty:1,name:'220 nF capacitor',note:'Marked 224.'},{part:'capset',qty:3,name:'100 nF capacitors',note:'One across each chip’s power. Marked 104.'},{part:'bb-elegoo',qty:1},{part:'jumpers',qty:28},{part:'bench-psu',qty:1}]

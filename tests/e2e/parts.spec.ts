@@ -5,7 +5,7 @@ const PAGES: Record<string, string> = {
   ne555: "sensors.html#ne555", rc: "rc-circuit.html",
   hcsr04: "sensors.html#hcsr04", dht11: "sensors.html#dht11", ls90: "sensors.html#ls90", nand: "sensors.html#nand", relay: "sensors.html#relay",
   esp8266: "sensors.html#esp8266", esp32: "sensors.html#esp32", capacitor: "sensors.html#capacitor",
-  dice: "dice.html", safety: "bench-safety.html",
+  dice: "dice.html", safety: "bench-safety.html", twolights: "two-lights.html",
   led: "inside-an-led.html", diode: "inside-a-diode.html", power: "breadboard-power-module.html",
 };
 const only = process.env.PART?.split(",");

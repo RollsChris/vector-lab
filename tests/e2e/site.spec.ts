@@ -265,7 +265,7 @@ test("the safety page keeps your ticks and works out how long a capacitor takes 
   await expect(says).toContainText("0 of 6 ticked");
   // The capacitor page links straight to emptying one. Five lots of 1,000 ohms x 0.0047 F is 23.5 s.
   await page.goto("/electronics/sensors.html#capacitor/Limits");
-  await page.getByRole("link", { name: /empty one safely/ }).click();
+  await page.getByRole("link", { name: /empty one safely/i }).click();
   await expect(page.getByRole("tab", { name: "Empty" })).toHaveAttribute("aria-selected", "true");
   await expect(says).toContainText("= 23.5 s");
   // Half of 0.0047 F x 5 V x 5 V is 0.0588 J.
@@ -273,6 +273,25 @@ test("the safety page keeps your ticks and works out how long a capacitor takes 
   await expect(says).toContainText("= 0.0588 J");
   await page.getByRole("tab", { name: "Sparks" }).click();
   await expect(says).toContainText("= 3,000 V");
+});
+
+test("the two-light project shows the capacitor filling, emptying and filling again", async ({ page }) => {
+  await page.goto("/electronics/sensors.html#capacitor/Limits");
+  await page.getByRole("link", { name: /two lights/ }).click();
+  await expect(page.locator("h1")).toHaveText("Watch a capacitor fill and empty");
+  await page.getByRole("tab", { name: "Watch" }).click();
+  // One R x C is 4.7 s: 63% of 3.2 V is 2.0 V, and 37% of 3.2 mA is 1.2 mA.
+  const says = page.locator("#says");
+  await expect(says).toContainText("capacitor 2.0 V. Filling light 1.2 mA, emptying light off");
+  // Pressed when full: (3.2 - 1.8) / 220 is about 6.2 mA, as it's not quite at 3.2 V yet.
+  await page.getByRole("button", { name: /Press/ }).click();
+  await expect(says).toContainText("emptying light 6.2 mA");
+  // Still held at 23.5 s, it has settled near 2.1 V.
+  await page.locator("#tt").fill("23.5");
+  await expect(says).toContainText("capacitor 2.1 V");
+  // Three lots of 2,200 ohms x 0.0047 F is 31 s.
+  await page.getByRole("tab", { name: "Next" }).click();
+  await expect(says).toContainText("= 31 s");
 });
 
 test("the capacitor page works out a size for each job", async ({ page }) => {

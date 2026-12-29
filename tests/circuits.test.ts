@@ -12,7 +12,7 @@ function load() {
   const window = {} as Bench;
   const context = vm.createContext({ window });
   const parts = fs.readdirSync(path.resolve(__dirname, "../public/electronics/parts")).map((name) => `parts/${name}`);
-  for (const file of ["board.js", "circuits.js", "rc.js", "dice.js", ...parts]) vm.runInContext(read(file), context);
+  for (const file of ["board.js", "circuits.js", "rc.js", "dice.js", "two-lights.js", ...parts]) vm.runInContext(read(file), context);
   return window;
 }
 
@@ -65,7 +65,7 @@ describe("circuits to build", () => {
     const reaches: [string, string, string, string][] = [
       ["capacitor", "d13", "C", "plus"], ["rc", "e12", "C", "plus"], ["ne555", "c7", "U1", "3"], ["ne555", "c6", "U1", "6"], ["relay", "c14", "RELAY", "NO"], ["led", "h7", "LED", "long"],
       ["diode", "f8", "D", "cathode"], ["power", "+t3", "M", "5V"], ["power", "+b3", "M", "3.3V"], ["hcsr04", "e11", "S", "Echo"], ["dht11", "e9", "S", "S"], ["ls90", "h12", "U1", "12"], ["ls90", "h13", "U1", "11"],
-      ["nand", "e18", "U1", "3"], ["dice", "d13", "U3", "14"], ["esp8266", "h12", "MCU", "D1"], ["esp8266", "h7", "LED", "long"], ["esp32", "h12", "HEL", "26"], ["esp32", "h7", "LED", "long"]];
+      ["twolights", "c13", "C", "plus"], ["nand", "e18", "U1", "3"], ["dice", "d13", "U3", "14"], ["esp8266", "h12", "MCU", "D1"], ["esp8266", "h7", "LED", "long"], ["esp32", "h12", "HEL", "26"], ["esp32", "h7", "LED", "long"]];
     for (const [id, hole, part, leg] of reaches) expect(bench.joined(bench.circuits[id])(hole, bench.pieces(bench.circuits[id]).find((p) => p.id === part)!.legs[leg]), `${id} ${hole}`).toBe(true);
     for (const id of Object.keys(bench.circuits)) expect(reaches.some(([a, hole]) => a === id && hole === bench.circuits[id].probe!.tip), id).toBe(true);
   });
@@ -77,6 +77,13 @@ describe("circuits to build", () => {
     expect(joined(leg("C").minus, "-t1")).toBe(true);
     expect(joined(leg("C").plus, leg("C").minus)).toBe(false);
     expect(joined(leg("C").plus, "+t1")).toBe(false);
+  });
+
+  it("two lights: one LED fills the capacitor, and only the button lets it empty through the other", () => {
+    const circuit = bench.circuits.twolights, joined = bench.joined(circuit), leg = (id: string) => bench.pieces(circuit).find((p) => p.id === id)!.legs;
+    const groups = [["+t1", leg("R1").a], [leg("R1").b, leg("L1").long], [leg("L1").short, leg("C").plus, leg("SW").a], [leg("SW").b, leg("R2").a], [leg("R2").b, leg("L2").long], ["-t1", leg("L2").short, leg("C").minus]];
+    for (const group of groups) for (const hole of group) expect(joined(group[0], hole), `${group[0]} to ${hole}`).toBe(true);
+    groups.forEach((a, i) => groups.slice(i + 1).forEach((b) => expect(joined(a[0], b[0]), `${a[0]} and ${b[0]}`).toBe(false)));
   });
 
   it("555: every leg goes where the datasheet's ticking circuit says", () => {

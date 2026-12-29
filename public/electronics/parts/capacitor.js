@@ -248,7 +248,7 @@ const sizePicture=(step,{amps:mA,sag,wait,through,into,note})=>{
 window.circuits.capacitor={
  lead:'Stores charge, then gives it back when it’s needed.',
  tabs:['Basics','Pins','How','Charge','Build','Fade','Types','Size','Limits'],after:['Fade','Why does it fade?'],
- links:[['bench-safety.html#Empty','How to empty one safely →'],['choosing-capacitors.html','How to choose a capacitor →'],['rc-circuit.html','RC circuit →'],['bench-builds.html#radar','Project: sweeping radar →'],['https://www.adafruit.com/product/1589','This one: Adafruit 1589 →']],
+ links:[['two-lights.html','Project: two lights →'],['bench-safety.html#Empty','Empty one safely →'],['choosing-capacitors.html','How to choose a capacitor →'],['rc-circuit.html','RC circuit →'],['bench-builds.html#radar','Project: sweeping radar →'],['https://www.adafruit.com/product/1589','This one: Adafruit 1589 →']],
  pins,unnumbered:true,pinPicture,
  ...example(),
  specs:[['Value','Charge this one stores for each volt','4700 µF'],['Voltage','The most this one takes','10 V'],['On 5 V','What to choose','10 V or more, not 6.3 V'],['One servo','What helps a small one','470 µF or more'],['Tolerance','How far off it may be','often 20%']],
