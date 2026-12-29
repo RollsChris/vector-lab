@@ -753,3 +753,22 @@ test("the 555 page fits on one screen, with the board beside every tab", async (
   await expect(tab("Limits")).toHaveAttribute("aria-selected", "true");
   expect(errors).toEqual([]);
 });
+
+test("the safety page shows that current does the harm and voltage pushes it", async ({ page }) => {
+  await page.goto("/electronics/bench-safety.html");
+  const says = page.locator("#says"), picture = page.locator("#picture");
+  await page.getByRole("tab", { name: "Shock" }).click();
+  // 5 V through 100,000 ohms of dry skin is 0.05 mA. Wet skin is about 1,000 ohms, so 12 V gives 12 mA.
+  await expect(says).toContainText("= 0.05 mA");
+  await expect(picture).toContainText("You won’t feel it");
+  await page.getByRole("button", { name: /What holds it back/ }).click();
+  await expect(says).toContainText("= 12 mA");
+  await expect(picture).toContainText("Your muscles can lock");
+  // Dry skin doesn't save you from the mains: about 1,350 ohms at 230 V is 170 mA.
+  await page.getByRole("button", { name: /Why the mains kills/ }).click();
+  await expect(says).toContainText("= 170 mA");
+  await expect(picture).toContainText("Your heart can stop");
+  await page.getByRole("tab", { name: "Tesla" }).click();
+  await page.getByRole("button", { name: /Why it didn’t kill/ }).click();
+  await expect(page.locator("#panel")).toContainText("too fast for nerves and muscles");
+});

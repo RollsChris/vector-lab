@@ -26,6 +26,24 @@ const danger=(_,{sv,sc})=>{
 ${word(200,410,V+' V','font-size:30px')}${word(200,442,'on it','font-weight:400;font-size:19px')}${word(480,410,plain(J)+' J',`font-size:30px;fill:${VIOLET}`)}${word(480,442,'stored in it','font-weight:400;font-size:19px')}`),
  says:`0.5 × ${plain(C/1e6)} F × ${V} V × ${V} V = ${plain(J)} J.`};
 };
+// --- What a shock does. Ohm's law on a person, with rough figures for 50 Hz mains-type current lasting about a second.
+// Low volts: 100,000 ohms dry, 1,000 wet (NIOSH). Skin gives way as volts rise: about 2,500 at 50 V and 1,350 at 230 V, even dry (IEC 60479).
+const PUSH=[5,12,50,230],DRY=[100000,100000,2500,1350],WET=1000;
+const shock=(_,{pv,ps})=>{
+ const V=PUSH[pv],R=ps?WET:DRY[pv],mA=V/R*1000,shown=mA.toLocaleString('en-GB',{maximumSignificantDigits:2}),x=i=>50+Math.log10(Math.min(Math.max(i,.05),900)/.03)*126,[colour,big]=mA<1?[GREEN,'You won’t feel it']:mA<10?[GOLD,'It tingles, then it hurts']:mA<30?['#ff9f43','Your muscles can lock']:[RED,'Your heart can stop'];
+ const zones=[[.03,1,GREEN],[1,10,GOLD],[10,30,'#ff9f43'],[30,900,RED]].map(([a,b,c])=>{const l=a===.03?50:x(a);return `<rect x="${l.toFixed(1)}" y="118" width="${(x(b)-l).toFixed(1)}" height="54" fill="${c}" opacity=".6"/>`}).join('');
+ return {svg:frame(`${V} volts on ${ps?'wet':'dry'} skin pushes roughly ${shown} milliamps through you. ${big}.`,`${T(50,46,'Current through you','fill:#edf7ff;font-weight:700;font-size:23px')}${zones}${[1,10,30,300].map(i=>L(`M${x(i).toFixed(1)} 172v12`,'#9cb4c6')+T(x(i),208,i+(i===300?' mA':''),mid+'font-size:19px')).join('')}${L(`M${x(mA).toFixed(1)} 86V172`,'#fff',5)}<path d="M${(x(mA)-14).toFixed(1)} 82h28l-14 20Z" fill="#fff"/>
+<rect x="50" y="238" width="570" height="86" rx="10" fill="#0a1017" stroke="${colour}" stroke-width="3"/>${word(335,291,big,`fill:${colour};font-size:29px`)}
+${word(130,398,V+' V','font-size:34px')}${word(130,432,'pushes','font-weight:400;font-size:19px')}${word(232,396,'÷')}${word(335,398,ohm(R),`font-size:30px;fill:${BLUE}`)}${word(335,432,ps?'wet skin':pv>1?'dry, but it gives way':'dry skin','font-weight:400;font-size:19px')}${word(438,396,'=')}${word(545,398,shown+' mA',`font-size:32px;fill:${colour}`)}${word(545,432,'gets through','font-weight:400;font-size:19px')}`),
+ says:`${V} V ÷ ${ohm(R)} = ${shown} mA. Rough, for mains. Steady DC is milder.`};
+};
+// --- Tesla: the same push, but switching far too fast for a nerve to follow.
+const tesla=step=>{
+ const wave=(y,n,colour)=>L(`M60 ${y}${Array.from({length:n*24},(_,i)=>`L${(60+(i+1)/(n*24)*550).toFixed(1)} ${(y-44*Math.sin((i+1)/24*2*Math.PI)).toFixed(1)}`).join('')}`,colour,n>9?2:4);
+ const rows=(title,list)=>`${word(335,60,title,'font-size:27px')}${list.map(([a,b,colour],i)=>`<rect x="40" y="${100+i*126}" width="590" height="104" rx="10" fill="#111923" stroke="${colour}" stroke-width="2.5"/>${T(64,143+i*126,a,`fill:${colour};font-weight:700;font-size:25px`)}${T(64,181+i*126,b,'fill:#dbe7ee;font-size:22px')}`).join('')}`;
+ if(step<2)return {svg:frame('Mains changes direction slowly enough for a nerve to fire each time. A Tesla coil changes far too fast.',`${T(60,48,'Mains: 50 waves a second',`fill:${RED};font-weight:700;font-size:23px`)}${wave(120,2,RED)}${T(60,204,'Nerves and muscles fire on every one.','fill:#dbe7ee;font-size:21px')}${L('M40 244H630','#2b3c4e',2)}${T(60,292,'Tesla’s coil: many thousands a second',`fill:${VIOLET};font-weight:700;font-size:23px`)}${wave(364,34,VIOLET)}${T(60,448,'Over before a nerve can fire.','fill:#dbe7ee;font-size:21px')}${T(60,486,'Not to scale','font-size:17px')}`),says:''};
+ return {svg:step===2?frame('High volts are deadly when enough current can follow.',rows('Thousands of volts, but how much behind it?',[['Static from a carpet','hardly any charge: over in an instant',GREEN],['Tesla’s coil','a tiny current, switching very fast',GOLD],['A microwave oven','plenty of current: it kills',RED]])):frame('What a Tesla coil can still do.',rows('What a coil can still do',[['Burn you','deep down, before you feel it',GOLD],['Upset a pacemaker','if one is close by',GOLD],['Kill you','if you touch the side that feeds it',RED]])),says:''};
+};
 // --- Emptying one through a resistor, from 5 V.
 const OHMS=[220,1000,10000];
 const empty=(step,{er,ec})=>{
@@ -46,7 +64,7 @@ const HELP=[['Hot, hissing or smelly',RED,['Supply off. Don’t touch the part.'
 const help=step=>{const [name,colour,lines]=HELP[step];return {svg:frame(`${name}. ${lines.join(' ')}`,`${T(40,72,name,`fill:${colour};font-weight:700;font-size:32px`)}${lines.map((s,i)=>`<circle cx="70" cy="${165+i*118}" r="30" fill="none" stroke="${colour}" stroke-width="3.5"/>${word(70,175+i*118,i+1,'font-size:28px')}${T(122,175+i*118,s,'fill:#edf7ff;font-weight:600;font-size:27px')}`).join('')}`)}};
 window.circuits.safety={
  lead:'Six checks before you switch on, and what can really hurt you.',
- tabs:['Before','Voltage','Empty','Sparks','Help'],back:['index.html#lessons','All lessons'],kit:[],steps:[],
+ tabs:['Before','Shock','Tesla','Voltage','Empty','Sparks','Help'],back:['index.html#lessons','All lessons'],kit:[],steps:[],
  pages:{
   Before:{steps:[
     {title:'Supply off',lines:['Turn it off before you move any wire, every time. Most mistakes happen while you’re moving one.']},
@@ -56,8 +74,18 @@ window.circuits.safety={
     {title:'Current',lines:['Set the supply’s limit, such as 50 mA. No limit on yours? Make sure every path has a resistor.']},
     {title:'Eyes',lines:['A can that bursts throws hot liquid upwards. Never lean over one as you switch on.']}],
    picture:step=>{looking=step;return {svg:list(),says:tally()}}},
+  Shock:{sliders:[{id:'pv',name:'Voltage',min:0,max:PUSH.length-1,step:1,value:0,show:i=>PUSH[i]+' V'},{id:'ps',name:'Skin',min:0,max:1,step:1,value:0,show:i=>i?'wet':'dry'}],steps:[
+    {title:'Voltage or current?',answer:'current kills',set:{pv:0,ps:0},lines:['Current through your chest does the harm. But voltage is what pushes it there, so high voltage is still the warning sign.']},
+    {title:'What holds it back?',answer:'your skin',set:{pv:1,ps:1},lines:['Dry skin blocks low volts well. Wet skin lets about 100 times more through, so keep your hands dry.']},
+    {title:'Why the mains kills',answer:'230 V',set:{pv:3,ps:0},lines:['It breaks through even dry skin. Your hand can clamp on, so it keeps flowing, and your heart loses its rhythm.']},
+    {title:'How to work safely',answer:'4 habits',set:{pv:0,ps:0},lines:['Stay at 12 V or less. Dry hands. Supply off before you touch. Never open anything that plugs into the wall.']}],picture:shock},
+  Tesla:{sliders:[],steps:[
+    {title:'What did he do?',lines:['In the 1890s, Tesla put hundreds of thousands of volts through his own body on stage, and glowed.']},
+    {title:'Why it didn’t kill him',answer:'two reasons',lines:['His coil could only push a tiny current. And it switched too fast for nerves and muscles, so his heart kept its beat.']},
+    {title:'Did it stay on his skin?',answer:'no',lines:['That’s the old story, and it’s wrong. It does go through you. What matters is how much current there is, and how fast it switches.']},
+    {title:'So is a coil safe?',answer:'no',lines:['He’d built his own and understood it. One stage trick doesn’t prove it’s safe, and your mini coil kit can burn you too.']}],picture:tesla},
   Voltage:{sliders:[{id:'sv',name:'Voltage',min:0,max:VOLTS.length-1,step:1,value:1,show:i=>VOLTS[i]+' V'},{id:'sc',name:'Capacitor',min:0,max:MICRO.length-1,step:1,value:3,show:i=>i===4?'four 4700 µF':MICRO[i]+' µF'}],steps:[
-    {title:'Voltage is what shocks you',set:{sv:1,sc:3},lines:['Dry skin holds back low voltages, so 5 V won’t shock you. From about 50 V it can push enough current through you to kill.']},
+    {title:'Why 5 V won’t shock you',set:{sv:1,sc:3},lines:['Dry skin holds back low voltages, so 5 V won’t shock you. From about 50 V it can push enough current through you to kill.']},
     {title:'What a capacitor stores',answer:'0.06 J',set:{sv:1,sc:3},lines:['Half, times C, times V, times V again. It’s measured in joules. Your 4700 µF at 5 V holds very little.']},
     {title:'Four side by side',answer:'4 times',set:{sv:1,sc:4},lines:['Four times the C, so four times the energy. The voltage hasn’t changed.']},
     {title:'Twice the voltage',answer:'4 times',set:{sv:4,sc:3},lines:['V is in the sum twice, so going from 12 V to 24 V also gives four times the energy. That’s why voltage matters most.']}],picture:danger},
