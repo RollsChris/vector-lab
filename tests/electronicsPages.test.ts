@@ -35,7 +35,7 @@ describe("electronics pages", () => {
 
 interface Part { id: string; name: string; type: string; qty: number | null; seen: boolean; note?: string; pic?: boolean }
 interface Need { part?: string; qty: number; name?: string; value?: boolean }
-interface Guide { id: string; page?: string; name: string; picture?: string; fitting?: { picture: string }; mount?: { picture: string }; scope?: { picture: string }; needs: Need[]; wires: string[][]; vary: [string, number, number, number, number, (x: number) => string] }
+interface Guide { id: string; page?: string; name: string; needs: Need[] }
 interface KitCheck { builds: Record<string, Need[]>; state(need: Need): [string, string] }
 
 /** Runs the real data and kit-check scripts against a stub page. */
@@ -111,13 +111,14 @@ describe("parts list and build guides", () => {
     for (const part of window.sensorPages) expect(components, part.id).toContain(`href="sensors.html#${part.id}"`);
   });
 
-  it("lists every build guide in the search, and each slider gives an answer", () => {
+  it("lists every build guide in the search, with its words and pictures in place", () => {
     for (const guide of buildGuides) {
-      for (const picture of [guide.picture, guide.fitting?.picture, guide.mount?.picture, guide.scope?.picture]) if (picture) expect(fs.existsSync(path.join(DIR, picture)), picture).toBe(true);
       expect(catalogue.find((entry) => entry.href === (guide.page ?? `bench-builds.html#${guide.id}`))?.name).toBe(guide.name);
       if (guide.page) continue; // It has a page of its own, with its own tests.
-      const [, min, max, , start, answer] = guide.vary;
-      for (const x of [min, start, max]) expect(answer(x)).not.toMatch(/NaN|undefined|Infinity/);
+      const source = read(`builds/${guide.id}.js`);
+      expect(source).toMatch(new RegExp(`window\\.circuits(\\.${guide.id}|\\['${guide.id}'\\])=`));
+      for (const [, file] of source.matchAll(/['"]([\w-]+\.(?:svg|png))['"]/g)) expect(fs.existsSync(path.join(DIR, file)), file).toBe(true);
+      for (const [, page] of source.matchAll(/\['([\w-]+\.html)/g)) expect(pages, `${guide.id} links to ${page}`).toContain(page);
     }
   });
 });

@@ -6,13 +6,14 @@ import vm from "node:vm";
 /** The breadboard drawings are data, so every connection in them can be traced here. */
 const read = (name: string) => fs.readFileSync(path.resolve(__dirname, "../public/electronics", name), "utf8");
 interface Piece { kind: string; id?: string; legs: Record<string, string> }
-interface Circuit { probe?: { tip: string; clip: string; steps: { answer?: string; title: string }[] }; extra?: { board: Piece[]; schematic: Piece[] }; kit: string[][]; steps: { text: string; add: unknown[] }[] }
-interface Bench { circuits: Record<string, Circuit>; pieces(c: Circuit): Piece[]; joined(c: Circuit): (a: string, b: string) => boolean; symbols(c: Circuit): Piece[]; linked(c: Circuit): (a: string, b: string) => boolean }
+interface Circuit { canvas?: number[]; ground?: string; code?: { steps: { title: string }[] }; probe?: { tip: string; clip: string; steps: { answer?: string; title: string }[] }; extra?: { board: Piece[]; schematic: Piece[] }; kit: string[][]; steps: { text: string; add: unknown[] }[] }
+interface Bench { bench: { excerpt(code: object, step: number): { all: string[]; from: number; to: number; first: number } }; circuits: Record<string, Circuit>; pieces(c: Circuit): Piece[]; joined(c: Circuit): (a: string, b: string) => boolean; symbols(c: Circuit): Piece[]; linked(c: Circuit): (a: string, b: string) => boolean }
 function load() {
   const window = {} as Bench;
   const context = vm.createContext({ window });
   const parts = fs.readdirSync(path.resolve(__dirname, "../public/electronics/parts")).map((name) => `parts/${name}`);
-  for (const file of ["board.js", "circuits.js", "rc.js", "dice.js", "two-lights.js", ...parts]) vm.runInContext(read(file), context);
+  const builds = fs.readdirSync(path.resolve(__dirname, "../public/electronics/builds")).map((name) => `builds/${name}`);
+  for (const file of ["board.js", "circuits.js", "rc.js", "dice.js", "two-lights.js", ...parts, ...builds]) vm.runInContext(read(file), context);
   return window;
 }
 
@@ -26,8 +27,8 @@ describe("circuits to build", () => {
   });
 
   it.each(Object.keys(bench.circuits))("%s lists as many wires as it draws", (id) => {
-    const drawn = bench.pieces(bench.circuits[id]).filter((p) => p.kind === "wire").length;
-    expect(bench.circuits[id].kit.find(([, name]) => /^wires?$/.test(name))?.[0] ?? "0").toBe(String(drawn));
+    const drawn = bench.pieces(bench.circuits[id]).filter((p) => p.kind === "wire" && p.id !== "ribbon").length;
+    expect(bench.circuits[id].kit.find(([, name]) => /^wires?\b/.test(name))?.[0] ?? "0").toBe(String(drawn));
   });
 
   it.each(Object.keys(bench.circuits))("%s has a schematic that joins the same legs as its breadboard", (id) => {
@@ -56,18 +57,28 @@ describe("circuits to build", () => {
       const joined = bench.joined(circuit), { tip, clip } = circuit.probe!, taken = bench.pieces(circuit).flatMap((p) => Object.values(p.legs));
       // The tip hooks on a part's bare leg, or on a wire in a free hole.
       const onTip = bench.pieces(circuit).filter((p) => Object.values(p.legs).includes(tip));
-      expect(onTip.every((p) => p.kind === "resistor"), id).toBe(true);
-      expect(taken, id).not.toContain(clip);
-      expect(joined(clip, "-t1"), id).toBe(true);
+      if (!tip.includes(".")) expect(onTip.every((p) => p.kind === "resistor"), id).toBe(true);
+      expect(taken, id).not.toContain(clip.includes(".") ? "" : clip);
+      expect(joined(clip, circuit.ground ?? "-t1"), id).toBe(true);
       expect(joined(tip, clip), id).toBe(false);
     }
     // Each tip, and each hole a later step moves it to, reaches the leg the page says it does.
     const reaches: [string, string, string, string][] = [
       ["capacitor", "d13", "C", "plus"], ["rc", "e12", "C", "plus"], ["ne555", "c7", "U1", "3"], ["ne555", "c6", "U1", "6"], ["relay", "c14", "RELAY", "NO"], ["led", "h7", "LED", "long"],
       ["diode", "f8", "D", "cathode"], ["power", "+t3", "M", "5V"], ["power", "+b3", "M", "3.3V"], ["hcsr04", "e11", "S", "Echo"], ["dht11", "e9", "S", "S"], ["ls90", "h12", "U1", "12"], ["ls90", "h13", "U1", "11"],
-      ["twolights", "c13", "C", "plus"], ["nand", "e18", "U1", "3"], ["dice", "d13", "U3", "14"], ["esp8266", "h12", "MCU", "D1"], ["esp8266", "h7", "LED", "long"], ["esp32", "h12", "HEL", "26"], ["esp32", "h7", "LED", "long"]];
+      ["twolights", "c13", "C", "plus"], ["nand", "e18", "U1", "3"], ["dice", "d13", "U3", "14"], ["parking", "b11", "S", "Echo"], ["weather", "UNO.A1", "S", "S"], ["radar", "e10", "SERVO", "orange"], ["wifi-radar", "d8", "MCU", "D5"], ["warm-fan", "f20", "RELAY", "IN1"],
+      ["door-alarm", "h8", "UNO", "6"], ["bare-chip", "g14", "U1", "19"], ["wireless", "UB.5", "SERVO", "orange"], ["doorbell-camera", "B1.a", "PI", "GPIO17"], ["esp8266", "h12", "MCU", "D1"], ["esp8266", "h7", "LED", "long"], ["esp32", "h12", "HEL", "26"], ["esp32", "h7", "LED", "long"]];
     for (const [id, hole, part, leg] of reaches) expect(bench.joined(bench.circuits[id])(hole, bench.pieces(bench.circuits[id]).find((p) => p.id === part)!.legs[leg]), `${id} ${hole}`).toBe(true);
     for (const id of Object.keys(bench.circuits)) expect(reaches.some(([a, hole]) => a === id && hole === bench.circuits[id].probe!.tip), id).toBe(true);
+  });
+
+  it("every piece of code a page lights up is really there, and fits its window", () => {
+    for (const [id, circuit] of Object.entries(bench.circuits)) circuit.code?.steps.forEach((step, i) => {
+      const { from, to, first } = bench.bench.excerpt(circuit.code!, i);
+      expect(from, `${id}: ${step.title}`).toBeGreaterThan(0);
+      expect(to, `${id}: ${step.title}`).toBeGreaterThanOrEqual(from);
+      expect(to, `${id}: ${step.title}`).toBeLessThanOrEqual(first + 21);
+    });
   });
 
   it("RC: the capacitor's plus leg fills through the resistor, and its stripe goes to 0 V", () => {

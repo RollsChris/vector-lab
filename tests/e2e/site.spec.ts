@@ -95,40 +95,60 @@ for (const name of pages) {
 
 const guides = (JSON.parse(fs.readFileSync("public/electronics/catalogue.json", "utf8")) as { name: string; href: string }[])
   .filter((entry) => entry.href.startsWith("bench-builds.html#"));
-test("every bench build opens, fits a phone and keeps its ticks", async ({ page }) => {
+test("every bench build opens at its own address, fits a phone and keeps your place", async ({ page }) => {
   const errors = trackErrors(page);
   await page.setViewportSize({ width: 390, height: 844 });
+  expect(guides.length).toBe(9);
   for (const guide of guides) {
     await page.goto(`/electronics/${guide.href}`);
     await expect(page.locator("h1")).toHaveText(guide.name);
-    await expect(page.locator("#kit li").first()).toBeVisible();
+    await expect(page.getByRole("tab", { name: "Goal" })).toHaveAttribute("aria-selected", "true");
     expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth), guide.name).toBeLessThanOrEqual(0);
   }
-  await page.locator("#step0").check();
+  const build = async () => page.getByRole("tab", { name: "Build" }).click();
+  await build();
+  await page.getByRole("button", { name: "Got them" }).click();
+  await page.getByRole("button", { name: "Next" }).click();
   await page.reload();
-  await expect(page.locator("#step0")).toBeChecked();
+  await build();
+  await expect(page.locator("#panel")).toContainText("Step 2 of");
+  // A link can open one tab, and an address nobody knows goes to the list.
+  await page.goto("/electronics/bench-builds.html#parking/Code");
+  await expect(page.getByRole("tab", { name: "Code" })).toHaveAttribute("aria-selected", "true");
+  await page.goto("/electronics/bench-builds.html#nothing");
+  await expect(page).toHaveURL(/projects\.html$/);
   expect(errors).toEqual([]);
 });
 
+/** Opens one step of a project's Build tab. */
+async function buildStep(page: Page, id: string, step: number) {
+  await page.goto(`/electronics/bench-builds.html#${id}/Build`);
+  await page.getByRole("button", { name: "Got them" }).click();
+  await page.getByRole("button", { name: `Step ${step}`, exact: true }).click();
+}
+const seen = (page: Page) => expect.poll(() => page.locator("#picture image").evaluate((picture) => { const img = new Image(); img.src = picture.getAttribute("href")!; return img.decode().then(() => img.naturalWidth); })).toBeGreaterThan(0);
+
 test("the weather station shows how the shield fits the Uno", async ({ page }) => {
-  await page.goto("/electronics/bench-builds.html#weather");
-  await expect(page.locator("#fitting li")).toHaveCount(5);
-  await expect(page.locator("#fitting")).toContainText("furthest from the USB");
-  await expect.poll(() => page.locator("#fitting img").evaluate((img: HTMLImageElement) => img.naturalWidth)).toBeGreaterThan(0);
+  await buildStep(page, "weather", 2);
+  await expect(page.locator("#panel")).toContainText("furthest from the USB");
+  await seen(page);
 });
 
-for (const [build, steps] of [["weather", 8], ["parking", 9], ["radar", 7]] as const) test(`the ${build} bench build explains how to see its signal on a scope`, async ({ page }) => {
-  await page.goto(`/electronics/bench-builds.html#${build}`);
-  await expect(page.locator("#scope li")).toHaveCount(steps);
-  await expect(page.locator("#scope")).toContainText("to GND only");
-  await expect.poll(() => page.locator("#scope img").evaluate((img: HTMLImageElement) => img.naturalWidth)).toBeGreaterThan(0);
+test("every bench build says where the scope goes, and to clip only to 0 V", async ({ page }) => {
+  for (const guide of guides) {
+    await page.goto(`/electronics/${guide.href}/Probe`);
+    await expect(page.locator("#panel"), guide.name).toContainText("Where to attach");
+    await expect(page.locator("#picture"), guide.name).toContainText("Ground clip");
+    await page.getByRole("button", { name: /What you’ll see/ }).click();
+    await expect(page.locator("#picture"), guide.name).toContainText("Channel 1");
+  }
 });
 
-for (const [build, sensor, name] of [["weather", "dht11", "DHT11"], ["parking", "hcsr04", "HC-SR04"], ["radar", "hcsr04", "HC-SR04"]] as const) test(`the ${build} bench build links to its sensor breakdown`, async ({ page }) => {
+for (const [build, sensor, name, tab, link] of [["weather", "dht11", "DHT11", "Goal/3", "DHT11 sensor"], ["parking", "hcsr04", "HC-SR04", "Goal/2", "HC-SR04 sensor"], ["radar", "hcsr04", "HC-SR04", "Plan/1", "HC-SR04 sensor"]] as const) test(`the ${build} bench build links to its sensor breakdown`, async ({ page }) => {
   const errors = trackErrors(page);
   await page.setViewportSize({ width: 390, height: 844 });
-  await page.goto(`/electronics/bench-builds.html#${build}`);
-  await page.locator("#sensorLink a").click();
+  await page.goto(`/electronics/bench-builds.html#${build}/${tab}`);
+  await page.locator("#panel").getByRole("link", { name: link }).click();
   await expect(page).toHaveURL(new RegExp(`sensors\\.html#${sensor}$`));
   await expect(page.locator("h1")).toContainText(name);
   await expect(page.getByRole("tab", { name: "Basics" })).toHaveAttribute("aria-selected", "true");
@@ -148,17 +168,19 @@ test("a build opens straight from the electronics home page and goes back to the
   await page.goto("/electronics/index.html");
   await page.locator("#projects").getByRole("link", { name: /^Sweeping radar/ }).click();
   await expect(page.locator("h1")).toHaveText("Sweeping radar");
-  await page.getByRole("link", { name: "← All projects" }).click();
+  await page.getByRole("link", { name: "All projects" }).click();
   await expect(page).toHaveURL(/projects\.html$/);
 });
 
 test("the radar explains its capacitor and links to a page about it", async ({ page }) => {
   const errors = trackErrors(page);
   await page.setViewportSize({ width: 390, height: 844 });
-  await page.goto("/electronics/bench-builds.html#radar");
-  await expect(page.locator("#fitting")).toContainText("Striped side to the supply’s 0 V");
-  await expect(page.locator("#fitting")).toContainText("looked no different by eye");
-  await page.locator("#fitting").getByRole("link", { name: /only works one way round/ }).click();
+  await page.goto("/electronics/bench-builds.html#radar/Test/4");
+  await expect(page.locator("#panel")).toContainText("looked no different by eye");
+  await buildStep(page, "radar", 3);
+  await expect(page.locator("#panel")).toContainText("Check the stripe is on 0 V");
+  await page.getByRole("button", { name: "Step 2", exact: true }).click();
+  await page.locator("#panel").getByRole("link", { name: /only works one way round/ }).click();
   await expect(page.locator("h1")).toHaveText("Electrolytic capacitor");
   await page.getByRole("tab", { name: "How" }).click();
   await page.getByRole("button", { name: /The skin is the gap/ }).click();
@@ -182,28 +204,28 @@ test("the radar explains its capacitor and links to a page about it", async ({ p
   expect(errors).toEqual([]);
 });
 
-test("the radar has a needle test before its main code", async ({ page }) => {
-  await page.goto("/electronics/bench-builds.html#radar");
-  await expect(page.locator("#tryFirst pre")).toContainText("glide there");
-  await expect(page.locator("#mainCode pre")).toContainText("closing the screen is safe");
+test("the radar has a needle test before its main code", async ({ page, context }) => {
+  await context.grantPermissions(["clipboard-read", "clipboard-write"]);
+  await page.goto("/electronics/bench-builds.html#radar/Code");
+  const copied = async (name: string) => { await page.getByRole("button", { name }).click(); return page.evaluate(() => navigator.clipboard.readText()); };
+  expect(await copied("Copy the needle sketch")).toContain("glide there");
+  await page.getByRole("button", { name: /Stop by itself/ }).click();
+  await expect(page.locator("#picture")).toContainText("lastHeard");
+  expect(await copied("Copy the radar sketch")).toContain("closing the screen is safe");
 });
 
 test("the radar shows how to fix the sensor to the servo", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
-  await page.goto("/electronics/bench-builds.html#radar");
-  await expect(page.locator("#mount li")).toHaveCount(9);
-  await expect(page.locator("#mount")).toContainText("printed parts");
-  await expect.poll(() => page.locator("#mount img").evaluate((img: HTMLImageElement) => img.naturalWidth)).toBeGreaterThan(0);
+  await buildStep(page, "radar", 11);
+  await expect(page.locator("#panel")).toContainText("Print the fit tests first");
+  await seen(page);
   expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
-  await page.goto("/electronics/bench-builds.html#door-alarm");
-  await expect(page.locator("#mainCode")).toBeVisible();
-  await expect(page.locator("#mount")).toHaveCount(0);
 });
 
 test("the radar bracket goes together in 3D and warns about long screws", async ({ page }) => {
   const errors = trackErrors(page);
-  await page.goto("/electronics/bench-builds.html#radar");
-  await page.locator("#mount").getByRole("link", { name: /step by step in 3D/ }).click();
+  await buildStep(page, "radar", 11);
+  await page.locator("#panel").getByRole("link", { name: /each step in 3D/ }).click();
   await expect(page.locator("#view[data-ready]")).toBeVisible();
   await expect(page.locator("#title")).toHaveText("Drop the servo into the stand");
   for (let i = 0; i < 3; i++) await page.locator("#next").click();
@@ -354,20 +376,18 @@ test("the Components tile leads to every part, and each link opens a real page",
   expect(errors).toEqual([]);
 });
 
-test("the radar shows its wiring picture and keeps the two supplies apart", async ({ page }) => {
-  await page.goto("/electronics/bench-builds.html#radar");
-  await expect.poll(() => page.locator('#guide img[src="wiring-radar.svg"]').evaluate((img: HTMLImageElement) => img.naturalWidth)).toBeGreaterThan(0);
-  await expect(page.locator("#guide")).toContainText("Never join bench +5 V to Uno 5V");
+test("the radar keeps the two supplies apart", async ({ page }) => {
+  await buildStep(page, "radar", 6);
+  await expect(page.locator("#panel")).toContainText("Never join bench +5 V to Uno 5V");
 });
 
 test("the sensor breakdowns show what was really measured", async ({ page }) => {
-  await page.goto("/electronics/bench-builds.html#parking");
-  await page.locator("#scope").getByRole("link", { name: /real results/ }).click();
+  await page.goto("/electronics/bench-builds.html#parking/Test/3");
+  await page.locator("#panel").getByRole("link", { name: /real results/ }).click();
   await expect(page.getByRole("tab", { name: "Bench" })).toHaveAttribute("aria-selected", "true");
   await expect(page.locator("#picture")).toContainText("460 µs");
   await expect(page.locator("#picture")).toContainText("1180 µs");
-  await page.goto("/electronics/bench-builds.html#weather");
-  await page.locator("#scope").getByRole("link", { name: /real results/ }).click();
+  await page.goto("/electronics/sensors.html#dht11/Bench");
   await expect(page.locator("h1")).toHaveText("DHT11 sensor");
   await expect(page.locator("#panel")).toContainText("24 or 70 µs");
 });
@@ -386,40 +406,36 @@ test("the sensor breakdowns work their examples out", async ({ page }) => {
   await expect(page.locator("#says")).toContainText("51 + 0 + 21 + 4 = 76");
 });
 
-test("the parking sensor's scope section covers Trig as well as Echo", async ({ page }) => {
-  await page.goto("/electronics/bench-builds.html#parking");
-  await expect(page.locator("#scope h2")).toHaveText("Watch Trig and Echo on the scope");
-  await expect(page.locator("#scope")).toContainText("channel 1");
-  await expect(page.locator("#scope")).toContainText("channel 2");
+test("the parking sensor's scope view covers Trig as well as Echo", async ({ page }) => {
+  await page.goto("/electronics/bench-builds.html#parking/Probe/1");
+  await expect(page.locator("#panel")).toContainText("Put it on Trig");
+  await page.getByRole("button", { name: /What you’ll see/ }).click();
+  await expect(page.locator("#picture")).toContainText("1,160 µs");
 });
 
-test("the parking sensor shows the voltages and currents, sensor included", async ({ page }) => {
-  await page.goto("/electronics/bench-builds.html#parking");
-  const circuit = page.locator("#circuit");
-  // Opens with the buzzer sounding, so the numbers are not all zero.
-  await expect(circuit.locator("#iBase")).toHaveText("4.3 mA");
-  await expect(circuit.locator("#iSensor")).toHaveText("15 mA");
-  await expect(circuit.locator("#iSupply")).toHaveText("45 mA");
-  await expect(circuit.locator("#state")).toContainText("49.3 mA goes back to GND");
-  // Trig and Echo are drawn as wires, and take turns going high.
-  await expect(circuit.locator("#vEcho")).toHaveText("5 V");
-  await expect(circuit.locator("#iEcho")).toHaveText("under 1 µA");
-  await expect(circuit.locator("#vTrig")).toHaveText("0 V");
-  await circuit.locator("#moment").fill("1");
-  await expect(circuit.locator("#vTrig")).toHaveText("5 V");
-  await expect(circuit.locator("#vEcho")).toHaveText("0 V");
-  await expect(circuit.locator("#vCollector")).toHaveText("0.2 V");
-  await circuit.locator("#baseR").fill("0");
-  await expect(circuit.locator("#verdict")).toContainText("Too much for the pin");
-  await circuit.locator("#baseR").fill("1");
-  await expect(circuit.locator("#verdict")).toContainText("close to the pin");
-  await circuit.locator("#sounding").uncheck();
-  await expect(circuit.locator("#iBase")).toHaveText("0 mA");
-  await expect(circuit.locator("#iSensor")).toHaveText("15 mA");
-  await expect(circuit.locator("#iSupply")).toHaveText("15 mA");
-  await expect(circuit.locator("#state")).toContainText("sensor still takes its 15 mA");
-  await page.reload();
-  await expect(circuit.locator("#sounding")).not.toBeChecked();
+test("the parking sensor shows the currents, sensor included", async ({ page }) => {
+  await page.goto("/electronics/bench-builds.html#parking/Current");
+  // 30 mA for the buzzer, 4.3 mA for the base and 15 mA for the sensor.
+  for (const amps of ["30 mA", "4.3 mA", "15 mA"]) await expect(page.locator("#picture")).toContainText(amps);
+  await expect(page.locator("#panel")).toContainText("49.3 mA goes back to GND");
+  await page.getByRole("button", { name: /Quiet/ }).click();
+  await expect(page.locator("#picture")).toContainText("0 mA");
+});
+
+test("the project sliders work their sums out", async ({ page }) => {
+  const says = page.locator("#says"), slide = async (at: string, name: RegExp, value: string, words: string) => {
+    await page.goto(`/electronics/bench-builds.html#${at}`);
+    await page.getByLabel(name).fill(value);
+    await expect(says).toContainText(words);
+  };
+  await slide("parking/Goal", /Distance/, "50", "300 ms of quiet"); // 50 cm × 6 ms
+  await slide("parking/Goal", /Distance/, "9", "One solid tone");
+  await slide("parking/Goal", /Distance/, "150", "Silent");
+  await slide("weather/Test/3", /Damp/, "50", "9.3 °C"); // the dew point of 20 °C air at 50%
+  await slide("door-alarm/Plan/2", /resistor/, "2", "2.1 mA"); // 4.3 V ÷ 2 kΩ = 2.15 mA
+  await slide("bare-chip/Plan/4", /LED resistor/, "1.5", "2.0 mA");
+  await slide("wireless/Goal", /Joystick/, "1023", "180°");
+  await slide("doorbell-camera/Next/0", /Presses/, "100", "9.0 GB a month");
 });
 
 test("the parts list searches, filters and links to the builds that use a part", async ({ page }) => {
@@ -497,7 +513,8 @@ test("the no-code dice and the warm fan guides open, and their parts explain the
   await expect(page).toHaveURL(/dice\.html/);
   await expect(page.locator("h1")).toHaveText("Dice with no code");
   await page.goto("/electronics/bench-builds.html#warm-fan");
-  await expect(page.locator("#mainCode pre")).toContainText("ON_AT = 26");
+  await page.getByRole("tab", { name: "Code" }).click();
+  await expect(page.locator("#picture")).toContainText("ON_AT = 26");
   for (const [part, says] of [["ls90/Count", "Count 7"], ["nand/How", "output is low"], ["esp32/Divider", "3.3 V"]]) {
     await page.goto(`/electronics/sensors.html#${part}`);
     await expect(page.locator("#says")).toContainText(says);

@@ -73,7 +73,7 @@ const seen={steps:[
  {title:'The Uno asks',answer:'20 ms',lines:['Find this long low first. Then skip the sensor’s first low and high: they only mean “I’m here”.']},
  {title:'Low before each bit',answer:'52 to 54 µs',lines:['If the wire slopes on its way up, that’s normal. A resistor lifts it gently, but the sensor pulls it down hard.']},
  {title:'High for a 0 or a 1',answer:'24 or 70 µs',lines:['A 1 is nearly three times as long, so you can tell them apart by eye.']},
- {title:'Read it',answer:'51 %',link:['bench-builds.html#weather','Every scope step →'],lines:['The screen said 51 to 52 %. Probe on S, ground clip on GND only: on 5V it shorts the supply.']}],
+ {title:'Read it',answer:'51 %',link:['bench-builds.html#weather/Probe','Every scope step →'],lines:['The screen said 51 to 52 %. Probe on S, ground clip on GND only: on 5V it shorts the supply.']}],
  picture:step=>({svg:trace(step),says:'Measured on this bench, December 2026. Drawn from those numbers.'})};
 // --- What it can and can't do, each with something to try.
 const scale=(alt,min,max,every,unit,from,to,example,give,name)=>{
@@ -131,6 +131,8 @@ ${P('M465 255V165L540 110L615 165V255ZM465 165H615M540 110V255','#9cb4c6',3)}${[
 const pulses=[[0,30],[110,190]];
 for(const bit of '00101000'){const start=pulses.at(-1)[1]+54;pulses.push([start,start+(bit==='1'?70:24)])}
 const wireVolts=t=>pulses.some(([a,b])=>t>=a&&t<b)?5:0,bitNotes=pulses.slice(2).map(([a,b])=>[(a+b)/2,5.3,b-a>50?'1':'0','middle']);
+// The weather station's Scope view shows the same message.
+Object.assign(window.bench,{dhtVolts:wireVolts,dhtBits:bitNotes});
 window.circuits.dht11={
  tabs:['Basics','Pins','How','Bits','Build','Current','Code','Bench','Limits'],after:['How','How does it do that?'],name:'DHT11 sensor',lead:'It measures how warm and damp the air is.',
  links:[['bench-builds.html#weather','Project: weather station →'],['bench-builds.html#warm-fan','Project: warm fan →']],

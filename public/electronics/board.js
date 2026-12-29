@@ -9,7 +9,7 @@ const at=hole=>{if(terminals[hole])return terminals[hole];const m=/^([+-][tb]|[a
 const legs=p=>{
  if(p.kind==='box'){
   const out={};
-  p.terms.forEach((t,i)=>{const hole=p.id+'.'+t;out[t]=hole;terminals[hole]={row:hole,col:0,x:p.x,y:p.y+44+i*(p.gap||32)}});
+  [[p.terms,p.x],[p.rights||[],p.x+p.w]].forEach(([list,x])=>list.forEach((t,i)=>{const hole=p.id+'.'+t;out[t]=hole;terminals[hole]={row:hole,col:0,x,y:p.y+44+i*(p.gap||32)}}));
   return {...p,legs:out};
  }
  if(p.kind!=='chip')return p;
@@ -17,6 +17,8 @@ const legs=p=>{
  for(let i=0;i<half;i++){out[i+1]='e'+(p.col+i);out[p.pins-i]='f'+(p.col+i)}
  return {...p,legs:out};
 };
+// 'GND 2' is another socket on the same piece of metal as 'GND'.
+const twin=t=>t.replace(/ \d$/,'');
 const pieces=c=>c.steps.flatMap(s=>s.add.map(legs));
 /** Which holes are the same piece of metal, once every wire is in. Parts don't count as joins. */
 const joined=c=>{
@@ -24,6 +26,7 @@ const joined=c=>{
  const strip=hole=>{const h=at(hole);if(terminals[hole])return hole;return h.row.length>1?h.row:(h.row<'f'?'low':'high')+h.col};
  for(const p of pieces(c)){
   if(p.kind==='wire')up[find(strip(p.legs.a))]=find(strip(p.legs.b));
+  if(p.kind==='box')for(const [t,hole] of Object.entries(p.legs))if(p.legs[twin(t)])up[find(hole)]=find(p.legs[twin(t)]);
   // A push button's legs are joined in pairs across the gap, pressed or not.
   if(p.kind==='button')for(const n of ['a','b'])up[find(strip(p.legs[n]))]=find(strip(p.legs[n+'2']));
  }
@@ -36,9 +39,19 @@ const dot=h=>`<circle cx="${h.x}" cy="${h.y}" r="4.5" fill="#d5e2ea" stroke="#05
 const capCode=v=>({'47 nF':'473','100 nF':'104','220 nF':'224','470 nF':'474','1 µF':'105'})[v]||v;
 const COLOUR={red:'#ff6b6b',black:'#7f93a5',yellow:'#ffd84d',purple:'#b48cff'};
 const draw={
- // A board that isn't on the breadboard, such as an Uno. Its terminals are down the left side.
- box({legs,id,name,x,y,w,terms,gap=32}){
-  return `<rect class="lit" x="${x}" y="${y}" width="${w}" height="${36+terms.length*gap}" rx="8" fill="#12303a" stroke="#5fd0c0" stroke-width="2"/>${text(x+w/2,y+24,name,'fill:#eaf6ff;font-weight:700;font-size:15px')}${terms.map(t=>{const h=terminals[id+'.'+t];return `<circle cx="${h.x}" cy="${h.y}" r="5.5" fill="#d5e2ea" stroke="#05070d"/>${text(h.x+13,h.y+5,t,'text-anchor:start;fill:#bff0e8;font-weight:600;font-size:14px')}`}).join('')}`;
+ // A board that isn't on the breadboard, such as an Uno. `terms` go down its left side and `rights` down its right.
+ box({legs,id,name,x,y,w,terms,rights=[],labels={},gap=32}){
+  return `<rect class="lit" x="${x}" y="${y}" width="${w}" height="${36+Math.max(terms.length,rights.length)*gap}" rx="8" fill="#12303a" stroke="#5fd0c0" stroke-width="2"/>${text(x+w/2,y+24,name,'fill:#eaf6ff;font-weight:700;font-size:15px')}${[...terms,...rights].map((t,i)=>{const h=terminals[id+'.'+t],left=i<terms.length;return `<circle cx="${h.x}" cy="${h.y}" r="5.5" fill="#d5e2ea" stroke="#05070d"/>${text(h.x+(left?13:-13),h.y+5,labels[t]||twin(t),`text-anchor:${left?'start':'end'};fill:#bff0e8;font-weight:600;font-size:14px`)}`}).join('')}`;
+ },
+ // A small transistor from above, print facing the bottom of the board. Its legs are in the order E, B, C.
+ npn({legs}){
+  const p=Object.entries(legs).map(([n,h])=>[n,at(h)]),{x,y}=at(legs.B);
+  return `<path class="lit" d="M${x-36} ${y+9}V${y-6}A36 30 0 0 1 ${x+36} ${y-6}V${y+9}Z" fill="#20262e" stroke="#9cb4c6" stroke-width="2"/>${p.map(([n,q])=>dot(q)+text(q.x,q.y+27,n,'fill:#ffd257;font-weight:700;font-size:15px;paint-order:stroke;stroke:#070b11;stroke-width:4px')).join('')}`;
+ },
+ // An active buzzer: it beeps by itself when it gets power.
+ buzzer({legs}){
+  const a=at(legs.plus),b=at(legs.minus),x=(a.x+b.x)/2,s=Math.sign(b.x-a.x);
+  return `<circle class="lit" cx="${x}" cy="${a.y}" r="46" fill="#171d26" stroke="#9cb4c6" stroke-width="2.5"/><circle cx="${x}" cy="${a.y}" r="7" fill="#05070d" stroke="#5d7182"/>${text(x,a.y-18,'buzzer','fill:#dbe7ee;font-weight:600;font-size:13px')}${text(a.x+s*2,a.y-12,'+','fill:#ff8080;font-weight:700;font-size:18px')}${text(b.x-s*2,b.y-12,'−','fill:#9db2c0;font-weight:700;font-size:18px')}${dot(a)}${dot(b)}`;
  },
  // Legs a and a2 are one side of the switch, b and b2 the other. It sits across the gap.
  button({legs}){
@@ -51,12 +64,15 @@ const draw={
   return `<path d="M${a.x} ${a.y}L${b.x} ${b.y}" stroke="#b9c6cf" stroke-width="3"/><g transform="translate(${(a.x+b.x)/2} ${(a.y+b.y)/2}) rotate(${r})"><rect class="lit" x="-28" y="-10" width="56" height="20" rx="3" fill="#20262e" stroke="#9cb4c6" stroke-width="1.5"/><rect x="15" y="-10" width="7" height="20" fill="#e6edf2"/><g transform="rotate(${flip})">${text(flip?5:-5,4,value,'fill:#fff;font-weight:600;font-size:11px')}</g></g>${dot(a)}${dot(b)}`;
  },
  // An electrolytic can, about the size it really is. The stripe is the minus side.
- can({legs,value}){
+ can({legs,value,small}){
   const a=at(legs.plus),b=at(legs.minus),x=(a.x+b.x)/2,y=a.y;
+  // A small one, hung on the side of a box between two of its terminals.
+  if(small){const m=(a.y+b.y)/2,q=a.x+34;return `<path d="M${a.x} ${a.y}H${q}V${b.y}H${b.x}" fill="none" stroke="#b9c6cf" stroke-width="3"/><circle class="lit" cx="${q}" cy="${m}" r="15" fill="#243447" stroke="#ffb45e" stroke-width="2.5"/><path d="M${q-12} ${m+8}A15 15 0 0 0 ${q+12} ${m+8}Z" fill="#c4d2dc"/>${text(q+21,m+5,value,'text-anchor:start;fill:#fff;font-weight:600;font-size:13px')}${text(q+12,a.y+4,'+','fill:#ffb45e;font-weight:700;font-size:17px')}`}
   return `<circle class="lit" cx="${x}" cy="${y}" r="58" fill="#243447" stroke="#ffb45e" stroke-width="2.5"/><path d="M${x+34} ${y-47}A58 58 0 0 1 ${x+34} ${y+47}Z" fill="#c4d2dc"/>${text(x+46,y-14,'−','fill:#05070d;font-weight:700;font-size:22px')}${text(x-8,y-34,value,'fill:#fff;font-weight:600;font-size:14px')}${text(x-40,y-12,'+','fill:#ffb45e;font-weight:700;font-size:20px')}${dot(a)}${dot(b)}`;
  },
- wire({legs,colour}){
-  const a=at(legs.a),b=at(legs.b),dx=b.x-a.x,dy=b.y-a.y,bow=Math.min(26,Math.hypot(dx,dy)*.16)/Math.max(1,Math.hypot(dx,dy));
+ // `bow` pushes the wire further out, to go round something.
+ wire({legs,colour,bow:out}){
+  const a=at(legs.a),b=at(legs.b),dx=b.x-a.x,dy=b.y-a.y,bow=(out||Math.min(26,Math.hypot(dx,dy)*.16))/Math.max(1,Math.hypot(dx,dy));
   return `<path d="M${a.x} ${a.y}Q${(a.x+b.x)/2-dy*bow} ${(a.y+b.y)/2+dx*bow} ${b.x} ${b.y}" fill="none" stroke="#05070d" stroke-width="8" stroke-linecap="round"/><path class="lit" d="M${a.x} ${a.y}Q${(a.x+b.x)/2-dy*bow} ${(a.y+b.y)/2+dx*bow} ${b.x} ${b.y}" fill="none" stroke="${COLOUR[colour]}" stroke-width="5" stroke-linecap="round"/>`;
  },
  resistor({legs,value}){
@@ -78,14 +94,21 @@ const draw={
 const pinNumbers=p=>p.kind!=='chip'?'':Object.entries(p.legs).map(([n,h])=>{const q=at(h),low=q.row==='e';return `<g><circle cx="${q.x}" cy="${q.y+(low?1:-1)}" r="8.5" fill="#05070d" stroke="#8dd4ff"/>${text(q.x,q.y+(low?5.5:3.5),n,'fill:#8dd4ff;font-weight:700;font-size:12px')}</g>`}).join('');
 /** `now` is the step being built, or c.steps.length for all of it. `glow` lights parts by id, `extra` adds the ones an experiment asks for, and `values` relabels them. */
 function svg(c,{now=c.steps.length,glow,extra,values={}}={}){
+ if(c.canvas)return loose(c,{now,glow});
  const board=X+(c.columns+1)*P+8,W=board+(c.side||0),line=(row,colour)=>`<path d="M${X+P-8} ${ROW[row]+(row[0]==='+'?-13:13)}H${board-16}" stroke="${colour}" stroke-width="2" opacity=".7"/>`;
  let holes='';
  for(let n=1;n<=c.columns;n++)for(const row in ROW)holes+=`<rect x="${X+n*P-3.5}" y="${ROW[row]-3.5}" width="7" height="7" rx="1.5"/>`;
  const cols=[...Array(c.columns)].map((_,i)=>i+1).filter(n=>n===1||n%5===0),num=y=>cols.map(n=>text(X+n*P,y,n,'fill:#9db2c0;font-size:13px;stroke:#0d141d;stroke-width:5px;paint-order:stroke')).join('');
  const state=({p,i})=>glow?(glow.includes(p.id)?'now':'in'):i<now?'in':i===now?'now':'later';
- const all=c.steps.map((s,i)=>s.add.map(p=>({p:legs(p),i}))).flat().concat(extra?c.extra.board.map(p=>({p,i:-1})):[]).map(o=>o.p.id in values?{...o,p:{...o.p,value:o.p.kind==='cap'?capCode(values[o.p.id]):values[o.p.id]}}:o),order=['box','can','chip','button','wire','resistor','diode','cap','led'];
+ const all=c.steps.map((s,i)=>s.add.map(p=>({p:legs(p),i}))).flat().concat(extra?c.extra.board.map(p=>({p,i:-1})):[]).map(o=>o.p.id in values?{...o,p:{...o.p,value:o.p.kind==='cap'?capCode(values[o.p.id]):values[o.p.id]}}:o),order=['box','can','chip','button','npn','buzzer','wire','resistor','diode','cap','led'];
  all.sort((a,b)=>order.indexOf(a.p.kind)-order.indexOf(b.p.kind)||(state(b)<state(a)?-1:1));
  return `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${c.alt}"><rect x="2" y="2" width="${W-4}" height="${H-4}" rx="10" fill="#0d141d" stroke="#2b3c4e"/><rect x="${X+P-14}" y="210" width="${board-X-P}" height="16" fill="#070b11"/><g fill="#2c3d4f">${holes}</g>${line('+t','#ff6b6b')}${line('-t','#6fa8ff')}${line('+b','#ff6b6b')}${line('-b','#6fa8ff')}${[...'abcdefghij'].map(r=>text(X-4,ROW[r]+4.5,r,'fill:#8fa6b7;font-size:13px')).join('')}<g>${['t','b'].map(s=>text(X-4,ROW['+'+s]+6,'+','fill:#ff6b6b;font-weight:700;font-size:18px')+text(X-4,ROW['-'+s]+6,'−','fill:#6fa8ff;font-weight:700;font-size:18px')).join('')}</g>${all.map(o=>`<g class="bit ${state(o)}"${o.p.id?` data-id="${o.p.id}"`:''}>${draw[o.p.kind](o.p)}</g>`).join('')}${all.map(o=>`<g class="bit ${state(o)}">${pinNumbers(o.p)}</g>`).join('')}${num(ROW.j-19)}${num(ROW.a+24)}</svg>`;
+}
+/** The same, for boards that only have wires between them and no breadboard. `canvas` is its size. */
+function loose(c,{now,glow}){
+ const [W,H]=c.canvas,all=c.steps.flatMap((s,i)=>s.add.map(p=>({p:legs(p),i}))),state=({p,i})=>glow?(glow.includes(p.id)?'now':'in'):i<now?'in':i===now?'now':'later';
+ all.sort((a,b)=>(a.p.kind==='wire')-(b.p.kind==='wire'));
+ return `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${c.alt}"><rect x="2" y="2" width="${W-4}" height="${H-4}" rx="10" fill="#0d141d" stroke="#2b3c4e"/>${all.map(o=>`<g class="bit ${state(o)}"${o.p.id?` data-id="${o.p.id}"`:''}>${draw[o.p.kind](o.p)}</g>`).join('')}</svg>`;
 }
 /* The schematic. Points are 'x,y'. Lines only join where they share a point, so two that merely cross don't touch. */
 const xy=k=>k.split(',').map(Number);
@@ -94,6 +117,7 @@ const symbols=c=>c.schematic.flatMap(o=>o.kind==='line'?[]:[o]);
 const linked=c=>{
  const up={},find=k=>up[k]===undefined||up[k]===k?k:find(up[k]);
  for(const o of c.schematic)if(o.kind==='line'){for(const k of o.points)up[find(k)]=find(o.points[0]);if(o.rail)up[find(o.rail)]=find(o.points[0])}
+ for(const o of symbols(c))if(o.kind==='box')for(const [t,k] of Object.entries(o.legs))if(o.legs[twin(t)])up[find(k)]=find(o.legs[twin(t)]);
  return (a,b)=>find(a)===find(b);
 };
 const LINE='stroke="#b9c6cf" stroke-width="2.5" fill="none" stroke-linecap="round" stroke-linejoin="round"',BIG='fill:#eaf6ff;font-weight:600;font-size:16px',SMALL='fill:#9db2c0;font-size:14px';
@@ -106,7 +130,10 @@ const symbol={
  diode(o){const [x,y]=xy(o.legs.anode),[,z]=xy(o.legs.cathode),m=(y+z)/2,d=z>y?1:-1;return `<path d="M${x} ${y}V${m-13*d}M${x} ${m+13*d}V${z}" ${LINE}/><path class="lit" d="M${x-15} ${m-13*d}h30L${x} ${m+13*d}ZM${x-15} ${m+13*d}h30" fill="#8dd4ff" fill-opacity=".25" stroke="#8dd4ff" stroke-width="2.5" stroke-linejoin="round"/>${text(x+(o.side||1)*24,m+5,o.value||'',BIG+`;text-anchor:${o.side<0?'end':'start'}`)}`},
  button(o){const [x,y]=xy(o.legs.a),[,z]=xy(o.legs.b),m=(y+z)/2;return `<path d="M${x} ${y}V${m-16}M${x} ${m+16}V${z}" ${LINE}/><path class="lit" d="M${x-12} ${m-16}V${m+16}M${x-12} ${m}h-14M${x-26} ${m-9}v18" stroke="#e9b44c" stroke-width="3" fill="none"/><circle cx="${x}" cy="${m-16}" r="4" fill="#d5e2ea"/><circle cx="${x}" cy="${m+16}" r="4" fill="#d5e2ea"/>${text(x+(o.side||1)*46,m+5,o.value||'button',BIG)}`},
  // An off-board box: like a chip, but its terminals have names and no numbers.
- box(o){return symbol.chip({...o,nameAt:o.nameAt??o.box[3]/2+7,names:Object.fromEntries(Object.keys(o.legs).map(k=>[k,k])),plain:true})},
+ box(o){return symbol.chip({...o,nameAt:o.nameAt??o.box[3]/2+7,names:Object.fromEntries(Object.keys(o.legs).map(k=>[k,o.labels?.[k]||twin(k)])),plain:true})},
+ // Base on the left, collector up, emitter down.
+ npn(o){const [bx,y]=xy(o.legs.B),[x,c]=xy(o.legs.C),[,e]=xy(o.legs.E);return `<circle class="lit" cx="${x-12}" cy="${y}" r="31" fill="#141c27" stroke="#9cb4c6" stroke-width="2.5"/><path d="M${bx} ${y}H${x-24}M${x-24} ${y-18}V${y+18}M${x-24} ${y-8}L${x} ${y-24}V${c}M${x-24} ${y+8}L${x} ${y+24}V${e}" ${LINE}/><path d="M${x-2} ${y+23}l-13 -2 7 -10Z" fill="#b9c6cf"/>${text(bx+12,y-8,'B',SMALL)}${text(x+13,y-30,'C',SMALL)}${text(x+13,y+42,'E',SMALL)}`},
+ buzzer(o){const [x,y]=xy(o.legs.plus),[,z]=xy(o.legs.minus),m=(y+z)/2;return `<path d="M${x} ${y}V${m-24}M${x} ${m+24}V${z}" ${LINE}/><circle class="lit" cx="${x}" cy="${m}" r="24" fill="#141c27" stroke="#9cb4c6" stroke-width="2.5"/><path d="M${x-8} ${m-6}v12h6l9 7v-26l-9 7Z" fill="#ffd257"/>${text(x-62,m+5,'buzzer',BIG)}${text(x+15,m-28,'+',SMALL)}`},
  chip(o){
   const [x,y,w,h]=o.box;
   return `<rect class="lit" x="${x}" y="${y}" width="${w}" height="${h}" rx="4" fill="#141c27" stroke="#9cb4c6" stroke-width="2.5"/>${text(x+w/2+(o.nameX||0),y+o.nameAt,o.name,'fill:#eaf6ff;font-weight:700;font-size:24px')}${Object.entries(o.legs).map(([n,k])=>{
@@ -182,7 +209,8 @@ const ringed=names=>{
 };
 /** The finished board with one probe on it. `probe` says which holes the tip and the ground clip join, and where their labels go. */
 const probed=c=>{
- const {tip,clip,tag:[tx,ty],clipTag}=c.probe,a=at(tip),b=at(clip),end=X+(c.columns+1)*P+22,[cx,cy]=clipTag||[end,b.y],name=h=>h[0]==='+'?[h,'+ rail']:h[0]==='-'?[h,'− rail']:h;
+ pieces(c); // Finds where each box's terminals are, before anything has been drawn.
+ const {tip,clip,tag:[tx,ty],clipTag}=c.probe,a=at(tip),b=at(clip),end=c.canvas?c.canvas[0]:X+(c.columns+1)*P+22,[cx,cy]=clipTag||[end,b.y],name=h=>c.probe.names?.[h]?[h,c.probe.names[h]]:h[0]==='+'?[h,'+ rail']:h[0]==='-'?[h,'− rail']:h;
  const tag=(x,y,w,s,t,colour)=>`<rect x="${x}" y="${y-25}" width="${w}" height="50" rx="8" fill="#0d141d" stroke="${colour}" stroke-width="2.5"/>${text(x+w/2,y-4,s,`fill:${colour};font-weight:700;font-size:17px`)}${text(x+w/2,y+16,t,'fill:#edf7ff;font-size:15px')}`,lead=(x,y,to,colour)=>['#0d141d" stroke-width="9',colour+'" stroke-width="4'].map(s=>`<path d="M${x} ${y}L${to.x} ${to.y}" stroke="${s}" stroke-linecap="round"/>`).join('');
  const wide=Math.max(tx+134,cx+144)+14-(end-14);
  return svg({...c,side:Math.max(c.side||0,wide),alt:`The probe tip joins ${tip} and its ground clip joins ${clip}. ${c.alt}`}).replace(/<\/svg>$/,`${lead(tx+67,ty,a,'#ffd84d')}${lead(cx+72,cy,b,'#dbe7ee')}${tag(tx,ty,134,'Probe tip','channel 1','#ffd84d')}${tag(cx,cy,144,'Ground clip','0 V only','#dbe7ee')}${ringed([name(tip),name(clip)])}</svg>`);
@@ -202,24 +230,54 @@ const screen=({alt,from,across,unit='s',trace,ghost,notes=[],lines=[],dots=[],ba
  const run=(f,o)=>`<path d="M${Array.from({length:1141},(_,i)=>{const t=from+i/114*across;return `${x(t).toFixed(1)} ${y(f(t)).toFixed(1)}`}).join('L')}" fill="none" stroke-linejoin="round" clip-path="url(#glass)" ${o}/>`;
  return frame(alt,`<clipPath id="glass"><rect x="50" y="62" width="570" height="400"/></clipPath><rect x="50" y="62" width="570" height="400" fill="#05070b"/><path d="${grid}" stroke="#26343f" stroke-width="1.5"/><path d="M50 412H620" stroke="#5d7182" stroke-width="1.5"/>${T(42,417,'0 V','text-anchor:end;font-size:15px')}${T(42,167,'5 V','text-anchor:end;font-size:15px')}${bars.map(([a,b,s],i)=>`<rect x="${x(a)}" y="${417+i*22}" width="${x(b)-x(a)}" height="19" rx="4" fill="#24506f"/>${T((x(a)+x(b))/2,432+i*22,s,'text-anchor:middle;fill:#edf7ff;font-size:15px')}`).join('')}${lines.map(t=>`<path d="M${x(t)} 62V412" stroke="#fff" stroke-width="1.5" stroke-dasharray="5 5"/>`).join('')}${ghost?run(ghost,'stroke="#8dd4ff" stroke-width="2.5" stroke-dasharray="8 7"'):''}${run(trace,'stroke="#ffd84d" stroke-width="3.5"')}${dots.map(t=>`<circle cx="${x(t)}" cy="${y(trace(t))}" r="7" fill="#fff"/>`).join('')}${notes.map(([t,v,s,anchor='start'])=>T(x(t),y(v),s,`fill:#fff;font-weight:600;font-size:19px;paint-order:stroke;stroke:#05070b;stroke-width:7px;text-anchor:${anchor}`)).join('')}${T(50,46,'Channel 1','fill:#ffd84d;font-weight:600;font-size:18px')}${T(335,494,`1 V a square up, ${across} ${unit} a square across`,'text-anchor:middle;fill:#dbe7ee;font-size:18px')}`);
 };
+/** Which lines a Code step lights. `from` and `to` are line numbers, or words to look for. `sketch` picks one of several. */
+const excerpt=(code,i)=>{
+ const {sketch,from,to=from}=code.steps[i],words=sketch?code[sketch]:code.text,all=words.split('\n'),line=(k,after)=>typeof k==='number'?k:all.findIndex((l,n)=>n>=after&&l.includes(k))+1,a=line(from,0),b=line(to,a-1);
+ return {code:words,all,from:a,to:b,first:all.length<=21?0:Math.max(0,Math.min(all.length-21,a-1-Math.max(0,Math.floor((21-(b-a+1))/2))))};
+};
+/** A picture from a file, as a part of the page. Selecting it opens it full size. */
+const photo=(src,alt)=>frame(alt,`<a href="${src}"><image href="${src}" x="12" y="12" width="646" height="496"/></a>`);
+/** Boxes joined by arrows. `boxes` is {key:[column, row, name, what]}, three columns by three rows, and `joins` are 'from>to'. Those in `lit` stand out. */
+const blocks=({alt,boxes,joins=[]},lit,title='')=>{
+ const on=k=>lit===undefined||lit.includes(k),X=c=>26+c*219,low=69*(2-Math.max(...Object.values(boxes).map(b=>b[1]))),Y=r=>104+low*.8+r*138,W=180,H=92;
+ return frame(alt,`${T(335,62,title,'text-anchor:middle;fill:#fff;font-weight:600;font-size:25px')}${joins.map(j=>{
+  const [a,b]=j.split('>'),[p,q]=boxes[a],[r,s]=boxes[b],glow=on(a)&&on(b),colour=glow?'#ffd257':'#4b5d6e';
+  const pts=q===s?[[p<r?X(p)+W:X(p),Y(q)+H/2],[p<r?X(r)-3:X(r)+W+3,Y(q)+H/2]]:p===r?[[X(p)+W/2,q<s?Y(q)+H:Y(q)],[X(p)+W/2,q<s?Y(s)-3:Y(s)+H+3]]:[[p<r?X(p)+W:X(p),Y(q)+H/2],[X(r)+W/2,Y(q)+H/2],[X(r)+W/2,q<s?Y(s)-3:Y(s)+H+3]];
+  const [[x1,y1],[x2,y2]]=pts.slice(-2),dx=Math.sign(x2-x1),dy=Math.sign(y2-y1);
+  return `<path d="M${pts.map(o=>o.join(' ')).join('L')}" fill="none" stroke="${colour}" stroke-width="4"/><path d="M${x2} ${y2}l${-dx*14-dy*8} ${-dy*14-dx*8}l${dy*16} ${dx*16}Z" fill="${colour}"/>`}).join('')}${Object.entries(boxes).map(([k,[c,r,name,what]])=>`<rect x="${X(c)}" y="${Y(r)}" width="${W}" height="${H}" rx="10" fill="${on(k)?'#143049':'#101824'}" stroke="${on(k)?'#8dd4ff':'#3b4d5f'}" stroke-width="${on(k)?3.5:2}"/>${T(X(c)+W/2,Y(r)+41,name,`text-anchor:middle;font-weight:600;font-size:21px;fill:${on(k)?'#fff':'#9db2c0'}`)}${T(X(c)+W/2,Y(r)+68,what,`text-anchor:middle;font-size:16px;fill:${on(k)?'#8dd4ff':'#8296a6'}`)}`).join('')}`);
+};
+/** What a screen full of text shows, such as Serial Monitor. */
+const monitor=(title,list,note='')=>frame(`${title}: ${list.join('. ')}`,`<rect x="50" y="70" width="570" height="${list.length*42+70}" rx="9" fill="#05070b" stroke="#304154" stroke-width="2"/>${T(50,50,title,'fill:#fff;font-weight:600;font-size:22px')}${list.map((l,i)=>`<text x="78" y="${120+i*42}" xml:space="preserve" style="font:23px Consolas,monospace;white-space:pre;fill:#bff0e8">${esc(l)}</text>`).join('')}${T(50,list.length*42+180,note,'font-size:20px')}`);
+/** One or two big words, with a line under them. */
+const banner=(big,under='',colour='#fff')=>frame(`${big}. ${under}`,T(335,260,esc(big),`text-anchor:middle;fill:${colour};font-weight:700;font-size:${big.length>16?46:66}px`)+T(335,318,esc(under),'text-anchor:middle;fill:#cfeaff;font-size:24px'));
+/** A servo's arm at an angle, 0 to 180, with 90 straight up. `width` adds the pulse that sends it there, in µs. */
+const servoArm=(angle,big,width)=>{
+ const r=angle*Math.PI/180,x=335-Math.cos(r)*170,y=300-Math.sin(r)*170,px=t=>120+t*.17;
+ return frame(`The arm is at ${angle} degrees. ${big}`,`<path d="M125 300A210 210 0 0 1 545 300" fill="none" stroke="#304154" stroke-width="3"/>${[0,45,90,135,180].map(a=>{const q=a*Math.PI/180;return T(335-Math.cos(q)*240,306-Math.sin(q)*232,a+'°','text-anchor:middle;font-size:18px')}).join('')}<rect x="285" y="290" width="100" height="62" rx="8" fill="#1d4f8f" stroke="#8dd4ff" stroke-width="2.5"/><path d="M335 300L${x} ${y}" stroke="#ffd84d" stroke-width="14" stroke-linecap="round"/><circle cx="335" cy="300" r="15" fill="#edf7ff"/>${T(335,390,big,'text-anchor:middle;fill:#fff;font-weight:600;font-size:23px')}${width?`<path d="M60 480H${px(0)}V420H${px(width)}V480H620" fill="none" stroke="#ffd84d" stroke-width="3.5"/>${T(px(width)+14,450,`${(width/1000).toFixed(2)} ms`,'fill:#fff;font-weight:600;font-size:20px')}`:''}`);
+};
+/** A graph of `f`, with a dot at `now`. Each axis is [from, to, step, words]. */
+const chart=({alt,x:[a,b,dx,xs],y:[c,d,dy,ys],f,now,colour='#8dd4ff'})=>{
+ const px=v=>78+(v-a)/(b-a)*550,py=v=>430-(v-c)/(d-c)*350,run=(from,to,by)=>Array.from({length:Math.round((to-from)/by)+1},(_,i)=>+(from+i*by).toFixed(4)),fit=v=>Math.max(c,Math.min(d,v));
+ return frame(alt,`${run(c,d,dy).map(v=>`<path d="M78 ${py(v)}H628" stroke="#223040" stroke-width="1.5"/>`+T(68,py(v)+6,v,'text-anchor:end;font-size:18px')).join('')}${run(a,b,dx).map(v=>T(px(v),458,v,'text-anchor:middle;font-size:18px')).join('')}${T(353,494,xs,'text-anchor:middle;font-size:19px')}${T(26,44,ys,'font-size:19px')}<path d="M${Array.from({length:201},(_,i)=>{const v=a+i/200*(b-a);return `${px(v).toFixed(1)} ${py(fit(f(v))).toFixed(1)}`}).join('L')}" fill="none" stroke="${colour}" stroke-width="4" stroke-linejoin="round"/><path d="M${px(now)} 430V${py(fit(f(now)))}H78" fill="none" stroke="#ffd84d" stroke-width="2" stroke-dasharray="6 6"/><circle cx="${px(now)}" cy="${py(fit(f(now)))}" r="9" fill="#ffd84d"/>`);
+};
 /** A whole part page on one screen. `s` is the part from sensors.js; its circuit is in circuits.js. */
 function partPage(main,s){
  const c=circuits[s.id],key='ink.build.'+s.id+'.v2',last=c.steps.length+1;
  // 0 is the parts list, then the steps, then finished.
- let at=0,how=0,look=0,fault=0,round=24,state=0,change=0,sum=0,lines=0,set={},made={},square=0,why='',view='Breadboard',current,pin=0;
+ let at=0,how=0,look=0,fault=0,off=c.off||'Supply off first.',round=24,state=0,change=0,sum=0,lines=0,set={},made={},square=0,why='',view='Breadboard',current,pin=0;
  try{at=Math.min(last,Math.max(0,+localStorage.getItem(key)||0));if(localStorage.getItem('ink.build.view')==='Schematic')view='Schematic'}catch{}
  if(!document.getElementById('benchCss'))document.head.append(Object.assign(document.createElement('style'),{id:'benchCss',textContent:css}));
  document.body.classList.add('fit');
  // One tab holds the example circuit, seen three ways: on the breadboard, as a schematic, and with its currents.
  const [backTo,backName]=c.back||['index.html#components','All components'],flows=!!(c.currents||c.pages?.Current),tabs=(c.tabs||['Basics','Pins','How','Waveform','Speed','Build','Change','Limits']).filter(t=>t!=='Current').map(t=>t==='Build'&&!c.project?'Example':t),step={},given={};
- main.innerHTML=`<div class="top"><h1>${esc(c.name||s.name)}</h1><p>${esc(c.lead||s.lead)}</p><div class="views" role="group" aria-label="Drawing"><button>Breadboard</button><button>Schematic</button>${flows?'<button>Currents</button>':''}${c.probe?'<button>Scope</button>':''}</div><a href="${backTo}" aria-label="${backName}">← <span>${backName}</span></a></div>
+ main.innerHTML=`<div class="top"><h1>${esc(c.name||s.name)}</h1><p>${esc(c.lead||s.lead)}</p><div class="views" role="group" aria-label="Drawing"><button data-view="Breadboard">${c.canvas?'Wiring':'Breadboard'}</button><button>Schematic</button>${flows?'<button>Currents</button>':''}${c.probe?'<button>Scope</button>':''}</div><a href="${backTo}" aria-label="${backName}">← <span>${backName}</span></a></div>
 <div role="tablist" aria-label="${esc(s.name)}">${tabs.map(t=>`<button role="tab" id="tab${t}" aria-controls="panel">${t}</button>`).join('')}</div>
 <div class="deck"><div id="picture"></div><div role="tabpanel" id="panel" tabindex="0"></div></div>`;
  const picture=main.querySelector('#picture'),panel=main.querySelector('#panel'),tab=[...main.querySelectorAll('[role=tab]')],views=main.querySelector('.views');
  // A wide drawing sits level with the text beside it, not half way down.
  const top=()=>picture.firstElementChild?.setAttribute('preserveAspectRatio','xMidYMin meet');
  const inside={Current:'Currents',Probe:'Scope'}; // The Example tab's other views.
- const mark=()=>{const on=inside[current]||view;views.classList.remove('off');for(const b of views.children){b.setAttribute('aria-pressed',b.textContent===on);b.hidden=Object.values(inside).includes(b.textContent)&&current!=='Build'&&!inside[current]}};
+ const mark=()=>{const on=inside[current]||view;views.classList.remove('off');for(const b of views.children){b.setAttribute('aria-pressed',(b.dataset.view||b.textContent)===on);b.hidden=Object.values(inside).includes(b.textContent)&&current!=='Build'&&!inside[current]}};
  const board=(options,light,beat=c.beat)=>{picture.innerHTML=(view==='Schematic'?schematic:svg)(c,options);mark();picture.className=light||'';picture.style.setProperty('--beat',beat+'s');top()};
  const save=()=>{try{localStorage.setItem(key,at)}catch{}};
  const pick=(list,chosen)=>`<div class="pick">${list.map(([a,b],i)=>`<button data-pick="${i}" aria-pressed="${i===chosen}"><b>${esc(a)}</b>${esc(b)}</button>`).join('')}</div>`;
@@ -236,11 +294,12 @@ function partPage(main,s){
    board({now:at===0?-1:at===last?n:at-1},at===last?c.light||'blink':'');
    // Each hole the step names gets a ring and its name on the board.
    const holes=step?[...new Set([...step.text.matchAll(/\[([a-j]\d+)\]/g)].map(m=>m[1]))]:[];
-   if(view!=='Schematic')picture.querySelector('svg').insertAdjacentHTML('beforeend',ringed(holes));
+   if(step?.picture)only(photo(...step.picture));
+   else if(view!=='Schematic')picture.querySelector('svg').insertAdjacentHTML('beforeend',ringed(holes));
    const pips=`<div class="pips">${c.steps.map((_,i)=>`<button data-at="${i+1}" aria-label="Step ${i+1}" class="${i+1<at?'did':''}"${i+1===at?' aria-current="step"':''}>${i+1}</button>`).join('')}</div>`;
-   panel.innerHTML=at===0?`<h2>${esc(c.title)}</h2>${c.project?`<p>${c.steps.length} short steps, with the supply off until it says so. Test each part before you add the next.</p>`:`<p>Get these out first.</p><ul class="kit">${c.kit.map(([q,x])=>`<li><b>${q}</b> ${esc(x)}</li>`).join('')}</ul>`}<div class="go"><button class="main" data-at="1">Got them</button></div>`
+   panel.innerHTML=at===0?`<h2>${esc(c.title)}</h2>${c.project?`<p>${c.steps.length} short steps. ${esc(c.safe||'The supply stays off until it says so. Test each part before you add the next.')}</p>`:`<p>Get these out first.</p><ul class="kit">${c.kit.map(([q,x])=>`<li><b>${q}</b> ${esc(x)}</li>`).join('')}</ul>`}<div class="go"><button class="main" data-at="1">Got them</button></div>`
     :at===last?`${pips}<h2>${esc(c.done)}</h2><p>${esc(c.wrong)}</p><div class="go">${flows?'<button class="main" data-tab="Current">See the currents</button>':`<button class="main" data-tab="${c.after[0]}">${esc(c.after[1])}</button>`}<button data-at="0">Start again</button></div>${links()}`
-    :`${pips}<span class="tag">Step ${at} of ${n}</span><p class="step">${marks(step.text)}</p>${holes.length?`<p><small>${holes[0]} means row ${holes[0][0]}, column ${holes[0].slice(1)}.</small></p>`:''}<div class="go"><button data-at="${at-1}">Back</button><button class="main" data-at="${at+1}">${at===n?'Switched on':'Next'}</button></div>`;
+    :`${pips}<span class="tag">Step ${at} of ${n}</span><p class="step">${marks(step.text)}</p>${holes.length?`<p><small>${holes[0]} means row ${holes[0][0]}, column ${holes[0].slice(1)}.</small></p>`:''}${step.link?`<p class="links"><a href="${step.link[0]}">${esc(step.link[1])}</a></p>`:''}<div class="go"><button data-at="${at-1}">Back</button><button class="main" data-at="${at+1}">${at===n?'Switched on':'Next'}</button></div>`;
   },
   How(){
    const {steps,picture:draw}=c.inside,last=how===steps.length-1;
@@ -280,8 +339,8 @@ function partPage(main,s){
   },
   // What to check, one symptom at a time.
   Fix(){
-   board({glow:c.fix[fault].glow},'off');
-   panel.innerHTML=`<p>Supply off first. Then check what glows.</p>${fold(c.fix,fault)}`;
+   board({glow:c.fix[fault].glow||[]},'off');
+   panel.innerHTML=`<p>${esc(off)} Then check what glows.</p>${fold(c.fix,fault)}`;
   },
   Change(){
    const {extra,values,glow=[],light=c.light||'blink',beat}=c.change[change];
@@ -300,11 +359,11 @@ function partPage(main,s){
    turn(sliders,set,speed);
    speed();
   },
-  // The whole sketch, with the lines that matter lit. Up to 21 lines of 62 characters fit.
+  // The sketch, with the lines that matter lit. 21 lines fit, so a longer one shows the part around them.
   Code(){
-   const {text:code,steps}=c.code,{from,to}=steps[lines],all=code.split('\n');
-   only(`<svg viewBox="0 0 670 520" role="img" aria-label="The sketch, ${all.length} lines. Lines ${from} to ${to} are lit."><rect x="2" y="2" width="666" height="516" rx="10" fill="#0d141d" stroke="#2b3c4e"/><rect x="10" y="${14+(from-1)*23.5}" width="650" height="${(to-from+1)*23.5}" rx="5" fill="#143049"/>${all.map((l,i)=>`<text x="22" y="${31+i*23.5}" xml:space="preserve" style="font:16px Consolas,monospace;white-space:pre;fill:${i+1>=from&&i+1<=to?'#fff':'#8fa6b7'}">${esc(l)}</text>`).join('')}</svg>`);
-   panel.innerHTML=`${fold(steps,lines)}<div class="go"><button data-copy>Copy the sketch</button></div>`;
+   const {steps}=c.code,{code,all,from,to,first}=excerpt(c.code,lines),shown=all.slice(first,first+21),size=Math.min(16,1160/Math.max(...shown.map(l=>l.length)));
+   only(`<svg viewBox="0 0 670 520" role="img" aria-label="The code, ${all.length} lines. Lines ${from} to ${to} are lit."><rect x="2" y="2" width="666" height="516" rx="10" fill="#0d141d" stroke="#2b3c4e"/><rect x="10" y="${14+(from-1-first)*23.5}" width="650" height="${(to-from+1)*23.5}" rx="5" fill="#143049"/>${shown.map((l,i)=>`<text x="22" y="${31+i*23.5}" xml:space="preserve" style="font:${size}px Consolas,monospace;white-space:pre;fill:${i+1+first>=from&&i+1+first<=to?'#fff':'#8fa6b7'}">${esc(l)}</text>`).join('')}</svg>`);
+   panel.innerHTML=`${fold(steps,lines)}<div class="go"><button data-copy>${esc(steps[lines].copy||c.code.copy||'Copy the sketch')}</button>${all.length>21?`<small style="align-self:center">All ${all.length} lines</small>`:''}</div>`;
    panel.querySelector('[data-copy]').onclick=async e=>{e.stopPropagation();const b=e.target;try{await navigator.clipboard.writeText(code);b.textContent='Copied'}catch{b.textContent='Couldn’t copy'}};
   },
   Limits(){
@@ -327,7 +386,7 @@ function partPage(main,s){
   if(list.length)turn(list,given,go);
   go();
  };
- views.onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.textContent==='Currents')return open('Current');if(b.textContent==='Scope')return open('Probe');view=b.textContent;try{localStorage.setItem('ink.build.view',view)}catch{}if(inside[current])open('Build');else show[current]()};
+ views.onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.textContent==='Currents')return open('Current');if(b.textContent==='Scope')return open('Probe');view=b.dataset.view||b.textContent;try{localStorage.setItem('ink.build.view',view)}catch{}if(inside[current])open('Build');else show[current]()};
  // Only the chosen step is written out, so the sliders and all the answers stay on the screen.
  const speed=()=>{
   const {values,steps,graph}=c.speed,now=steps(set),{glow,light}=now[sum];
@@ -361,5 +420,5 @@ function partPage(main,s){
 const T=(x,y,s,o='')=>`<text x="${x}" y="${y}" style="fill:#9db2c0;font-size:16px;${o}">${s}</text>`;
 const frame=(alt,inside)=>`<svg viewBox="0 0 670 520" role="img" aria-label="${alt}"><rect x="2" y="2" width="666" height="516" rx="10" fill="#0d141d" stroke="#2b3c4e"/>${inside}</svg>`;
 const circuits={};
-Object.assign(window,{bench:{svg,fromAbove,draw,symbol,at,xy,text,dot,T,frame},circuits,schematic,pieces,joined,symbols,linked,partPage});
+Object.assign(window,{bench:{svg,fromAbove,draw,symbol,at,xy,text,dot,T,frame,photo,blocks,monitor,banner,chart,servoArm,excerpt},circuits,schematic,pieces,joined,symbols,linked,partPage});
 })();

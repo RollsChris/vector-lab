@@ -6,6 +6,8 @@ const PAGES: Record<string, string> = {
   hcsr04: "sensors.html#hcsr04", dht11: "sensors.html#dht11", ls90: "sensors.html#ls90", nand: "sensors.html#nand", relay: "sensors.html#relay",
   esp8266: "sensors.html#esp8266", esp32: "sensors.html#esp32", capacitor: "sensors.html#capacitor",
   dice: "dice.html", safety: "bench-safety.html", twolights: "two-lights.html",
+  parking: "bench-builds.html#parking", weather: "bench-builds.html#weather", radar: "bench-builds.html#radar", "wifi-radar": "bench-builds.html#wifi-radar", "warm-fan": "bench-builds.html#warm-fan",
+  "door-alarm": "bench-builds.html#door-alarm", "bare-chip": "bench-builds.html#bare-chip", wireless: "bench-builds.html#wireless", "doorbell-camera": "bench-builds.html#doorbell-camera",
   led: "inside-an-led.html", diode: "inside-a-diode.html", power: "breadboard-power-module.html",
 };
 const only = process.env.PART?.split(",");
@@ -44,7 +46,7 @@ for (const [id, url] of Object.entries(PAGES)) {
             await page.getByRole("button", { name: /^(Next|Switched on)$/ }).click();
           }
           await check("Build, finished");
-          for (const view of ["Schematic", "Breadboard"]) { await page.getByRole("button", { name: view }).click(); await check(`Build, ${view}`); }
+          for (const view of ["Schematic", /^(Breadboard|Wiring)$/]) { await page.getByRole("button", { name: view }).click(); await check(`Build, ${view}`); }
           for (const view of ["Currents", "Scope"]) {
             const button = page.getByRole("button", { name: view, exact: true });
             if (view === "Scope") expect(await button.count(), "it has a Scope view").toBe(1);

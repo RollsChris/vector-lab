@@ -72,7 +72,7 @@ const seen={steps:[
  {title:'The gap before it',answer:'460 µs',lines:['The sensor is sending its sound out. This isn’t the distance, so it stays about the same wherever the book is.']},
  {title:'Nothing there',answer:'off the screen',lines:['No echo came back, so Echo stayed high. A tilted book does this too.']},
  {title:'Readings a second',answer:'6.13 or 7.67',lines:['6.13 with something at 20 cm, 7.67 with nothing there. That was the parking sensor’s code, which pauses longer when something is further away.']},
- {title:'See it yourself',link:['bench-builds.html#parking','Every scope step →'],lines:['500 µs a square. Ground clips on GND only: on 5V they short the supply.']}],
+ {title:'See it yourself',link:['bench-builds.html#parking/Probe','Every scope step →'],lines:['500 µs a square. Ground clips on GND only: on 5V they short the supply.']}],
  picture:step=>({svg:capture(step),says:'Measured on this bench, 22 December 2026.'})};
 // --- What it can and can't do, each with something to try.
 const sensor=(y=235)=>`<rect x="44" y="${y-60}" width="16" height="120" rx="3" fill="#1d4f8f" stroke="#8dd4ff" stroke-width="2"/><rect x="60" y="${y-48}" width="48" height="40" rx="5" fill="#26313d" stroke="#9cb4c6" stroke-width="2"/><rect x="60" y="${y+8}" width="48" height="40" rx="5" fill="#26313d" stroke="#9cb4c6" stroke-width="2"/>`;
