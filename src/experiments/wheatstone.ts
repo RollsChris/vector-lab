@@ -76,8 +76,10 @@ function build(stage: Stage, kit: Kit): Rig & { beats: Beat[] } {
     tell(ask, para(help), total(), kit.aim({ off: () => count - to, near: 0.1, calm: () => true, high: "One too many.", low: "Add another path.", done: () => found(result, sums, para(meaning), onward(on)) }), s.node);
     s.input.focus({ preventScroll: true });
   };
+  const names = () => kit.label([["a", "Path A", "left"], ["b", "Path B"], ["dial", `Dial: ${dial * 100}`, "left"], ["mystery", "Mystery"], ...(double ? [["two", "Double the first"] as [string, string]] : [])]);
   const balance = (need: number, ask: string, help: string, result: string, sums: HTMLElement, meaning: string, on: string) => () => {
-    const s = kit.slider({ label: "The green dial", min: 1, max: 10, value: dial, show: (v) => `${v * 100} ohms`, input: (v) => (dial = v) });
+    const s = kit.slider({ label: "The green dial", min: 1, max: 10, value: dial, show: (v) => `${v * 100} ohms`, input: (v) => { dial = v; names(); } });
+    names();
     tell(ask, para(help), kit.aim({ off: () => dial - need, near: 0.1, calm: () => Math.abs(tilt - off() * 3.2) < 0.03 || still, high: "The needle’s gone past the middle. Turn it down.", low: "Not level yet. Turn it up.", done: () => found(result, sums, para(meaning), onward(on)) }), s.node);
     s.input.focus({ preventScroll: true });
   };
@@ -86,11 +88,11 @@ function build(stage: Stage, kit: Kit): Rig & { beats: Beat[] } {
       tell("Add another resistor to a circuit and less current gets through. Doesn’t it?", para("It depends where you put it. Charles Wheatstone built telegraphs, so he had to be able to measure a wire quickly and exactly. Start with one path."), onward("Add another")) },
     { shot: "ladder", enter: start({ count: 1 }), play: add(2, "One path lets 2 thousandths of an amp through. That’s 2 mA. Put an equal one beside it.", "Both paths get the full 2 volts.", "4 mA. More gets through, not less.", sum("2 + 2 = ", "4 mA", "each path carries its own 2"), "It’s like opening a second till in a shop. The battery sees something that’s only half as hard to push through: 500 ohms, not 1,000.", "Is it a rule?") },
     { shot: "ladder", enter: start({ count: 2 }), play: add(4, "Four paths should carry 4 × 2 = 8 mA. Add them.", "To the battery they should look like 1,000 ÷ 4 = 250 ohms.", "8 mA, just as it should be.", sum("1,000 ÷ 4 = ", "250 ohms", "one path’s resistance ÷ how many paths"), "This catches people out with a multimeter. If you measure a resistor while it’s still in a circuit, the meter finds the other paths too and reads low.", "Now the clever bit") },
-    { shot: "bridge", cut: true, enter: start({ dial: 2, unknown: 6 }), labels: [["dial", "A dial you can read", "left"], ["mystery", "Mystery resistor"]], play: balance(6, "Two paths, each with two resistors in a row. The needle joins their middles. Turn the dial until it points straight.", "The back path has two equal resistors, so its middle is at half the volts.", "Level at 600 ohms, so the mystery one is 600 too.", sum("equal ÷ equal = 600 ÷ ", "600", "both paths share the volts the same way"), "If both middles are at the same height, nothing flows between them. The needle only has to say “level”, so it doesn’t matter how good your battery is.", "Put it on trial") },
-    { shot: "bridge", enter: start({ dial: 1, unknown: 8, double: true }), labels: [["two", "Twice the first"], ["mystery", "A new mystery"]], play: balance(4, "Now the right side of the back path is double the left. This mystery is 800 ohms, so the dial should balance at 400.", "Both paths have to share the volts in the same way: one part, then two parts.", "Level at 400. It works for any pair.", sum("400 × 2 = ", "800 ohms", "the dial × how many times bigger"), "Weigh one side against the other and you can measure anything that changes resistance.", "So what did it change?") },
+    { shot: "bridge", cut: true, enter: start({ dial: 2, unknown: 6 }), play: balance(6, "Two paths, each with two resistors in a row. The needle joins their middles. Turn the green dial until it points straight.", "Path A’s two resistors are equal, so its middle is at half the volts. Path B has the dial and the mystery one.", "Level at 600 ohms, so the mystery one is 600 too.", sum("equal ÷ equal = 600 ÷ ", "600", "path A’s pair match, so path B’s must too"), "If both middles are at the same height, nothing flows between them. The needle only has to say “level”, so it doesn’t matter how good your battery is.", "Put it on trial") },
+    { shot: "bridge", enter: start({ dial: 1, unknown: 8, double: true }), play: balance(4, "Now path A’s second resistor is double its first. The new mystery is 800 ohms, so the dial should balance at 400.", "Path B has to share the volts the way path A does: one part, then two parts.", "Level at 400. It works for any pair.", sum("400 × 2 = ", "800 ohms", "the dial × how many times bigger"), "Weigh one side against the other and you can measure anything that changes resistance.", "So what did it change?") },
   ];
   const at = (x: number, y: number, z: number) => () => new THREE.Vector3(x, y, z);
-  return { frame, beats, spots: { path: at(0.6, 1.4, 3.4), cell: at(1.6, 1.8, 6.4), dial: at(-4.4, 1.2, 2.8), mystery: at(4, 1.2, 2.8), two: at(4, 1.2, -2.6) } };
+  return { frame, beats, spots: { path: at(0.6, 1.4, 3.4), cell: at(1.6, 1.8, 6.4), a: at(0, Y, -6), b: at(0, Y, 5.8), dial: at(-1.8, Y, 4.4), mystery: at(4.2, Y, 4), two: at(3.6, Y, -5) } };
 }
 
 export const wheatstone: Experiment = {
@@ -106,8 +108,8 @@ export const wheatstone: Experiment = {
     "An equal path beside it carried its own 2 mA, so the battery now gave 4 mA. A second path makes it easier, not harder.",
     "Four paths carried 4 × 2 = 8 mA. To the battery that’s the same as 1,000 ÷ 4 = 250 ohms.",
     "Then you joined the middles of two paths with a needle. If both middles have the same volts, nothing flows and it points straight.",
-    "The back path was two equal resistors, so the front pair had to be equal too. The dial said 600, so the mystery one was 600.",
-    "With a back path of one part then two parts, the dial read 400 and the mystery one was 400 × 2 = 800.",
+    "Path A was two equal resistors, so path B’s pair had to be equal too. The dial said 600, so the mystery one was 600.",
+    "With path A as one part then two parts, the dial read 400 and the mystery one was 400 × 2 = 800.",
   ],
   chain: {
     line: "Two paths let more through, and they let you compare one against the other.",

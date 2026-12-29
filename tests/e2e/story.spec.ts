@@ -84,3 +84,34 @@ test("Kirchhoff: both wires are named in the picture, with what each one carries
   const boxes = await labels.locator("span").evaluateAll((all) => all.map((n) => n.getBoundingClientRect().toJSON() as DOMRect));
   boxes.forEach((a, i) => boxes.slice(i + 1).forEach((b) => expect(a.right <= b.left || b.right <= a.left || a.bottom <= b.top || b.bottom <= a.top).toBe(true)));
 });
+
+test("Wheatstone: both paths are named in the picture, and the dial's label follows the slider", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/electronics/experiment.html#wheatstone");
+  const labels = page.locator("#labels span"), line = page.locator("#line"), body = page.locator("#body");
+  const press = (name: string) => page.getByRole("button", { name, exact: true }).click(), set = (v: string) => page.locator("#dial").fill(v);
+  // No label covers another, once the view has settled.
+  const apart = async () => {
+    await page.waitForTimeout(1500);
+    const boxes = await labels.evaluateAll((all) => all.map((n) => n.getBoundingClientRect().toJSON() as DOMRect));
+    boxes.forEach((a, i) => boxes.slice(i + 1).forEach((b) => expect(a.right <= b.left || b.right <= a.left || a.bottom <= b.top || b.bottom <= a.top).toBe(true)));
+  };
+  await press("Add another");
+  await set("2");
+  await press("Is it a rule?");
+  await set("4");
+  await press("Now the clever bit");
+  await expect(labels).toHaveText(["Path A", "Path B", "Dial: 200", "Mystery"]);
+  await expect(body).toContainText("Path B has the dial and the mystery one.");
+  await apart();
+  await set("6");
+  await expect(line).toHaveText("Level at 600 ohms, so the mystery one is 600 too.");
+  await expect(labels).toHaveText(["Path A", "Path B", "Dial: 600", "Mystery"]);
+  await press("Put it on trial");
+  await expect(line).toContainText("path A’s second resistor is double its first");
+  await expect(labels).toHaveText(["Path A", "Path B", "Dial: 100", "Mystery", "Double the first"]);
+  await apart();
+  await set("4");
+  await expect(line).toHaveText("Level at 400. It works for any pair.");
+  await expect(labels.nth(2)).toHaveText("Dial: 400");
+});
