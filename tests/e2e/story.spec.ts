@@ -55,6 +55,32 @@ test("a scene with movement on keeps running from its first frame", async ({ pag
   await page.goto("/electronics/experiment.html#kirchhoff");
   await page.getByRole("button", { name: "Try the split" }).click();
   await page.locator("#dial").fill("2");
-  await expect(page.locator("#line")).toHaveText("The other 4 go the front way.");
+  await expect(page.locator("#line")).toHaveText("The other 4 go down wire B.");
   expect(errors).toEqual([]);
+});
+
+test("Kirchhoff: both wires are named in the picture, with what each one carries", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/electronics/experiment.html#kirchhoff");
+  const labels = page.locator("#labels"), line = page.locator("#line");
+  await expect(labels).toContainText("Wire A");
+  await expect(labels).toContainText("Wire B");
+  await page.getByRole("button", { name: "Try the split" }).click();
+  await expect(line).toContainText("6 lots of charge");
+  await expect(labels.locator("span")).toHaveText(["Wire A: 3", "Wire B: 3"]);
+  // 6 go in: 2 and 4, then 5 and 1. The names stay once each part is solved.
+  await page.locator("#dial").fill("2");
+  await expect(line).toHaveText("The other 4 go down wire B.");
+  await expect(labels.locator("span")).toHaveText(["Wire A: 2", "Wire B: 4"]);
+  await page.getByRole("button", { name: "Check it" }).click();
+  await page.locator("#dial").fill("5");
+  await expect(line).toHaveText("1 left for wire B, as it should be.");
+  await expect(labels.locator("span")).toHaveText(["Wire A: 5", "Wire B: 1"]);
+  // No label covers another.
+  await page.reload();
+  await page.getByRole("button", { name: "Start again" }).click();
+  await expect(labels.locator("span")).toHaveCount(3);
+  await page.waitForTimeout(1500);
+  const boxes = await labels.locator("span").evaluateAll((all) => all.map((n) => n.getBoundingClientRect().toJSON() as DOMRect));
+  boxes.forEach((a, i) => boxes.slice(i + 1).forEach((b) => expect(a.right <= b.left || b.right <= a.left || a.bottom <= b.top || b.bottom <= a.top).toBe(true)));
 });

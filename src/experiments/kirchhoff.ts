@@ -76,24 +76,29 @@ function build(stage: Stage, kit: Kit): Rig & { beats: Beat[] } {
 
   // --- The steps -------------------------------------------------------------
   const { tell, found, para, sum, onward } = kit;
-  const split = () => kit.reading(() => `${top} + ${IN - top}`, () => "in the back path and the front path");
+  const split = () => kit.reading(() => `${top} + ${IN - top}`, () => "a second in wire A and wire B");
+  const wires = () => kit.label([["a", `Wire A: ${top}`], ["b", `Wire B: ${IN - top}`]]);
+  // The slider stops short of 0 and 6: no resistor sends every bit of charge one way.
+  const share = (value: number) => kit.slider({ label: "Charge through wire A each second", min: 1, max: IN - 1, value, input: (v) => { top = v; wires(); } });
   const steps = () => kit.reading(() => `${first} + ${VOLTS - first}`, () => "volts used in the first part and the second");
   const beats: Beat[] = [
-    { shot: "join", enter: start({ top: 3 }), labels: [["in", "6 go in each second"], ["fork", "The wire splits here"]], play: () =>
+    { shot: "join", enter: start({ top: 3 }), labels: [["in", "6 a second"], ["a", "Wire A"], ["b", "Wire B"]], play: () =>
       tell("You know the parts. Now join them up. What does charge do when a wire splits?", para("In 1845 Gustav Kirchhoff was still a student. He wrote down two rules that work for any circuit, however tangled."), onward("Try the split")) },
     { shot: "join", enter: start({ top: 3 }), play: () => {
-      const s = kit.slider({ label: "Current in the back path", min: 0, max: IN, value: 3, input: (v) => (top = v) });
-      tell("6 go in every second. Set the back path so that 2 go that way.", para("Watch what the front path does."), split(), kit.aim({ off: () => top - 2, near: 0.1, calm: () => true, high: "Fewer than that.", low: "A bit more.", done: () =>
-        found("The other 4 go the front way.", sum("2 + 4 = ", "6", "what comes out = what went in"), para("Charge doesn’t pile up at the join, and it doesn’t leak away. So if 5 went the back way, how many would go the front way?"), onward("Check it")) }), s.node);
+      const s = share(3);
+      wires();
+      tell("6 lots of charge reach the split every second. Send 2 of them down wire A.", para("The slider changes the resistors. Less resistance, drawn smaller, lets more through. Watch wire B."), split(), kit.aim({ off: () => top - 2, near: 0.1, calm: () => true, high: "Fewer than that.", low: "A bit more.", done: () =>
+        found("The other 4 go down wire B.", sum("2 + 4 = ", "6", "wire A + wire B = what reached the split"), para("Charge doesn’t pile up at the join, and it doesn’t leak away. So if 5 went down wire A, how many would go down wire B?"), onward("Check it")) }), s.node);
       s.input.focus({ preventScroll: true });
     } },
     { shot: "join", enter: start({ top: 2 }), play: () => {
-      const s = kit.slider({ label: "Current in the back path", min: 0, max: IN, value: 2, input: (v) => (top = v) });
-      tell("6 − 5 = 1, if the rule is right. Send 5 the back way.", split(), kit.aim({ off: () => top - 5, near: 0.1, calm: () => true, high: "One too many.", low: "More than that.", done: () =>
-        found("One left over, as it should be.", sum("5 + 1 = ", "6", "what comes out = what went in"), para("That’s his first rule. You only need to measure two of the wires to know the third."), onward("What about volts?")) }), s.node);
+      const s = share(2);
+      wires();
+      tell("Now send 5 down wire A. If the rule is right, wire B gets 6 − 5 = 1.", split(), kit.aim({ off: () => top - 5, near: 0.1, calm: () => true, high: "One too many.", low: "More than that.", done: () =>
+        found("1 left for wire B, as it should be.", sum("5 + 1 = ", "6", "wire A + wire B = what reached the split"), para("That’s his first rule. Measure any two of the three wires, and you know the last one."), onward("What about volts?")) }), s.node);
       s.input.focus({ preventScroll: true });
     } },
-    { shot: "hill", cut: true, enter: start({ first: 3 }), labels: [["battery", "The battery lifts charge 5 volts"], ["one", "First resistor"], ["two", "Second resistor"]], play: () => {
+    { shot: "hill", cut: true, enter: start({ first: 3 }), labels: [["battery", "Battery: up 5 volts"], ["one", "First resistor"], ["two", "Second resistor"]], play: () => {
       const s = kit.slider({ label: "Volts used by the first resistor", min: 1, max: 4, value: 3, input: (v) => (first = v) });
       tell("Now picture volts as height. The battery lifts the charge, and each resistor lets it back down.", para("Set the first one so it uses 2 volts."), steps(), kit.aim({ off: () => first - 2, near: 0.1, calm: () => true, high: "Less than that.", low: "A bit more.", done: () =>
         found("Then the second has to use the other 3.", sum("5 − 2 − 3 = ", "0", "up by 5, then all the way back down"), para("Go right round and you end up where you began, at the same height. You can’t come back higher or lower than you left."), onward("Check that too")) }), s.node);
@@ -107,7 +112,7 @@ function build(stage: Stage, kit: Kit): Rig & { beats: Beat[] } {
     } },
   ];
   const spot = (x: number, y: number, z: number) => () => new THREE.Vector3(x, y, z);
-  return { frame, beats, spots: { in: spot(-10, 1, 0), fork: spot(-5, 1.2, 0), battery: spot(-7.2, 4, -2), one: () => drops[0].position.clone().add(new THREE.Vector3(0.2, 1.1, 0)), two: () => drops[1].position.clone().add(new THREE.Vector3(0.2, 1.1, 0)) } };
+  return { frame, beats, spots: { in: spot(-11, LOW, 2.2), a: spot(-2.6, LOW, -6.6), b: spot(-2.6, LOW, 7), battery: spot(-7.2, 4, -2), one: () => drops[0].position.clone().add(new THREE.Vector3(0.2, 1.1, 0)), two: () => drops[1].position.clone().add(new THREE.Vector3(0.2, 1.1, 0)) } };
 }
 
 export const kirchhoff: Experiment = {
@@ -119,8 +124,8 @@ export const kirchhoff: Experiment = {
   },
   build,
   recap: [
-    "6 bits of charge went into the split every second. When 2 went the back way, 4 went the front way.",
-    "You checked it with 5. That left 6 − 5 = 1 for the other path.",
+    "6 lots of charge reached the split every second. When 2 went down wire A, 4 went down wire B.",
+    "You checked it with 5. That left 6 − 5 = 1 for wire B.",
     "Charge doesn’t pile up or vanish, so what goes in must come out. That’s the first rule.",
     "Then you pictured volts as height. The battery lifts charge up 5.",
     "The first resistor used 2, so the second had to use 3. When the first used 4, only 1 was left.",
