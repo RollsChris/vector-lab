@@ -449,7 +449,7 @@ test("the parts list searches, filters and links to the builds that use a part",
 test("a part's photo opens large", async ({ page }) => {
   await page.goto("/electronics/parts.html");
   await page.locator("#find").fill("uln2003");
-  await page.getByRole("button", { name: /Bigger picture/ }).click();
+  await page.getByRole("button", { name: /Bigger picture: ULN2003/ }).click();
   await expect(page.locator("#big")).toBeVisible();
   await expect.poll(() => page.locator("#bigPic").evaluate((img: HTMLImageElement) => img.naturalWidth)).toBeGreaterThan(300);
   await page.keyboard.press("Escape");
@@ -788,4 +788,25 @@ test("the safety page shows that current does the harm and voltage pushes it", a
   await page.getByRole("tab", { name: "Tesla" }).click();
   await page.getByRole("button", { name: /Why it didn’t kill/ }).click();
   await expect(page.locator("#panel")).toContainText("too fast for nerves and muscles");
+});
+
+test("the motor page shows 2.5 V collapsing when the motor goes on a divider", async ({ page }) => {
+  await page.goto("/electronics/index.html");
+  await page.locator('#lessons a[href="motor-on-a-divider.html"]').click();
+  const says = page.locator("#says"), slide = (name: string) => page.getByRole("slider", { name });
+  await expect(says).toContainText("2.5 V");
+  await slide("Motor").fill("1");
+  await expect(says).toContainText("0.05 V");
+  await expect(page.locator("#picture svg")).toHaveAttribute("aria-label", /not turning/);
+  // A 10 megohm meter hardly loads it. The motor's 10 ohms flattens it.
+  await page.getByRole("tab", { name: "Signals" }).click();
+  await slide("What you connect").fill("6");
+  await expect(says).toContainText("2.5 V");
+  await slide("What you connect").fill("0");
+  await expect(says).toContainText("0.05 V");
+  // On for half the time averages half of 5 V.
+  await page.getByRole("tab", { name: "Instead" }).click();
+  await page.locator('#panel [data-pick="1"]').first().click();
+  await slide("On for").fill("50");
+  await expect(says).toContainText("2.5 V");
 });

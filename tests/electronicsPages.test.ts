@@ -12,8 +12,8 @@ const read = (name: string) => fs.readFileSync(path.join(DIR, name), "utf8");
 const catalogue = JSON.parse(read("catalogue.json")) as CatalogueEntry[];
 
 describe("electronics pages", () => {
-  it("has all 28 public pages", () => {
-    expect(pages).toHaveLength(28);
+  it("has all 29 public pages", () => {
+    expect(pages).toHaveLength(29);
   });
 
   it.each(pages)("%s only links to files that exist", (page) => {

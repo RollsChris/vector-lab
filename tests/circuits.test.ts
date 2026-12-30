@@ -139,3 +139,32 @@ describe("circuits to build", () => {
     expect(all.filter((p) => Object.values(p.legs).some((h) => joined(h, chip[5])))).toHaveLength(1);
   });
 });
+
+describe("a motor on a voltage divider", () => {
+  type Work = (top: number, bottom: number, load: number) => { volts: number; amps: number; topWatts: number };
+  const work = () => {
+    const window = {} as { circuits: Record<string, { work: Work }> }, context = vm.createContext({ window });
+    for (const file of ["board.js", "motor-divider.js"]) vm.runInContext(read(file), context);
+    return window.circuits.motordivider.work;
+  };
+
+  it("halves 5 V when nothing is attached", () => {
+    expect(work()(1000, 1000, Infinity).volts).toBeCloseTo(2.5, 6);
+    expect(work()(1000, 1000, Infinity).amps).toBe(0);
+  });
+
+  it("collapses when a 10 ohm motor joins two 1 k resistors", () => {
+    // 1,000 and 10 side by side are 9.901 ohms, so 5 x 9.901 / 1,009.901 = 0.049 V.
+    const { volts, amps } = work()(1000, 1000, 10);
+    expect(volts).toBeCloseTo(0.049, 3);
+    expect(amps).toBeCloseTo(0.0049, 4);
+  });
+
+  it("still sags with 10 ohm resistors, and the top one gets hot", () => {
+    // 10 and 10 side by side are 5, so 5 x 5 / 15 = 1.667 V. The top one has 3.333 V across 10 ohms: 1.111 W.
+    const { volts, amps, topWatts } = work()(10, 10, 10);
+    expect(volts).toBeCloseTo(1.667, 3);
+    expect(amps).toBeCloseTo(0.1667, 4);
+    expect(topWatts).toBeCloseTo(1.111, 3);
+  });
+});
