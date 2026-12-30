@@ -2,8 +2,8 @@
 (()=>{
 const {T,frame}=window.bench,GOLD='#ffd257',BLUE='#8dd4ff',RED='#ff6b6b',GREEN='#5fe0a0',WIRE='#b9c6cf',mid='text-anchor:middle;';
 const L=(d,colour=WIRE,w=2.5,o='')=>`<path d="${d}" fill="none" stroke="${colour}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round" ${o}/>`,word=(x,y,s,o='')=>T(x,y,s,`${mid}fill:#edf7ff;font-weight:600;font-size:21px;${o}`);
-// --- The sums. The motor is an example: 10 ohms at rest, and it needs about 50 mA to start turning.
-const V=5,MOTOR=10,START=.05;
+// --- The sums. The motor is an example: 2.5 V, 100 mA running, 250 mA held still (so 10 ohms), and about 50 mA to start turning.
+const V=5,RUN=.1,STALL=.25,MOTOR=2.5/STALL,START=.05;
 const work=(top,bottom,load)=>{const low=1/(1/bottom+1/load),amps=V/(top+low),volts=amps*low;return {volts,amps:volts/load,topWatts:amps*amps*top,low}};
 const ohms=n=>n>=1e6?n/1e6+' MΩ':n>=1000?n/1000+' kΩ':(n>=100?Math.round(n):+n.toPrecision(3))+' Ω',volt=v=>+v.toFixed(v<1?2:v<2.45?1:2)+' V',milli=a=>{const m=a*1000;return (m<.01?'almost 0':m<10?+m.toFixed(1):Math.round(m))+' mA'};
 const watts=w=>w<.1?'under 0.1 W':w.toFixed(1)+' W';
@@ -13,11 +13,10 @@ const motor=(x,y,on)=>`<circle cx="${x}" cy="${y}" r="42" fill="#0a1017" stroke=
 const box=(x,y,s,colour=BLUE)=>`<rect x="${x-24}" y="${y}" width="48" height="96" rx="5" fill="#0a1017" stroke="${colour}" stroke-width="3"/>${T(x-36,y+54,s,'text-anchor:end;fill:#edf7ff;font-weight:600;font-size:21px')}`;
 const rails=(x1,x2)=>`${L(`M${x1} 50H${x2}`,RED,3.5)}${L(`M${x1} 470H${x2}`,'#6fa8ff',3.5)}${T(26,57,'+5 V','fill:#ff6b6b;font-weight:700;font-size:21px')}${T(26,477,'0 V','fill:#6fa8ff;font-weight:700;font-size:21px')}`;
 /** The divider, with whatever is on its middle: nothing, a motor or a plain load. */
-const divider=(top,bottom,load,{name='motor',pair=false,state=''}={})=>{
- const {volts,amps,topWatts,low}=work(top,bottom,load),on=load<Infinity,turns=name==='motor'&&on&&(!!state||amps>=START),colour=volts>2.2?GREEN:volts>1?GOLD:RED,hot=topWatts>.25;
- return {volts,amps,topWatts,low,turns,svg:frame(`The middle of the divider is at ${volt(volts)}. ${!on?'Nothing is attached.':name==='motor'?`The motor gets ${milli(amps)} and is ${state||(turns?'starting to turn':'not turning')}.`:`${name} takes ${milli(amps)}.`}`,`${rails(90,430)}${L('M170 50V100M170 196V312M170 408V470')}${box(170,100,ohms(top),hot?RED:BLUE)}${box(170,312,ohms(bottom))}
+const divider=(top,bottom,load,{name='motor',state=''}={})=>{
+ const {volts,amps,topWatts}=work(top,bottom,load),on=load<Infinity,turns=name==='motor'&&on&&(!!state||amps>=START),colour=volts>2.2?GREEN:volts>1?GOLD:RED,hot=topWatts>.25;
+ return {volts,amps,topWatts,svg:frame(`The middle of the divider is at ${volt(volts)}. ${!on?'Nothing is attached.':name==='motor'?`The motor gets ${milli(amps)} and is ${state||(turns?'starting to turn':'not turning')}.`:`${name} takes ${milli(amps)}.`}`,`${rails(90,430)}${L('M170 50V100M170 196V312M170 408V470')}${box(170,100,ohms(top),hot?RED:BLUE)}${box(170,312,ohms(bottom))}
 ${on?`${L('M170 254H360V318M360 402V470')}${name==='motor'?motor(360,360,turns):`<rect x="316" y="318" width="88" height="84" rx="8" fill="#0a1017" stroke="#9cb4c6" stroke-width="3"/>${word(360,367,ohms(load),'font-size:19px')}`}`:L('M170 254H300','#61788a',2.5,'stroke-dasharray="5 7"')}<circle cx="170" cy="254" r="7" fill="${colour}"/>
-${pair?`<rect x="70" y="296" width="352" height="128" rx="12" fill="none" stroke="${GOLD}" stroke-width="2.5" stroke-dasharray="8 7"/>${T(436,436,`together: ${ohms(low)}`,`fill:${GOLD};font-weight:600;font-size:20px`)}`:''}
 ${word(545,120,'the middle','font-weight:400;font-size:19px')}${word(545,172,volt(volts),`font-size:46px;fill:${colour}`)}<rect x="455" y="196" width="180" height="16" rx="8" fill="#1a2632"/><rect x="455" y="196" width="${Math.max(3,volts/2.5*180).toFixed(1)}" height="16" rx="8" fill="${colour}"/>${word(545,240,'of 2.5 V','font-weight:400;font-size:17px')}
 ${on?`${word(545,316,milli(amps),`font-size:28px;fill:${GOLD}`)}${word(545,344,`through the ${name}`,'font-weight:400;font-size:18px')}${name==='motor'?word(545,390,state||(turns?'starts to turn':'not turning'),`fill:${turns?GREEN:RED};font-size:23px`):''}`:word(545,330,'nothing attached','font-weight:400;font-size:19px')}`)};
 };
@@ -33,6 +32,12 @@ ${rows.map(([label,sum],i)=>{const y=72+i*112;return `<rect x="268" y="${y-36}" 
 };
 const sums=(top,bottom)=>{const all=top+bottom,I=V/all,v=I*bottom;return [['Both resistors',`${ohm(top)} + ${ohm(bottom)} = ${ohm(all)} Ω`],[`Current through both: ${milli(I)}`,`5 ÷ ${ohm(all)} = ${num(I,4)} A`],['Voltage at the divide',`${num(I,4)} × ${ohm(bottom)} = ${num(v)} V`],['Or all in one go',`5 × ${ohm(bottom)} ÷ ${ohm(all)} = ${num(v)} V`]]};
 const motorSums=R=>{const low=+(R*MOTOR/(R+MOTOR)).toPrecision(3),all=R+low,I=V/all,v=I*low;return [['Bottom resistor and motor',`${ohm(R)} × 10 ÷ ${ohm(R+MOTOR)} = ${num(low)} Ω`],[`Add the top: ${ohm(R)} + ${num(low)} = ${ohm(all)} Ω`,`5 ÷ ${ohm(all)} = ${num(I,4)} A`],['Voltage at the divide',`${num(I,4)} × ${num(low)} = ${num(v)} V`],[`Current in the motor: ${milli(v/MOTOR)}`,`${num(v)} ÷ 10 = ${num(v/MOTOR)} A`]]};
+// --- What the motor's label tells you, and what it doesn't.
+const label=()=>frame('The motor’s label says 2.5 volts, 100 milliamps.',`${motor(150,250,true)}${L('M192 250H280','#61788a',2.5,'stroke-dasharray="5 7"')}<rect x="280" y="120" width="340" height="260" rx="14" fill="#101b26" stroke="${BLUE}" stroke-width="3"/>${word(450,172,'DC motor','font-weight:400')}${word(450,246,'2.5 V','font-size:48px')}${word(450,318,'100 mA',`font-size:48px;fill:${GOLD}`)}${word(450,358,'while it spins normally','font-weight:400;font-size:18px')}${word(150,330,'our example','font-weight:400;font-size:18px')}`);
+const limit=R=>{const most=V/R,ok=most>=RUN,bar=(y,name,i,colour)=>`${T(50,y-14,name,'fill:#edf7ff;font-weight:600;font-size:21px')}<rect x="50" y="${y}" width="${Math.max(4,i*960).toFixed(1)}" height="50" rx="6" fill="${colour}"/>${T(62+Math.max(4,i*960),y+34,milli(i),`fill:${colour};font-weight:700;font-size:26px`)}`;
+ return frame(`The motor wants 100 milliamps. The top resistor can pass ${milli(most)} at most.`,`${bar(110,'The motor wants',RUN,BLUE)}${bar(250,`${ohms(R)} can pass at most`,Math.min(most,.5),ok?GOLD:RED)}${word(335,390,ok?'Enough on paper. Now do the sums.':'Not enough, so it can’t work',`font-size:26px;fill:${ok?GOLD:RED}`)}${word(335,440,'All the motor’s current comes through the top one','font-weight:400;font-size:19px')}`)};
+const stall=()=>frame('Dividing by the stall current gives 10 ohms, the motor’s resistance. Dividing by the running current gives 25 ohms, which is wrong.',[[24,'held still','stall current',STALL,GREEN,'its resistance'],[346,'spinning','running current',RUN,RED,'not its resistance']].map(([x,a,b,i,colour,tag])=>`<rect x="${x}" y="50" width="300" height="420" rx="14" fill="#0a1017" stroke="${colour}" stroke-width="3"/>${motor(x+150,130,a==='spinning')}${word(x+150,212,a,'font-weight:400;font-size:19px')}${word(x+150,262,milli(i),`font-size:34px;fill:${GOLD}`)}${word(x+150,290,b,'font-weight:400;font-size:18px')}${word(x+150,354,`2.5 ÷ ${i}`,'font-size:26px')}${word(x+150,400,`= ${num(2.5/i)} Ω`,`font-size:34px;fill:${colour}`)}${word(x+150,440,tag,`font-size:20px;fill:${colour}`)}`).join(''));
+const meter=()=>frame('A meter set to ohms across the two wires of a motor that isn’t connected to anything else.',`${motor(500,250,false)}<rect x="60" y="110" width="220" height="280" rx="16" fill="#101b26" stroke="${BLUE}" stroke-width="3"/><rect x="84" y="138" width="172" height="80" rx="6" fill="#05070d" stroke="#304154" stroke-width="2"/>${word(170,192,'10.0 Ω',`font-size:32px;fill:${GREEN}`)}${word(170,270,'meter','font-weight:400')}${word(170,300,'on ohms','font-weight:400')}${L('M280 360H500V292',RED,3)}${L('M280 150H500V208','#6fa8ff',3)}${word(500,440,'nothing else connected','font-weight:400;font-size:19px')}${word(500,130,'turn the shaft, try again','font-weight:400;font-size:19px')}`);
 // --- What to use instead.
 const buck=()=>frame('5 volts goes into a buck converter and a steady 2.5 volts comes out to the motor.',`${L('M30 200H190M430 200H540V248',RED,3.5)}${L('M30 400H540V332M310 290V400','#6fa8ff',3.5)}<rect x="190" y="130" width="240" height="160" rx="12" fill="#101b26" stroke="${BLUE}" stroke-width="3"/>${word(310,200,'buck converter','font-size:24px')}${word(310,234,'set to 2.5 V','font-weight:400')}${motor(540,290,true)}${word(96,182,'5 V in',`fill:${RED}`)}${word(520,182,'2.5 V out',`fill:${GREEN}`)}${word(96,430,'0 V','fill:#6fa8ff')}${word(335,480,'It checks its output and corrects it','font-weight:400')}`);
 const pulse=duty=>{const d=duty/100,avg=V*d,y=v=>390-v*56;let path='M80 390';for(let n=0;n<5;n++){const x=80+n*108;if(d>0)path+=`H${x}V${y(5)}H${(x+108*d).toFixed(1)}`;if(d<1)path+=`V390H${x+108}`}
@@ -41,38 +46,39 @@ const diode=()=>frame('A transistor switches the motor from below. A diode acros
 const heat=()=>frame('A regulator at 5 volts in and 2.5 volts out turns as much power into heat as the motor uses.',`${word(335,60,'5 V in, 2.5 V out, at 200 mA')}${[[90,BLUE,'regulator','0.5 W of heat',RED],[380,GREEN,'motor','0.5 W used',GREEN]].map(([x,c,a,b,d])=>`<rect x="${x}" y="130" width="200" height="190" rx="12" fill="${d}" fill-opacity=".16" stroke="${c}" stroke-width="3"/>${word(x+100,205,a,'font-size:25px')}${word(x+100,255,b,`fill:${d};font-size:23px`)}`).join('')}${word(335,390,'Half the power is lost, but the 2.5 V holds')}`);
 const c=window.circuits.motordivider={
  lead:'Half of 5 V is 2.5 V. So why won’t it turn?',
- tabs:['Try it','The sums','Why','Motor sums','Smaller','Instead','Signals'],back:['index.html#lessons','All lessons'],kit:[],steps:[],work,
+ tabs:['Try it','The label','The sums','Motor sums','Smaller','Instead','Signals'],back:['index.html#lessons','All lessons'],kit:[],steps:[],work,
  pages:{
   'Try it':{sliders:[{id:'mon',name:'Motor',min:0,max:1,step:1,value:0,show:i=>i?'connected':'not connected'}],steps:[
     {title:'Nothing attached',answer:'2.5 V',set:{mon:0},lines:['Two equal resistors share 5 V equally, so the middle sits at 2.5 V. It looks just right for the motor.']},
     {title:'Now attach the motor',answer:'0.05 V',set:{mon:1},lines:['The 2.5 V collapses and the motor just sits there. Nothing is broken.']},
-    {title:'About this motor',set:{mon:1},lines:['An example: 10 Ω at rest, and 50 mA to start it. Worked out, not measured.']}],
+    {title:'About this motor',set:{mon:1},lines:['An example: 2.5 V, 100 mA. Worked out, not measured.']}],
    picture:(_,{mon})=>{const d=divider(1000,1000,mon?MOTOR:Infinity);return {svg:d.svg,says:mon?`The middle drops from 2.5 V to ${volt(d.volts)}. The motor gets ${milli(d.amps)}.`:'5 V × 1 kΩ ÷ (1 kΩ + 1 kΩ) = 2.5 V.'}}},
+  'The label':{sliders:[],steps:[
+    {title:'What it tells you',answer:'volts and amps',lines:['It wants 2.5 V, and takes 100 mA as it spins. No ohms.']},
+    {title:'Can enough get through?',answer:'volts ÷ ohms',sliders:[{id:'lt',name:'Top resistor',min:0,max:PAIR.length-1,step:1,value:0,show:i=>ohms(PAIR[i])}],lines:['At most, 5 V ÷ the top resistor.']},
+    {title:'Getting the ohms',answer:'use stall amps',lines:['Held still, or just starting, it takes 250 mA. That’s its stall current.','Spinning, it pushes back against the supply and takes less, so those amps give the wrong ohms.']},
+    {title:'No label?',answer:'measure it',lines:['Measure ohms across its wires. Turn the shaft, try again, and keep the lowest steady reading.']}],
+   picture:(step,{lt})=>{if(step===1){const R=PAIR[lt],most=V/R;return {svg:limit(R),says:`5 ÷ ${ohm(R)} = ${num(most)} A. ${most>=RUN?'Now do the sums.':'It can’t work.'}`}}
+    return step===0?{svg:label()}:step===3?{svg:meter(),says:'Take off what it reads with the probes touching.'}:{svg:stall(),says:'2.5 ÷ 0.25 = 10 Ω.'}}},
   'The sums':{sliders:[{id:'rt',name:'Top resistor',min:0,max:PARTS.length-1,step:1,value:2,show:i=>ohms(PARTS[i])},{id:'rb',name:'Bottom resistor',min:0,max:PARTS.length-1,step:1,value:2,show:i=>ohms(PARTS[i])}],steps:[
     {title:'Add the resistors',lines:['The current goes through one, then the other. So add them.']},
     {title:'Find the current',answer:'volts ÷ ohms',lines:['This is Ohm’s law. The same current goes through both.']},
     {title:'Find the voltage',answer:'amps × ohms',lines:['Ohm’s law again, on the bottom resistor only.']},
     {title:'The short way',lines:['5 V × bottom ÷ both. It’s the bottom one’s share of the 5 V.']}],
    picture:(step,{rt,rb})=>{const top=PARTS[rt],bottom=PARTS[rb],rows=sums(top,bottom);return {svg:working(rows,step,{top,bottom,lit:[['top','bottom'],['current'],['bottom','middle'],['bottom','middle']]}),says:rows[step][1]}}},
-  Why:{steps:[
-    {title:'The motor joins the bottom half',lines:['It goes from the middle to 0 V. So it’s side by side with the bottom resistor.']},
-    {title:'Side by side makes less',answer:'9.9 Ω',lines:['1 kΩ and 10 Ω together act like 9.9 Ω, because nearly all the current takes the easy way.']},
-    {title:'It isn’t half any more',answer:'0.05 V',lines:['Now it’s 1 kΩ on top and 9.9 Ω below. The bottom gets about a hundredth of the 5 V.']},
-    {title:'The top one is the limit',answer:'5 mA at most',lines:['All the motor’s current comes through the top 1 kΩ. Even a short circuit would only get 5 V ÷ 1 kΩ = 5 mA.']}],
-   picture:step=>{const d=divider(1000,1000,MOTOR,{pair:step===1||step===2});return {svg:d.svg,says:['','1,000 × 10 ÷ (1,000 + 10) = 9.9 Ω.','5 V × 9.9 ÷ (1,000 + 9.9) = 0.05 V.','The motor needs about 50 mA to start.'][step]}}},
   'Motor sums':{sliders:[{id:'mp',name:'Each resistor',min:0,max:PAIR.length-1,step:1,value:0,show:i=>ohms(PAIR[i])}],steps:[
-    {title:'Two side by side',answer:'multiply ÷ add',lines:['Multiply the two, then divide by the two added up.']},
+    {title:'Two side by side',answer:'multiply ÷ add',lines:['The motor sits beside the bottom resistor. Multiply the two, then divide by the two added up.']},
     {title:'Find the current',answer:'volts ÷ ohms',lines:['Add the top resistor, then do 5 V ÷ that. It splits at the middle.']},
     {title:'Find the voltage',answer:'amps × ohms',lines:['Use the combined ohms from step 1, not the bottom resistor.']},
-    {title:'The motor’s share',answer:'volts ÷ ohms',lines:['It needs about 0.05 A to start. Compare.']}],
+    {title:'The motor’s share',answer:'volts ÷ ohms',lines:['It needs about 0.05 A to start, and 0.1 A to run.']}],
    picture:(step,{mp})=>{const R=PAIR[mp],rows=motorSums(R);return {svg:working(rows,step,{top:R,bottom:R,load:MOTOR,lit:[['bottom','motor'],['current'],['middle'],['motor']]}),says:rows[step][1]}}},
   Smaller:{sliders:[{id:'pair',name:'Each resistor',min:0,max:PAIR.length-1,step:1,value:5,show:i=>ohms(PAIR[i])}],steps:[
     {title:'Use smaller resistors?',answer:'it starts',set:{pair:5},lines:['At 10 Ω the motor starts, but on 1.7 V, not 2.5 V.']},
     {title:'They get hot',answer:'1.1 W',set:{pair:5},lines:['Common ones are rated ¼ W. At 10 Ω, the top one would burn.']},
     {title:'They waste power',answer:'250 mA',set:{pair:5},lines:['That’s two 10 Ω resistors with no motor attached.']},
-    {title:'It won’t stay put',sliders:[{id:'draw',name:'Current it takes',min:20,max:160,step:5,value:60,show:n=>n+' mA'}],lines:['Slow it down and it takes more current, so the voltage drops.']}],
+    {title:'It won’t stay put',sliders:[{id:'draw',name:'Current it takes',min:20,max:160,step:5,value:100,show:n=>n+' mA'}],lines:['Slow it down and it takes more current, so the voltage drops.']}],
    picture:(step,{pair,draw})=>{
-    if(step===3){const v=2.5-draw/1000*5,d=divider(10,10,v/(draw/1000),{state:draw<90?'spinning freely':draw<150?'working hard':'nearly stuck'});return {svg:d.svg,says:`2.5 V − ${draw} mA × 5 Ω = ${volt(v)}.`}}
+    if(step===3){const v=2.5-draw/1000*5,d=divider(10,10,v/(draw/1000),{state:draw<80?'spinning freely':draw<=110?'spinning':draw<150?'working hard':'nearly stuck'});return {svg:d.svg,says:`2.5 V − ${draw} mA × 5 Ω = ${volt(v)}.`}}
     const R=PAIR[pair],d=divider(R,R,step===2?Infinity:MOTOR);
     return {svg:d.svg,says:step===2?`5 V ÷ ${ohms(2*R)} = ${milli(V/(2*R))}, doing nothing.`:`Motor: ${volt(d.volts)}. Top resistor: ${watts(d.topWatts)} of heat.`};
    }},

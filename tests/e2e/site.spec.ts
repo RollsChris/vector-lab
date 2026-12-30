@@ -834,3 +834,22 @@ test("the motor page works out the voltage at the divide, one line at a time", a
   await pick(4);
   await expect(says).toContainText("0.049 ÷ 10 = 0.0049 A");
 });
+
+test("the motor page starts from the volts and amps on the label", async ({ page }) => {
+  await page.goto("/electronics/motor-on-a-divider.html");
+  const says = page.locator("#says"), pick = (n: number) => page.locator(`#panel [data-pick="${n - 1}"]`).first().click();
+  await page.getByRole("tab", { name: "The label" }).click();
+  await expect(page.locator("#picture svg")).toHaveAttribute("aria-label", /2\.5 volts, 100 milliamps/);
+  // All the motor's current comes through the top resistor, so 5 V / 1,000 ohms is the most it can get.
+  await pick(2);
+  await expect(says).toContainText("5 ÷ 1,000 = 0.005 A");
+  await expect(says).toContainText("can’t work");
+  // 5 / 47 is 106 mA: enough on paper, so this check alone can't rule it out.
+  await page.getByRole("slider", { name: "Top resistor" }).fill("3");
+  await expect(says).toContainText("5 ÷ 47 = 0.106 A");
+  await expect(says).not.toContainText("can’t work");
+  // Only the stall current gives the resistance.
+  await pick(3);
+  await expect(says).toContainText("2.5 ÷ 0.25 = 10 Ω");
+  await expect(page.locator("#picture")).toContainText("2.5 ÷ 0.1= 25 Ωnot its resistance");
+});
