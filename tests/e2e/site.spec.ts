@@ -810,3 +810,27 @@ test("the motor page shows 2.5 V collapsing when the motor goes on a divider", a
   await slide("On for").fill("50");
   await expect(says).toContainText("2.5 V");
 });
+
+test("the motor page works out the voltage at the divide, one line at a time", async ({ page }) => {
+  await page.goto("/electronics/motor-on-a-divider.html");
+  const says = page.locator("#says"), pick = (n: number) => page.locator(`#panel [data-pick="${n - 1}"]`).first().click();
+  await page.getByRole("tab", { name: "The sums" }).click();
+  await expect(says).toContainText("1,000 + 1,000 = 2,000 Ω");
+  await pick(2);
+  await expect(says).toContainText("5 ÷ 2,000 = 0.0025 A");
+  await pick(3);
+  await expect(says).toContainText("0.0025 × 1,000 = 2.5 V");
+  // 4.7 k on top: 5 / 5,700 = 0.0008772 A, and x 1,000 = 0.877 V. Both ways of doing it agree.
+  await page.getByRole("slider", { name: "Top resistor" }).fill("4");
+  await expect(says).toContainText("0.0008772 × 1,000 = 0.877 V");
+  await pick(4);
+  await expect(says).toContainText("5 × 1,000 ÷ 5,700 = 0.877 V");
+  await page.getByRole("tab", { name: "Motor sums" }).click();
+  await expect(says).toContainText("1,000 × 10 ÷ 1,010 = 9.9 Ω");
+  await pick(2);
+  await expect(says).toContainText("5 ÷ 1,009.9 = 0.004951 A");
+  await pick(3);
+  await expect(says).toContainText("0.004951 × 9.9 = 0.049 V");
+  await pick(4);
+  await expect(says).toContainText("0.049 ÷ 10 = 0.0049 A");
+});

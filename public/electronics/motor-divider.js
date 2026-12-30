@@ -22,6 +22,17 @@ ${word(545,120,'the middle','font-weight:400;font-size:19px')}${word(545,172,vol
 ${on?`${word(545,316,milli(amps),`font-size:28px;fill:${GOLD}`)}${word(545,344,`through the ${name}`,'font-weight:400;font-size:18px')}${name==='motor'?word(545,390,state||(turns?'starts to turn':'not turning'),`fill:${turns?GREEN:RED};font-size:23px`):''}`:word(545,330,'nothing attached','font-weight:400;font-size:19px')}`)};
 };
 const PAIR=[1000,470,100,47,22,10],LOADS=[10,100,1000,10000,100000,1e6,1e7];
+// --- The sums, one line at a time. The circuit on the left lights up the part each line is about.
+const num=(n,digits=3)=>n.toLocaleString('en-GB',{maximumSignificantDigits:digits}),ohm=n=>num(n,5),PARTS=[220,470,1000,2200,4700,10000];
+const working=(rows,step,{top,bottom,load=0,lit})=>{
+ const on=name=>lit[step].includes(name),part=(x,y,name,s)=>`<rect x="${x-22}" y="${y}" width="44" height="90" rx="5" fill="${on(name)?'#3a3112':'#0a1017'}" stroke="${on(name)?GOLD:BLUE}" stroke-width="${on(name)?4:3}"/>${word(x,y+52,s,'font-size:17px')}`,flow=on('current')?GOLD:WIRE,hub=on('middle')?GOLD:WIRE;
+ return frame(`${rows[step][0]}: ${rows[step][1]}`,`${L('M40 50H240',RED,3.5)}${L('M40 470H240','#6fa8ff',3.5)}${T(40,38,'+5 V','fill:#ff6b6b;font-weight:700;font-size:20px')}${T(40,500,'0 V','fill:#6fa8ff;font-weight:700;font-size:20px')}
+${load?L('M90 260V320M90 410V470',on('current')&&load/(load+bottom)>.05?GOLD:WIRE,on('current')?1.5+7*load/(load+bottom):2.5)+L('M90 50V110M90 200V260H200V320M200 410V470',flow,on('current')?5:2.5):L('M90 260H168',hub,2.5)+L('M90 50V110M90 200V320M90 410V470',flow,on('current')?5:2.5)}${on('current')?L(`M80 74l10 13l10 -13M${load?190:80} 434l10 13l10 -13`,GOLD,4):''}${part(90,110,'top',ohms(top))}${part(90,320,'bottom',ohms(bottom))}${load?part(200,320,'motor',ohms(load))+word(192,308,'motor','font-weight:400;font-size:17px;text-anchor:end'):''}
+<circle cx="90" cy="260" r="${on('middle')?11:7}" fill="${hub}"/>${T(load?112:176,load?248:266,'middle',`fill:${on('middle')?GOLD:'#9db2c0'};font-size:18px`)}
+${rows.map(([label,sum],i)=>{const y=72+i*112;return `<rect x="268" y="${y-36}" width="386" height="96" rx="9" fill="${i===step?'#10202e':'#0a1017'}" stroke="${i===step?BLUE:'#223040'}" stroke-width="${i===step?3:1.5}"/>${T(284,y-8,i>step?label.split(':')[0]:label,'font-size:18px')}${T(284,y+32,i>step?'?':sum,`fill:${i===step?GOLD:i>step?'#4a5c6b':'#edf7ff'};font-weight:600;font-size:24px`)}`}).join('')}`);
+};
+const sums=(top,bottom)=>{const all=top+bottom,I=V/all,v=I*bottom;return [['Both resistors',`${ohm(top)} + ${ohm(bottom)} = ${ohm(all)} Ω`],[`Current through both: ${milli(I)}`,`5 ÷ ${ohm(all)} = ${num(I,4)} A`],['Voltage at the divide',`${num(I,4)} × ${ohm(bottom)} = ${num(v)} V`],['Or all in one go',`5 × ${ohm(bottom)} ÷ ${ohm(all)} = ${num(v)} V`]]};
+const motorSums=R=>{const low=+(R*MOTOR/(R+MOTOR)).toPrecision(3),all=R+low,I=V/all,v=I*low;return [['Bottom resistor and motor',`${ohm(R)} × 10 ÷ ${ohm(R+MOTOR)} = ${num(low)} Ω`],[`Add the top: ${ohm(R)} + ${num(low)} = ${ohm(all)} Ω`,`5 ÷ ${ohm(all)} = ${num(I,4)} A`],['Voltage at the divide',`${num(I,4)} × ${num(low)} = ${num(v)} V`],[`Current in the motor: ${milli(v/MOTOR)}`,`${num(v)} ÷ 10 = ${num(v/MOTOR)} A`]]};
 // --- What to use instead.
 const buck=()=>frame('5 volts goes into a buck converter and a steady 2.5 volts comes out to the motor.',`${L('M30 200H190M430 200H540V248',RED,3.5)}${L('M30 400H540V332M310 290V400','#6fa8ff',3.5)}<rect x="190" y="130" width="240" height="160" rx="12" fill="#101b26" stroke="${BLUE}" stroke-width="3"/>${word(310,200,'buck converter','font-size:24px')}${word(310,234,'set to 2.5 V','font-weight:400')}${motor(540,290,true)}${word(96,182,'5 V in',`fill:${RED}`)}${word(520,182,'2.5 V out',`fill:${GREEN}`)}${word(96,430,'0 V','fill:#6fa8ff')}${word(335,480,'It checks its output and corrects it','font-weight:400')}`);
 const pulse=duty=>{const d=duty/100,avg=V*d,y=v=>390-v*56;let path='M80 390';for(let n=0;n<5;n++){const x=80+n*108;if(d>0)path+=`H${x}V${y(5)}H${(x+108*d).toFixed(1)}`;if(d<1)path+=`V390H${x+108}`}
@@ -30,19 +41,31 @@ const diode=()=>frame('A transistor switches the motor from below. A diode acros
 const heat=()=>frame('A regulator at 5 volts in and 2.5 volts out turns as much power into heat as the motor uses.',`${word(335,60,'5 V in, 2.5 V out, at 200 mA')}${[[90,BLUE,'regulator','0.5 W of heat',RED],[380,GREEN,'motor','0.5 W used',GREEN]].map(([x,c,a,b,d])=>`<rect x="${x}" y="130" width="200" height="190" rx="12" fill="${d}" fill-opacity=".16" stroke="${c}" stroke-width="3"/>${word(x+100,205,a,'font-size:25px')}${word(x+100,255,b,`fill:${d};font-size:23px`)}`).join('')}${word(335,390,'Half the power is lost, but the 2.5 V holds')}`);
 const c=window.circuits.motordivider={
  lead:'Half of 5 V is 2.5 V. So why won’t it turn?',
- tabs:['Try it','Why','Smaller','Instead','Signals'],back:['index.html#lessons','All lessons'],kit:[],steps:[],work,
+ tabs:['Try it','The sums','Why','Motor sums','Smaller','Instead','Signals'],back:['index.html#lessons','All lessons'],kit:[],steps:[],work,
  pages:{
   'Try it':{sliders:[{id:'mon',name:'Motor',min:0,max:1,step:1,value:0,show:i=>i?'connected':'not connected'}],steps:[
     {title:'Nothing attached',answer:'2.5 V',set:{mon:0},lines:['Two equal resistors share 5 V equally, so the middle sits at 2.5 V. It looks just right for the motor.']},
     {title:'Now attach the motor',answer:'0.05 V',set:{mon:1},lines:['The 2.5 V collapses and the motor just sits there. Nothing is broken.']},
     {title:'About this motor',set:{mon:1},lines:['An example: 10 Ω at rest, and 50 mA to start it. Worked out, not measured.']}],
    picture:(_,{mon})=>{const d=divider(1000,1000,mon?MOTOR:Infinity);return {svg:d.svg,says:mon?`The middle drops from 2.5 V to ${volt(d.volts)}. The motor gets ${milli(d.amps)}.`:'5 V × 1 kΩ ÷ (1 kΩ + 1 kΩ) = 2.5 V.'}}},
+  'The sums':{sliders:[{id:'rt',name:'Top resistor',min:0,max:PARTS.length-1,step:1,value:2,show:i=>ohms(PARTS[i])},{id:'rb',name:'Bottom resistor',min:0,max:PARTS.length-1,step:1,value:2,show:i=>ohms(PARTS[i])}],steps:[
+    {title:'Add the resistors',lines:['The current goes through one, then the other. So add them.']},
+    {title:'Find the current',answer:'volts ÷ ohms',lines:['This is Ohm’s law. The same current goes through both.']},
+    {title:'Find the voltage',answer:'amps × ohms',lines:['Ohm’s law again, on the bottom resistor only.']},
+    {title:'The short way',lines:['5 V × bottom ÷ both. It’s the bottom one’s share of the 5 V.']}],
+   picture:(step,{rt,rb})=>{const top=PARTS[rt],bottom=PARTS[rb],rows=sums(top,bottom);return {svg:working(rows,step,{top,bottom,lit:[['top','bottom'],['current'],['bottom','middle'],['bottom','middle']]}),says:rows[step][1]}}},
   Why:{steps:[
     {title:'The motor joins the bottom half',lines:['It goes from the middle to 0 V. So it’s side by side with the bottom resistor.']},
     {title:'Side by side makes less',answer:'9.9 Ω',lines:['1 kΩ and 10 Ω together act like 9.9 Ω, because nearly all the current takes the easy way.']},
     {title:'It isn’t half any more',answer:'0.05 V',lines:['Now it’s 1 kΩ on top and 9.9 Ω below. The bottom gets about a hundredth of the 5 V.']},
     {title:'The top one is the limit',answer:'5 mA at most',lines:['All the motor’s current comes through the top 1 kΩ. Even a short circuit would only get 5 V ÷ 1 kΩ = 5 mA.']}],
-   picture:step=>{const d=divider(1000,1000,MOTOR,{pair:step===1||step===2});return {svg:d.svg,says:['','1 ÷ (1/1000 + 1/10) = 9.9 Ω.','5 V × 9.9 ÷ (1000 + 9.9) = 0.05 V.','The motor needs about 50 mA to start.'][step]}}},
+   picture:step=>{const d=divider(1000,1000,MOTOR,{pair:step===1||step===2});return {svg:d.svg,says:['','1,000 × 10 ÷ (1,000 + 10) = 9.9 Ω.','5 V × 9.9 ÷ (1,000 + 9.9) = 0.05 V.','The motor needs about 50 mA to start.'][step]}}},
+  'Motor sums':{sliders:[{id:'mp',name:'Each resistor',min:0,max:PAIR.length-1,step:1,value:0,show:i=>ohms(PAIR[i])}],steps:[
+    {title:'Two side by side',answer:'multiply ÷ add',lines:['Multiply the two, then divide by the two added up.']},
+    {title:'Find the current',answer:'volts ÷ ohms',lines:['Add the top resistor, then do 5 V ÷ that. It splits at the middle.']},
+    {title:'Find the voltage',answer:'amps × ohms',lines:['Use the combined ohms from step 1, not the bottom resistor.']},
+    {title:'The motor’s share',answer:'volts ÷ ohms',lines:['It needs about 0.05 A to start. Compare.']}],
+   picture:(step,{mp})=>{const R=PAIR[mp],rows=motorSums(R);return {svg:working(rows,step,{top:R,bottom:R,load:MOTOR,lit:[['bottom','motor'],['current'],['middle'],['motor']]}),says:rows[step][1]}}},
   Smaller:{sliders:[{id:'pair',name:'Each resistor',min:0,max:PAIR.length-1,step:1,value:5,show:i=>ohms(PAIR[i])}],steps:[
     {title:'Use smaller resistors?',answer:'it starts',set:{pair:5},lines:['At 10 Ω the motor starts, but on 1.7 V, not 2.5 V.']},
     {title:'They get hot',answer:'1.1 W',set:{pair:5},lines:['Common ones are rated ¼ W. At 10 Ω, the top one would burn.']},
