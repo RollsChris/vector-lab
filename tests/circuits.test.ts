@@ -66,7 +66,7 @@ describe("circuits to build", () => {
     const reaches: [string, string, string, string][] = [
       ["capacitor", "d13", "C", "plus"], ["rc", "e12", "C", "plus"], ["ne555", "c7", "U1", "3"], ["ne555", "c6", "U1", "6"], ["relay", "c14", "RELAY", "NO"], ["fc66", "c8", "LED", "long"], ["led", "h7", "LED", "long"],
       ["diode", "f8", "D", "cathode"], ["power", "+t3", "M", "5V"], ["power", "+b3", "M", "3.3V"], ["hcsr04", "e11", "S", "Echo"], ["dht11", "e9", "S", "S"], ["ls90", "h12", "U1", "12"], ["ls90", "h13", "U1", "11"],
-      ["twolights", "c13", "C", "plus"], ["nand", "e18", "U1", "3"], ["dice", "d13", "U3", "14"], ["parking", "b11", "S", "Echo"], ["weather", "UNO.A1", "S", "S"], ["radar", "e10", "SERVO", "orange"], ["wifi-radar", "d8", "MCU", "D5"], ["warm-fan", "f20", "RELAY", "IN1"],
+      ["twolights", "c13", "C", "plus"], ["night-light", "i18", "Q", "C"], ["nand", "e18", "U1", "3"], ["dice", "d13", "U3", "14"], ["parking", "b11", "S", "Echo"], ["weather", "UNO.A1", "S", "S"], ["radar", "e10", "SERVO", "orange"], ["wifi-radar", "d8", "MCU", "D5"], ["warm-fan", "f20", "RELAY", "IN1"],
       ["door-alarm", "h8", "UNO", "6"], ["bare-chip", "g14", "U1", "19"], ["wireless", "UB.5", "SERVO", "orange"], ["doorbell-camera", "B1.a", "PI", "GPIO17"], ["esp8266", "h12", "MCU", "D1"], ["esp8266", "h7", "LED", "long"], ["esp32", "h12", "HEL", "26"], ["esp32", "h7", "LED", "long"]];
     for (const [id, hole, part, leg] of reaches) expect(bench.joined(bench.circuits[id])(hole, bench.pieces(bench.circuits[id]).find((p) => p.id === part)!.legs[leg]), `${id} ${hole}`).toBe(true);
     for (const id of Object.keys(bench.circuits)) expect(reaches.some(([a, hole]) => a === id && hole === bench.circuits[id].probe!.tip), id).toBe(true);
@@ -121,6 +121,32 @@ describe("circuits to build", () => {
     const groups = [["+t1", leg("R1").a], [leg("R1").b, leg("L1").long], [leg("L1").short, leg("C").plus, leg("SW").a], [leg("SW").b, leg("R2").a], [leg("R2").b, leg("L2").long], ["-t1", leg("L2").short, leg("C").minus]];
     for (const group of groups) for (const hole of group) expect(joined(group[0], hole), `${group[0]} to ${hole}`).toBe(true);
     groups.forEach((a, i) => groups.slice(i + 1).forEach((b) => expect(joined(a[0], b[0]), `${a[0]} and ${b[0]}`).toBe(false)));
+  });
+
+  it("night light: the sensor works the transistor, and the transistor works all three lights", () => {
+    const circuit = bench.circuits["night-light"], joined = bench.joined(circuit), leg = (id: string) => bench.pieces(circuit).find((p) => p.id === id)!.legs;
+    const groups = [["+t1", leg("R1").a, leg("R2").a, leg("R4").a, leg("R5").a], [leg("R2").b, leg("R3").a], [leg("R3").b, leg("LDR").a, leg("Q").B, leg("C").plus], [leg("R1").b, leg("L1").long], [leg("R4").b, leg("L2").long], [leg("R5").b, leg("L3").long],
+      [leg("Q").C, leg("L1").short, leg("L2").short, leg("L3").short], ["-t1", leg("LDR").b, leg("Q").E, leg("C").minus]];
+    for (const group of groups) for (const hole of group) expect(joined(group[0], hole), `${group[0]} to ${hole}`).toBe(true);
+    groups.forEach((a, i) => groups.slice(i + 1).forEach((b) => expect(joined(a[0], b[0]), `${a[0]} and ${b[0]}`).toBe(false)));
+  });
+
+  it("night light: the readings at each stage are what Ohm's law says", () => {
+    type Now = { middle: number; top: number; base: number; lamps: number };
+    const { work, later } = bench.circuits["night-light"] as unknown as { work(sensor: number, lamps?: number): Now; later(t: number): Now };
+    // No transistor: 5 x 1 / 21 = 0.238 V in the light, 5 x 100 / 120 = 4.167 V in the dark.
+    expect(work(1000).middle).toBeCloseTo(0.238, 3);
+    expect(work(100000).middle).toBeCloseTo(4.167, 3);
+    // With it, the middle stops near 0.7 V. Each light gets (5 - 1.8 - 0.1) / 1,000 = 3.1 mA, and three get 9.3 mA.
+    expect(work(100000, 1).middle).toBeCloseTo(0.7, 1);
+    expect(work(100000, 1).lamps).toBeCloseTo(3.1, 2);
+    expect(work(100000, 3).lamps).toBeCloseTo(9.3, 2);
+    expect(work(1000, 3).lamps).toBeLessThan(0.001);
+    // Every milliamp down the top resistor goes to the sensor or the base.
+    expect(work(100000, 3).base).toBeCloseTo((5 - 0.73) / 20 - 0.73 / 100, 2);
+    // 470 uF x 0.4 V / 0.22 mA is about 0.9 s: off at half a second, fully on by 1.3.
+    expect(later(0.5).lamps).toBeLessThan(0.1);
+    expect(later(1.3).lamps).toBeCloseTo(9.3, 1);
   });
 
   it("555: every leg goes where the datasheet's ticking circuit says", () => {

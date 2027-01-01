@@ -28,6 +28,7 @@
  {"kind":"Project","name":"Ghost finder","words":"electric field antenna transistor","href":"ghost-finder.html"},
  {"kind":"Project","name":"Room weather station","words":"arduino temperature humidity dht11 lcd","href":"bench-builds.html#weather"},
  {"kind":"Project","name":"Parking sensor","words":"arduino ultrasonic distance buzzer hc-sr04","href":"bench-builds.html#parking"},
+ {"kind":"Project","name":"Night light","words":"ldr photoresistor light sensor dark transistor led divider capacitor beginner first build up stages volts milliamps equations","href":"night-light.html"},
  {"kind":"Project","name":"Watch a capacitor fill and empty","words":"capacitor charge discharge led button 4700 uF two lights fade scope","href":"two-lights.html"},
  {"kind":"Project","name":"Dice with no code","words":"555 74ls90 7400 nand counter logic chips random","href":"dice.html"},
  {"kind":"Project","name":"Fan that knows it’s warm","words":"relay dht11 motor thermostat temperature","href":"bench-builds.html#warm-fan"},
